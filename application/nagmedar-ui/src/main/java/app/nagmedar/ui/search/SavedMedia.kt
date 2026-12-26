@@ -1,6 +1,5 @@
 package app.nagmedar.ui.search
 
-import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.State
@@ -60,12 +59,17 @@ internal fun savedMedia(shows: List<PodcastFeed>, stations: List<Station>, local
 internal fun rememberSavedMedia(): State<SavedMedia> {
     val app = LocalContext.current.applicationContext
     val locale = currentLocale()
-    return remember(app, locale) { savedMediaFlow(app, locale) }.collectAsState(SavedMedia.None)
+    return remember(app, locale) {
+        savedMediaFlow(
+            { PodcastCenter.repository(app).subscriptions().map { all -> all.map { it.feed } } },
+            { RadioCenter.library(app).favourites() },
+            locale,
+        )
+    }.collectAsState(SavedMedia.None)
 }
 
-private fun savedMediaFlow(context: Context, locale: Locale): Flow<SavedMedia> {
+/** [shows] and [stations] as the search looks at them; one that cannot be read lists nothing and leaves the other. */
+internal fun savedMediaFlow(shows: () -> Flow<List<PodcastFeed>>, stations: () -> Flow<List<Station>>, locale: Locale): Flow<SavedMedia> {
     fun <T> kept(source: () -> Flow<List<T>>): Flow<List<T>> = runCatching(source).getOrDefault(flowOf(emptyList())).catch { emit(emptyList()) }
-    val shows = kept { PodcastCenter.repository(context).subscriptions().map { all -> all.map { it.feed } } }
-    val stations = kept { RadioCenter.library(context).favourites() }
-    return combine(shows, stations) { s, r -> savedMedia(s, r, locale) }.flowOn(Dispatchers.Default)
+    return combine(kept(shows), kept(stations)) { s, r -> savedMedia(s, r, locale) }.flowOn(Dispatchers.Default)
 }
