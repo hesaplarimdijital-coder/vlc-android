@@ -63,8 +63,7 @@ internal fun ScrobbleSection(controller: ScrobbleController? = null) {
 /** The section as it looks for [rows] and the sign-in form's state [signIn]. */
 @Composable
 internal fun ScrobbleContent(rows: List<ScrobbleRow>, signIn: SignInState, actions: ScrobbleActions) {
-    SettingsSection(stringResource(R.string.nag_scrobble_title)) {
-        Text(stringResource(R.string.nag_scrobble_intro), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
+    SettingsSection(stringResource(R.string.nag_scrobble_title), info = stringResource(R.string.nag_scrobble_intro)) {
         rows.forEachIndexed { index, row ->
             if (index > 0) HorizontalRule()
             ServiceBlock(row, signIn, actions)

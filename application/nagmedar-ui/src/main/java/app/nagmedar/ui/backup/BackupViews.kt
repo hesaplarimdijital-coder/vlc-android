@@ -97,7 +97,7 @@ internal fun BackupSection(
 
     SettingsSection(stringResource(R.string.nag_backup_settings)) {
         val made = if (last > 0L) stringResource(R.string.nag_backup_last, backupTime(last, locale)) else stringResource(R.string.nag_backup_never)
-        SettingRow(stringResource(R.string.nag_backup_make), subtitle = stringResource(R.string.nag_backup_make_hint) + "\n" + made) {
+        SettingRow(stringResource(R.string.nag_backup_make), subtitle = made, info = stringResource(R.string.nag_backup_make_hint)) {
             NagButton(
                 stringResource(if (working) R.string.nag_backup_working else R.string.nag_backup_make_button),
                 { onBackUp?.invoke() ?: backUpTo.launch(res.getString(R.string.nag_backup_file_name, fileDate(System.currentTimeMillis()))) },
@@ -105,7 +105,7 @@ internal fun BackupSection(
                 modifier = Modifier.testTag("backup-make"),
             )
         }
-        SettingRow(stringResource(R.string.nag_backup_restore), subtitle = stringResource(R.string.nag_backup_restore_hint)) {
+        SettingRow(stringResource(R.string.nag_backup_restore), info = stringResource(R.string.nag_backup_restore_hint)) {
             NagButton(
                 stringResource(R.string.nag_backup_restore_button),
                 { onRestore?.invoke() ?: restoreFrom.launch(OPEN_TYPES) },

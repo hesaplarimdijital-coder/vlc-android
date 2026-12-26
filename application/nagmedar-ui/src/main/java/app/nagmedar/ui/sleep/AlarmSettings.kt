@@ -98,7 +98,7 @@ internal fun AlarmSection(
         }
     }
     SettingsSection(stringResource(R.string.nag_alarm_title)) {
-        SettingRow(stringResource(R.string.nag_alarm_wake), subtitle = stringResource(R.string.nag_alarm_wake_hint)) {
+        SettingRow(stringResource(R.string.nag_alarm_wake)) {
             NagSwitch(
                 checked = alarm.enabled,
                 onCheckedChange = { on -> edit { it.copy(enabled = on) } },
@@ -146,7 +146,7 @@ private fun AlarmRows(alarm: Alarm, edit: ((Alarm) -> Alarm) -> Unit, exact: Boo
         DayChips(alarm.days, locale) { day, on -> edit { it.copy(days = if (on) it.days + day else it.days - day) } }
     }
     SourceRows(alarm.source, playlists) { source -> edit { it.copy(source = source) } }
-    SettingRow(stringResource(R.string.nag_alarm_ramp), subtitle = stringResource(R.string.nag_alarm_ramp_hint)) {
+    SettingRow(stringResource(R.string.nag_alarm_ramp)) {
         SegmentedChoice(
             options = Alarm.RAMPS.map { seconds ->
                 seconds to if (seconds < 60) stringResource(R.string.nag_duration_seconds, seconds) else stringResource(R.string.nag_duration_minutes, seconds / 60)

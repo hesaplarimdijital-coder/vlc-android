@@ -5,16 +5,11 @@ import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.nagmedar.ui.library.LibraryScopes
-import app.nagmedar.ui.library.LibrarySection
-import app.nagmedar.ui.library.SourceActions
-import app.nagmedar.ui.library.SourceFolder
 import app.nagmedar.ui.onboarding.AudioRoute
 import app.nagmedar.ui.onboarding.FirstRunActions
 import app.nagmedar.ui.onboarding.FirstRunFlow
 import app.nagmedar.ui.onboarding.FirstRunState
 import app.nagmedar.ui.onboarding.FirstRunStep
-import app.nagmedar.ui.onboarding.SectionFolders
 import app.nagmedar.ui.onboarding.StorageSource
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
@@ -43,27 +38,12 @@ class FirstRunScreenshotTest {
         StorageSource("/storage/1A2B-3C4D", "SAMSUNG T7", removable = true, totalBytes = 2_000_000_000_000),
     )
 
-    /** Settings › Library's rows with nothing to pick: only what they show is of interest here. */
-    private val sourceActions = SourceActions(
-        suggestions = emptyList(),
-        storages = drives,
-        pick = {},
-        add = { _, _ -> },
-        toggleExclude = { _, _ -> },
-        remove = { _, _ -> },
-    )
-
-    /** The music on the device and on the drive. */
-    private val chosen = LibraryScopes.Empty
-        .plus(LibrarySection.Music, SourceFolder("/storage/emulated/0/Music"))
-        .plus(LibrarySection.Music, SourceFolder("/storage/1A2B-3C4D/Konserler"))
-
     private fun capture(name: String, state: FirstRunState, theme: ThemeMode = ThemeMode.Dark, input: InputMode = InputMode.Touch,
-                        folders: List<Pair<String, String>> = emptyList(), scopes: LibraryScopes = LibraryScopes.Empty) {
+                        folders: List<Pair<String, String>> = emptyList()) {
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
         compose.setContent {
             NagmedarTheme(themeMode = theme, inputMode = input) {
-                FirstRunFlow(state, drives, folders, actions) { SectionFolders(scopes, sourceActions) }
+                FirstRunFlow(state, drives, folders, actions)
             }
         }
         compose.waitForIdle()
@@ -101,22 +81,6 @@ class FirstRunScreenshotTest {
 
     @Test @Config(qualifiers = "tr-w390dp-h844dp-hdpi")
     fun sourcesLight() = capture("first-run-2-sources-light", FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true }, ThemeMode.Light)
-
-    /** The whole Sources step, tall enough to show the sections' folders under the sources. */
-    @Test @Config(qualifiers = "tr-w390dp-h1500dp-hdpi")
-    fun sourcesWithSectionFolders() = capture(
-        "first-run-2-sources-folders",
-        FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true },
-        scopes = chosen,
-    )
-
-    @Test @Config(qualifiers = "en-w390dp-h1500dp-hdpi")
-    fun sourcesWithSectionFoldersEnglish() = capture(
-        "first-run-2-sources-folders-en",
-        FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true },
-        ThemeMode.Light,
-        scopes = chosen,
-    )
 
     @Test @Config(qualifiers = "tr-w390dp-h844dp-hdpi")
     fun audio() = capture(

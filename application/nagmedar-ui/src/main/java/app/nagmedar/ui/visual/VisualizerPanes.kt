@@ -273,11 +273,10 @@ internal fun VisualizerSection(prefs: NagmedarPreferences, batteryWh: Double? = 
     val on = stringResource(R.string.nag_vis_on)
     val off = stringResource(R.string.nag_vis_off)
     SettingsSection(stringResource(R.string.nag_vis_title)) {
-        Text(stringResource(R.string.nag_vis_settings_hint), style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary)
         SettingRow(stringResource(R.string.nag_vis_music), subtitle = stringResource(R.string.nag_vis_music_hint)) {
             SegmentedChoice(options = listOf(true to on, false to off), selected = settings.music, onSelect = { prefs.updateVisualizer(settings.copy(music = it)) })
         }
-        SettingRow(stringResource(R.string.nag_vis_kind), subtitle = stringResource(R.string.nag_vis_projectm)) {
+        SettingRow(stringResource(R.string.nag_vis_kind)) {
             SegmentedChoice(
                 options = VisualizerKind.entries.map { it to stringResource(it.label) },
                 selected = settings.kind,

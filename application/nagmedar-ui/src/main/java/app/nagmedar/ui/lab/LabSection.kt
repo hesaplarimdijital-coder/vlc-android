@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import app.nagmedar.lab.NativeLab
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.SegmentedChoice
+import app.nagmedar.ui.components.SettingRow
 import app.nagmedar.ui.theme.NagTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -92,7 +92,6 @@ fun LabSection(section: @Composable (title: String, content: @Composable ColumnS
 
     section(stringResource(R.string.nag_settings_lab)) {
         header()
-        Text(stringResource(R.string.nag_lab_intro), style = NagTheme.type.labelSmall, color = colors.textTertiary)
         if (tools == false) {
             Text(stringResource(R.string.nag_lab_native_missing), style = NagTheme.type.labelSmall, color = colors.warning,
                 modifier = Modifier.padding(top = 4.dp))
@@ -102,11 +101,7 @@ fun LabSection(section: @Composable (title: String, content: @Composable ColumnS
             val title = stringResource(tool.title)
             val current = running
             Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = dimens.rowHeight), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).padding(end = dimens.gapM)) {
-                        Text("${tool.spike} · $title", style = NagTheme.type.bodyStrong, color = colors.text)
-                        Text(stringResource(tool.description), style = NagTheme.type.labelSmall, color = colors.textTertiary)
-                    }
+                SettingRow("${tool.spike} · $title", info = stringResource(tool.description)) {
                     if (current?.tool === tool && tool.cancellable) {
                         NagButton(stringResource(R.string.nag_lab_stop), onClick = { if (NativeLab.loaded == true) NativeLab.cancel() })
                     } else {

@@ -250,23 +250,17 @@
     <string name="nag_radio_rec_empty_title">Henüz kayıt yok</string>
     <string name="nag_radio_rec_empty_desc">Bir radyo çalarken %1$s tuşlarına basın ya da belli bir saate kayıt zamanlayın. Parçalar, radyonun yeni parça adını duyurduğu yerden kesilir; bu, örnek hassasiyetinde değildir.</string>
     <string name="nag_radio_rec_empty_desc_menu">Bir radyonun menüsünden Kayda al\'ı seçin ya da belli bir saate kayıt zamanlayın. Parçalar, radyonun yeni parça adını duyurduğu yerden kesilir; bu, örnek hassasiyetinde değildir.</string>
-    <string name="nag_radio_rec_settings_hint">Kayıtlar, radyonun yeni parça adını duyurduğu yerden kesilir. Duyuru örnek hassasiyetinde olmadığından kesim bir iki saniye kayabilir.</string>
     <string name="nag_radio_rec_folder">Kayıt klasörü</string>
     <string name="nag_radio_rec_min_length">En kısa parça</string>
-    <string name="nag_radio_rec_min_length_hint">Daha kısa parçalar dışarıda bırakılır</string>
     <string name="nag_radio_rec_no_minimum">Sınır yok</string>
     <string name="nag_radio_rec_keep_short">Kısa parçaları eksik diye tut</string>
     <string name="nag_radio_rec_pad_before">Parça adı değişmeden önce tut</string>
     <string name="nag_radio_rec_pad_after">Parça adı değiştikten sonra tut</string>
-    <string name="nag_radio_rec_pad_hint">Birkaç saniyelik pay, parçanın başının ve sonunun kesilmesini önler</string>
     <string name="nag_radio_rec_no_padding">Yok</string>
     <string name="nag_radio_rec_min_free">Boş kalacak yer</string>
-    <string name="nag_radio_rec_min_free_hint">Boş yer bunun altına inince</string>
     <string name="nag_radio_rec_max_total">Kayıtların toplam boyutu</string>
-    <string name="nag_radio_rec_max_total_hint">Kayıtlar bunu aşınca</string>
     <string name="nag_radio_rec_no_limit">Sınır yok</string>
     <string name="nag_radio_rec_on_limit">Sınıra gelince</string>
-    <string name="nag_radio_rec_on_limit_hint">İki sınırdan biri aşılınca ne olacağı</string>
     <string name="nag_radio_rec_on_limit_stop">Kaydı durdur</string>
     <string name="nag_radio_rec_on_limit_prune">En eskileri sil</string>
     <string name="nag_radio_rec_unit_mb">%d MB</string>
@@ -338,7 +332,6 @@
     </plurals>
     <string name="nag_fr_finish">Başla</string>
     <string name="nag_fr_privacy">Tarama cihazda yapılır. Hesap, reklam ve izleme yok; ağ yalnızca kapak, söz, podcast ve radyo için kullanılır.</string>
-    <string name="nag_fr_next_hint_sources">Sonraki adım: ses çıkışı testi ve bildirim izni</string>
     <string name="nag_fr_later_hint">Bunları sonra Ayarlar\'dan değiştirebilirsiniz.</string>
     <string name="nag_fr_granted">İzin verildi</string>
     <string name="nag_fr_permission_given">Verildi</string>
@@ -423,15 +416,13 @@
     <string name="nag_accent_green">Yeşil</string>
     <string name="nag_accent_coral">Mercan</string>
     <string name="nag_accent_system">Duvar kâğıdı rengi</string>
-    <string name="nag_accent_system_hint">Duvar kâğıdınızdan alınır; yazılar okunaklı kalsın diye gerektiğinde açılır ya da koyulaşır.</string>
     <string name="nag_accent_album">Çalan albüm</string>
-    <string name="nag_accent_album_hint">Çalan albümün kapağından alınır; yazılar okunaklı kalsın diye gerektiğinde açılır ya da koyulaşır. Bir şey çalmıyorken mavidir.</string>
+    <string name="nag_accent_album_hint">Çalan albümün kapağından; çalmıyorken mavi</string>
     <string name="nag_settings_input">Giriş</string>
     <string name="nag_settings_density">Arayüz yoğunluğu</string>
     <string name="nag_density_auto">Otomatik (fare ya da dokunmaya göre)</string>
     <!-- İpuçları (S-404) -->
     <string name="nag_settings_tooltips">İpucu gecikmesi</string>
-    <string name="nag_settings_tooltips_hint">Fare bir düğmenin üzerinde durunca adı ve kısayolu görünür</string>
     <string name="nag_tooltips_off">Kapalı</string>
     <string name="nag_tooltips_short">Kısa</string>
     <string name="nag_tooltips_normal">Normal</string>
@@ -443,9 +434,12 @@
     <string name="nag_density_pointer">Fare ve klavye</string>
     <string name="nag_settings_about">Hakkında</string>
     <string name="nag_settings_developer">Geliştirici araçları</string>
-    <string name="nag_settings_developer_hint">Laboratuvar ve performans ölçümleri; günlük kullanım için gerekmez.</string>
+    <string name="nag_settings_developer_hint">Laboratuvar ve performans ölçümleri</string>
     <string name="nag_settings_developer_show">Göster</string>
     <string name="nag_settings_developer_hide">Gizle</string>
+    <string name="nag_explain">%1$s: açıklama</string>
+    <string name="nag_explain_shown">Gösteriliyor</string>
+    <string name="nag_explain_hidden">Gizli</string>
     <!-- All settings: VLC's preference pages drawn by Nağmedar -->
     <string name="nag_prefs_title">Tüm ayarlar</string>
     <string name="nag_prefs_search">Ayarlarda ara</string>
@@ -677,7 +671,6 @@
     <string name="nag_shortcut_unbound">Atanmadı</string>
     <!-- Settings > Lab (MVP0 spikes) -->
     <string name="nag_settings_lab">Laboratuvar</string>
-    <string name="nag_lab_intro">MVP0 deneylerinin bu cihazda çalışması gereken araçları. Her biri kopyalanabilir ya da paylaşılabilir bir rapor yazar.</string>
     <string name="nag_lab_audio_report">Ses çıkışı raporu</string>
     <string name="nag_lab_audio_report_desc">Çıkışlar, örnekleme hızları, kodlamalar ve bit-perfect mikserler. Önce USB DAC\'ı bağlayın.</string>
     <string name="nag_lab_bit_perfect">Bit-perfect modunu dene</string>
@@ -819,7 +812,6 @@
     <string name="nag_bm_save">Kaydet</string>
     <!-- S-1404: Settings › Performance, what this device measured of Nağmedar -->
     <string name="nag_perf_title">Performans</string>
-    <string name="nag_perf_intro">Nağmedar\'ın bu cihazdaki ölçümleri: soğuk açılışın ilk kareye kadar süresi. Son on açılış saklanır.</string>
     <string name="nag_perf_startup">Açılış</string>
     <string name="nag_perf_startup_last">Son soğuk açılış · hedef ≤ %1$s</string>
     <string name="nag_perf_startup_median">Son %1$d soğuk açılışın ortancası · hedef ≤ %2$s</string>
@@ -858,7 +850,7 @@
     <string name="nag_output_aaudio">AAudio</string>
     <string name="nag_output_bit_perfect">Bit-perfect</string>
     <string name="nag_output_usb">USB DAC</string>
-    <string name="nag_output_usb_none">Takılı USB DAC yok; bu sırada müzik bit-perfect ya da AAudio ile çalar.</string>
+    <string name="nag_output_usb_none">Takılı USB DAC yok</string>
     <string name="nag_output_usb_ask">%1$s: uygulamanın DAC\'ı sürmesi için izniniz gerekiyor.</string>
     <string name="nag_output_usb_allow">İzin ver</string>
     <string name="nag_output_usb_ready">%1$s hazır.</string>
@@ -1323,7 +1315,6 @@
     <string name="nag_sleep_hours">%1$s sa</string>
     <string name="nag_alarm_title">Alarm</string>
     <string name="nag_alarm_wake">Müzikle uyan</string>
-    <string name="nag_alarm_wake_hint">Vakti gelince müzik başlar, ses düzeyi sessizlikten yükselir. Android alarmı durum çubuğunda ve kilit ekranında gösterir.</string>
     <string name="nag_alarm_on">Açık</string>
     <string name="nag_alarm_off">Kapalı</string>
     <string name="nag_alarm_time">Saat</string>
@@ -1334,17 +1325,16 @@
     <string name="nag_alarm_today">bugün</string>
     <string name="nag_alarm_tomorrow">yarın</string>
     <string name="nag_alarm_days">Günler</string>
-    <string name="nag_alarm_once">Gün seçili değilse bir kez çalar, sonra kendini kapatır.</string>
+    <string name="nag_alarm_once">Bir kez çalar, sonra kapanır</string>
     <string name="nag_alarm_source">Müzik</string>
     <string name="nag_alarm_source_last">Son çalınan müzik</string>
     <string name="nag_alarm_source_stream">Akış (internet radyosu)</string>
     <string name="nag_alarm_stream_address">Akış adresi</string>
     <string name="nag_alarm_stream_placeholder">https://…</string>
-    <string name="nag_alarm_stream_hint">İnternet radyosunun adresi: http, https, rtsp. Yanıt vermezse son çalınan müzik çalar.</string>
+    <string name="nag_alarm_stream_hint">Yanıt vermezse son çalınan müzik çalar</string>
     <string name="nag_alarm_ramp">Sesin yükselme süresi</string>
-    <string name="nag_alarm_ramp_hint">Sessizlikten oynatıcının olağan ses düzeyine. Sesi kendiniz değiştirirseniz yükselme biter.</string>
     <string name="nag_alarm_loudness">Cihazın ses düzeyi</string>
-    <string name="nag_alarm_loudness_hint">Medya ses düzeyi bundan düşükse buna yükseltilir.</string>
+    <string name="nag_alarm_loudness_hint">En az bu düzeye yükseltilir</string>
     <string name="nag_alarm_exact_off">Android, Nağmedar\'ın tam dakikasında çalmasına izin vermiyor: alarm birkaç dakika gecikebilir.</string>
     <string name="nag_alarm_exact_allow">İzin ver</string>
     <string name="nag_alarm_try">Şimdi dene</string>
@@ -1415,7 +1405,7 @@
     <!-- S-1003: where lyrics come from -->
     <string name="nag_lyrics_settings">Sözler</string>
     <string name="nag_lyrics_online">Çevrimiçi sözler (LRCLIB)</string>
-    <string name="nag_lyrics_online_hint">Dosyada da yanındaki .lrc dosyasında da zamanlı söz yoksa parçanın adı, sanatçısı, albümü ve süresi lrclib.net\'e gönderilir. Bulunanlar çevrimdışı kullanım için saklanır.</string>
+    <string name="nag_lyrics_online_hint">Parçanın adı, sanatçısı, albümü ve süresi lrclib.net\’e gönderilir.</string>
     <string name="nag_lyrics_online_on">Açık</string>
     <string name="nag_lyrics_online_off">Kapalı</string>
     <string name="nag_lyrics_kept">Çevrimdışı için saklananlar</string>
@@ -1455,7 +1445,7 @@
     <!-- S-1006: album covers -->
     <string name="nag_covers_settings">Kapaklar</string>
     <string name="nag_covers_online">Çevrimiçi kapaklar (Cover Art Archive)</string>
-    <string name="nag_covers_online_hint">Dosyada da klasöründe de kapak yoksa albümün adı ve sanatçısı MusicBrainz\'e gönderilir, kapağı Cover Art Archive\'dan alınır. Bulunan kapaklar saklanır.</string>
+    <string name="nag_covers_online_hint">Albümün adı ve sanatçısı MusicBrainz\’e gönderilir.</string>
     <string name="nag_covers_online_on">Açık</string>
     <string name="nag_covers_online_off">Kapalı</string>
     <string name="nag_covers_kept">Saklanan kapaklar</string>
@@ -1524,7 +1514,7 @@
     <string name="nag_latency_measure_button">Ölç…</string>
     <string name="nag_latency_now">Şimdi: %1$s · %2$s</string>
     <string name="nag_latency_now_none">Şu anda kullanımda bir çıkış cihazı yok</string>
-    <string name="nag_latency_empty">Henüz cihaz görülmedi: müzik çalarken bağlanan cihazlar burada listelenir.</string>
+    <string name="nag_latency_empty">Henüz cihaz yok; müzik çalarken listelenir</string>
     <string name="nag_latency_kind_bluetooth">Bluetooth</string>
     <string name="nag_latency_kind_usb">USB</string>
     <string name="nag_latency_kind_hdmi">HDMI</string>
@@ -1539,10 +1529,7 @@
     <string name="nag_latency_step_up">%1$s: 10 ms artır</string>
     <string name="nag_latency_applied">Gecikme profili uygulandı: %1$s · %2$s</string>
     <string name="nag_latency_measure_title">%1$s ölçümü</string>
-    <string name="nag_latency_intro">Çıkıştan beş kısa test sesi çalınır, mikrofon dinler; aradaki süre cihazın ne kadar geç çaldığını gösterir. Yaklaşık on saniye sürer.</string>
     <string name="nag_latency_intro_steps">Sessiz bir oda seçin, telefonu hoparlöre ya da kulaklığın kabına yaklaştırın, ses düzeyini yaklaşık ortaya getirin.</string>
-    <string name="nag_latency_intro_bluetooth">Bluetooth codec\'leri farklıdır: her kulaklığı çaldığı codec\'le ölçün; sonuç yanlış geliyorsa yeniden ölçün.</string>
-    <string name="nag_latency_mic_reason">Mikrofon yalnızca ölçüm sırasında kullanılır; kaydedilen hiçbir şey saklanmaz.</string>
     <string name="nag_latency_start">Başla</string>
     <string name="nag_latency_measuring">Ölçülüyor…</string>
     <string name="nag_latency_measuring_hint">Sessiz kalın, telefonu kıpırdatmayın.</string>
@@ -1901,7 +1888,6 @@
     <string name="nag_pod_set_keep_hint">Bu programın daha eski indirmeleri silinir; bölümler listede kalır.</string>
     <string name="nag_pod_set_keep_all">Tümü</string>
     <string name="nag_pod_settings">Podcastler</string>
-    <string name="nag_pod_settings_hint">Aboneliklerin yenilenmesi, bildirimleri ve indirmeleri, bölüm sayfasının atlama düğmeleri.</string>
     <!-- 1.0.8 (Desktop Kit 2.8.0): pull to refresh: the disc read out while it turns, and what a pull's round came to -->
     <string name="nag_refreshing">Yenileniyor</string>
     <plurals name="nag_pod_refresh_news">
@@ -1912,11 +1898,9 @@
     <string name="nag_pod_refresh_failed">Akışlar okunamadı. Bağlantıyı denetleyin.</string>
     <string name="nag_pod_refresh_show_failed">Programın akışı okunamadı</string>
     <string name="nag_pod_settings_refresh">Yeni bölümlere bak</string>
-    <string name="nag_pod_settings_refresh_hint">Arka planda, ağ varken ve pil azalmamışken.</string>
     <string name="nag_pod_settings_wifi">Yalnızca Wi-Fi\'da</string>
     <string name="nag_pod_settings_wifi_hint">Yenileme kotasız bir ağı bekler. Otomatik indirmeler her zaman bekler.</string>
     <string name="nag_pod_settings_notify">Yeni bölüm bildirimleri</string>
-    <string name="nag_pod_settings_notify_hint">Program başına bir bildirim; her programın ayarlarından kapatılabilir.</string>
     <string name="nag_pod_settings_notify_blocked">Sistem ayarlarında Nağmedar\'ın bildirimleri kapalı.</string>
     <string name="nag_pod_settings_downloads">İndirmeler</string>
     <string name="nag_pod_settings_limit">Depolama sınırı</string>
@@ -1935,7 +1919,6 @@
     <string name="nag_pod_settings_limit_over">İndirmeler sınırı aştı; yeni otomatik indirmeler bekler.</string>
     <string name="nag_pod_settings_playback">Oynatma</string>
     <string name="nag_pod_settings_skip_back">Geri atla</string>
-    <string name="nag_pod_settings_skip_hint">Bölüm sayfasındaki düğmelerin geri ve ileri gittiği saniyeler.</string>
     <string name="nag_pod_settings_skip_forward">İleri atla</string>
     <string name="nag_sc_podcast_next_chapter">Podcast: sonraki kısım</string>
     <string name="nag_sc_podcast_previous_chapter">Podcast: önceki kısım</string>
@@ -2097,23 +2080,24 @@
     <string name="nag_ra_on">Açık</string>
     <string name="nag_ra_off">Kapalı</string>
     <string name="nag_ra_library">Kütüphane</string>
-    <string name="nag_ra_library_hint">Tarayıcının görebileceği medya kütüphanesi bölümleri.</string>
+    <string name="nag_ra_library_hint">Tarayıcının görebildiği bölümler</string>
     <string name="nag_ra_part_video">Videolar</string>
     <string name="nag_ra_part_audio">Müzik</string>
     <string name="nag_ra_part_playlists">Çalma listeleri</string>
     <string name="nag_ra_part_search">Arama</string>
     <string name="nag_ra_files">Dosya gezgini</string>
-    <string name="nag_ra_files_hint">Tarayıcı bu cihazın depolamasındaki klasörleri gezebilir.</string>
+    <string name="nag_ra_files_hint">Tarayıcı klasörleri gezebilir</string>
     <string name="nag_ra_network">Ağ gezgini</string>
-    <string name="nag_ra_network_hint">Tarayıcı bu cihazın bulduğu ağ paylaşımlarını gezebilir. Değiştirmek sunucuyu yeniden başlatır.</string>
+    <string name="nag_ra_network_hint">Tarayıcı ağ paylaşımlarını gezebilir</string>
     <string name="nag_ra_history">Geçmiş</string>
-    <string name="nag_ra_history_hint">Tarayıcı en son nelerin oynatıldığını görebilir.</string>
+    <string name="nag_ra_history_hint">Tarayıcı oynatılanları görebilir</string>
     <string name="nag_ra_playback">Oynatma denetimi</string>
-    <string name="nag_ra_playback_hint">Tarayıcı bu cihazda oynatabilir, duraklatabilir, atlayabilir ve neyin oynayacağını seçebilir.</string>
+    <string name="nag_ra_playback_hint">Tarayıcı oynatmayı yönetebilir</string>
     <string name="nag_ra_logs">Günlük dosyalarını paylaş</string>
-    <string name="nag_ra_logs_hint">Tarayıcı bu cihazın günlüklerini indirebilir. Bir sorunun peşinde değilseniz kapalı tutun.</string>
+    <string name="nag_ra_logs_hint">Yalnızca bir sorun ararken açın</string>
     <string name="nag_ra_security">Güvenlik</string>
     <string name="nag_ra_security_hint">Bağlantı her zaman şifrelidir (HTTPS); sertifikayı bu cihaz kendisi üretir, bu yüzden tarayıcı bir kez uyarır: adresi denetleyin, sonra devam edin. Her yeni tarayıcı için bu cihazın bildirimde gösterdiği tek seferlik bir kod gerekir; kod 60 sn sonra geçersiz olur. Yanlış kodlar yavaşlatılır. Burada bunların hiçbiri kapatılamaz.</string>
+    <string name="nag_ra_security_status">HTTPS ve her tarayıcıya tek seferlik kod</string>
     <string name="nag_ra_addresses">Adresler ve bağlantılar…</string>
     <string name="nag_ra_how">Nasıl çalışır…</string>
 
@@ -2139,9 +2123,9 @@
     <string name="nag_scrobble_forget">Hesabı unut</string>
     <string name="nag_scrobble_user">Kullanıcı adı</string>
     <string name="nag_scrobble_password">Parola</string>
-    <string name="nag_scrobble_password_hint">Parola Last.fm\'e bir kez gönderilir, saklanmaz. Yalnızca Last.fm\'in verdiği oturum anahtarı bu cihazda şifrelenerek saklanır.</string>
+    <string name="nag_scrobble_password_hint">Parola Last.fm\’e bir kez gönderilir, saklanmaz.</string>
     <string name="nag_scrobble_token">Kullanıcı belirteci</string>
-    <string name="nag_scrobble_token_hint">Belirtecinizi ListenBrainz ayarlar sayfanızdan kopyalayıp buraya yapıştırın. Bu cihazda şifrelenerek saklanır.</string>
+    <string name="nag_scrobble_token_hint">ListenBrainz ayarlarındaki belirteç; şifrelenip saklanır.</string>
     <string name="nag_scrobble_open_listenbrainz">ListenBrainz ayarlarını aç</string>
     <string name="nag_scrobble_sign_in_confirm">Giriş yap</string>
     <string name="nag_scrobble_check_token">Belirteci denetle</string>
@@ -2258,18 +2242,16 @@
     <string name="nag_vis_cost">≈ %2$d fps\'de saatte pilin %1$s kadarı</string>
     <string name="nag_vis_on">Açık</string>
     <string name="nag_vis_off">Kapalı</string>
-    <string name="nag_vis_settings_hint">Çalanın spektrumu, düzey göstergesi ya da osiloskobu. Müzik motorunun çaldığı müzik motorun çıkışından, öteki sesler (radyo, podcast) Android\'in görselleştiricisinden okunur.</string>
     <string name="nag_vis_music">Müzikte</string>
     <string name="nag_vis_music_hint">Şimdi çalıyor bölmesinde ve telefonun oynatıcısında</string>
     <string name="nag_vis_kind">Tür</string>
-    <string name="nag_vis_projectm">projectM bu sürümde yok</string>
     <string name="nag_vis_fps">Kare hızı sınırı</string>
     <string name="nag_vis_fps_value">%1$d fps</string>
     <string name="nag_vis_battery_saver_title">Pil tasarrufunda</string>
     <string name="nag_vis_battery_saver_hint">Android\'in pil tasarrufu açıkken</string>
     <string name="nag_vis_pause">Duraklat</string>
     <string name="nag_vis_keep_running">Çalışsın</string>
-    <string name="nag_vis_battery_warning">Görselleştirici ekranı sürekli yeniden çizdirir ve pil harcar. Ekran kapanınca, bölmesi gizlenince ya da kapanınca ve hiçbir şey çalmadığında durur.</string>
+    <string name="nag_vis_battery_warning">Ekranı sürekli yeniden çizdirir ve pil harcar.</string>
     <string name="nag_sc_visualizer">Tam ekran görselleştirici</string>
     <!-- Android 15'in ön plan işleri için günlük süre sınırı -->
     <string name="nag_time_limit_title">Android\'in süre sınırı doldu</string>
@@ -2285,7 +2267,6 @@
     <string name="nag_guide_unavailable_hint">Rehber uygulamanın içindedir ve internet gerektirmez; ama bu derlemede okunamadı. Uygulamayı yeniden kurmayı deneyin.</string>
     <string name="nag_guide_tip">İpucu</string>
     <string name="nag_guide_key_unassigned">(tuş atanmamış)</string>
-    <string name="nag_help_settings_hint">Rehber ve kısayol kartı bu cihazdadır; internet gerekmez.</string>
     <string name="nag_card_filter">Kısayol, tuş ya da menü ara</string>
     <string name="nag_card_hint">Şu an geçerli tuşlar, yaptığınız değişiklikler dahil. %1$s</string>
     <string name="nag_card_preset">Ön ayar: %1$s</string>
@@ -2304,7 +2285,7 @@
     </plurals>
     <!-- Library: each section's folders and the Videos page -->
     <string name="nag_lib_sources_for">Kaynak klasörler: %1$s</string>
-    <string name="nag_lib_sources_hint">Müziğin göstereceği klasörleri seçin; alt klasörler de dahildir. Klasör seçmezseniz kütüphanedeki bütün müzik görünür.</string>
+    <string name="nag_lib_sources_hint">Müziğin göstereceği klasörler; alt klasörler dahil.</string>
     <string name="nag_lib_sources_all">Kütüphanenin tümü</string>
     <string name="nag_lib_choose_folder">Klasör seç…</string>
     <string name="nag_lib_storage_all">%1$s (tümü)</string>
@@ -2314,10 +2295,7 @@
     <string name="nag_lib_done">Tamam</string>
     <!-- 1.0.3: Settings › Library: the whole library looked over again on demand -->
     <string name="nag_lib_rescan">Kütüphaneyi yeniden tara</string>
-    <string name="nag_lib_rescan_hint">Müzik bir kez taranır; sonra yalnızca değişenler arka planda alınır. Bir parça eksikse yeniden tarayın.</string>
     <string name="nag_lib_rescan_started">Kütüphane yeniden taranıyor; liste bu arada olduğu gibi kalır</string>
-    <string name="nag_fr_sources_sections">Müziğin klasörleri</string>
-    <string name="nag_fr_sources_sections_desc">İsterseniz müziğin göstereceği klasörleri seçin; seçmezseniz kütüphanenin tümü görünür. Klasörleri sonra Ayarlar › Kütüphane\'den değiştirebilirsiniz.</string>
     <!-- Sources › Streams: open a network stream, the streams played before -->
     <plurals name="nag_streams_count">
         <item quantity="one">%d akış</item>
@@ -2713,7 +2691,7 @@
         <item quantity="other">%d parçada bozuk görünen yazı var</item>
     </plurals>
     <string name="nag_tag_catalogues">Kataloglar</string>
-    <string name="nag_tag_catalogues_hint">Bilgi, kapak ve albüm buralarda aranır. Gönderilen, aranandır: parçanın adı, sanatçısı ve albümü.</string>
+    <string name="nag_tag_catalogues_hint">Parçanın adı, sanatçısı ve albümü gönderilir.</string>
     <!-- 1.3.0: parçalar cihazdan, dosyalarıyla silinir -->
     <string name="nag_delete">Sil…</string>
     <plurals name="nag_delete_title">
@@ -2788,8 +2766,8 @@
     <string name="nag_checks_progress">Denetlenen dosyalar: %2$s dosyanın %1$s tanesi bitti</string>
     <string name="nag_tag_checks">Kütüphane denetimi</string>
     <string name="nag_tag_checks_hint">Arka planda, her dosya bir kez: FLAC ve WAV dosyalarının sesi, bütün dosyaların etiketleri. Müzik › Filtre › Denetim sahte FLAC\'ları, kapaksızları, etiketi eksik ve bozuk olanları listeler. Hiçbir şey cihazdan çıkmaz.</string>
-    <string name="nag_tag_checks_lossless">Kayıpsız dosyalar: %2$s dosyanın %1$s tanesi denetlendi</string>
-    <string name="nag_tag_checks_tags">Etiketler: %2$s dosyanın %1$s tanesi okundu</string>
+    <string name="nag_tag_checks_lossless">Kayıpsız: %1$s/%2$s</string>
+    <string name="nag_tag_checks_tags">Etiket: %1$s/%2$s</string>
     <!-- 1.5.0: Walkman Sync (sahibinin kendi uygulaması): yeni müzikler Walkman kartına kopyalanır, yalnızca eklenir -->
     <string name="nag_nav_walkman">Walkman\'e aktar</string>
     <string name="nag_walkman_description">Yeni müzikleri Walkman kartına kopyalar.</string>

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -51,6 +52,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.HorizontalRule
+import app.nagmedar.ui.components.InfoButton
+import app.nagmedar.ui.components.InfoOverhang
+import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.LoadingState
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
@@ -323,21 +327,30 @@ private fun PrefLine(item: PrefItem, controller: AllSettingsController, onItem: 
     val enabled = PreferenceCatalog.enabled(item, values, controller.items, context)
     val summary = PreferenceCatalog.summary(item, values, context)
     val faded = Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA)
+    // 1.6.0 (Y12): a summary stays on the line where it is a short state; an explanation goes behind the line's ⓘ
+    val explanation = summary?.takeIf(::isExplanation)
+    val state = summary.takeIf { explanation == null }
     when (item.kind) {
-        PrefKind.Toggle -> SettingRow(item.title, faded, subtitle = summary) {
+        PrefKind.Toggle -> SettingRow(item.title, faded, subtitle = state, info = explanation) {
             val on = values.checked(item)
             NagSwitch(on, { controller.toggle(item, it) }, stringResource(if (on) R.string.nag_prefs_on else R.string.nag_prefs_off), enabled = enabled)
         }
-        PrefKind.Choice -> SettingRow(item.title, faded, subtitle = summary.takeIf { item.summary?.contains("%s") != true }) {
+        PrefKind.Choice -> SettingRow(
+            item.title,
+            faded,
+            subtitle = state.takeIf { item.summary?.contains("%s") != true },
+            info = explanation.takeIf { item.summary?.contains("%s") != true },
+        ) {
             val label = if (item.persistent) PreferenceCatalog.choiceLabel(item, values, context) else null
             NagButton(label ?: stringResource(R.string.nag_prefs_choose), { controller.dialog = PrefDialog.Choice(item) }, icon = NagIcons.ChevronDown, enabled = enabled)
         }
-        PrefKind.MultiChoice -> SettingRow(item.title, faded, subtitle = summary) {
+        PrefKind.MultiChoice -> SettingRow(item.title, faded, subtitle = state, info = explanation) {
             val chosen = values.selection(item)
             val label = item.entryValues.zip(item.entries).filter { it.first in chosen }.joinToString(", ") { it.second }
             NagButton(label.ifEmpty { stringResource(R.string.nag_prefs_none) }, { controller.dialog = PrefDialog.MultiChoice(item) }, icon = NagIcons.ChevronDown, enabled = enabled)
         }
-        PrefKind.Text -> SettingRow(item.title, faded, subtitle = summary.takeIf { !item.simpleSummary }) {
+        // a simple summary is the value itself, which the button already shows
+        PrefKind.Text -> SettingRow(item.title, faded, subtitle = state.takeIf { !item.simpleSummary }, info = explanation.takeIf { !item.simpleSummary }) {
             val text = values.text(item)
             NagButton(text.ifEmpty { stringResource(R.string.nag_prefs_not_set) }, { controller.dialog = PrefDialog.Text(item) }, enabled = enabled)
         }
@@ -348,7 +361,10 @@ private fun PrefLine(item: PrefItem, controller: AllSettingsController, onItem: 
         PrefKind.Colour -> SettingRow(item.title, faded, subtitle = hexOf(values.number(item))) {
             Swatch(values.number(item), selected = false) { if (enabled) controller.dialog = PrefDialog.Colour(item) }
         }
-        PrefKind.Link -> LinkLine(item, linkSummary(item) ?: summary, enabled) { onItem(item) }
+        PrefKind.Link -> {
+            val place = linkSummary(item)
+            LinkLine(item, place ?: state, explanation.takeIf { place == null }, enabled) { onItem(item) }
+        }
         PrefKind.Info -> Text(
             summary.orEmpty(),
             style = NagTheme.type.labelSmall,
@@ -397,31 +413,45 @@ private fun SliderLine(item: PrefItem, controller: AllSettingsController, summar
     }
 }
 
+/** A line that leads on; its explanation, [info], is behind an ⓘ of its own beside it, not part of the line's button. */
 @Composable
-private fun LinkLine(item: PrefItem, summary: String?, enabled: Boolean, onClick: () -> Unit) {
+private fun LinkLine(item: PrefItem, summary: String?, info: String?, enabled: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusControl)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = dimens.minTarget.coerceAtLeast(dimens.rowHeight))
-            .focusRing(state, shape)
-            .background(stateBackground(state), shape)
-            .nagClickable(interaction, onClick, enabled = enabled)
-            .alpha(if (enabled) 1f else DISABLED_ALPHA)
-            .padding(vertical = dimens.gapS),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(item.title, style = NagTheme.type.bodyStrong, color = colors.text)
-            if (summary != null) Text(summary, style = NagTheme.type.labelSmall, color = colors.textTertiary)
+    var open by rememberSaveable(item.key) { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = dimens.minTarget.coerceAtLeast(dimens.rowHeight))
+                    .focusRing(state, shape)
+                    .background(stateBackground(state), shape)
+                    .nagClickable(interaction, onClick, enabled = enabled)
+                    .alpha(if (enabled) 1f else DISABLED_ALPHA)
+                    .padding(vertical = dimens.gapS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(item.title, style = NagTheme.type.bodyStrong, color = colors.text)
+                    if (summary != null) Text(summary, style = NagTheme.type.labelSmall, color = colors.textTertiary)
+                }
+                Icon(NagIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
+            }
+            if (info != null) InfoButton(item.title, open, { open = !open }, Modifier.offset(x = InfoOverhang))
         }
-        Icon(NagIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
+        if (info != null && open) InfoText(info, Modifier.padding(bottom = dimens.gapS))
     }
 }
+
+/** 1.6.0: whether a preference's summary is an explanation rather than a state that fits under its title. */
+internal fun isExplanation(summary: String): Boolean = summary.length > STATE_LINE_CHARS || '\n' in summary
+
+/** About a line of small text on a phone. */
+private const val STATE_LINE_CHARS = 45
 
 private const val DISABLED_ALPHA = 0.45f
 
