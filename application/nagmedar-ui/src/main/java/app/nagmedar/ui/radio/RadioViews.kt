@@ -102,7 +102,7 @@ private val ContentWidth = RadioContentWidth
 
 /**
  * S-1105, S-1106: the radio screen: tabs for the favourites, the directory (Keşfet, [DiscoverTab]) and the recent,
- * under the strip that shows the station on the air with the title its stream sends. Enter on a station plays it; its
+ * under the strip (on wide windows) that shows the station on the air with the title its stream sends. Enter on a station plays it; its
  * menu (right click, the Menu key, the button at its end) plays, favourites, votes, copies the stream's address and
  * takes it out. [searchRequested] (the search shortcut) opens Keşfet and puts the keyboard in the box, and is answered
  * with [onSearchHandled]; what is taken out can be put back through [undo]. With [recordings] (S-1107, S-207) a
@@ -199,7 +199,8 @@ fun RadioPage(
                 modifier = Modifier.testTag("radio-options"),
             )
         },
-        header = { controller.now?.let { NowStrip(it, onTogglePlay) } },
+        // 1.6.0: not on a phone, where the mini player says the same a hand's width below, and the list's row too
+        header = { if (!compact) controller.now?.let { NowStrip(it, onTogglePlay) } },
         pinned = {
             RadioTabs(
                 tab.takeIf { controller.opened },

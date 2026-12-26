@@ -2,15 +2,18 @@ package app.nagmedar.ui.radio
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.playback.RadioMetadata
 import app.nagmedar.ui.shell.LocalWidthClass
@@ -49,11 +52,11 @@ class RadioTabsPageTest {
     private var imports = 0
     private var toggles = 0
 
-    private fun show(width: WidthClass = WidthClass.Large, onSearch: (() -> Unit)? = null): RadioController {
+    private fun show(width: WidthClass = WidthClass.Large, input: InputMode = InputMode.Pointer, onSearch: (() -> Unit)? = null): RadioController {
         val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
         val controller = RadioController(directory, library, RadioPlayer(directory, library, sink, { now }, clickScope = inlineClicks()), scope, { now }, debounceMs = 0, playingNow = onAir, work = Dispatchers.Unconfined)
         compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
                 CompositionLocalProvider(LocalWidthClass provides width) {
                     RadioPage(controller, onImport = { imports++ }, onTogglePlay = { toggles++ }, now = { now }, onSearch = onSearch)
                 }
@@ -224,6 +227,30 @@ class RadioTabsPageTest {
         compose.waitForIdle()
         compose.onNodeWithTag("radio-now-title").assertTextEquals("Gece Cazı")
         compose.onNodeWithTag("radio-now-line").assertTextEquals("Canlı yayın")
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun aPhoneHasNoStripForItsMiniPlayerSaysIt() {
+        directory.onSearch = { RadioSamples.all }
+        show(WidthClass.Compact)
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = true)
+        compose.waitForIdle()
+        compose.onNodeWithTag("radio-now").assertDoesNotExist()
+        compose.onNodeWithText("Çalıyor · Türkiye · jazz").assertExists()
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun everyControlOfAPhonesKesfetIsAThumbsSizeAndNamed() {
+        directory.onSearch = { RadioSamples.all }
+        show(WidthClass.Compact, input = InputMode.Touch)
+        val nodes = compose.onAllNodes(hasClickAction()).fetchSemanticsNodes()
+        val min = with(compose.density) { 47.5.dp.toPx() }
+        // the search's text field is as high as its line: the box around it is the target
+        val controls = nodes.filter { SemanticsProperties.EditableText !in it.config }
+        val small = controls.filter { it.size.width < min || it.size.height < min }
+        assertEquals(emptyList<String>(), small.map { "${it.config} ${it.size}" })
+        val unnamed = controls.filter { SemanticsProperties.Text !in it.config && SemanticsProperties.ContentDescription !in it.config }
+        assertEquals(emptyList<String>(), unnamed.map { "${it.config}" })
     }
 
     @Test
