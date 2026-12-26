@@ -1,7 +1,54 @@
 # Nağmedar
 
-Nağmedar is a desktop-class media player for Android tablets, phones and Samsung DeX, based on
-[VLC for Android](https://code.videolan.org/videolan/vlc-android) by VideoLAN. It runs on libVLC 4.
+Nağmedar is an audio-only player for Android phones, tablets and Samsung DeX: music, podcasts and radio.
+It is a fork of [VLC for Android](https://code.videolan.org/videolan/vlc-android) by VideoLAN, runs on
+libVLC 4, and replaces VLC's interface with a new Jetpack Compose one that works with touch, keyboard and mouse.
+
+<p align="center">
+  <img src="application/nagmedar-ui/src/test/screenshots/music-dex-dark.png" width="98%" alt="Music library on Samsung DeX: sidebar, album table and the player panel">
+</p>
+<p align="center">
+  <img src="application/nagmedar-ui/src/test/screenshots/music-player-phone-dark.png" width="24%" alt="Player on a phone">
+  <img src="application/nagmedar-ui/src/test/screenshots/music-phone-dark-albums.png" width="24%" alt="Albums on a phone">
+  <img src="application/nagmedar-ui/src/test/screenshots/podcasts-page-phone-light.png" width="24%" alt="A podcast's page on a phone">
+  <img src="application/nagmedar-ui/src/test/screenshots/radio-phone-light-en.png" width="24%" alt="Radio directory on a phone">
+</p>
+<p align="center">
+  <img src="application/nagmedar-ui/src/test/screenshots/radio-dex-dark.png" width="49%" alt="Radio directory with filters on DeX">
+  <img src="application/nagmedar-ui/src/test/screenshots/podcasts-grid-dex-dark.png" width="49%" alt="Podcasts on DeX">
+</p>
+
+<sub>Screenshots are the reference images of the automated UI tests and show test data.</sub>
+
+<details>
+<summary>Türkçe özet</summary>
+
+Nağmedar; Android telefonlar, tabletler ve Samsung DeX için yalnızca ses çalan bir oynatıcıdır: müzik, podcast ve radyo. VideoLAN'ın VLC for Android uygulamasının çatalıdır, libVLC 4 üzerinde çalışır ve VLC'nin arayüzü yerine dokunmatik, klavye ve fareyle kullanılan yeni bir Jetpack Compose arayüzü getirir. Sürüm notları Türkçedir: [CHANGELOG.md](CHANGELOG.md).
+
+</details>
+
+## What it does
+
+- **Music:** on tablets and DeX the library is a workstation with a sidebar, a sortable table and a detail
+  panel; on phones a gesture-driven player with a mini player that expands.
+- **Podcasts:** subscriptions, downloads, and transcripts made on the device with Whisper.
+- **Radio:** the Radio Browser community directory with filters, favourites and recording.
+- **Android Auto:** tabs for music, podcasts and radio.
+- **Tag editor:** online lookup, cover search and batch edits, plus a check that recognises FLAC files
+  made from a lossy source by their spectrum.
+- **Copy to Walkman:** new music is added to a Sony Walkman's card; nothing on the card is overwritten or deleted.
+- Lyrics, equalizer, visualizer, casting, sleep timer, keyboard shortcuts and a command palette (Ctrl+K).
+
+Video, subtitles and the TV tools of earlier builds were removed in 1.0; a video file plays as audio only.
+
+## Status and how it is built
+
+- Builds are personal: release APKs for two devices (Galaxy S24, Galaxy Tab S11 Ultra). No release is
+  published to a store. The current version and the release notes are in [CHANGELOG.md](CHANGELOG.md) (Turkish).
+- The `nagmedar-*` modules hold about 2,900 automated tests and about 300 reference screenshots, which CI
+  compares on every pull request; an emulator walk runs on CI as well.
+- The product definition, design decisions and acceptance testing are the repository owner's; the code is
+  written with AI coding agents (Claude Code).
 
 Nağmedar is free software under the [GPLv2 (or later)](COPYING), like VLC for Android; the VLC
 authors keep their copyright and are credited in the app (About → Authors, Settings → Licences).
