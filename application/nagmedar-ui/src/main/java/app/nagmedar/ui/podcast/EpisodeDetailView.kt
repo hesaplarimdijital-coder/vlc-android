@@ -146,9 +146,10 @@ internal fun Frame(modifier: Modifier = Modifier, tight: Boolean = false, conten
 internal fun EpisodeDetailView(ui: EpisodeDetailUi, fullScreen: Boolean, actions: PodcastActions, listening: () -> Listening? = { ui.listening }) {
     val dimens = NagTheme.dimens
     val now = listening()
-    var tab by rememberSaveable(ui.episode.id) { mutableStateOf(DetailTab.Notes) }
-    var query by rememberSaveable(ui.episode.id) { mutableStateOf("") }
-    var images by rememberSaveable(ui.episode.id) { mutableStateOf(false) }
+    // (by the feed's own id of it: 1.6.0: subscribed to while it is open, it is the same episode under another of ours)
+    var tab by rememberSaveable(ui.episode.guid) { mutableStateOf(DetailTab.Notes) }
+    var query by rememberSaveable(ui.episode.guid) { mutableStateOf("") }
+    var images by rememberSaveable(ui.episode.guid) { mutableStateOf(false) }
     val list = rememberLazyListState()
     val chapters = (ui.chapters as? ExtraUi.Ready)?.value.orEmpty()
     val transcript = (ui.transcript as? ExtraUi.Ready)?.value
@@ -235,8 +236,9 @@ private fun TopBar(ui: EpisodeDetailUi, fullScreen: Boolean, actions: PodcastAct
             NagIcons.MoreVertical,
             stringResource(R.string.nag_pod_more),
             entries = {
-                listOf(
-                    MenuEntry.Item(res.getString(R.string.nag_pod_show_settings), { actions.onShowSettings(ui.feed.id) }, icon = NagIcons.Settings),
+                listOfNotNull(
+                    // 1.6.0: a show not subscribed to has no settings
+                    if (ui.preview) null else MenuEntry.Item(res.getString(R.string.nag_pod_show_settings), { actions.onShowSettings(ui.feed.id) }, icon = NagIcons.Settings),
                     MenuEntry.Item(res.getString(R.string.nag_pod_copy_episode_address), { actions.onCopy(ui.episode.audioUrl) }),
                 )
             },
@@ -342,13 +344,16 @@ private fun Actions(ui: EpisodeDetailUi, now: Listening?, actions: PodcastAction
     val (button, play) = playChoice(ui, now)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapS), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
         NagButton(play.first, { actions.onTogglePlay(ui.feed, episode) }, icon = play.second, primary = true, enabled = button != PlayButton.Starting, modifier = Modifier.testTag("episode-play"))
-        DownloadButton(ui, actions)
-        NagButton(
-            stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
-            { actions.onSetPlayed(episode.id, !episode.played) },
-            icon = NagIcons.Check,
-            modifier = Modifier.testTag("episode-played"),
-        )
+        // 1.6.0: neither is kept of an episode whose show is not subscribed to
+        if (!ui.preview) {
+            DownloadButton(ui, actions)
+            NagButton(
+                stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
+                { actions.onSetPlayed(episode.id, !episode.played) },
+                icon = NagIcons.Check,
+                modifier = Modifier.testTag("episode-played"),
+            )
+        }
         NagButton(stringResource(R.string.nag_pod_share), { actions.onShare(ui.feed, episode) }, modifier = Modifier.testTag("episode-share"))
     }
 }
@@ -382,17 +387,19 @@ private fun CompactActions(ui: EpisodeDetailUi, now: Listening?, actions: Podcas
                     { actions.onDeleteDownload(episode.id) },
                     modifier = Modifier.border(1.dp, colors.borderStrong, RoundedCornerShape(dimens.radiusControl)).testTag("episode-download"),
                 )
-            } else {
+            } else if (!ui.preview) {
                 DownloadButton(ui, actions)
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapS)) {
-            ActionChip(
-                NagIcons.Check,
-                stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
-                { actions.onSetPlayed(episode.id, !episode.played) },
-                Modifier.testTag("episode-played"),
-            )
+            if (!ui.preview) {
+                ActionChip(
+                    NagIcons.Check,
+                    stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
+                    { actions.onSetPlayed(episode.id, !episode.played) },
+                    Modifier.testTag("episode-played"),
+                )
+            }
             ActionChip(NagIcons.Share, stringResource(R.string.nag_pod_share), { actions.onShare(ui.feed, episode) }, Modifier.testTag("episode-share"))
         }
     }

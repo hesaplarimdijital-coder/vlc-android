@@ -277,4 +277,29 @@ class ChaptersTest {
         assertEquals(1, asked)
         assertTrue(File(dir, "chapters-3.json").isFile)
     }
+
+    /** 1.6.0: an episode of a show not subscribed to has no row, so no id to keep anything by: the next one's would be told as its. */
+    @Test
+    fun nothingIsKeptOfAPreviewedEpisode() = runBlocking {
+        val dir = folder.newFolder("podcast")
+        val source = object : ExtraSource {
+            override suspend fun bytes(url: String, limit: Int, offset: Long) =
+                if (url.endsWith(".json")) """{"chapters": [{"startTime": 0, "title": "$url"}]}""".toByteArray() else "WEBVTT\n\n00:01.000 --> 00:04.000\n$url\n".toByteArray()
+
+            override fun local(location: String, limit: Int): ByteArray? = null
+        }
+        val extras = EpisodeExtras(source, { dir }, io = Dispatchers.Unconfined)
+        fun episode(id: Long, show: String) = PodcastEpisode(
+            feedId = id, id = id, guid = "1", title = "Birinci", audioUrl = "https://$show/1.mp3",
+            chaptersUrl = "https://$show/1.json", transcriptUrl = "https://$show/1.vtt", transcriptType = "text/vtt",
+        )
+        for (id in listOf(-1L, 0L)) for (show in listOf("bir.example.org", "iki.example.org")) {
+            assertEquals(listOf("https://$show/1.json"), (extras.chapters(episode(id, show)) as ExtraLoad.Ready).value.map { it.title })
+            assertEquals("https://$show/1.vtt", (extras.transcript(episode(id, show)) as ExtraLoad.Ready).value.cues.single().text)
+        }
+        assertEquals(emptyList<String>(), dir.list().orEmpty().toList())
+        // a subscription's are, as before
+        extras.transcript(episode(4, "dort.example.org"))
+        assertEquals(listOf("transcript-4.txt"), dir.list().orEmpty().toList())
+    }
 }

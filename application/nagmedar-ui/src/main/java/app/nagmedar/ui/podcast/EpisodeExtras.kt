@@ -104,7 +104,7 @@ class EpisodeExtras(
         } ?: return ExtraLoad.None
         val text = String(bytes, Charsets.UTF_8)
         val parsed = Transcripts.parse(text, episode.transcriptType) ?: return ExtraLoad.None
-        withContext(io) {
+        if (keeps(episode.id)) withContext(io) {
             runCatching {
                 cache.mkdirs()
                 File(cache, "transcript-${episode.id}.txt").writeText(episode.transcriptType.orEmpty() + "\n" + text)
@@ -115,8 +115,11 @@ class EpisodeExtras(
 
     // ------------------------------------------------------------ the cache
 
+    /** 1.6.0: only what has a row in Room is kept by its id: a previewed episode's ([PreviewIds]) would turn up under another show's. */
+    private fun keeps(episodeId: Long): Boolean = episodeId > 0
+
     private suspend fun keep(episodeId: Long, chapters: List<Chapter>): ExtraLoad<List<Chapter>> {
-        withContext(io) {
+        if (keeps(episodeId)) withContext(io) {
             runCatching {
                 cache.mkdirs()
                 File(cache, "chapters-$episodeId.json").writeText(encode(chapters))
@@ -126,12 +129,14 @@ class EpisodeExtras(
     }
 
     private fun readChapters(episodeId: Long): List<Chapter>? {
+        if (!keeps(episodeId)) return null
         val file = File(cache, "chapters-$episodeId.json")
         if (!file.isFile) return null
         return runCatching { decode(file.readText()) }.getOrNull()?.takeIf { it.isNotEmpty() }
     }
 
     private fun readTranscript(episodeId: Long): Transcript? {
+        if (!keeps(episodeId)) return null
         val file = File(cache, "transcript-$episodeId.txt")
         if (!file.isFile) return null
         val text = runCatching { file.readText() }.getOrNull() ?: return null

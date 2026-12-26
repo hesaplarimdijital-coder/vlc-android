@@ -106,24 +106,19 @@ class PodcastRepository(
      * by its address asks Podcast Index for its id too unless [lookupIndex] is false (an OPML import
      * of hundreds would queue behind the service's pace; those shows have no id until they are found by a search).
      * Never throws but for cancellation, and a cancelled subscription saves nothing.
+     * 1.6.0: [read], the feed as the show's page read it a moment ago, is stored as it is: "Abone ol" there asks nothing twice.
      */
-    suspend fun subscribe(input: String, hit: PodcastHit? = null, lookupIndex: Boolean = true): SubscribeResult {
+    suspend fun subscribe(input: String, hit: PodcastHit? = null, lookupIndex: Boolean = true, read: ReadFeed? = null): SubscribeResult {
         val candidates = FeedUrl.candidates(input)
         if (candidates.isEmpty()) return SubscribeResult.Failed(FeedFailure.BadAddress())
         val known = withContext(io) { dao.feedList() }.byAddressKey()
         candidates.firstNotNullOfOrNull { known[FeedUrl.key(it)] }?.let { return SubscribeResult.Already(it) }
-        var failure: FeedFailure? = null
-        for (url in candidates) {
-            try {
-                val fetch = source.fetch(url) as? FeedFetch.Fresh ?: continue
-                return store(fetch, url, hit, known, lookupIndex)
-            } catch (e: FeedFailure) {
-                failure = failure ?: e
-                // a page that is no feed is none over http either; an address that did not answer may over the other scheme
-                if (e is FeedFailure.Invalid) break
-            }
+        val feed = try {
+            read ?: readFirst(candidates) { source.fetch(it) }
+        } catch (e: FeedFailure) {
+            return SubscribeResult.Failed(e)
         }
-        return SubscribeResult.Failed(failure ?: FeedFailure.Invalid(InvalidReason.Empty))
+        return store(feed.fetch, feed.url, hit, known, lookupIndex)
     }
 
     private suspend fun store(fetch: FeedFetch.Fresh, requested: String, hit: PodcastHit?, known: Map<String, PodcastFeed>, lookupIndex: Boolean): SubscribeResult {
@@ -134,21 +129,12 @@ class PodcastRepository(
         val index = hit?.podcastIndexId ?: if (lookupIndex) lookupIndexId(address) else null
         // the address the person (or the search result) used stays an alias of the one the feed moved to
         val alias = FeedUrl.key(requested).takeIf { it != FeedUrl.key(address) }.orEmpty()
-        val feed = PodcastFeed(
-            feedUrl = address,
-            title = parsed.title.ifBlank { hit?.title ?: hostOf(address) },
-            author = parsed.author ?: hit?.author,
-            description = parsed.description ?: hit?.description,
-            imageUrl = parsed.imageUrl ?: hit?.imageUrl,
+        val feed = parsed.toFeed(address, hit).copy(
             podcastIndexId = index,
             etag = fetch.etag,
             lastModified = fetch.lastModified,
             refreshedAt = at,
             subscribedAt = at,
-            link = parsed.link,
-            podcastGuid = parsed.podcastGuid,
-            fundingUrl = parsed.fundingUrl,
-            fundingMessage = parsed.fundingMessage,
             aliasKeys = alias,
         )
         // a subscription cancelled while the feed was being read saves nothing
@@ -325,28 +311,6 @@ class PodcastRepository(
             RefreshResult.Updated(added.size, added)
         }
     }
-
-    private fun hostOf(url: String): String = FeedUrl.key(url).substringBefore('/').substringBefore('?')
-
-    private fun ParsedEpisode.toEntity(feedId: Long, addedAt: Long) = PodcastEpisode(
-        feedId = feedId,
-        guid = guid,
-        title = title,
-        audioUrl = audioUrl,
-        mimeType = mimeType,
-        durationMs = durationMs,
-        publishedAt = publishedAt,
-        description = description,
-        addedAt = addedAt,
-        sizeBytes = sizeBytes,
-        imageUrl = imageUrl,
-        season = season,
-        episodeNumber = episodeNumber,
-        chaptersUrl = chaptersUrl,
-        transcriptUrl = transcriptUrl,
-        transcriptType = transcriptType,
-        notesHtml = notesHtml,
-    )
 
     companion object {
         /** Feeds fetched at once by an import: quick enough for hundreds, gentle on the hosts. */

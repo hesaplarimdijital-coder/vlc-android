@@ -21,6 +21,8 @@ import app.nagmedar.ui.AppOwnTop
 import app.nagmedar.ui.TestShell
 import app.nagmedar.ui.podcast.AddAddressSurface
 import app.nagmedar.ui.podcast.AddUi
+import app.nagmedar.ui.podcast.ApplePodcasts
+import app.nagmedar.ui.podcast.ChartUi
 import app.nagmedar.ui.podcast.DownloadUi
 import app.nagmedar.ui.podcast.EpisodeDetailUi
 import app.nagmedar.ui.podcast.ExtraUi
@@ -33,11 +35,12 @@ import app.nagmedar.ui.podcast.ImportUi
 import app.nagmedar.ui.podcast.InvalidReason
 import app.nagmedar.ui.podcast.Listening
 import app.nagmedar.ui.podcast.PodcastActions
+import app.nagmedar.ui.podcast.PodcastPage
 import app.nagmedar.ui.podcast.PodcastSamples
 import app.nagmedar.ui.podcast.PodcastScreenModel
+import app.nagmedar.ui.podcast.PodcastTab
 import app.nagmedar.ui.podcast.PodcastsContent
 import app.nagmedar.ui.podcast.SearchFailure
-import app.nagmedar.ui.podcast.SearchNotice
 import app.nagmedar.ui.podcast.SearchUi
 import app.nagmedar.ui.podcast.SubscribeUi
 import app.nagmedar.ui.shell.Destination
@@ -54,7 +57,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * S-1101, S-1102, for approval: the subscriptions as covers (DeX, tablet) and as a list (phone), the
- * search results with every state of the Subscribe button and the notice that iTunes answered alone,
+ * search results with every state of their "+", 1.6.0: Keşfet's popular shows (rows on a phone, covers in a wide
+ * window), a show's page before and after "Abone ol",
  * the podcast page with its episodes, the empty, offline and no-result screens, "RSS adresiyle ekle"
  * with the reason a feed was refused, and the OPML import's summary; an episode's transcript tab with the feed's
  * transcript and without one.
@@ -92,7 +96,7 @@ class PodcastScreenshotTest {
     private val results = PodcastSamples.hits
     private fun key(index: Int) = FeedUrl.key(results[index].feedUrl)
 
-    private fun found(notice: SearchNotice? = null) = SearchUi.Found("gece", results, notice)
+    private fun found() = SearchUi.Found("gece", results)
 
     private val states = mapOf(
         key(2) to SubscribeUi.Working,
@@ -116,7 +120,7 @@ class PodcastScreenshotTest {
             PodcastSamples.model(
                 subscriptions = PodcastSamples.summaries,
                 query = "gece",
-                search = found(SearchNotice.PodcastIndexMissing),
+                search = found(),
                 subscribing = states,
             ),
         ),
@@ -131,7 +135,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "en-w1000dp-h800dp-mdpi")
     fun resultsTabletEnglish() = capture(
         "podcasts-results-tablet-dark-en", ThemeMode.Dark, InputMode.Touch,
-        shell(WidthClass.Expanded, PodcastSamples.model(query = "gece", search = found(SearchNotice.PodcastIndexFailed), subscribing = states)),
+        shell(WidthClass.Expanded, PodcastSamples.model(query = "gece", search = found(), subscribing = states)),
     )
 
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
@@ -210,8 +214,114 @@ class PodcastScreenshotTest {
         ),
     )
 
+    /** Nothing subscribed to, and Abonelikler chosen all the same. */
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
-    fun emptyTablet() = capture("podcasts-empty-tablet-light", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Expanded, PodcastSamples.model(subscriptions = emptyList())))
+    fun emptyTablet() = capture(
+        "podcasts-empty-tablet-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Expanded, PodcastSamples.model(subscriptions = emptyList(), tab = PodcastTab.Subscriptions)),
+    )
+
+    // ------------------------------------------------------------ 1.6.0: Keşfet
+
+    private val subscribedTo = PodcastSamples.summaries
+
+    /** The owner's phone, nothing subscribed to: the page opens here. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun discoverPhone() = capture(
+        "podcasts-discover-phone-dark", ThemeMode.Dark, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(subscriptions = emptyList())),
+    )
+
+    /** One category, in English, on a wider phone: one row subscribed to, one being added. */
+    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun discoverCategoryPhoneEnglish() = capture(
+        "podcasts-discover-category-phone-light-en", ThemeMode.Light, InputMode.Touch,
+        shell(
+            WidthClass.Compact,
+            PodcastSamples.model(
+                tab = PodcastTab.Discover, discover = PodcastSamples.discover(category = ApplePodcasts.COMEDY, country = "gb"),
+                subscribing = mapOf(FeedUrl.key("https://sahne.example.org/rss") to SubscribeUi.Working),
+            ),
+        ),
+    )
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun discoverOfflinePhone() = capture(
+        "podcasts-discover-offline-phone-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(tab = PodcastTab.Discover, discover = PodcastSamples.discover(chart = ChartUi.Failed(SearchFailure.Offline)))),
+    )
+
+    /** One UI's largest letters: the tabs, the chips and the rows keep their words. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.5f)
+    fun discoverLargeTextPhone() = capture(
+        "podcasts-discover-phone-large-text-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(tab = PodcastTab.Discover)),
+    )
+
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun discoverTabletBesideAShow() = capture(
+        "podcasts-discover-tablet-dark", ThemeMode.Dark, InputMode.Touch,
+        shell(WidthClass.Large, PodcastSamples.model(subscriptions = subscribedTo, tab = PodcastTab.Discover, page = PodcastSamples.preview())),
+    )
+
+    @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
+    fun discoverDex() = capture(
+        "podcasts-discover-dex-light", ThemeMode.Light, InputMode.Pointer,
+        shell(WidthClass.Large, PodcastSamples.model(tab = PodcastTab.Discover)),
+    )
+
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun discoverLoadingTablet() = capture(
+        "podcasts-discover-loading-tablet-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Expanded, PodcastSamples.model(tab = PodcastTab.Discover, discover = PodcastSamples.discover(chart = ChartUi.Loading))),
+    )
+
+    // ------------------------------------------------------------ 1.6.0: a show's page before "Abone ol"
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun previewPhone() = capture(
+        "podcasts-preview-phone-dark", ThemeMode.Dark, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview())),
+    )
+
+    /** Its feed on its way: what the directory said of it, and "Abone ol". */
+    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    fun previewLoadingPhoneEnglish() = capture(
+        "podcasts-preview-loading-phone-light-en", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview(episodes = null))),
+    )
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun previewFailedPhone() = capture(
+        "podcasts-preview-failed-phone-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview(episodes = null, failure = FeedFailure.Server(404)))),
+    )
+
+    /** A subscription's page with an episode left in the middle: "Devam et · 12:40". */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun pageResumePhone() = capture(
+        "podcasts-page-resume-phone-dark", ThemeMode.Dark, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.episodes.map { if (it.id == 9L) it.copy(positionMs = 760_000) else it }))),
+    )
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.5f)
+    fun pageResumeLargeTextPhone() = capture(
+        "podcasts-page-resume-phone-large-text-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Compact, PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.episodes.map { if (it.id == 9L) it.copy(positionMs = 760_000) else it }))),
+    )
+
+    /** An episode of a show not subscribed to: it plays and is shared; no download, no played mark. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun previewEpisodePhone() = capture(
+        "podcasts-preview-episode-phone-light", ThemeMode.Light, InputMode.Touch,
+        shell(
+            WidthClass.Compact,
+            PodcastSamples.model(page = PodcastSamples.preview()).copy(
+                episodeId = PodcastSamples.previewEpisodes[0].id,
+                episode = PodcastSamples.episodePage().copy(feed = PodcastSamples.preview().summary.feed, episode = PodcastSamples.previewEpisodes[0]),
+            ),
+        ),
+    )
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
     fun offlinePhone() = capture(
@@ -222,7 +332,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "en-w1440dp-h900dp-mdpi-keysexposed-qwerty")
     fun noResultsDexEnglish() = capture(
         "podcasts-no-results-dex-light-en", ThemeMode.Light, InputMode.Pointer,
-        shell(WidthClass.Large, PodcastSamples.model(query = "zzzz", search = SearchUi.Found("zzzz", emptyList(), SearchNotice.PodcastIndexMissing))),
+        shell(WidthClass.Large, PodcastSamples.model(query = "zzzz", search = SearchUi.Found("zzzz", emptyList()))),
     )
 
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")

@@ -62,6 +62,8 @@ class EpisodeServices(
     val refreshAll: (suspend () -> RefreshReport?)? = null,
     /** 1.0.8: a round over the subscriptions is running, the app's (a pull's or the periodic job's). */
     val refreshing: StateFlow<Boolean> = MutableStateFlow(false),
+    /** 1.6.0: the episodes in the order they were last listened to ([ListenedEpisodes]): which one a show's page goes on with. */
+    val heard: () -> List<Long> = { emptyList() },
 )
 
 /**
@@ -69,6 +71,10 @@ class EpisodeServices(
  * the podcast page that is open, the "add by address" window and an OPML import in progress. It
  * keeps them as Compose state ([model]) and does the work through the [repository] and [search],
  * on [scope]; the screen only draws [model] and calls back.
+ *
+ * 1.6.0: and what is not subscribed to, through [discovery]: Keşfet's popular shows of [chartCountry], and a show's page
+ * before "Abone ol" ([FeedPreview]): opened from a result, a popular show or a pasted address, its episodes play, and
+ * nothing of it is written to Room; subscribed to, the page stays open and is the subscription's.
  *
  * [undo] (when the shell has an undo bar) brings back a subscription taken away and takes back one
  * just made. What must not stop when the screen is left (a subscription once asked for, the undo, the import, the
@@ -86,6 +92,12 @@ class PodcastController(
     private val background: CoroutineScope = scope,
     private val imports: ImportTracker = ImportTracker(),
     private val services: EpisodeServices = EpisodeServices(),
+    private val discovery: PodcastDiscovery,
+    private val chartCountry: ChartCountry,
+    /** The tab the screen was left on; null for the one the subscriptions tell ([PodcastTab.first]). */
+    firstTab: PodcastTab? = null,
+    /** How long typing pauses before what is typed is searched for: iTunes answers some twenty requests a minute. */
+    private val typingMs: Long = TYPING_MS,
     private val player: EpisodePlayer,
 ) {
     private val res get() = context.resources
@@ -116,7 +128,27 @@ class PodcastController(
     private var refreshingAll by mutableStateOf(false)
     private var refreshingShow by mutableStateOf<Long?>(null)
 
+    /** 1.6.0: the page of a show not subscribed to, while it is the one open; [openId] is null then. */
+    private var preview by mutableStateOf<FeedPreview?>(null)
+
+    /** 1.6.0: the subscription made from a page opened before it, and that page: "Geri al" goes back to it. */
+    private var subscribedFrom: Pair<Long, FeedPreview>? = null
+
+    /** 1.6.0: the page's own play button: its episode, and the page's episode the player has. */
+    private var head by mutableStateOf<PodcastEpisode?>(null)
+    private var playing by mutableStateOf<PagePlaying?>(null)
+    private var heard: List<Long> = emptyList()
+
+    /** The page's episode the player was last seen with: looked for again when the page's episodes or what plays change. */
+    private var loadedRow: LoadedRow? = null
+    private var startingRow: PodcastEpisode? = null
+
+    private var tab by mutableStateOf(firstTab)
+    private var discover by mutableStateOf(DiscoverUi(country = ""))
+    private var chartJob: Job? = null
+
     private var searchJob: Job? = null
+    private var typingJob: Job? = null
     private var pageJob: Job? = null
 
     /** Counts the "add" windows opened and the addresses sent: only the latest one's subscription speaks in the window. */
@@ -125,9 +157,15 @@ class PodcastController(
     val model: PodcastScreenModel
         get() {
             val list = subscriptions
-            val page = openId?.let { id -> list?.firstOrNull { it.feed.id == id } }?.let { PodcastPage(it, episodes) }
+            val open = preview
+            val opening = startingId != null && startingId == head?.id
+            val page = if (open != null) {
+                PodcastPage(open.summary, open.episodes, PreviewUi(open.hit, subscribing[FeedUrl.key(open.hit.feedUrl)], open.failure), playing, head, opening)
+            } else {
+                openId?.let { id -> list?.firstOrNull { it.feed.id == id } }?.let { PodcastPage(it, episodes, null, playing, head, opening) }
+            }
             val row = episodeRow
-            val feed = row?.let { r -> list?.firstOrNull { it.feed.id == r.feedId }?.feed }
+            val feed = row?.let { r -> open?.feed?.takeIf { it.id == r.feedId } ?: list?.firstOrNull { it.feed.id == r.feedId }?.feed }
             val detail = if (row != null && feed != null) {
                 val chapterState = chapters
                 val transcriptState = transcript
@@ -150,9 +188,12 @@ class PodcastController(
             val shown = settingsFeedId?.let { id -> list?.firstOrNull { it.feed.id == id }?.feed }
             return PodcastScreenModel(
                 list, query, found, subscribing.toMap(), page, add, importing, openEpisodeId, detail, downloadProgress, shown,
-                refreshing = refreshingAll, refreshingShow = refreshingShow,
+                refreshing = refreshingAll, refreshingShow = refreshingShow, tab = tab, discover = discover,
             )
         }
+
+    /** 1.6.0: the tab on show, kept by the screen for when it is opened again. */
+    val shownTab: PodcastTab? get() = tab
 
     /** The place of the playing episode, read apart from [model] so that only the pages that draw it follow it. */
     fun listening(): Listening? = listeningState
@@ -169,13 +210,23 @@ class PodcastController(
                 val row = episodeRow
                 val now = row?.let { services.control.listening(it) }
                 listeningState = now
-                followStart(row, now)
+                // 1.6.0: an episode started from the show's page is waited for too, whatever episode's page is beside it
+                startingRow?.let { opened -> followStart(opened, if (opened.id == row?.id) now else services.control.listening(opened)) }
+                lookAtPlayer()
                 delay(LISTENING_MS)
             }
         }
+        if (tab == PodcastTab.Discover) loadChart()
         var had: Boolean? = null
         repository.subscriptions().collect { list ->
+            // a result is "Ekleniyor…" until it is in the list, then "Abone": never "Abone ol" for a moment in between
+            list.forEach { summary -> summary.feed.addressKeys().forEach { if (subscribing[it] == SubscribeUi.Working) subscribing.remove(it) } }
             subscriptions = list
+            preview?.let { open -> list.firstOrNull { open.isOf(it.feed) }?.let { turnSubscribed(open, it.feed.id) } }
+            if (tab == null) {
+                tab = PodcastTab.first(list)
+                if (tab == PodcastTab.Discover) loadChart()
+            }
             val any = list.isNotEmpty()
             if (had != any) {
                 had = any
@@ -186,49 +237,110 @@ class PodcastController(
 
     // ------------------------------------------------------------ search
 
+    /**
+     * What is typed is searched for once the typing pauses ([typingMs]), from [SEARCH_LETTERS] letters on (1.6.0; Enter
+     * searches at once, and for less). An address put in whole (pasted) opens its show's page; one being typed waits for
+     * Enter, as half of it is an address too.
+     */
     fun onQueryChange(text: String) {
+        val before = query.trim()
         query = text
-        if (text.isBlank()) clearSearch()
+        typingJob?.cancel()
+        val term = text.trim()
+        when {
+            term.isEmpty() -> clearSearch()
+            looksLikeAddress(term) -> if (term.length - before.length >= PASTED_LETTERS) openAddress(term)
+            term.length < SEARCH_LETTERS || term == (found as? SearchUi.Found)?.takeIf { !it.searching }?.term -> Unit
+            else -> typingJob = scope.launch {
+                delay(typingMs)
+                search(term)
+            }
+        }
     }
 
     fun clearSearch() {
+        typingJob?.cancel()
         searchJob?.cancel()
         searchJob = null
         query = ""
         found = SearchUi.Idle
     }
 
-    /** Searches for what is typed; an address typed there is subscribed to, as the "add" window would. */
+    /** Searches at once for what is typed; an address typed there opens its show's page. */
     fun runSearch() {
+        typingJob?.cancel()
         val term = query.trim()
         if (term.isEmpty()) return
-        if (looksLikeAddress(term)) {
-            clearSearch()
-            submitAddress(term)
-            return
-        }
+        if (looksLikeAddress(term)) openAddress(term) else search(term)
+    }
+
+    private fun search(term: String) {
         searchJob?.cancel()
-        found = SearchUi.Searching
+        // what is on show stays until the answer: the list does not blink with every pause
+        found = (found as? SearchUi.Found)?.takeIf { it.hits.isNotEmpty() }?.copy(searching = true) ?: SearchUi.Searching
         searchJob = scope.launch {
             found = try {
-                val outcome = search.search(term)
-                SearchUi.Found(term, outcome.hits, outcome.notice)
+                SearchUi.Found(term, search.search(term))
             } catch (e: DirectoryFailure) {
-                SearchUi.Failed(
-                    term,
-                    when (e) {
-                        is DirectoryFailure.Offline -> SearchFailure.Offline
-                        is DirectoryFailure.Busy -> SearchFailure.Busy
-                        is DirectoryFailure.Server -> SearchFailure.Server
-                    },
-                )
+                SearchUi.Failed(term, e.reason())
             }
         }
     }
 
+    private fun DirectoryFailure.reason(): SearchFailure = when (this) {
+        is DirectoryFailure.Offline -> SearchFailure.Offline
+        is DirectoryFailure.Busy -> SearchFailure.Busy
+        is DirectoryFailure.Server -> SearchFailure.Server
+    }
+
+    /** "https://…", "feed:…", or (1.6.0) a host and a path without a scheme, as some apps copy them: "anchor.fm/s/1/podcast/rss". */
     private fun looksLikeAddress(text: String): Boolean {
         val lower = text.lowercase(Locale.ROOT)
-        return ADDRESS_PREFIXES.any { lower.startsWith(it) } && FeedUrl.normalize(text) != null
+        return (ADDRESS_PREFIXES.any { lower.startsWith(it) } || HOST_AND_PATH.containsMatchIn(lower)) && FeedUrl.normalize(text) != null
+    }
+
+    // ------------------------------------------------------------ the tabs, Keşfet
+
+    /** Abonelikler or Keşfet chosen: a search on show is over. */
+    fun onTab(chosen: PodcastTab) {
+        if (found != SearchUi.Idle || query.isNotEmpty()) clearSearch()
+        tab = chosen
+        if (chosen == PodcastTab.Discover) loadChart()
+    }
+
+    fun onCountry(country: String) {
+        if (country == discover.country) return
+        chartCountry.write(country)
+        discover = DiscoverUi(country, discover.home)
+        loadChart()
+    }
+
+    fun onCategory(category: Int?) {
+        discover = discover.copy(category = category)
+    }
+
+    /**
+     * The popular shows of the country, asked for when Keşfet opens (kept some hours: [PodcastDiscovery]). Those last
+     * known are on show meanwhile, and stay when the directory cannot answer; without any the page says why.
+     */
+    fun loadChart() {
+        chartJob?.cancel()
+        chartJob = scope.launch {
+            if (discover.chart !is ChartUi.Ready) {
+                val country = withContext(Dispatchers.IO) { chartCountry.read() }
+                discover = DiscoverUi(country, withContext(Dispatchers.IO) { chartCountry.home }, category = discover.category)
+                discovery.lastChart(country)?.let { discover = discover.copy(chart = ChartUi.Ready(it)) }
+            }
+            val chart = try {
+                discovery.chart(discover.country).let { if (it.isEmpty()) ChartUi.Failed(SearchFailure.Server) else ChartUi.Ready(it) }
+            } catch (e: DirectoryFailure) {
+                (discover.chart as? ChartUi.Ready) ?: ChartUi.Failed(e.reason())
+            }
+            discover = discover.copy(
+                chart = chart,
+                category = discover.category?.takeIf { id -> (chart as? ChartUi.Ready)?.shows.orEmpty().any { show -> show.genres.any { it.id == id } } },
+            )
+        }
     }
 
     // ------------------------------------------------------------ subscribing
@@ -241,12 +353,12 @@ class PodcastController(
         val key = FeedUrl.key(hit.feedUrl)
         if (subscribing[key] == SubscribeUi.Working) return
         subscribing[key] = SubscribeUi.Working
+        // from the show's page: the feed it has read is the one kept
+        val open = preview?.takeIf { key in it.keys }
         background.launch {
-            when (val result = repository.subscribe(hit.feedUrl, hit)) {
-                is SubscribeResult.Added -> {
-                    subscribing.remove(key)
-                    announce(result.feed)
-                }
+            when (val result = repository.subscribe(open?.address ?: hit.feedUrl, hit, read = open?.read)) {
+                // "Working" ends with the subscriptions' next word, which has it ([follow])
+                is SubscribeResult.Added -> announce(result.feed)
                 is SubscribeResult.Already -> {
                     subscribing.remove(key)
                     say(res.getString(R.string.nag_pod_already, result.feed.title))
@@ -308,6 +420,8 @@ class PodcastController(
             say(text)
         } else {
             undo.show(text, res.getString(R.string.nag_sc_undo), ShortcutRegistry.chordLabel(ShortcutId.Undo, res)) {
+                // 1.6.0: its page, opened before it was subscribed to, is that page again
+                subscribedFrom?.takeIf { (id, _) -> id == feed.id && openId == id }?.let { (_, page) -> show(page) }
                 background.launch { repository.unsubscribe(feed.id) }
             }
         }
@@ -333,33 +447,171 @@ class PodcastController(
 
     fun open(feedId: Long) {
         if (openId == feedId) return
-        closeEpisode()
-        pageJob?.cancel()
+        leavePage()
         openId = feedId
-        episodes = null
-        pageJob = scope.launch { repository.episodes(feedId).collect { episodes = it } }
+        pageJob = scope.launch { repository.episodes(feedId).collect { showEpisodes(it) } }
     }
 
-    /** A search result already subscribed to: its page. */
-    fun openSubscribed(hit: PodcastHit) {
-        val key = FeedUrl.key(hit.feedUrl)
-        subscriptions?.firstOrNull { key in it.feed.addressKeys() }?.let { open(it.feed.id) }
+    /**
+     * 1.6.0: a show of a directory (a result, a popular one) chosen: its subscription's page, else its page before
+     * "Abone ol": its cover and name at once, its episodes once its feed is read.
+     */
+    fun openShow(hit: PodcastHit) = openPreview(FeedPreview.of(hit))
+
+    /** 1.6.0: the page of the show at an address typed or pasted in the search field, which it leaves once the feed is read. */
+    private fun openAddress(address: String) {
+        found = SearchUi.Idle
+        searchJob?.cancel()
+        FeedPreview.at(address)?.let(::openPreview)
     }
 
-    fun closePage() {
+    private fun openPreview(show: FeedPreview) {
+        val subscribed = subscriptions?.firstOrNull { show.isOf(it.feed) }
+        if (subscribed != null) {
+            if (query.trim() == show.address) clearSearch()
+            open(subscribed.feed.id)
+            return
+        }
+        // the same show tapped again (its page beside the list)
+        if (preview?.let { it.failure == null && it.keys.any(show.keys::contains) } == true) return
+        show(show)
+        readPreview(again = false)
+    }
+
+    private fun show(page: FeedPreview) {
+        leavePage()
+        preview = page
+        chooseHead()
+    }
+
+    /** Reads the feed of the page open before "Abone ol"; [again]: from the network whatever is kept (a pull, "Yeniden dene"). */
+    private fun readPreview(again: Boolean) {
+        val asked = preview?.copy(failure = null) ?: return
+        preview = asked
+        pageJob?.cancel()
+        pageJob = scope.launch {
+            if (asked.episodes != null) refreshingShow = asked.feed.id
+            try {
+                val read = discovery.feed(asked.address, again)
+                if (query.trim() == asked.address) clearSearch()
+                // subscribed to already, under the address it has moved to
+                val owner = subscriptions?.firstOrNull { summary -> summary.feed.addressKeys().any { it in read.keys } }
+                if (owner != null) {
+                    open(owner.feed.id)
+                    return@launch
+                }
+                val heardNow = withContext(Dispatchers.IO) { services.heard() }
+                preview = withContext(Dispatchers.Default) { asked.with(read) }
+                heard = heardNow
+                chooseHead()
+            } catch (e: FeedFailure) {
+                if (asked.episodes == null) preview = asked.copy(failure = e) else Notices.show(context, R.string.nag_pod_refresh_show_failed, error = true)
+            } finally {
+                if (refreshingShow == asked.feed.id) refreshingShow = null
+            }
+        }
+    }
+
+    /**
+     * 1.6.0: the show whose page is open has become the subscription [feedId] (its "Abone ol", the window, an import):
+     * the page stays as it is and goes on as the subscription's, once its episodes are there to take the place of the
+     * ones shown; so does an episode's page over it. An episode of it that plays keeps its place from here on.
+     */
+    private fun turnSubscribed(from: FeedPreview, feedId: Long) {
+        pageJob?.cancel()
+        pageJob = scope.launch {
+            repository.episodes(feedId).collect { rows ->
+                if (preview == null) {
+                    showEpisodes(rows)
+                    return@collect
+                }
+                val at = services.control.loaded()?.let { location -> rows.firstOrNull { it.playsFrom(location) } }
+                    ?.let { row -> services.control.listening(row)?.let { row.id to it.positionMs } }
+                if (at != null && at.second >= PlaybackRules.RESUME_MIN_MS) background.launch { repository.setPosition(at.first, at.second) }
+                val heardNow = withContext(Dispatchers.IO) { services.heard() }
+                val shown = episodeRow?.let { old -> rows.firstOrNull { it.guid == old.guid } }
+                heard = heardNow
+                episodes = rows
+                openId = feedId
+                if (shown == null) {
+                    closeEpisode()
+                } else {
+                    openEpisodeId = shown.id
+                    episodeRow = shown
+                    startWait.clear()
+                    startingId = null
+                    startingRow = null
+                    episodeJob?.cancel()
+                    episodeJob = scope.launch { repository.episode(shown.id).collect { episodeRow = it } }
+                }
+                preview = null
+                subscribedFrom = feedId to from
+                lookAtPlayer()
+                chooseHead()
+            }
+        }
+    }
+
+    /** The open subscription's episodes as Room has them now, and the page's play button with them. */
+    private suspend fun showEpisodes(rows: List<PodcastEpisode>) {
+        heard = withContext(Dispatchers.IO) { services.heard() }
+        episodes = rows
+        chooseHead()
+    }
+
+    private fun pageEpisodes(): List<PodcastEpisode>? = preview.let { if (it != null) it.episodes else episodes }
+
+    private fun chooseHead() {
+        head = headEpisode(pageEpisodes().orEmpty(), playing?.episodeId, heard)
+    }
+
+    /** One look at whether the player has an episode of the open page: its play button is about that one, and pauses it. */
+    private fun lookAtPlayer() {
+        val rows = pageEpisodes()
+        val location = services.control.loaded()
+        val known = loadedRow
+        val row = when {
+            rows == null || location == null -> null
+            known != null && known.rows === rows && known.location == location -> known.row
+            else -> rows.firstOrNull { it.playsFrom(location) }.also { loadedRow = LoadedRow(rows, location, it) }
+        }
+        val now = row?.let { services.control.listening(it) }
+        val next = when {
+            row == null || now == null -> null
+            now.playing -> PagePlaying(row.id, playing = true)
+            else -> PagePlaying(row.id, playing = false, now.positionMs, now.lengthMs)
+        }
+        if (next == playing) return
+        val another = next?.episodeId != playing?.episodeId
+        playing = next
+        if (another) chooseHead()
+    }
+
+    private class LoadedRow(val rows: List<PodcastEpisode>, val location: String, val row: PodcastEpisode?)
+
+    private fun leavePage() {
         closeEpisode()
         settingsFeedId = null
         pageJob?.cancel()
         pageJob = null
         openId = null
         episodes = null
+        preview = null
+        subscribedFrom = null
+        playing = null
+        head = null
     }
+
+    fun closePage() = leavePage()
 
     // ------------------------------------------------------------ an episode's page
 
     /** The page of [episodeId]: its row followed in Room, its show notes read, its chapters and transcript asked for. */
     fun openEpisode(episodeId: Long) {
         if (openEpisodeId == episodeId) return
+        val open = preview
+        // 1.6.0: of a show not subscribed to: the page's own row, there is none in Room
+        val previewed = open?.let { page -> page.episodes?.firstOrNull { it.id == episodeId } ?: return }
         episodeJob?.cancel()
         extrasJob?.cancel()
         openEpisodeId = episodeId
@@ -368,6 +620,12 @@ class PodcastController(
         chapters = ExtraUi.Loading
         transcript = ExtraUi.Loading
         settingsNow = services.settings()
+        if (previewed != null) {
+            listeningState = services.control.listening(previewed)
+            episodeRow = previewed
+            episodeJob = scope.launch { readEpisode(previewed, open.feed) }
+            return
+        }
         episodeJob = scope.launch {
             var first = true
             repository.episode(episodeId).collect { row ->
@@ -376,12 +634,17 @@ class PodcastController(
                 episodeRow = row
                 if (first && row != null) {
                     first = false
-                    val base = subscriptions?.firstOrNull { it.feed.id == row.feedId }?.feed?.let { it.link ?: it.feedUrl }
-                    notes = withContext(Dispatchers.Default) { ShowNotes.of(row.notesHtml, row.description, base) }
-                    loadExtras(row)
+                    readEpisode(row, subscriptions?.firstOrNull { it.feed.id == row.feedId }?.feed)
                 }
             }
         }
+    }
+
+    /** What an episode's page shows beside its row: its notes, then its chapters and transcript. */
+    private suspend fun readEpisode(row: PodcastEpisode, feed: PodcastFeed?) {
+        val base = feed?.let { it.link ?: it.feedUrl }
+        notes = withContext(Dispatchers.Default) { ShowNotes.of(row.notesHtml, row.description, base) }
+        loadExtras(row)
     }
 
     fun closeEpisode() {
@@ -394,6 +657,7 @@ class PodcastController(
         listeningState = null
         startWait.clear()
         startingId = null
+        startingRow = null
     }
 
     private fun loadExtras(row: PodcastEpisode) {
@@ -449,6 +713,7 @@ class PodcastController(
     private fun starting(episode: PodcastEpisode, targetMs: Long) {
         startWait.start(episode.id, targetMs, services.control.haltStamp(episode))
         startingId = episode.id
+        startingRow = episode
     }
 
     /**
@@ -456,16 +721,18 @@ class PodcastController(
      * it was opened at for two looks running, until it took too long (the stream failed: the button says what is so),
      * until the page went, or not at all once the player ended, failed on or stopped the episode.
      */
-    private fun followStart(row: PodcastEpisode?, now: Listening?) {
-        if (startWait.episodeId == null) return
-        startingId = startWait.look(row?.id, now, row?.let(services.control::haltStamp) ?: 0)
+    private fun followStart(row: PodcastEpisode, now: Listening?) {
+        startingId = startWait.look(row.id, now, services.control.haltStamp(row))
+        if (startingId == null) startingRow = null
     }
 
     /** From [ms]: a seek when the player has the episode, else the episode started there. */
     fun playAt(feed: PodcastFeed, episode: PodcastEpisode, ms: Long) {
         val now = services.control.listening(episode)
         if (now == null || !now.playing) starting(episode, ms)
-        if (now == null) {
+        if (now == null && episode.previewed) {
+            player.playFrom(feed, episode, ms)
+        } else if (now == null) {
             // the place is kept first: the playback observer reads it as the place to start from
             scope.launch {
                 repository.setPosition(episode.id, ms)
@@ -672,6 +939,10 @@ class PodcastController(
     /** 1.0.8: the open show read again now; only a failure is told (the new episodes show in its list). */
     fun refreshShow(feedId: Long) {
         if (refreshingShow != null) return
+        if (PreviewIds.owns(feedId)) {
+            if (preview?.feed?.id == feedId) readPreview(again = true)
+            return
+        }
         refreshingShow = feedId
         scope.launch {
             try {
@@ -693,7 +964,7 @@ class PodcastController(
         onClearSearch = ::clearSearch,
         onSubscribe = ::subscribe,
         onOpen = ::open,
-        onOpenSubscribed = ::openSubscribed,
+        onOpenShow = ::openShow,
         onClosePage = ::closePage,
         onUnsubscribe = ::unsubscribe,
         onCopy = onCopy,
@@ -727,10 +998,21 @@ class PodcastController(
         onSetVolumeBoost = ::setVolumeBoost,
         onRefresh = ::refreshAll,
         onRefreshShow = ::refreshShow,
+        onTab = ::onTab,
+        onCountry = ::onCountry,
+        onCategory = ::onCategory,
+        onRetryChart = ::loadChart,
     )
 
-    private companion object {
-        const val LISTENING_MS = 400L
-        val ADDRESS_PREFIXES = listOf("http://", "https://", "feed:", "itpc:", "pcast:", "podcast:")
+    companion object {
+        /** 1.6.0: how long typing may pause before the search starts, and the letters it takes. */
+        const val TYPING_MS = 700L
+        const val SEARCH_LETTERS = 3
+
+        /** More letters than this at once are pasted, not typed. */
+        private const val PASTED_LETTERS = 6
+        private const val LISTENING_MS = 400L
+        private val ADDRESS_PREFIXES = listOf("http://", "https://", "feed:", "itpc:", "pcast:", "podcast:")
+        private val HOST_AND_PATH = Regex("^[a-z0-9-]+(\\.[a-z0-9-]+)+/\\S")
     }
 }

@@ -39,8 +39,9 @@ class PodcastPlaybackObserver : PlaybackObserver {
     override fun attach(service: PlaybackService) {
         val app = service.applicationContext
         val dao = NagmedarDatabase.get(app).podcasts().also { this.dao = it }
-        // an episode follows its show's resume rule, not VLC's "resume playback" setting and its dialog
-        ResumeHook.owner = ResumeOwner { location -> episodeAt(dao, location) != null }
+        // an episode follows its show's resume rule, not VLC's "resume playback" setting and its dialog; 1.6.0: one of a
+        // show not subscribed to as well, which starts where it was asked to (its beginning, a chapter)
+        ResumeHook.owner = ResumeOwner { location -> EpisodeAddresses.lengthOf(location) != null || episodeAt(dao, location) != null }
         // the playlist gives the volume back before any other media starts: nothing but the episode plays boosted; the
         // bars and the volume keys show and set the listener's own volume, the boost goes on over it
         ResumeHook.volume = object : VolumeRestorer {
@@ -65,10 +66,15 @@ class PodcastPlaybackObserver : PlaybackObserver {
                 delay(if (playing) SAMPLE_MS else IDLE_MS)
                 playing = runCatching { service.isPlaying }.getOrDefault(false)
                 val location = runCatching { service.currentMediaLocation }.getOrNull()
-                if (location != asked) {
+                // 1.6.0: an episode played without a subscription (its address told by [EpisodeMedia], no row in Room) is
+                // looked for again now and then: subscribed to while it plays, its place is kept from there on
+                val unowned = context == null && location == asked && EpisodeAddresses.lengthOf(location) != null && ++looks % REFRESH_LOOKS == 0
+                if (location != asked || unowned) {
                     asked = location
                     context = location?.let { withContext(Dispatchers.IO) { contextOf(dao, it) } }
-                    publish(app, context)
+                    // it plays already, at the speed the listener gave it: that one stays
+                    if (unowned) context = context?.copy(speed = service.rate)
+                    if (!unowned || context != null) publish(app, context)
                     // 1.0.3: Android Auto's "Devam eden bölümler" lists the episodes in the order they were last listened to
                     context?.let { episode ->
                         if (withContext(Dispatchers.IO) { ListenedEpisodes(app).heard(episode.episodeId) }) service.notifyChildrenChanged(CarIds.CONTINUE)
