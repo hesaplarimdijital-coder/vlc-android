@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.PanesTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:18:32.680Z" hostname="runnervmee2he" time="0.409">
+  <properties/>
+  <testcase name="aCollapsedSidebarCannotBeDragged" classname="app.nagmedar.ui.shell.PanesTest" time="0.031"/>
+  <testcase name="draggingTheEdgeResizesAndSavesOnRelease" classname="app.nagmedar.ui.shell.PanesTest" time="0.03"/>
+  <testcase name="besideTheListInExpandedWindows" classname="app.nagmedar.ui.shell.PanesTest" time="0.025"/>
+  <testcase name="keysAndScreenReadersSetTheWidthAndItIsKept" classname="app.nagmedar.ui.shell.PanesTest" time="0.028"/>
+  <testcase name="overTheListOnPhonesAndBackReturnsToItsPlace" classname="app.nagmedar.ui.shell.PanesTest" time="0.033"/>
+  <testcase name="theListKeepsItsPlaceAcrossWidthClasses" classname="app.nagmedar.ui.shell.PanesTest" time="0.03"/>
+  <testcase name="theSidebarIsDraggedToAKeptWidth" classname="app.nagmedar.ui.shell.PanesTest" time="0.034"/>
+  <testcase name="besideTheListInLargeWindows" classname="app.nagmedar.ui.shell.PanesTest" time="0.023"/>
+  <testcase name="escapeClosesTheDetails" classname="app.nagmedar.ui.shell.PanesTest" time="0.028"/>
+  <testcase name="theRememberedWidthComesBackAndFitsTheWindow" classname="app.nagmedar.ui.shell.PanesTest" time="0.038"/>
+  <testcase name="rightToLeftThePaneIsOnTheLeft" classname="app.nagmedar.ui.shell.PanesTest" time="0.033"/>
+  <testcase name="aWideWindowWithoutTheRoomOfBothPanesShowsOneAtATime" classname="app.nagmedar.ui.shell.PanesTest" time="0.025"/>
+  <testcase name="aWidthTooLargeForTheWindowLeavesRoomForTheList" classname="app.nagmedar.ui.shell.PanesTest" time="0.023"/>
+  <testcase name="overTheListInMediumWindows" classname="app.nagmedar.ui.shell.PanesTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

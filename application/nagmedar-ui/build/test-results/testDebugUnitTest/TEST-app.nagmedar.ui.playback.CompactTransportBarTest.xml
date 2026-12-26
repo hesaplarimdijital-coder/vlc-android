@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.CompactTransportBarTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:17:32.080Z" hostname="runnervmee2he" time="0.361">
+  <properties/>
+  <testcase name="fitsAt320WithTheLargestText" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.028"/>
+  <testcase name="aDragUpOnTheCardOpensTheFullPlayer" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.07"/>
+  <testcase name="aStationOnTheAirIsLiveWithoutASeekBar" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.028"/>
+  <testcase name="theWaveformSeeksWhereLetGo" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.061"/>
+  <testcase name="aSidewaysSwipeOnTheCardSkipsOneOnTheSeekBarDoesNot" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.065"/>
+  <testcase name="fitsAt320" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.038"/>
+  <testcase name="fitsAt384" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.036"/>
+  <testcase name="fitsAt412" classname="app.nagmedar.ui.playback.CompactTransportBarTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.covers.CoverFinderTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:16:50.103Z" hostname="runnervmee2he" time="0.028">
+  <properties/>
+  <testcase name="theArchiveIsAskedOnlyWhenItMayBeAndAgainAfterAWeek" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.008"/>
+  <testcase name="theStoresFolderIsAskedForAtTheFirstReadNotWhenItIsMade" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.001"/>
+  <testcase name="theKeys" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.001"/>
+  <testcase name="whatIsNotAnImageIsPassedOver" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.0"/>
+  <testcase name="theTagsThenTheFolderThenTheArchive" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.003"/>
+  <testcase name="chosenByHand" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.006"/>
+  <testcase name="clearedButTheChosenStay" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.004"/>
+  <testcase name="offlineIsNotAMiss" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.001"/>
+  <testcase name="theChosenCoversGoIntoABackupAndComeBack" classname="app.nagmedar.ui.covers.CoverFinderTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
