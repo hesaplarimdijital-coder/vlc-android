@@ -6,6 +6,9 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -125,6 +128,10 @@ class RemoteAccessSectionTest {
         compose.onNodeWithTag("ra-security").assertExists()
         compose.onNodeWithText("HTTPS", substring = true).assertExists()
         compose.onNodeWithText("tek seferlik", substring = true).assertExists()
+        // 1.6.0 (Y12): the whole of it is behind the line's ⓘ
+        compose.onNodeWithText("Yanlış kodlar yavaşlatılır", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Güvenlik: açıklama").performSemanticsAction(SemanticsActions.OnClick)
+        compose.onNodeWithText("Yanlış kodlar yavaşlatılır", substring = true).assertExists()
     }
 
     @Test
