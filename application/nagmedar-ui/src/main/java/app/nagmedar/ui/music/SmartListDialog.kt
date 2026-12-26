@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.components.NagDialog
@@ -151,6 +152,7 @@ fun SmartListSurface(
                 matching?.let { pluralStringResource(R.plurals.nag_smart_matching, it, it) }.orEmpty(),
                 style = NagTheme.type.label,
                 color = colors.textSecondary,
+                textAlign = TextAlign.End,
                 modifier = Modifier.weight(1f).testTag("smart-count"),
             )
             NagButton(stringResource(R.string.nag_sc_cancel), onDismiss)
