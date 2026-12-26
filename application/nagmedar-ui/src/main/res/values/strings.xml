@@ -1440,9 +1440,7 @@
     <string name="nag_lyrics_look_again">Look again</string>
     <string name="nag_lyrics_instrumental">Instrumental</string>
     <string name="nag_lyrics_instrumental_desc">LRCLIB says this track has no words.</string>
-    <string name="nag_lyrics_plain">Plain lyrics: the lines are not timed</string>
     <string name="nag_lyrics_from_user">Written by hand</string>
-    <string name="nag_lyrics_from_tags">From the file\'s tags</string>
     <string name="nag_lyrics_from_lrc">From the .lrc file</string>
     <string name="nag_lyrics_from_lrclib">From LRCLIB</string>
     <string name="nag_lyrics_delay">Delay</string>

@@ -1434,9 +1434,7 @@
     <string name="nag_lyrics_look_again">Yeniden ara</string>
     <string name="nag_lyrics_instrumental">Enstrümantal</string>
     <string name="nag_lyrics_instrumental_desc">LRCLIB\'e göre bu parçada söz yok.</string>
-    <string name="nag_lyrics_plain">Düz söz: satırlar zamanlanmamış</string>
     <string name="nag_lyrics_from_user">Elle yazılmış</string>
-    <string name="nag_lyrics_from_tags">Dosyanın etiketlerinden</string>
     <string name="nag_lyrics_from_lrc">.lrc dosyasından</string>
     <string name="nag_lyrics_from_lrclib">LRCLIB\'den</string>
     <string name="nag_lyrics_delay">Gecikme</string>

@@ -91,16 +91,14 @@ internal fun delayNumber(ms: Long, locale: Locale): String {
     return (if (ms > 0) "+" else "−") + format.format(abs(ms) / 1_000.0)
 }
 
-/** Where the lyrics came from, under them. */
+/** Where the lyrics came from, under them; null for the file's own tags, where they are expected (1.6.0). */
 @Composable
-internal fun lyricsOriginLabel(origin: LyricsOrigin): String = stringResource(
-    when (origin) {
-        LyricsOrigin.User -> R.string.nag_lyrics_from_user
-        LyricsOrigin.Embedded -> R.string.nag_lyrics_from_tags
-        LyricsOrigin.File -> R.string.nag_lyrics_from_lrc
-        LyricsOrigin.Online -> R.string.nag_lyrics_from_lrclib
-    },
-)
+internal fun lyricsOriginLabel(origin: LyricsOrigin): String? = when (origin) {
+    LyricsOrigin.User -> stringResource(R.string.nag_lyrics_from_user)
+    LyricsOrigin.Embedded -> null
+    LyricsOrigin.File -> stringResource(R.string.nag_lyrics_from_lrc)
+    LyricsOrigin.Online -> stringResource(R.string.nag_lyrics_from_lrclib)
+}
 
 /**
  * S-1004: a track's lyrics as they are sung, or what is said when there are none. Synced lines:
@@ -286,14 +284,6 @@ private fun PlainLines(lyrics: Lyrics, large: Boolean) {
     val colors = NagTheme.colors
     val style = if (large) lineStyle(true).copy(fontWeight = FontWeight.Normal) else NagTheme.type.body
     LazyColumn(Modifier.fillMaxSize().fadingEdges(FADE, colors.background).testTag("lyrics-lines"), contentPadding = PaddingValues(vertical = NagTheme.dimens.gapS)) {
-        item {
-            Text(
-                stringResource(R.string.nag_lyrics_plain),
-                style = NagTheme.type.labelSmall,
-                color = colors.textTertiary,
-                modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = NagTheme.dimens.gapS),
-            )
-        }
         itemsIndexed(lyrics.lines) { index, line ->
             if (line.text.isEmpty()) {
                 Spacer(Modifier.height(NagTheme.dimens.gapM))
