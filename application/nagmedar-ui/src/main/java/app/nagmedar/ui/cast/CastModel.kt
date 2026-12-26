@@ -39,7 +39,7 @@ sealed interface CastPickerView {
     data class Devices(val devices: List<CastDevice>, val searching: Boolean) : CastPickerView
 }
 
-/** Why an item is not cast as it is (S-1302), said in the picker above the devices. */
+/** Why an item is not cast as it is (S-1302), said in the picker under the devices. */
 enum class CastNotice {
     /** A tracker module: it plays on this device alone; the queue after it is cast. */
     TrackerHere,

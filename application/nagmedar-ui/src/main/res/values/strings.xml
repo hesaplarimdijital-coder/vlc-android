@@ -2067,6 +2067,7 @@
     <string name="nag_cast_title_play">Play on a device</string>
     <string name="nag_cast_play_on">Play on…</string>
     <string name="nag_cast_this_device">This device</string>
+    <string name="nag_cast_why">Why is it not here?</string>
     <string name="nag_cast_here">Plays here</string>
     <string name="nag_cast_here_stop">Casting stops; it goes on here</string>
     <string name="nag_cast_kind_chromecast">Chromecast</string>
@@ -2088,8 +2089,9 @@
     <string name="nag_cast_off_desc">VLC\'s “Wireless casting” setting is off: no device is looked for.</string>
     <string name="nag_cast_turn_on">Turn on</string>
     <string name="nag_cast_notice_tracker">This track is a tracker module: it plays on this device alone. The tracks after it are cast.</string>
-    <string name="nag_cast_notice_dsd">DSD is sent as PCM: libVLC converts it on the way.</string>
-    <string name="nag_cast_notice_engine">While casting, libVLC sends the file: the music engine\'s DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd">DSD is sent as PCM.</string>
+    <string name="nag_cast_notice_engine">The DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd_engine">Sent as PCM; DSP and ReplayGain do not apply.</string>
     <string name="nag_cast_casting_to">Casting to %s</string>
     <string name="nag_cast_stop">Stop casting</string>
     <string name="nag_cast_menu_cast">Cast to %s</string>

@@ -2061,6 +2061,7 @@
     <string name="nag_cast_title_play">Bir cihazda oynat</string>
     <string name="nag_cast_play_on">Bir cihazda oynat…</string>
     <string name="nag_cast_this_device">Bu cihaz</string>
+    <string name="nag_cast_why">Neden görünmüyor?</string>
     <string name="nag_cast_here">Burada oynatılır</string>
     <string name="nag_cast_here_stop">Yayın durur; burada sürer</string>
     <string name="nag_cast_kind_chromecast">Chromecast</string>
@@ -2082,8 +2083,9 @@
     <string name="nag_cast_off_desc">VLC\'nin “Kablosuz aktarım” ayarı kapalı: cihaz aranmıyor.</string>
     <string name="nag_cast_turn_on">Aç</string>
     <string name="nag_cast_notice_tracker">Bu parça bir tracker modülü: yalnızca bu cihazda çalar. Ondan sonraki parçalar yayınlanır.</string>
-    <string name="nag_cast_notice_dsd">DSD, PCM olarak gönderilir: libVLC yolda dönüştürür.</string>
-    <string name="nag_cast_notice_engine">Yayınlarken dosyayı libVLC gönderir: müzik motorunun DSP zinciri, ReplayGain ve çapraz geçişi uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd">DSD, PCM\'e çevrilerek gönderilir.</string>
+    <string name="nag_cast_notice_engine">DSP zinciri, ReplayGain ve çapraz geçiş uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd_engine">PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
     <string name="nag_cast_casting_to">%s cihazına yayınlanıyor</string>
     <string name="nag_cast_stop">Yayını durdur</string>
     <string name="nag_cast_menu_cast">%s cihazına yayınla</string>

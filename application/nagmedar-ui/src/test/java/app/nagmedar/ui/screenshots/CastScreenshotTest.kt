@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.NoPlayerActions
@@ -58,13 +60,15 @@ class CastScreenshotTest {
     private val kitchen = CastDevice.of("Mutfak", "stream_out_dlna")
     private val study = CastDevice.of("Çalışma odası", "chromecast")
 
-    private fun capture(name: String, theme: ThemeMode, input: InputMode, content: @Composable () -> Unit) {
+    private fun capture(name: String, theme: ThemeMode, input: InputMode, before: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
         compose.setContent {
             NagmedarTheme(themeMode = theme, inputMode = input) {
                 Box(Modifier.fillMaxSize().background(NagTheme.colors.background)) { content() }
             }
         }
+        compose.waitForIdle()
+        before()
         compose.waitForIdle()
         val window = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
@@ -99,6 +103,12 @@ class CastScreenshotTest {
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
     fun emptyPhone() = capture("cast-picker-empty-phone-light", ThemeMode.Light, InputMode.Touch) {
+        Picker(WidthClass.Compact, CastPickerView.Empty)
+    }
+
+    /** 1.6.0: what to check, opened. */
+    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    fun emptyPhoneWhy() = capture("cast-picker-empty-phone-dark-why", ThemeMode.Dark, InputMode.Touch, before = { compose.onNodeWithTag("cast-why").performClick() }) {
         Picker(WidthClass.Compact, CastPickerView.Empty)
     }
 
