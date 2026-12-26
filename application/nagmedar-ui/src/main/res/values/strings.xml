@@ -498,7 +498,7 @@
     <string name="nag_selection_clear">Clear the selection</string>
     <!-- Drag and drop (S-406) -->
     <string name="nag_drop_here">Drop to play</string>
-    <string name="nag_drop_hint">Tracks and playlists play (a video is heard, sound alone); what is dropped on the player bar joins the queue.</string>
+    <string name="nag_drop_hint">Dropped on the player bar, it joins the queue.</string>
     <plurals name="nag_drop_playing">
         <item quantity="one">Playing %d file</item>
         <item quantity="other">Playing %d files</item>

@@ -498,7 +498,7 @@
     <string name="nag_selection_clear">Seçimi kaldır</string>
     <!-- Sürükle-bırak (S-406) -->
     <string name="nag_drop_here">Oynatmak için bırakın</string>
-    <string name="nag_drop_hint">Parçalar ve listeler oynatılır (videonun yalnızca sesi çalar); oynatıcı çubuğuna bırakılanlar sıraya girer.</string>
+    <string name="nag_drop_hint">Oynatıcı çubuğuna bırakırsanız sıraya girer.</string>
     <plurals name="nag_drop_playing">
         <item quantity="one">%d dosya oynatılıyor</item>
         <item quantity="other">%d dosya oynatılıyor</item>
