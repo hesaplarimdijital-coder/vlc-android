@@ -385,6 +385,13 @@ private fun BackChip(label: String, name: String?, named: Boolean, onBack: () ->
     val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
     var last by remember { mutableStateOf(name) }
     if (name != null) last = name
+    // a page's band says where it is once laid out: until then the chip names nothing, as the page comes in
+    var settled by remember(name) { mutableStateOf(false) }
+    LaunchedEffect(name) {
+        withFrameNanos {}
+        withFrameNanos {}
+        settled = true
+    }
     val shape = RoundedCornerShape(CHIP / 2)
     Row(
         modifier
@@ -401,7 +408,7 @@ private fun BackChip(label: String, name: String?, named: Boolean, onBack: () ->
         Box(Modifier.size(CHIP), contentAlignment = Alignment.Center) {
             Icon(NagIcons.ChevronLeft, contentDescription = label, tint = colors.text, modifier = Modifier.size(22.dp))
         }
-        ChipName(last.orEmpty(), named && name != null, instant, Modifier.padding(end = 18.dp).testTag("music-section"))
+        ChipName(last.orEmpty(), named && settled && name != null, instant, Modifier.padding(end = 18.dp).testTag("music-section"))
     }
 }
 

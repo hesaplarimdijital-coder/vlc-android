@@ -463,7 +463,8 @@ private fun NagmedarMain(
         LaunchedEffect(musicLink) {
             if (musicLink == null) return@LaunchedEffect
             closePlayer()
-            navigator.navigate(Destination.Music)
+            // 1.6.0: asked for on the Music page itself (a menu's "Albüme git") it is no tap on its tab: the lists stay put
+            if (navigator.currentRoute != Destination.Music.route) navigator.navigate(Destination.Music)
         }
         // nothing plays any more (stopped from the notification, the queue's end): the phone's player goes back to the
         // strip, so that the next track starts on the mini player with the bottom bar shown, not expanded at once
