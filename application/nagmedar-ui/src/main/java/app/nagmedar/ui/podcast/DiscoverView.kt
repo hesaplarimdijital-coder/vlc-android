@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode as ComposeInputMode
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -82,7 +83,6 @@ import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.NagTheme
 import java.text.NumberFormat
 import java.util.Locale
-import androidx.compose.ui.input.InputMode as ComposeInputMode
 
 /** Of a category with fewer popular shows than this there is no chip: a tap for one or two rows. */
 internal const val CHIP_SHOWS = 5
@@ -110,7 +110,7 @@ internal fun DiscoverTab(model: PodcastScreenModel, actions: PodcastActions, mar
         }
         is ChartUi.Failed -> Column(Modifier.fillMaxSize()) {
             head()
-            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            PanelRoom(Modifier.weight(1f)) {
                 val offline = chart.reason == SearchFailure.Offline
                 StatePanel(
                     tone = if (offline) StateTone.Neutral else StateTone.Warning,

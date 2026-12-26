@@ -49,8 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -64,8 +68,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
@@ -104,8 +111,8 @@ import app.nagmedar.ui.components.verticalScrollbar
 import app.nagmedar.ui.covers.CoverTile
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.music.EbruPage
-import app.nagmedar.ui.music.PlaylistTab
 import app.nagmedar.ui.music.WIDE_MARGIN
+import app.nagmedar.ui.music.designText
 import app.nagmedar.ui.openLink
 import app.nagmedar.ui.shell.DetailTransition
 import app.nagmedar.ui.shell.ListDetailPanes
@@ -122,6 +129,8 @@ import app.nagmedar.ui.shell.detailSharedElement
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
+import app.nagmedar.ui.theme.SemiBoldPlus
+import java.util.Locale
 import org.videolan.tools.AppScope
 
 /** The OPML file's media type, as the apps that write it name it. */
@@ -343,7 +352,7 @@ private fun PodcastList(model: PodcastScreenModel, actions: PodcastActions, focu
                 LoadingState(stringResource(R.string.nag_pod_searching), Modifier.padding(top = NagTheme.dimens.gapL), posters = 0)
             }
             is SearchUi.Found -> Results(search, model, actions, margin)
-            is SearchUi.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            is SearchUi.Failed -> PanelRoom {
                 StatePanel(
                     tone = if (search.reason == SearchFailure.Offline) StateTone.Neutral else StateTone.Warning,
                     icon = if (search.reason == SearchFailure.Offline) NagIcons.NetworkOff else NagIcons.Warning,
@@ -432,15 +441,54 @@ private val MenuInset = 8.dp
 
 @Composable
 private fun PageTabs(chosen: PodcastTab?, count: Int?, actions: PodcastActions) {
-    Row(
-        Modifier.horizontalScroll(rememberScrollState()).selectableGroup().testTag("podcast-tabs"),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Box(Modifier.testTag("podcast-tab-subscriptions")) {
-            PlaylistTab(stringResource(R.string.nag_pod_tab_subscriptions), count?.takeIf { it > 0 }, chosen == PodcastTab.Subscriptions) { actions.onTab(PodcastTab.Subscriptions) }
+    Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().testTag("podcast-tabs")) {
+        PodcastTab.entries.forEach { tab ->
+            val name = stringResource(if (tab == PodcastTab.Subscriptions) R.string.nag_pod_tab_subscriptions else R.string.nag_pod_tab_discover)
+            PageTab(name, count.takeIf { tab == PodcastTab.Subscriptions && it != 0 }, tab == chosen, { actions.onTab(tab) }, Modifier.testTag("podcast-tab-" + tab.name.lowercase(Locale.ROOT)))
         }
-        Box(Modifier.testTag("podcast-tab-discover")) {
-            PlaylistTab(stringResource(R.string.nag_pod_tab_discover), null, chosen == PodcastTab.Discover) { actions.onTab(PodcastTab.Discover) }
+    }
+}
+
+/** A tab as the Music page's are: its words, how many there are of them ([count]), and under the chosen one's words the ink's line, on the rule. */
+@Composable
+private fun PageTab(name: String, count: Int?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val colors = NagTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .focusRing(state, shape)
+            .background(stateBackground(state), shape)
+            .semantics { this.selected = selected }
+            .nagClickable(interaction, onClick, role = Role.Tab)
+            .padding(horizontal = TabInset)
+            .drawBehind {
+                if (!selected) return@drawBehind
+                val line = 3.dp.toPx()
+                drawRoundRect(colors.accent, Offset(0f, size.height - line), Size(size.width, line * 2), CornerRadius(line))
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(name, style = designText(16f, 21f, if (selected) SemiBoldPlus else FontWeight.Medium), color = if (selected) colors.text else colors.textSecondary, maxLines = 1)
+            if (count != null) Text("$count", style = NagTheme.type.labelSmall, color = colors.textTertiary, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * A state in the middle of the room under the page's top ([StatePanel], [NoResultsState]). 1.6.0: it scrolls, and the top
+ * folds away over it: on a small phone its buttons lay under the player, with no way to them.
+ */
+@Composable
+internal fun PanelRoom(modifier: Modifier = Modifier, panel: @Composable () -> Unit) {
+    val bars = LocalShellBottomPadding.current
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val room = (maxHeight - bars.calculateBottomPadding()).coerceAtLeast(0.dp)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = bars) {
+            item { Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.Center) { panel() } }
         }
     }
 }
@@ -504,7 +552,7 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
 @Composable
 private fun Results(search: SearchUi.Found, model: PodcastScreenModel, actions: PodcastActions, margin: Dp) {
     if (search.hits.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        PanelRoom {
             NoResultsState(
                 title = stringResource(R.string.nag_pod_no_results, search.term),
                 detail = stringResource(R.string.nag_pod_no_results_detail),
@@ -544,7 +592,7 @@ private fun Subscriptions(subscriptions: List<PodcastFeedSummary>?, grid: Boolea
         subscriptions == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LoadingState(res.getString(R.string.nag_pod_loading), Modifier.padding(top = NagTheme.dimens.gapL))
         }
-        subscriptions.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        subscriptions.isEmpty() -> PanelRoom {
             StatePanel(
                 tone = StateTone.Neutral,
                 icon = NagIcons.Podcasts,

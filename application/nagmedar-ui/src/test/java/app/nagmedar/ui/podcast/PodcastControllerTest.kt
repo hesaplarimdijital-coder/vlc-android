@@ -75,7 +75,6 @@ class PodcastControllerTest {
     private val searched = java.util.Collections.synchronizedList(mutableListOf<String>())
 
     // Keşfet
-    private val chartsAsked = java.util.Collections.synchronizedList(mutableListOf<String>())
     private var chart: (String) -> List<ChartShow> = { emptyList() }
     private val country = object : ChartCountry {
         var chosen: String? = null
@@ -119,7 +118,7 @@ class PodcastControllerTest {
         controller = PodcastController(
             repository, search, scope, context, undo, background, imports,
             services = EpisodeServices(control = player, heard = { heard }),
-            discovery = PodcastDiscovery(source, { country -> chartsAsked += country; chart(country) }, io = Dispatchers.Unconfined),
+            discovery = PodcastDiscovery(source, { country -> chart(country) }, io = Dispatchers.Unconfined),
             chartCountry = country,
             typingMs = 50,
         ) { feed, episode ->
@@ -427,12 +426,15 @@ class PodcastControllerTest {
 
     private var clock = 0L
 
+    /** The charts the pages opened again asked for (the first controller, on Keşfet too, asks for its own). */
+    private val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
+
     /** The page opened again: another controller over the same Room, left on [tab]. */
     private fun opened(tab: PodcastTab? = null): PodcastController {
         val again = PodcastController(
             PodcastRepository(db.podcasts(), source, io = Dispatchers.Unconfined), PodcastSearch(directory({ true }) { emptyList() }, directory({ true }) { emptyList() }),
             scope, context, undo, background, imports,
-            discovery = PodcastDiscovery(source, { country -> chartsAsked += country; chart(country) }, now = { clock }, io = Dispatchers.Unconfined),
+            discovery = PodcastDiscovery(source, { country -> asked += country; chart(country) }, now = { clock }, io = Dispatchers.Unconfined),
             chartCountry = country, firstTab = tab,
         ) { _, _ -> }
         scope.launch { again.follow() }
@@ -442,13 +444,12 @@ class PodcastControllerTest {
     @Test
     fun withNothingSubscribedToThePageOpensOnThePopularShows() {
         chart = { popular }
-        chartsAsked.clear()
         val page = opened()
         eventually("the shows") { page.model.discover.chart is ChartUi.Ready }
         assertEquals(PodcastTab.Discover, page.model.shownTab)
         assertEquals("tr", page.model.discover.country)
         assertEquals(popular, (page.model.discover.chart as ChartUi.Ready).shows)
-        assertEquals(listOf("tr"), chartsAsked.toList())
+        assertEquals(listOf("tr"), asked.toList())
 
         // a first subscription does not take the list away from under the finger
         serve("https://example.org/1", "Birinci")
@@ -457,10 +458,10 @@ class PodcastControllerTest {
         assertEquals(PodcastTab.Discover, page.model.shownTab)
 
         // with one the page opens on it, and asks Apple for nothing until Keşfet is
-        chartsAsked.clear()
+        asked.clear()
         val next = opened()
         eventually("subscriptions") { next.model.shownTab == PodcastTab.Subscriptions }
-        assertTrue(chartsAsked.isEmpty())
+        assertTrue(asked.isEmpty())
         next.onTab(PodcastTab.Discover)
         eventually("asked") { next.model.discover.chart is ChartUi.Ready }
         // left on Keşfet, it is there again
@@ -502,9 +503,9 @@ class PodcastControllerTest {
         // hours later it is asked for anew; what is on show stays when it cannot be read
         clock += PodcastDiscovery.CHART_KEEP_MS
         chart = { throw DirectoryFailure.Busy() }
-        val before = chartsAsked.size
+        val before = asked.size
         page.onTab(PodcastTab.Discover)
-        eventually("asked") { chartsAsked.size == before + 1 }
+        eventually("asked") { asked.size == before + 1 }
         Thread.sleep(50)
         assertEquals(ChartUi.Ready(popular), page.model.discover.chart)
     }

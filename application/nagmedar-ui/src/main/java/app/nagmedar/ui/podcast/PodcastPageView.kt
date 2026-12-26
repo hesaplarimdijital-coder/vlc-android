@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.InputMode as ComposeInputMode
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.nagmedar.data.PodcastEpisode
@@ -145,7 +147,7 @@ private fun PageList(
         if (failure != null) {
             item(key = "failed") { PageFailed(failure) { actions.onRefreshShow(feed.id) } }
         } else if (episodes == null) {
-            item(key = "loading") { LoadingState(stringResource(R.string.nag_pod_episodes_loading), Modifier.padding(dimens.pagePadding), posters = 0) }
+            item(key = "loading") { LoadingState(stringResource(R.string.nag_pod_episodes_loading), Modifier.padding(horizontal = dimens.pagePadding - dimens.gapL), posters = 0) }
         } else {
             itemsIndexed(episodes, key = { _, episode -> episode.id }) { index, episode ->
                 EpisodeRow(page.preview != null, feed, episode, dates, actions, DownloadUi.of(episode, downloads[episode.id]), episode.id == selected, Modifier.listAppear(appear, index))
@@ -373,8 +375,8 @@ private fun PageActions(page: PodcastPage, actions: PodcastActions) {
     }
     val press = { if (head != null) actions.onTogglePlay(feed, head) }
     val waiting = button == PlayButton.Starting
-    Row(Modifier.fillMaxWidth().widthIn(max = ActionsWidth), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (preview != null) {
+    if (preview != null) {
+        Row(Modifier.fillMaxWidth().widthIn(max = ActionsWidth), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val working = preview.subscribing == SubscribeUi.Working
             NagButton(
                 stringResource(if (working) R.string.nag_pod_adding else R.string.nag_pod_subscribe),
@@ -392,15 +394,37 @@ private fun PageActions(page: PodcastPage, actions: PodcastActions) {
                 tint = NagTheme.colors.text,
                 modifier = Modifier.border(1.dp, NagTheme.colors.borderStrong, CircleShape).testTag("podcast-page-play"),
             )
-        } else {
-            SubscribedButton(feed, actions)
-            if (head != null) {
-                NagButton(word, press, icon = icon, primary = true, enabled = !waiting, modifier = Modifier.weight(1f).testTag("podcast-page-play"))
-            }
         }
+    } else {
+        Beside(
+            first = { SubscribedButton(feed, actions) },
+            main = { if (head != null) NagButton(word, press, icon = icon, primary = true, enabled = !waiting, modifier = Modifier.testTag("podcast-page-play")) },
+        )
     }
     (preview?.subscribing as? SubscribeUi.Failed)?.let {
         Text(it.failure.describe(res), style = NagTheme.type.labelSmall, color = toneColors(StateTone.Warning).content, modifier = Modifier.testTag("podcast-page-warning"))
+    }
+}
+
+/** [first] and, in the room it leaves, [main]; where [main]'s words would be cut there (large letters on a phone), it is on a line of its own above [first]. */
+@Composable
+private fun Beside(first: @Composable () -> Unit, main: @Composable () -> Unit) {
+    Layout(contents = listOf(first, main), modifier = Modifier.fillMaxWidth().widthIn(max = ActionsWidth)) { (firsts, mains), constraints ->
+        val gap = 10.dp.roundToPx()
+        val one = firsts.first().measure(Constraints(maxWidth = constraints.maxWidth))
+        val room = constraints.maxWidth - one.width - gap
+        val under = mains.firstOrNull()?.let { it.maxIntrinsicWidth(Constraints.Infinity) > room } == true
+        val two = mains.firstOrNull()?.measure(Constraints.fixedWidth(if (under) constraints.maxWidth else room.coerceAtLeast(0)))
+        val height = if (two == null) one.height else if (under) one.height + gap + two.height else maxOf(one.height, two.height)
+        layout(constraints.maxWidth, height) {
+            if (under) {
+                two?.placeRelative(0, 0)
+                one.placeRelative(0, height - one.height)
+            } else {
+                one.placeRelative(0, (height - one.height) / 2)
+                two?.placeRelative(one.width + gap, (height - two.height) / 2)
+            }
+        }
     }
 }
 

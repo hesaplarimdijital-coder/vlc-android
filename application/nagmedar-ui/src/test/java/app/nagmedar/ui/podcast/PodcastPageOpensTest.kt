@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -67,6 +68,7 @@ class PodcastPageOpensTest {
             calls += "open"
             model = model.copy(page = page(id))
         },
+        onRetryChart = { calls += "chart" },
         onClosePage = {
             calls += "close-page"
             model = model.copy(page = null)
@@ -195,6 +197,23 @@ class PodcastPageOpensTest {
         tapRow(0)
         assertThePageIsInItsPlace("opened from the first row")
         assertThePageScrolls("opened from the first row")
+    }
+
+    /** 1.6.0: Keşfet without a network, on this window: "Yeniden dene" lies under the player at first, and a finger brings it up. */
+    @Test
+    fun theButtonOfAListThatCouldNotBeReadIsNotLeftUnderThePlayer() {
+        model = PodcastSamples.model(tab = PodcastTab.Discover, discover = PodcastSamples.discover(chart = ChartUi.Failed(SearchFailure.Offline)))
+        phone()
+        val bars = drawn(BOTTOM_GLASS_TAG).top
+        repeat(2) {
+            compose.onNodeWithTag("ebru-page").performTouchInput { swipeUp(startY = bars - 20f, endY = bars - 900f, durationMillis = 400) }
+            compose.waitForIdle()
+        }
+        val retry = compose.onNodeWithText(compose.activity.getString(app.nagmedar.ui.R.string.nag_pod_retry))
+        val place = retry.fetchSemanticsNode().boundsInRoot
+        assertTrue("above the bars at $bars: $place", place.height > 0f && place.bottom <= bars)
+        retry.performClick()
+        assertEquals(listOf("chart"), calls)
     }
 
     /**
