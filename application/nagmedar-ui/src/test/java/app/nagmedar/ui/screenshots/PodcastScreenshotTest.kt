@@ -264,6 +264,13 @@ class PodcastScreenshotTest {
         shell(WidthClass.Large, PodcastSamples.model(subscriptions = subscribedTo, tab = PodcastTab.Discover, page = PodcastSamples.preview())),
     )
 
+    /** The tablet upright, a show open beside the list: no room for the search field beside the tabs, so it is under them. */
+    @Test @Config(qualifiers = "tr-w924dp-h1480dp-mdpi")
+    fun discoverTabletUprightBesideAShow() = capture(
+        "podcasts-discover-tablet-upright-light", ThemeMode.Light, InputMode.Touch,
+        shell(WidthClass.Expanded, PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview())),
+    )
+
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
     fun discoverDex() = capture(
         "podcasts-discover-dex-light", ThemeMode.Light, InputMode.Pointer,
