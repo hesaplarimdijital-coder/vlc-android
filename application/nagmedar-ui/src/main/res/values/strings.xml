@@ -925,6 +925,7 @@
     <string name="nag_eq_open">Open the equaliser</string>
     <string name="nag_eq_title">Equaliser</string>
     <string name="nag_eq_subtitle">The music engine\'s DSP chain</string>
+    <string name="nag_eq_info">About %1$s</string>
     <string name="nag_eq_bypass">Bypass the chain</string>
     <string name="nag_eq_bypass_on">The chain is bypassed: its settings stay, the music plays as it is.</string>
     <string name="nag_eq_preset">Preset</string>
@@ -934,7 +935,8 @@
     <string name="nag_eq_response_hint">The whole chain at 48 kHz, preamps included; the limiter acts on the level, not on a frequency.</string>
     <string name="nag_eq_preamp">Preamp</string>
     <string name="nag_eq_auto_preamp">Automatic preamp</string>
-    <string name="nag_eq_auto_preamp_hint">Takes the chain\'s largest boost back, so a boost cannot clip: now %1$s.</string>
+    <string name="nag_eq_auto_preamp_hint">The automatic preamp takes the chain\'s largest boost back, so a boost cannot clip.</string>
+    <string name="nag_eq_auto_preamp_now">Now %1$s</string>
     <string name="nag_eq_graphic">Graphic equaliser</string>
     <string name="nag_eq_graphic_hint">Twenty half-octave bands, ±12 dB. Click or tap a band twice to put it back to 0 dB.</string>
     <string name="nag_eq_band">%1$s band</string>
@@ -954,7 +956,6 @@
     <string name="nag_eq_gain">Gain</string>
     <string name="nag_eq_q">Q</string>
     <string name="nag_eq_profile">Headphone profile</string>
-    <string name="nag_eq_profile_hint">A correction for your headphones in AutoEq\'s ParametricEQ.txt form, with its own bands and preamp.</string>
     <string name="nag_eq_profile_open">Open a file…</string>
     <string name="nag_eq_profile_paste">Paste</string>
     <string name="nag_eq_profile_none">No profile yet: open an AutoEq ParametricEQ.txt file, or copy its text and paste it.</string>
@@ -966,7 +967,6 @@
         <item quantity="other">%1$d bands, preamp %2$s</item>
     </plurals>
     <string name="nag_eq_limiter">Limiter</string>
-    <string name="nag_eq_limiter_hint">Keeps the peaks under the threshold. Its lookahead is the chain\'s delay.</string>
     <string name="nag_eq_threshold">Threshold</string>
     <string name="nag_eq_release">Release</string>
     <string name="nag_eq_lookahead">Lookahead</string>
