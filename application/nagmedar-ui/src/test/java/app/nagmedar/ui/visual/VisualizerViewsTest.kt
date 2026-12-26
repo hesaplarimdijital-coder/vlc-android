@@ -120,7 +120,7 @@ class VisualizerViewsTest {
             NagmedarTheme(themeMode = ThemeMode.Light, inputMode = InputMode.Touch) { VisualizerSection(prefs, batteryWh = 44.66) }
         }
         compose.onNodeWithTag("visualizer-battery-warning").assertExists()
-        compose.onNodeWithText("projectM bu sürümde yok").assertExists()
+        compose.onNodeWithText("projectM bu sürümde yok").assertDoesNotExist()
         compose.onAllNodes(hasText("Açık") and hasClickAction())[0].performClick()
         compose.onNode(hasText("Osiloskop") and hasClickAction()).performClick()
         compose.onNode(hasText("60 fps") and hasClickAction()).performClick()
