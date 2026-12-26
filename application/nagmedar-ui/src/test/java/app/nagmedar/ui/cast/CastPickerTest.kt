@@ -141,6 +141,7 @@ class CastPickerTest {
         why.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)).performClick()
         compose.onNodeWithText(tip).assertExists()
         compose.onNodeWithText("Bu ağdaki Chromecast", substring = true).assertExists()
+        compose.runOnIdle { inputModes.requestInputMode(ComposeInputMode.Keyboard) }
         why.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)).requestFocus()
         why.performKeyInput { pressKey(Key.Enter) }
         compose.onNodeWithText(tip).assertDoesNotExist()

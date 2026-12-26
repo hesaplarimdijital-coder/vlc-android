@@ -5,8 +5,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.input.InputMode as ComposeInputMode
+import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
@@ -41,6 +46,7 @@ import org.videolan.tools.NAGMEDAR_DSP
 import org.videolan.tools.NAGMEDAR_DSP_PROFILES
 
 /** S-906: what the equaliser's controls write for the engine. */
+@OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "tr-w1280dp-h1700dp-mdpi-keysexposed-qwerty")
@@ -50,6 +56,7 @@ class EqualizerScreenTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var settings: SharedPreferences
+    private lateinit var inputModes: InputModeManager
 
     private val written: DspSettings get() = DspSettings.fromJson(settings.getString(NAGMEDAR_DSP, null))
 
@@ -59,6 +66,7 @@ class EqualizerScreenTest {
         settings.edit().clear().apply()
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                inputModes = LocalInputModeManager.current
                 EqualizerScreen(state = rememberEqualizerState(settings), meter = null)
             }
         }
@@ -91,6 +99,8 @@ class EqualizerScreenTest {
         compose.waitForIdle()
         assertTrue(written.limiterEnabled)
         compose.onNodeWithText("Eşik").assertDoesNotExist()
+        // a hardware key takes the window out of touch mode; injected keys do not
+        compose.runOnIdle { inputModes.requestInputMode(ComposeInputMode.Keyboard) }
         limiter.requestFocus()
         limiter.performKeyInput { pressKey(Key.Enter) }
         compose.onNodeWithText("Eşik").assertExists()

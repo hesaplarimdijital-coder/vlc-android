@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,9 +53,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
@@ -351,17 +356,26 @@ internal fun EqSection(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(title, style = NagTheme.type.title, color = colors.text)
+                    Text(title, style = NagTheme.type.bodyStrong, color = colors.text)
                     if (!open && status != null) Text(status, style = NagTheme.type.labelSmall, color = statusColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (trailing != null) {
                     Spacer(Modifier.width(dimens.gapS))
                     trailing()
                 }
-                Spacer(Modifier.width(dimens.gapS))
-                Icon(if (open) NagIcons.ChevronUp else NagIcons.ChevronDown, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
             }
             if (open && info != null) InfoToggle(title, explained) { explained = it }
+            // always at the line's end, after the ⓘ; the line itself is what the keyboard and TalkBack open
+            Box(
+                Modifier
+                    .size(width = 32.dp, height = 48.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .pointerInput(open) { detectTapGestures { onOpenChange(!open) } }
+                    .clearAndSetSemantics { },
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(if (open) NagIcons.ChevronUp else NagIcons.ChevronDown, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
+            }
         }
         if (open) {
             if (info != null && explained) InfoText(info)
@@ -451,7 +465,8 @@ private fun MeterView(meter: DspMeter?) {
     val context = LocalContext.current
     val locale = context.resources.locale()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column {
+        // 1.6.0: a long reading wraps on a phone rather than squeezing the button after it
+        Column(Modifier.weight(1f, fill = false)) {
             Text(stringResource(R.string.nag_eq_meter), style = NagTheme.type.label, color = colors.textSecondary)
             if (meter == null || meter.frames == 0L) {
                 Text(stringResource(R.string.nag_eq_meter_idle), style = NagTheme.type.labelSmall, color = colors.textTertiary)
