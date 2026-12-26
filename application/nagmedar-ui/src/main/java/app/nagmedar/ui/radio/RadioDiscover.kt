@@ -108,7 +108,8 @@ internal fun DiscoverTab(controller: RadioController, focus: FocusRequester, row
         search.loadOptions()
     }
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.widthIn(max = RadioContentWidth).padding(horizontal = NagTheme.dimens.pagePadding)) {
+        // its end on the rows' end: they run 8 dp past the page's margins
+        Column(Modifier.padding(horizontal = NagTheme.dimens.pagePadding).widthIn(max = RadioContentWidth - 16.dp)) {
             Spacer(Modifier.size(NagTheme.dimens.gapS))
             RadioSearchField(search.text, search::type, search::search, focus)
             Spacer(Modifier.size(NagTheme.dimens.gapXs))

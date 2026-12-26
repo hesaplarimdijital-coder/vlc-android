@@ -152,7 +152,7 @@ class RadioScreenshotTest {
     fun phoneDiscover() {
         capture("radio-phone-dark-discover", ThemeMode.Dark, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
-                Radio(onAir = RadioNow(more[0], RadioMetadata.display(more[0].name, null), playing = true))
+                Radio(onAir = RadioNow(RadioSamples.news, RadioMetadata.display(RadioSamples.news.name, null), playing = true))
             }
         }
     }

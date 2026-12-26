@@ -758,11 +758,9 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
     val play = stringResource(R.string.nag_play)
     val share = stringResource(R.string.nag_radio_rec_share)
     val menu = { trackMenu(res, session, track, gone, controller, onShare) }
-    val line = listOfNotNull(
-        track.artist?.takeIf { it.isNotBlank() },
-        formatDuration(track.durationMs).takeIf { track.durationMs > 0 },
-        RecordingText.size(track.sizeBytes, locale),
-    ).joinToString(" · ")
+    val about = listOfNotNull(formatDuration(track.durationMs).takeIf { track.durationMs > 0 }, RecordingText.size(track.sizeBytes, locale))
+    // the artist's name may break where it must; the length and the size may not
+    val line = listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, RecordingText.joined(about)).joinToString(" · ")
     ContextMenuArea(entries = menu, accessibilityLabel = more, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -793,7 +791,7 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (gone) {
                     Spacer(Modifier.width(8.dp))

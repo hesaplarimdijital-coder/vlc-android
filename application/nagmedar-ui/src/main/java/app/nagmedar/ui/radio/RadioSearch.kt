@@ -113,6 +113,7 @@ class RadioSearch(
     fun filter(value: StationFilters) {
         if (value == filters) return
         filters = value
+        value.countryCode?.let { country = it }
         search()
     }
 
@@ -125,10 +126,7 @@ class RadioSearch(
     }
 
     /** 1.6.0: the stations of the country [code]; it is the one offered from now on. */
-    fun within(code: String) {
-        country = code
-        filter(filters.copy(countryCode = code))
-    }
+    fun within(code: String) = filter(filters.copy(countryCode = code))
 
     /** 1.6.0: everything that narrows the list goes but the country, which is chosen, not filtered. */
     fun clearFilters() = filter(StationFilters(countryCode = filters.countryCode))

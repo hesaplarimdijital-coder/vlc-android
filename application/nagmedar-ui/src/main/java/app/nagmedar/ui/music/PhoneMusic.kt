@@ -262,6 +262,7 @@ internal fun PhoneMusicChips(
     modifier: Modifier = Modifier,
     section: String? = null,
     covered: () -> Boolean = NOT_COVERED,
+    searchLabel: String? = null,
     optionsAnchor: @Composable BoxScope.() -> Unit = {},
 ) {
     val top = LocalPhoneTop.current
@@ -322,7 +323,7 @@ internal fun PhoneMusicChips(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (onSearch != null) ChipButton(NagIcons.Search, stringResource(R.string.nag_search), onSearch, Modifier.testTag("music-search"))
+                if (onSearch != null) ChipButton(NagIcons.Search, searchLabel ?: stringResource(R.string.nag_search), onSearch, Modifier.testTag("music-search"))
                 if (options != null) {
                     var open by remember { mutableStateOf(false) }
                     var height by remember { mutableIntStateOf(0) }

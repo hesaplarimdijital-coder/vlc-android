@@ -190,6 +190,7 @@ fun RadioPage(
         modifier = modifier,
         // a phone's chip searches what the page is about; on Keşfet its box is there
         onSearch = if (compact) ({ searchAsked = true }).takeIf { tab != RadioTab.Discover } else onSearch,
+        searchLabel = stringResource(R.string.nag_radio_search_stations),
         options = options,
         actions = {
             MoreButton(

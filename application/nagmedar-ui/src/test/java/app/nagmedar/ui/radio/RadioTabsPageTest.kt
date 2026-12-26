@@ -120,12 +120,13 @@ class RadioTabsPageTest {
         runBlocking { library.favourite(RadioSamples.jazz, true) }
         var elsewhere = 0
         show(WidthClass.Compact, onSearch = { elsewhere++ })
-        compose.onNodeWithContentDescription("Ara").performClick()
+        compose.onNodeWithTag("radio-search-field").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Radyo ara").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("radio-search-field").assertIsFocused()
         assertEquals(0, elsewhere)
         // on Keşfet the box is there: no second way to it
-        compose.onNodeWithContentDescription("Ara").assertDoesNotExist()
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
     }
 
     @Test
