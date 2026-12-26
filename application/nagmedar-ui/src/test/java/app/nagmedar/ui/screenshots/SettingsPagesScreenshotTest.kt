@@ -116,9 +116,14 @@ class SettingsPagesScreenshotTest {
             }
         }
         shot("settings-pages-$name")
-        val buttons = compose.onAllNodes(hasTestTag("explain"))
-        repeat(buttons.fetchSemanticsNodes().size) { buttons[it].performSemanticsAction(SemanticsActions.OnClick) }
+        openAll()
         shot("settings-pages-$name-open")
+    }
+
+    /** The last one first: a lazy list drops the lines that an opened text pushes off it. */
+    private fun openAll() {
+        val buttons = compose.onAllNodes(hasTestTag("explain"))
+        for (i in buttons.fetchSemanticsNodes().indices.reversed()) buttons[i].performSemanticsAction(SemanticsActions.OnClick)
     }
 
     private fun prefs(name: String) = NagmedarPreferences(compose.activity.getSharedPreferences("settings-pages-$name", Context.MODE_PRIVATE))
@@ -232,8 +237,7 @@ class SettingsPagesScreenshotTest {
         }
         compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("explain")).fetchSemanticsNodes().isNotEmpty() }
         shot("settings-pages-all-$name")
-        val buttons = compose.onAllNodes(hasTestTag("explain"))
-        repeat(buttons.fetchSemanticsNodes().size) { buttons[it].performSemanticsAction(SemanticsActions.OnClick) }
+        openAll()
         shot("settings-pages-all-$name-open")
     }
 

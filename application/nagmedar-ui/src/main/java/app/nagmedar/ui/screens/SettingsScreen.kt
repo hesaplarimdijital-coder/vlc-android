@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,7 +54,7 @@ import app.nagmedar.ui.audio.latency.LatencySection
 import app.nagmedar.ui.backup.BackupSection
 import app.nagmedar.ui.components.HorizontalRule
 import app.nagmedar.ui.components.InfoButton
-import app.nagmedar.ui.components.InfoOverhang
+import app.nagmedar.ui.components.infoOverhang
 import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.SegmentedChoice
@@ -325,11 +327,12 @@ internal fun DeveloperRow(open: Boolean, onToggle: () -> Unit) {
 }
 
 /** Help (S-1504): the user guide and the shortcut card, both on the device; nothing when the screen opens neither. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HelpSection(onOpenGuide: (() -> Unit)?, onOpenShortcutCard: (() -> Unit)?) {
     if (onOpenGuide == null && onOpenShortcutCard == null) return
     SettingsSection(stringResource(R.string.nag_menu_help)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS), verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {
             if (onOpenGuide != null) NagButton(stringResource(R.string.nag_guide_title), onOpenGuide, primary = true, icon = NagIcons.Info)
             if (onOpenShortcutCard != null) NagButton(stringResource(R.string.nag_shortcut_card_title), onOpenShortcutCard, icon = NagIcons.Keyboard)
         }
@@ -447,6 +450,8 @@ internal fun SettingsSection(title: String, info: String? = null, content: @Comp
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusCard)
     var open by rememberSaveable { mutableStateOf(false) }
+    // the room the ⓘ's target has above and below its sign: the title stays where the other cards have theirs
+    val spare = (dimens.minTarget.coerceAtLeast(dimens.controlHeight) - 20.dp) / 2
     Box(Modifier.fillMaxWidth().padding(horizontal = dimens.pagePadding, vertical = dimens.gapS)) {
         Column(
             Modifier
@@ -454,8 +459,10 @@ internal fun SettingsSection(title: String, info: String? = null, content: @Comp
                 .fillMaxWidth()
                 .background(colors.surface, shape)
                 .border(1.dp, colors.border, shape)
-                // the ⓘ is taller than the title: the card keeps the title where the other cards have theirs
-                .padding(start = dimens.gapL, end = dimens.gapL, bottom = dimens.gapL, top = if (info == null) dimens.gapL else dimens.gapXs),
+                .padding(
+                    start = dimens.gapL, end = dimens.gapL, bottom = dimens.gapL,
+                    top = if (info == null) dimens.gapL else (dimens.gapL - spare).coerceAtLeast(dimens.gapXs),
+                ),
         ) {
             if (info == null) {
                 Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.semantics { heading() })
@@ -463,11 +470,13 @@ internal fun SettingsSection(title: String, info: String? = null, content: @Comp
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.weight(1f).semantics { heading() })
-                    InfoButton(title, open, { open = !open }, Modifier.offset(x = InfoOverhang))
+                    InfoButton(title, open, { open = !open }, Modifier.offset(x = dimens.infoOverhang))
                 }
                 if (open) {
                     InfoText(info)
                     Spacer(Modifier.height(dimens.gapS))
+                } else {
+                    Spacer(Modifier.height((dimens.gapS - spare).coerceAtLeast(0.dp)))
                 }
             }
             HorizontalRule()

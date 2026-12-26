@@ -37,13 +37,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.Layout
@@ -53,8 +53,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagPalette
 import app.nagmedar.ui.theme.NagTheme
@@ -343,7 +345,7 @@ private fun SettingLine(
         val room = if (constraints.hasBoundedWidth) constraints.maxWidth - control.width - gap - infoWidth else Constraints.Infinity
         val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), MinLabelWidth.roundToPx())
         // the ⓘ's sign, not its target, lines up with the edge of what is under it
-        val overhang = InfoOverhang.roundToPx()
+        val overhang = dimens.infoOverhang.roundToPx()
         if (room >= needed) {
             val label = measurables[0].measure(loose.copy(maxWidth = room))
             val width = if (constraints.hasBoundedWidth) constraints.maxWidth else label.width + infoWidth + gap + control.width
@@ -374,8 +376,11 @@ private fun SettingLine(
     }
 }
 
-/** How far an ⓘ's target reaches past the line's end: its sign ends where the lines around it do. */
-internal val InfoOverhang = 12.dp
+/**
+ * How far an ⓘ's target reaches past the line's end, so that its 20 dp sign ends about where the lines around it do:
+ * more for a finger's target than for a pointer's.
+ */
+internal val NagDimens.infoOverhang: Dp get() = ((minTarget.coerceAtLeast(controlHeight) - 20.dp) / 2 - 2.dp).coerceAtLeast(0.dp)
 
 /** The narrowest a setting's label may get beside its control. */
 private val MinLabelWidth = 160.dp

@@ -53,7 +53,7 @@ import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.HorizontalRule
 import app.nagmedar.ui.components.InfoButton
-import app.nagmedar.ui.components.InfoOverhang
+import app.nagmedar.ui.components.infoOverhang
 import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.LoadingState
 import app.nagmedar.ui.components.NagButton
@@ -441,7 +441,7 @@ private fun LinkLine(item: PrefItem, summary: String?, info: String?, enabled: B
                 }
                 Icon(NagIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
             }
-            if (info != null) InfoButton(item.title, open, { open = !open }, Modifier.offset(x = InfoOverhang))
+            if (info != null) InfoButton(item.title, open, { open = !open }, Modifier.offset(x = NagTheme.dimens.infoOverhang))
         }
         if (info != null && open) InfoText(info, Modifier.padding(bottom = dimens.gapS))
     }
