@@ -425,12 +425,14 @@ class PodcastControllerTest {
         ChartShow(hit("https://example.org/2", "İkinci"), listOf(ChartGenre(ApplePodcasts.NEWS, "News"))),
     )
 
+    private var clock = 0L
+
     /** The page opened again: another controller over the same Room, left on [tab]. */
     private fun opened(tab: PodcastTab? = null): PodcastController {
         val again = PodcastController(
             PodcastRepository(db.podcasts(), source, io = Dispatchers.Unconfined), PodcastSearch(directory({ true }) { emptyList() }, directory({ true }) { emptyList() }),
             scope, context, undo, background, imports,
-            discovery = PodcastDiscovery(source, { country -> chartsAsked += country; chart(country) }, io = Dispatchers.Unconfined),
+            discovery = PodcastDiscovery(source, { country -> chartsAsked += country; chart(country) }, now = { clock }, io = Dispatchers.Unconfined),
             chartCountry = country, firstTab = tab,
         ) { _, _ -> }
         scope.launch { again.follow() }
@@ -497,10 +499,14 @@ class PodcastControllerTest {
         chart = { popular }
         page.onCountry("nl")
         eventually("read") { page.model.discover.chart is ChartUi.Ready }
-        // what is on show stays when it cannot be read anew
+        // hours later it is asked for anew; what is on show stays when it cannot be read
+        clock += PodcastDiscovery.CHART_KEEP_MS
         chart = { throw DirectoryFailure.Busy() }
-        page.loadChart()
-        assertTrue(page.model.discover.chart is ChartUi.Ready)
+        val before = chartsAsked.size
+        page.onTab(PodcastTab.Discover)
+        eventually("asked") { chartsAsked.size == before + 1 }
+        Thread.sleep(50)
+        assertEquals(ChartUi.Ready(popular), page.model.discover.chart)
     }
 
     @Test
