@@ -20,9 +20,10 @@ violations). The walk, in passes (a size and a language each):
                Android Auto's tree read by a MediaBrowserCompat (application/benchmark's
                AutoBrowseTest): the four tabs, the walk's music and podcast, the radio's lists
   workstation  the tablet's Music: the inspector shown, Ctrl+I hides and shows it, the table's
-               column chooser (a title's long press) opens and Escape closes it; 1.0.2: with a file
-               of Bu cihaz playing, the transport bar's "open the player" opens the big player over
-               the window and Back closes it
+               column chooser (a title's long press) opens and Escape closes it; 1.1.5: with a file
+               of Bu cihaz playing, the transport bar's "open the player" goes to the Music with the
+               panel on what plays (panel_player). The big player over the window (1.0.2) is a phone's
+               turned sideways since: phone-en and phone-tr open and close it there (big_player)
   phone-tr     every destination and Settings in Turkish, the bottom bar and the ⋯ pages
   sheet-trials (on demand) the phone's track sheet dragged down again and again by `input swipe`, by
                drag() and by a stalled swipe, with the moves the system delivered (sheet-trials.md)
@@ -32,7 +33,8 @@ violations). The walk, in passes (a size and a language each):
                solid, B the bottom on one glass, C the kit's: and the top bar fading to glass), the
                app relaunched in each by the debug-only extra app.nagmedar.debug.CHROME_GLASS
                (glass/README.md names each screenshot)
-  glass-b      (on demand, either build) the product's glass B (the user's decision of 6 Nov): a cold
+  glass-b      (on demand, debug build) glass B, the product's from 1.0.3 to 1.1.0 (the user's decision of
+               6 Nov), asked for by the debug-only extra since 1.1.1: a cold
                start into each phone page with a list under the bottom chrome, its first frames read,
                then each page with the mini player and its list under the bars, Sıradaki and the full
                player, dark and light; the bar's and the card's glass must blur wherever they show
@@ -87,10 +89,11 @@ and reads the bar: a seek bar with its times, never a station's "live" line (epi
 and was gone, every pixel of it, in the frame its opening ended, in 1.0.3 and 1.0.4. The walk opens
 its pages with the system's animations off (a transition then is a snap) and mostly over a playing
 track, and never saw it; a release is walked through page-opens too, where they are on.
-The product draws the phone's bottom chrome on one glass
-(glass B); with the system's animations removed, as the walk runs, the app draws it opaque, so
-phone-en's glass_b_check turns them on to see it blur: switched on at run time over the search
-page's covers, moved, and from a cold start (the walk's folder has a cover.jpg for that).
+1.1.1: the product draws the phone's bottom chrome opaque (the approved design's: the mini player a
+raised card, the bottom bar the chrome's colour); phone-en's chrome_check reads that nothing of the
+search page's covers shows through it, with the system's animations removed and on, the list moved,
+and from a cold start (the walk's folder has a cover.jpg for that). Glass B (6 Nov to 1.1.0) is kept
+behind the debug-only extra: pass_glass_b asks for it, so it needs the debug build.
 
 1.0.3: the workflow runs the passes in two jobs (tablet-en, workstation and phone-tr; phone-en), so
 each pass brings what it needs: phone-en goes through a fresh app's first run, workstation and
@@ -1894,9 +1897,61 @@ class Smoke:
         return any(block.split(None, 1)[:1] == [self.pkg] and re.search(r"state=PlaybackState \{state=(PLAYING\(3\)|3\b)", block[:3000])
                    for block in re.split(r"(?m)^\s*package=", out)[1:])
 
+    def panel_player(self):
+        """1.1.5: on a tablet's and a DeX window the transport bar's "open the player" goes to the Music with its side
+        panel on what plays, not to the big player: the panel names the file, plays and pauses it, the bar at the bottom
+        stays away while the panel shows and comes back when Ctrl+I hides it. Then This device again, for its walk."""
+        s = self.strings[self.lang]
+        nodes = self.nodes(self.dump())
+        button = self.by_id(nodes, "transport-open-player")
+        if not self.check("the transport bar's open button", bool(button)):
+            return nodes
+        named = lambda ns: self.by_id(ns, "panel-playing") and self.in_tag(ns, "inspector", "Smoke tone")
+        nodes, shown = self.tap_until("The bar's open button", button[0], named)
+        self.check("the bar's open button opens the Music's panel on what plays", bool(shown),
+                   "panel %s, the file named in it %s" % (bool(self.by_id(nodes, "panel-playing")), bool(self.in_tag(nodes, "inspector", "Smoke tone"))))
+        self.check("the big player stays closed on a tablet", not self.by_id(nodes, "phone-player"))
+        if shown:
+            self.check("no player bar on the Music while its panel shows", not self.by_id(nodes, "transport-bar"))
+            missing = [t for t in ("panel-shuffle", "panel-previous", "panel-play", "panel-next", "panel-repeat", "panel-seek") if not self.by_id(nodes, t)]
+            self.check("the panel's player has its play button and seek bar", not {"panel-play", "panel-seek"} & set(missing), "missing: %s" % (", ".join(missing) or "none"))
+            if missing:
+                # a narrow panel's row drops its last button (1.5.0's repeat, on this 1280 dp window): the app's, told, not hidden
+                self.warnings.append("[%s] the Music panel's player lacks %s (step %d)" % (self.cur_pass, ", ".join(missing), self.n))
+            play = self.by_id(nodes, "panel-play")
+            if play:
+                nodes = self.step("The panel's pause", lambda: self.tap(play[0]), wait=1.0)
+                paused, _ = self.session_stops(6)
+                self.check("the panel's button pauses the file", paused)
+                play = self.by_id(nodes, "panel-play") or play
+                nodes = self.step("The panel's play", lambda: self.tap(play[0]), wait=1.5)
+                self.check("the panel's button plays it again", self.session_playing())
+            self.combo(113, 37)  # Ctrl+I
+            nodes = self.step("Ctrl+I hides the panel while the file plays", wait=1.2)
+            nodes, bar = self.wait_for(lambda ns: not self.by_id(ns, "inspector") and self.by_id(ns, "transport-open-player"), 6)
+            if self.check("the player bar comes back when the panel is hidden", bool(bar)):
+                nodes, shown = self.tap_until("The bar's open button on the Music", bar[0], named)
+                self.check("the open button shows the hidden panel again", bool(shown))
+            else:
+                self.combo(113, 37)
+        # back to This device by its sidebar entry: the tab keeps its folder
+        self.open_label(s["nag_nav_device"], via_more=False)
+        nodes = self.step("This device again")
+        nodes, _ = self.wait_for(lambda ns: self.in_tag(ns, "device-trail", s["nag_device_internal"]), 8)
+        return nodes
+
+    def session_stops(self, seconds):
+        """(True, how long it took) once no media session of the app plays, (False, ...) when one still does after [seconds]."""
+        started = time.time()
+        while time.time() - started < seconds:
+            if not self.session_playing():
+                return True, time.time() - started
+            time.sleep(0.5)
+        return False, time.time() - started
+
     def big_player(self):
-        """1.0.2: the transport bar's "open the player" opens the big player over the window (not the Music page);
-        Back closes it and the bar is there again."""
+        """1.0.2: the bar's "open the player" opens the big player over the window (not the Music page); Back closes it
+        and the bar is there again. 1.1.5: only in a window too short for the Music's panel, a phone turned sideways."""
         nodes = self.nodes(self.dump())
         # the sidebar's transport bar has the button; a rail's mini player opens it from its words
         button = self.by_id(nodes, "transport-open-player") or self.by_id(nodes, "mini-player")
@@ -1921,9 +1976,10 @@ class Smoke:
         nodes = self.step("Back: the big player closes", wait=1.2)
         nodes, closed = self.wait_for(lambda ns: not self.by_id(ns, "phone-player"), 6)
         self.check("Back closes the big player", bool(closed))
-        # the bar is back while something plays (the walk's tone may have ended by now on a slow emulator)
-        if closed and not self.by_id(nodes, "transport-bar") and self.device_playing(nodes):
-            self.check("the bar is back after the big player", False, "something plays and no transport bar shows")
+        # the bar (a rail's is the mini player) is back; it goes only when the music ended meanwhile, on a slow emulator
+        bar = self.by_id(nodes, "transport-bar") or self.by_id(nodes, "mini-player")
+        if closed and (bar or self.device_playing(nodes)):
+            self.check("the bar is back after the big player", bool(bar), "" if bar else "something plays and no bar shows")
         return nodes
 
     def tap_until(self, title, node, find, seconds=8.0):
@@ -1957,7 +2013,7 @@ class Smoke:
         nodes, playing = self.tap_until("Play %s from the folder" % tone, files[0], self.device_playing, 10)
         self.check("a file of the folder plays", bool(playing), playing or "no mini player, no session playing")
         if wide and playing:
-            nodes = self.big_player()
+            nodes = self.panel_player()
         if playing:
             # pause the tone (five minutes long): while something plays each dump waits about ten seconds longer for
             # the window to go still (its time ticks), and the folder's next checks read the screen within seconds;
@@ -2023,6 +2079,8 @@ class Smoke:
         nodes = self.step("Rotated with the folder open", wait=1.5)
         nodes, kept = self.wait_for(still_open, 6)
         self.check("rotated, the folder is still open", bool(kept))
+        if not wide:
+            self.big_player()  # 1.1.5: the window it is left for
         self.rotate(0)
         nodes = self.step("Rotated back with the folder open", wait=1.5)
         nodes, kept = self.wait_for(still_open, 6)
@@ -2078,7 +2136,7 @@ class Smoke:
         self.library_ready = True
         self.visit_destinations("Reopen")
         self.phone_player()
-        self.glass_b_check()
+        self.chrome_check()
         self.auto_tree()
         self.device_walk(wide=False)
         self.playback()
@@ -2238,6 +2296,8 @@ class Smoke:
         time.sleep(1)
         # a page: the app's activity itself with the extra (the launcher's activity hands no extras on)
         target = "%s/app.nagmedar.ui.NagmedarActivity --es nagmedar_destination %s" % (self.pkg, route) if route else self.launcher
+        if route and self.cur_pass == "glass-b":
+            target += " --es %s bottom" % CHROME_GLASS_EXTRA  # 1.1.1: the product's chrome is opaque, glass B is asked for
         # the window drawn, its opening animation (on in the glass checks) over and the list's first rows arrived in turn
         # (ListAppear, about 0.3 s): the app's first second
         self.sh("am start -W -n %s ; sleep 1.0 ; screencap -p /sdcard/nag-cold.png" % target, timeout=90)
@@ -2250,7 +2310,8 @@ class Smoke:
         return rel
 
     def pass_glass_b(self):
-        """1.0.3, on demand (passes=glass-b, either build): the product's glass B, the phone in three-button navigation,
+        """1.0.3, on demand (passes=glass-b, the debug build: since 1.1.1 the product's chrome is opaque and only a debuggable
+        build draws glass B, asked for by cold_start's extra): the phone in three-button navigation,
         dark then light, the system's animations on (the glass drawn), the walk's albums with covers (glass_media). First
         a cold start into each page with a list under the bottom chrome (Music, Podcasts, Radio, Playlists, the search
         page, Settings and its About page, the More page; the launcher shortcuts' extra), its first frames read as soon as
@@ -2259,6 +2320,8 @@ class Smoke:
         window: the glass off under it) and the full player: the card's and the bar's glass blur wherever they show.
         glass-b/README.md lists the screenshots."""
         self.cur_pass, self.lang = "glass-b", "en"
+        if not self.check("glass B is walked in the debug build", self.a.build == "debug", "the %s build draws the product's opaque chrome only" % self.a.build):
+            return
         s = self.strings["en"]
         self.sh("am force-stop " + self.pkg)
         self.set_display("1080x2400", "420")
@@ -2535,54 +2598,54 @@ class Smoke:
         nodes = self.step("Search: %s" % word, wait=1.0)
         return nodes if self.by_id(nodes, "search") else None
 
-    def glass_b_check(self):
-        """1.0.3, the user's glass B in the product (the debug build's default and the personal build): the phone's bottom
-        chrome is one glass. The walk runs with the system's animations removed, where the app draws it opaque (the
-        system's fallback): first that, the card and the bar one colour; then with animations on, switched at run time
-        over the still search page with the walk's covers under the mini player, after a short drag, and from a cold
-        start on the Music: the card's glass is not the opaque colour, changes as the list moves, and nothing beneath
-        shows sharp through the card or the bar (the glass blurs from its first frames, no rows sharp under the card)."""
+    @staticmethod
+    def opaque_chrome(got):
+        """The mini player's card and the bottom bar are read, and each region (the band where it shows) is one flat colour:
+        no row or cover beneath shows through, sharp or blurred; the band behind the system's buttons is the bar's colour."""
+        read = [v for v in got.values() if v is not None]
+        return (got["card"] is not None and got["bar"] is not None and all(v["spread"] <= 2 for v in read)
+                and (got["band"] is None or not Smoke.differs(got["band"], got["bar"], by=2.0)))
+
+    def chrome_check(self):
+        """1.1.1 (the approved design; glass B before it): the phone's bottom chrome is opaque, the mini player a raised card
+        and the bottom bar the chrome's colour down behind the system's buttons. Read over the search page's results with
+        the walk's covers under it: with the system's animations removed, as the walk runs; with them on (where glass would
+        be drawn), at once and with the list moved; and from a cold start on the Music, its first frames too. Every time
+        one flat colour, the same one: whatever shows through the card or the bar fails."""
         nodes = self.search_results()
-        if nodes is None or not self.by_id(nodes, "mini-player"):
-            self.warnings.append("[%s] glass B: no search results with the mini player: not checked" % self.cur_pass)
+        # a check, not a warning: without the page nothing below would be looked at
+        if not self.check("the search page's results show with the mini player over them", nodes is not None and bool(self.by_id(nodes, "mini-player"))):
             self.back_to_tabs()
             return
         w, h = self.screen_size(nodes)
+        told = lambda got: "; ".join("%s %s" % (k, v and (v["mean"], v["spread"])) for k, v in got.items())
+        same = lambda got, ref: all(not self.differs(got[k], ref[k], by=2.0) for k in got)
         # down the results (the bars slide away), then a little back up: the bars return over the covers
         for _ in range(2):
             self.glass_drag(w // 2, int(h * 0.66), int(h * 0.40))
             time.sleep(0.4)
         self.glass_drag(w // 2, int(h * 0.45), int(h * 0.53))
         time.sleep(1.2)
-        nodes = self.step("Glass B: animations removed (opaque)", wait=0.8)
-        solid = self.glass_read(nodes, "opaque")
-        opaque = [v for v in solid.values() if v is not None]
-        self.check("glass B: with animations removed the bottom chrome is opaque, one colour (card, bar, band)",
-                   solid["card"] is not None and solid["bar"] is not None and all(v["spread"] <= 2 for v in opaque)
-                   and not any(self.differs(v, solid["card"], by=2.0) for v in opaque),
-                   "; ".join("%s %s" % (k, v) for k, v in solid.items()))
+        nodes = self.step("Bottom chrome: animations removed", wait=0.8)
+        still = self.glass_read(nodes, "animations removed")
+        self.check("the bottom chrome is opaque over the covers (card, bar, band)", self.opaque_chrome(still), told(still))
         self.animations(True)
         try:
             time.sleep(2.0)
-            nodes = self.step("Glass B: animations on over the still page", wait=0.8)
-            on = self.glass_read(nodes, "switched on")
-            shown = [v for v in on.values() if v is not None]
-            self.check("glass B: switched on at run time, the glass blurs what passes beneath it (card, bar, band)",
-                       on["card"] is not None and all(self.blurred(v) for v in shown) and self.differs(on["card"], solid["card"]),
-                       "; ".join("%s %s" % (k, v) for k, v in on.items()) + "; opaque %s" % (solid["card"] and solid["card"]["mean"],))
+            nodes = self.step("Bottom chrome: animations on over the still page", wait=0.8)
+            on = self.glass_read(nodes, "animations on")
+            self.check("the bottom chrome stays opaque with animations on", self.opaque_chrome(on) and same(on, still), told(on))
+            before = {n.text: n.b[1] for n in self.app_nodes(nodes) if n.text.startswith("Profile track")}
             self.glass_drag(w // 2, int(h * 0.45), int(h * 0.50))
             time.sleep(1.2)
-            nodes = self.step("Glass B: the results moved under the bars", wait=0.8)
+            nodes = self.step("Bottom chrome: the results moved under it", wait=0.8)
             moved = self.glass_read(nodes, "moved")
-            # the covers pass right under the band; the card's edge is a little beside them, its glow fainter
-            self.check("glass B: the glass changes as the list moves under it",
-                       all(self.blurred(v) for v in moved.values() if v is not None)
-                       and any(self.differs(moved[k], on[k], by=0.5) for k in ("band", "card")),
-                       "band %s -> %s; card %s -> %s" % (on["band"] and on["band"]["mean"], moved["band"] and moved["band"]["mean"],
-                                                         on["card"] and on["card"]["mean"], moved["card"] and moved["card"]["mean"]))
-            # a cold start with the glass on: its first frames, read as soon as the window has drawn
+            went = [n.text for n in self.app_nodes(nodes) if n.text in before and abs(n.b[1] - before[n.text]) > 20]
+            self.check("the bottom chrome does not change as the list moves under it", bool(went) and self.opaque_chrome(moved) and same(moved, still),
+                       "%d rows moved; %s" % (len(went), told(moved)))
+            # a cold start: its first frames, read as soon as the window has drawn
             rel = self.cold_start()
-            nodes = self.step("Glass B: a cold start", wait=1.0)
+            nodes = self.step("Bottom chrome: a cold start", wait=1.0)
             # 1.1.1 (the design): the page's header (the band, the masthead, the tabs) is over the rows from the start (1.0.3's
             # shelf of the tracks played last is no more: the recently played are the last tab)
             header = self.by_id(nodes, "music-header")
@@ -2593,9 +2656,9 @@ class Smoke:
             bar = self.glass_boxes(nodes)["bar"]
             first = self.region(rel, bar, w) if bar and rel else None
             cold = self.glass_read(nodes, "cold start")
-            self.check("glass B: from a cold start the bar's glass blurs the rows beneath it (no sharp rows)",
-                       self.blurred(cold["bar"]) and (first is None or self.blurred(first)) and self.differs(cold["bar"], solid["card"]),
-                       "first frames %s, settled %s; opaque %s" % (first, cold["bar"], solid["card"] and solid["card"]["mean"]))
+            flat = lambda v: v is not None and v["spread"] <= 2 and not self.differs(v, still["bar"], by=2.0)
+            self.check("from a cold start the bottom bar is opaque from its first frames", flat(cold["bar"]) and (first is None or flat(first)),
+                       "first frames %s, settled %s; before %s" % (first, cold["bar"], still["bar"] and still["bar"]["mean"]))
         finally:
             self.animations(False)
 
@@ -2651,7 +2714,7 @@ class Smoke:
                 self.adb("push", src, dest + f, timeout=120)
                 self.sh("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://%s%s" % (dest, f))
         # the walk's tracks (a long list to scroll, a queue to swipe through): a folder of their own; 1.0.3: with a
-        # bright cover (cover.jpg) for the rows and the mini player, to pass under the phone's glass (glass_b_check)
+        # bright cover (cover.jpg) for the rows and the mini player, to pass under the phone's bottom chrome (chrome_check)
         if self.a.music and os.path.isdir(self.a.music):
             self.sh("mkdir -p /sdcard/Music/nagmedar-walk")
             rc, out = self.adb("push", *sorted(glob.glob(os.path.join(self.a.music, "*.mp3"))), "/sdcard/Music/nagmedar-walk/", timeout=300)
@@ -2682,11 +2745,12 @@ class Smoke:
     def music_after_restart(self):
         """1.0.3: the library is scanned once. After the first run's scan the app is ended and started again from the
         launcher: the Music lists the walk's tracks at once (the app's own log line "NagmedarPerf: music_list ms=…" says
-        when the list first stood on screen, from the process's start) and neither the loading state nor a scan strip
+        when the list first stood on screen, from the process's start; 1.1.1: a fresh install's Music opens on its albums, so
+        the walk's albums count as well as its tracks) and neither the loading state nor a scan strip
         ("Scanning the library", "Looking for media folders") shows in front of the known list. One short step."""
         s = self.strings[self.lang]
         busy = {s[k] for k in ("nag_state_scanning", "nag_state_discovering", "nag_library_loading") if k in s}
-        is_row = lambda n: n.text.startswith("Profile track") or n.text.strip() == "Smoke tone"
+        is_row = lambda n: n.text.startswith(("Profile track", "Profile album")) or n.text.strip() == "Smoke tone"
         self.sh("am force-stop " + self.pkg)
         self.adb("logcat", "-c", timeout=30)
         time.sleep(1)
@@ -2694,7 +2758,7 @@ class Smoke:
         out = self.sh("am start -W -n %s" % self.launcher, timeout=90)
         frame = re.search(r"TotalTime:\s*(\d+)", out)
         seen_busy, rows = set(), []
-        # the screen is read as often as uiautomator allows (about a dump a second) until the tracks show
+        # the screen is read as often as uiautomator allows (about a dump a second) until the tracks or albums show
         while time.time() - started < 15:
             nodes = self.nodes(self.dump())
             seen_busy |= busy & self.texts(nodes)
@@ -3933,8 +3997,9 @@ class Smoke:
             nodes = self.open_music()
             # the scan may still be going: the walk's tracks are waited for, then the Music's count of them
             library = self.search_library()
-            # 1.1.0 (Ebru): the masthead's line has the albums after the tracks ("64 tracks · 8 albums")
-            counted = re.compile(r"^(\d+) tracks?(?: · \d+ albums?)?$")
+            # 1.1.0 (Ebru): the masthead's line has the albums after the tracks ("64 tracks · 8 albums"); since 1.1.1 and 1.1.2
+            # the artists and, on a tablet, the library's length too ("… · 4 artists · 3 hours 17 minutes")
+            counted = re.compile(r"^(\d+) tracks?(?: · \d+ albums?(?: · .+)?)?$")
             count_of = lambda ns: next((int(counted.match(n.text.strip()).group(1)) for n in self.app_nodes(ns) if counted.match(n.text.strip())), None)
             self.wait_for(lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith("Profile track")], 40)
             nodes, _ = self.wait_for(lambda ns: (count_of(ns) or 0) >= len(library), 60)
