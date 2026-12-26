@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" tests="18" skipped="0" failures="1" errors="0" timestamp="2026-12-26T23:33:03.443Z" hostname="runnervmee2he" time="3.478">
+  <properties/>
+  <testcase name="shortcutsWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.099"/>
+  <testcase name="playbackWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.202"/>
+  <testcase name="shortcutsWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.09"/>
+  <testcase name="generalWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.174"/>
+  <testcase name="allSettingsPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.788">
+    <failure message="java.lang.AssertionError: Failed to perform OnClick action.&#10;Can't retrieve node at index '7' of 'TestTag = 'explain''&#10;There are '7' nodes only:&#10;1) Node #125921 at (l=292.0, t=172.0, r=340.0, b=220.0)px, Tag: 'explain'&#10;ContentDescription = '[Ekran dışına kaydırılınca durdurulsun: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 14 siblings&#10;2) Node #126099 at (l=292.0, t=682.0, r=340.0, b=730.0)px, Tag: 'explain'&#10;ContentDescription = '[Kulaklık algılansın: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 12 siblings&#10;3) Node #126121 at (l=292.0, t=918.0, r=340.0, b=966.0)px, Tag: 'explain'&#10;ContentDescription = '[Kulaklık düğmesine basma yok sayılsın: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 12 siblings&#10;4) Node #126133 at (l=292.0, t=1161.0, r=340.0, b=1209.0)px, Tag: 'explain'&#10;ContentDescription = '[Yeniden oynatma kazancı kullanılsın: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 9 siblings&#10;5) Node #126144 at (l=292.0, t=1347.0, r=340.0, b=1395.0)px, Tag: 'explain'&#10;ContentDescription = '[Yeniden oynatma kazancı kipi: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 3 siblings&#10;6) Node #126153 at (l=207.0, t=1546.0, r=255.0, b=1594.0)px, Tag: 'explain'&#10;ContentDescription = '[Yeniden oynatma ön güçlendiricisi: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 3 siblings&#10;7) Node #126162 at (l=205.0, t=1663.0, r=253.0, b=1711.0)px, Tag: 'explain'&#10;ContentDescription = '[Varsayılan yeniden oynatma kazancı: açıklama]'&#10;Focused = 'false'&#10;Role = 'Button'&#10;Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'&#10;StateDescription = 'Gösteriliyor'&#10;Actions = [Collapse, OnClick, RequestFocus]&#10;MergeDescendants = 'true'&#10;Has 3 siblings&#10;" type="java.lang.AssertionError">java.lang.AssertionError: Failed to perform OnClick action.
+Can't retrieve node at index '7' of 'TestTag = 'explain''
+There are '7' nodes only:
+1) Node #125921 at (l=292.0, t=172.0, r=340.0, b=220.0)px, Tag: 'explain'
+ContentDescription = '[Ekran dışına kaydırılınca durdurulsun: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 14 siblings
+2) Node #126099 at (l=292.0, t=682.0, r=340.0, b=730.0)px, Tag: 'explain'
+ContentDescription = '[Kulaklık algılansın: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 12 siblings
+3) Node #126121 at (l=292.0, t=918.0, r=340.0, b=966.0)px, Tag: 'explain'
+ContentDescription = '[Kulaklık düğmesine basma yok sayılsın: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 12 siblings
+4) Node #126133 at (l=292.0, t=1161.0, r=340.0, b=1209.0)px, Tag: 'explain'
+ContentDescription = '[Yeniden oynatma kazancı kullanılsın: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 9 siblings
+5) Node #126144 at (l=292.0, t=1347.0, r=340.0, b=1395.0)px, Tag: 'explain'
+ContentDescription = '[Yeniden oynatma kazancı kipi: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 3 siblings
+6) Node #126153 at (l=207.0, t=1546.0, r=255.0, b=1594.0)px, Tag: 'explain'
+ContentDescription = '[Yeniden oynatma ön güçlendiricisi: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 3 siblings
+7) Node #126162 at (l=205.0, t=1663.0, r=253.0, b=1711.0)px, Tag: 'explain'
+ContentDescription = '[Varsayılan yeniden oynatma kazancı: açıklama]'
+Focused = 'false'
+Role = 'Button'
+Shape = 'RoundedCornerShape(topStart = CornerSize(size = 50.0%), topEnd = CornerSize(size = 50.0%), bottomEnd = CornerSize(size = 50.0%), bottomStart = CornerSize(size = 50.0%))'
+StateDescription = 'Gösteriliyor'
+Actions = [Collapse, OnClick, RequestFocus]
+MergeDescendants = 'true'
+Has 3 siblings
+
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow(SemanticsNodeInteraction.kt:175)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchOneOrThrow$default(SemanticsNodeInteraction.kt:150)
+	at androidx.compose.ui.test.SemanticsNodeInteraction.fetchSemanticsNode(SemanticsNodeInteraction.kt:84)
+	at androidx.compose.ui.test.ActionsKt.performSemanticsAction(Actions.kt:635)
+	at androidx.compose.ui.test.ActionsKt.performSemanticsAction(Actions.kt:671)
+	at app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest.allSettings(SettingsPagesScreenshotTest.kt:236)
+	at app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest.allSettingsPhoneDark(SettingsPagesScreenshotTest.kt:241)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:569)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$testWithDisposal$1.evaluate(AndroidComposeTestRule.android.kt:426)
+	at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:54)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invokeSuspend(AndroidComposeTestRule.android.kt:448)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invokeSuspend(ComposeUiTest.android.kt:689)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy$suspendImpl(IdlingStrategy.android.kt:55)
+	at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invokeSuspend(ComposeUiTest.android.kt:686)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:317)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+	at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:98)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:326)
+	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+	at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:256)
+	at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:54)
+	at kotlinx.coroutines.BuildersKt__BuildersKt.runBlockingImpl(Builders.kt:30)
+	at kotlinx.coroutines.BuildersKt.runBlockingImpl(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK(Builders.concurrent.kt:172)
+	at kotlinx.coroutines.BuildersKt.runBlockingK(Unknown Source)
+	at kotlinx.coroutines.BuildersKt__Builders_concurrentKt.runBlockingK$default(Builders.concurrent.kt:157)
+	at kotlinx.coroutines.BuildersKt.runBlockingK$default(Unknown Source)
+	at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:309)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:167)
+	at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:1)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:665)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:447)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:542)
+	at org.robolectric.internal.SandboxTestRunner.lambda$executeInSandbox$4(SandboxTestRunner.java:429)
+	at org.robolectric.internal.SandboxTestRunner.runInSandbox(SandboxTestRunner.java:455)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:420)
+	at org.robolectric.internal.SandboxTestRunner$5.evaluate(SandboxTestRunner.java:405)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$000(SandboxTestRunner.java:64)
+	at org.robolectric.internal.SandboxTestRunner$4.evaluate(SandboxTestRunner.java:294)
+	at org.robolectric.internal.SandboxTestRunner$2.evaluate(SandboxTestRunner.java:260)
+	at org.robolectric.internal.SandboxTestRunner$3.lambda$evaluate$0(SandboxTestRunner.java:280)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThreadWithClassLoader$1(Sandbox.java:112)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+</failure>
+  </testcase>
+  <testcase name="filesWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.307"/>
+  <testcase name="filesPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.163"/>
+  <testcase name="allSettingsWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.134"/>
+  <testcase name="generalWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.21"/>
+  <testcase name="filesWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.267"/>
+  <testcase name="filesPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.159"/>
+  <testcase name="playbackPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.128"/>
+  <testcase name="shortcutsPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.073"/>
+  <testcase name="generalPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.129"/>
+  <testcase name="playbackPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.124"/>
+  <testcase name="playbackWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.213"/>
+  <testcase name="shortcutsPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.077"/>
+  <testcase name="generalPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.PhoneNavigationTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:33:21.353Z" hostname="runnervmee2he" time="0.315">
+  <properties/>
+  <testcase name="theTopBarKeepsItsColourWhileTheListScrolls" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.043"/>
+  <testcase name="settingsIsAPageOfItsOwnAndBackReturnsToMore" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.067"/>
+  <testcase name="aPageLightsTheTabItWasOpenedIn" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.052"/>
+  <testcase name="theTabChosenAgainGoesToItsFirstPage" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.075"/>
+  <testcase name="theMoreTabIsAPage" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.037"/>
+  <testcase name="theBottomChromeIsOneGlassOverTheList" classname="app.nagmedar.ui.shell.PhoneNavigationTest" time="0.038"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

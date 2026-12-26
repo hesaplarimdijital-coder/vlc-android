@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.PhoneWindowPageTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:33:21.672Z" hostname="runnervmee2he" time="0.087">
+  <properties/>
+  <testcase name="onATabletNothingChanges" classname="app.nagmedar.ui.shell.PhoneWindowPageTest" time="0.029"/>
+  <testcase name="theEditorHasItAtOnce" classname="app.nagmedar.ui.shell.PhoneWindowPageTest" time="0.028"/>
+  <testcase name="onAPhoneTheTaskHasTheWholeWindow" classname="app.nagmedar.ui.shell.PhoneWindowPageTest" time="0.029"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

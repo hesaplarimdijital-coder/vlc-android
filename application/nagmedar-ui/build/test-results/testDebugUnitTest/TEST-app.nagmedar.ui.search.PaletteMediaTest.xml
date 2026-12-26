@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.search.PaletteMediaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:33:13.218Z" hostname="runnervmee2he" time="0.081">
+  <properties/>
+  <testcase name="anArtistAndAnAlbumOpenInTheMusicView" classname="app.nagmedar.ui.search.PaletteMediaTest" time="0.032"/>
+  <testcase name="theArtistsAndTheAlbumsAreFoundToo" classname="app.nagmedar.ui.search.PaletteMediaTest" time="0.01"/>
+  <testcase name="everyTrackFoundIsListed" classname="app.nagmedar.ui.search.PaletteMediaTest" time="0.014"/>
+  <testcase name="aTracksRowNamesItsArtistAndItsAlbum" classname="app.nagmedar.ui.search.PaletteMediaTest" time="0.012"/>
+  <testcase name="aTrackIsFoundByItsArtistAndItsAlbum" classname="app.nagmedar.ui.search.PaletteMediaTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
