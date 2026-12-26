@@ -1271,7 +1271,6 @@
         <item quantity="other">%1$d tracks removed from “%2$s”</item>
     </plurals>
     <string name="nag_pl_empty_title">No playlists yet</string>
-    <string name="nag_pl_empty_desc">Make one here, or import an M3U, M3U8, PLS or XSPF file.</string>
     <string name="nag_pl_list_empty_title">This playlist is empty</string>
     <string name="nag_pl_list_empty_desc">In Music, select tracks and press “Add to playlist…”, then drag them by their handles to put them in order.</string>
     <!-- S-1601: all the playlists at once -->

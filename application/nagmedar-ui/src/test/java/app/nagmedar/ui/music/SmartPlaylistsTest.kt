@@ -81,6 +81,10 @@ class SmartPlaylistsTest {
         compose.onNodeWithTag("smart-new").performClick()
         compose.onNodeWithText("En sevilenler").performClick()
         compose.onNodeWithTag("smart-count").assertTextEquals("3 parça uyuyor")
+        // 1.6.0: on the line of the button that keeps them
+        val count = compose.onNodeWithTag("smart-count").fetchSemanticsNode().boundsInRoot
+        val save = compose.onNodeWithTag("smart-save").fetchSemanticsNode().boundsInRoot
+        assertTrue(count.center.y in save.top..save.bottom)
         compose.onNodeWithTag("smart-save").performClick()
         compose.waitForIdle()
         assertEquals(listOf("En sevilenler"), smartStore.kept.map { it.name })

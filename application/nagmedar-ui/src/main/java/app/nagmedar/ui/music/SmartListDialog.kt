@@ -144,14 +144,15 @@ fun SmartListSurface(
                 modifier = Modifier.testTag("smart-add-rule"),
             )
             OrderRow(draft) { draft = it }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 1.6.0: beside the button that keeps the rules, always in sight (at the end of what scrolls before)
             Text(
                 matching?.let { pluralStringResource(R.plurals.nag_smart_matching, it, it) }.orEmpty(),
                 style = NagTheme.type.label,
                 color = colors.textSecondary,
-                modifier = Modifier.testTag("smart-count"),
+                modifier = Modifier.weight(1f).testTag("smart-count"),
             )
-        }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             NagButton(stringResource(R.string.nag_sc_cancel), onDismiss)
             NagButton(
                 stringResource(if (initial == null) R.string.nag_pl_create else R.string.nag_bm_save),

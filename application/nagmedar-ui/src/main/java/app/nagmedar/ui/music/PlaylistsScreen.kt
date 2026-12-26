@@ -402,26 +402,30 @@ fun PlaylistsBrowser(
             )
         }
     }
+    // 1.6.0: the empty screen has "İçe aktar…" under its title: the header does not say it again
+    val none = playlists?.isEmpty() == true && smartLists.isEmpty()
     val header: @Composable () -> Unit = {
         PageHeader(
             title = stringResource(R.string.nag_nav_playlists),
             subtitle = playlists?.let { pluralStringResource(R.plurals.nag_pl_count, it.size, it.size) },
         ) {
-            if (width == WidthClass.Compact) {
+            if (width == WidthClass.Compact && none && smart == null) {
+                // nothing is left for the menu
+            } else if (width == WidthClass.Compact) {
                 // the rest is in the menu; 1.0.8: "Yeni liste" is the screen's main action (ShellPrimaryAction)
                 ActionMenuButton(
                     NagIcons.MoreHorizontal,
                     stringResource(R.string.nag_more_actions),
                     {
                         listOfNotNull(
-                            MenuEntry.Item(res.getString(R.string.nag_sc_import), onImport, icon = NagIcons.Folder),
+                            if (none) null else MenuEntry.Item(res.getString(R.string.nag_sc_import), onImport, icon = NagIcons.Folder),
                             if (smart != null) MenuEntry.Item(res.getString(R.string.nag_smart_new), { editing = SmartEditing.New }, icon = NagIcons.SmartList) else null,
                         )
                     },
                     sheetTitle = stringResource(R.string.nag_nav_playlists),
                 )
             } else {
-                NagButton(stringResource(R.string.nag_sc_import), onImport, icon = NagIcons.Folder)
+                if (!none) NagButton(stringResource(R.string.nag_sc_import), onImport, icon = NagIcons.Folder)
                 if (smart != null) {
                     Spacer(Modifier.width(NagTheme.dimens.gapS))
                     NagButton(stringResource(R.string.nag_smart_new), { editing = SmartEditing.New }, icon = NagIcons.SmartList, modifier = Modifier.testTag("smart-new"))
@@ -435,7 +439,6 @@ fun PlaylistsBrowser(
                 tone = StateTone.Neutral,
                 icon = NagIcons.PlaylistAdd,
                 title = stringResource(R.string.nag_pl_empty_title),
-                description = stringResource(R.string.nag_pl_empty_desc),
                 primary = StateAction(stringResource(R.string.nag_pl_new)) { naming = Naming.New },
                 secondary = StateAction(stringResource(R.string.nag_sc_import), onImport),
             )
@@ -451,7 +454,7 @@ fun PlaylistsBrowser(
                     header()
                     when {
                         playlists == null -> Unit
-                        playlists.isEmpty() && smartLists.isEmpty() -> empty()
+                        none -> empty()
                         else -> overview(OverviewLayout.Grid, Modifier)
                     }
                 }
@@ -462,7 +465,7 @@ fun PlaylistsBrowser(
             if (!showDetail) header()
             when {
                 playlists == null -> Unit
-                playlists.isEmpty() && smartLists.isEmpty() -> empty()
+                none -> empty()
                 // 1.0.8 (Desktop Kit 2.8.0's list and detail): the divider between the lists and the open one is dragged and kept
                 twoPane -> HorizontalSplitPane(
                     state = rememberSplitState(LIST_PANE_WIDTH, PLAYLISTS_PANE),

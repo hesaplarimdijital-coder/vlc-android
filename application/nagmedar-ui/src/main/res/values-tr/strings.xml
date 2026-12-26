@@ -1265,7 +1265,6 @@
         <item quantity="other">%1$d parça “%2$s” listesinden kaldırıldı</item>
     </plurals>
     <string name="nag_pl_empty_title">Henüz çalma listesi yok</string>
-    <string name="nag_pl_empty_desc">Buradan bir liste oluşturun; M3U, M3U8, PLS ya da XSPF dosyası da içe aktarabilirsiniz.</string>
     <string name="nag_pl_list_empty_title">Bu liste boş</string>
     <string name="nag_pl_list_empty_desc">Müzik\'te parçaları seçin ve “Listeye ekle…” düğmesine basın; sonra tutamaçlarından sürükleyerek sıralayın.</string>
     <!-- S-1601: çalma listeleri, hepsi bir arada -->
