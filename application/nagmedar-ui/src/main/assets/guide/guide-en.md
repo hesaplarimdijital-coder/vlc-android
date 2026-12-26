@@ -141,7 +141,7 @@ In Settings › Scrobbling sign in with Last.fm (user name and password; the pas
 
 The Podcasts screen keeps your subscriptions, new episodes and downloads. No account is needed.
 
-1. **Finding:** type in the search box ({key:PodcastSearch}); results come from Podcast Index, and from iTunes if they fall short. “Subscribe” adds one with a single tap (there is an Undo bar). If you have an RSS address, use “Add by RSS address…” in the three-dot menu.
+1. **Finding:** type in the search box ({key:PodcastSearch}); it searches when you pause, and the results come from Podcast Index, and from iTunes if they fall short. The **Discover** tab has your country's popular podcasts; you choose the category and the country. Tap a podcast to open its page: you can listen to its episodes without subscribing; “Subscribe” adds it to Subscriptions (there is an Undo bar). If you have an RSS address, paste it in the search box or use “Add by RSS address…” in the three-dot menu.
 2. **Moving:** “Import OPML…” brings in the list of another app; AntennaPod, Pocket Casts, Podcast Addict and Overcast read the same file. “Export OPML…” gives you your list of subscriptions.
 3. **Listening:** press the Play button on an episode's row; touching the row itself opens the episode page. Each episode resumes where you stopped (or after the intro) and counts as played near the end or at 95%; you are not asked “Resume where you stopped?”. An episode page has chapters, a transcript (when the show gives one; it follows playback and can be searched), notes and the download.
 4. **Chapters:** the playing episode's chapters are marked on the bar at the bottom, in the mini player, in the now playing pane, and in the phone's player; pointing at a mark shows the chapter's name. The “Previous chapter” and “Next chapter” buttons and the list of chapters are there; {key:PodcastPreviousChapter} and {key:PodcastNextChapter} move between chapters too.
@@ -267,7 +267,7 @@ Nağmedar has no account, no ads and no tracking. Scanning happens on the device
 
 - **Lyrics:** if there are no synced lyrics in the file or beside it, the track's title, artist, album and length go to lrclib.net (turn it off in Settings › Lyrics). Uploading lyrics to LRCLIB happens only if you ask for it.
 - **Covers:** if there is no cover in the file or the folder, the album's name and artist go to MusicBrainz, and the cover comes from the Cover Art Archive (turn it off in Settings › Covers).
-- **Podcasts and radio:** the word you search for goes to Podcast Index, iTunes or Radio Browser; the shows you subscribe to are read from their own servers. Radio Browser is told of each play as a “click”, and of your vote if you vote.
+- **Podcasts and radio:** the word you search for goes, as you type, to Podcast Index, iTunes or Radio Browser; when you open Discover, the code of the country whose list you ask for goes to Apple's podcast charts; the shows you subscribe to, and those whose page you open, are read from their own servers. Radio Browser is told of each play as a “click”, and of your vote if you vote.
 - **Android Auto:** when you open Podcasts › Discover, the code of the country whose list you ask for goes to Apple's podcast charts; a show you do not follow is read from its own server when you open it. When you open the Radio lists, the country, language or category you choose goes to Radio Browser.
 - **Scrobbling:** only if you sign in, the tracks you play go to Last.fm and ListenBrainz.
 - **Inside the same network:** casting and remote access talk only to devices on this network.
