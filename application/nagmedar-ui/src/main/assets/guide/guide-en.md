@@ -24,7 +24,7 @@ Every step can be skipped with “Skip”. To see the steps again, go to Setting
 - The app opens on **Music**: tracks, artists, albums, genres, composers, years and folders.
 - On a phone, the **Recently played music** shelf at the top of Music shows the tracks you played last; in a wide window the same tracks are the toolbar's **Recently played** view.
 - The library is scanned once: on later starts the Music list is there at once, and added or deleted files are picked up in the background. If a track is missing, use Settings › Library › “Rescan the library”.
-- The search box and {key:CommandPalette} search the library, the screens and the commands in one place.
+- The search box and {key:CommandPalette} search the library, the screens and the commands in one place. By touch the Search page finds artists, albums, tracks, the podcasts you follow and your favourite stations; the commands are behind the “Commands” chip.
 
 ### The music's folders
 Music can show only the folders you choose, subfolders included. With none chosen, it shows all the music of the library. Where: Settings › Library, or “Add folder” on Music's empty page.

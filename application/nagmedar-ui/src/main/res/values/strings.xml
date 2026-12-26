@@ -10,7 +10,6 @@
     <string name="nag_section_playlists">Playlists</string>
     <string name="nag_nav_music">Music</string>
     <string name="nag_nav_podcasts">Podcasts</string>
-    <string name="nag_nav_podcasts_short">Podcast</string>
     <string name="nag_nav_radio">Radio</string>
     <string name="nag_nav_device">This device</string>
     <string name="nag_nav_network">Network</string>
@@ -291,14 +290,6 @@
         <item quantity="one">%d entry without a file removed</item>
         <item quantity="other">%d entries without a file removed</item>
     </plurals>
-
-    <!-- Placeholders -->
-    <string name="nag_coming_podcasts">Subscriptions, new episodes and downloads.</string>
-    <string name="nag_podcasts_description">Subscriptions and new episodes.</string>
-    <string name="nag_coming_radio">Internet radio directory, favourites and recordings.</string>
-    <string name="nag_coming_device">Folders on this device and on external drives.</string>
-    <string name="nag_coming_streams">Network streams and saved addresses.</string>
-    <string name="nag_coming_downloads">The podcast episodes you download.</string>
 
     <!-- Library -->
     <plurals name="nag_tracks_count">
@@ -737,10 +728,6 @@
     <string name="nag_palette_placeholder">Search commands, screens, settings or media</string>
     <string name="nag_palette_nothing">Nothing matches</string>
     <string name="nag_palette_recent">Recently used</string>
-    <string name="nag_palette_hint_move">move</string>
-    <string name="nag_palette_hint_run">run</string>
-    <string name="nag_palette_hint_scope">scope</string>
-    <string name="nag_palette_hint_all">all results</string>
     <string name="nag_palette_shortcut">Shortcut</string>
     <string name="nag_palette_setting">%1$s: %2$s</string>
     <string name="nag_palette_track">Track</string>
@@ -752,15 +739,14 @@
         <item quantity="other">%d results</item>
     </plurals>
     <!-- Search page (S-311) -->
-    <string name="nag_search_placeholder">Search tracks, artists or albums</string>
+    <string name="nag_search_placeholder">Search music, podcasts or radio</string>
+    <string name="nag_search_placeholder_commands">Search commands, screens or settings</string>
     <string name="nag_search_clear">Clear the search</string>
     <string name="nag_field_clear">Clear the text</string>
     <plurals name="nag_search_count">
         <item quantity="one">%2$d result for “%1$s”</item>
         <item quantity="other">%2$d results for “%1$s”</item>
     </plurals>
-    <string name="nag_search_where_library">library</string>
-    <string name="nag_search_millis">%d ms</string>
     <string name="nag_search_network">Network too</string>
     <string name="nag_search_show_network">Show the network\'s too</string>
     <plurals name="nag_search_on_network">
@@ -2799,7 +2785,6 @@
     <string name="nag_tag_checks_tags">Tags: %1$s of %2$s read</string>
     <!-- 1.5.0: Walkman Sync (the owner's own app): new music copied onto a Walkman's card, only added -->
     <string name="nag_nav_walkman">Copy to Walkman</string>
-    <string name="nag_walkman_description">Copies new music onto a Walkman\'s card.</string>
     <string name="nag_walkman_subtitle">New music from the tablet\'s card onto the Walkman\'s; nothing is overwritten or deleted.</string>
     <string name="nag_walkman_action_clear_search">Clear the search</string>
     <string name="nag_walkman_included">To copy</string>

@@ -91,7 +91,7 @@ class PhoneNavigationTest {
                             listOf(
                                 MoreActionGroup(
                                     "Oynatma",
-                                    listOf(MoreAction("Ekolayzer", NagIcons.Equalizer, { nav.open(Destination.Equalizer) }, opensPage = true)),
+                                    listOf(MoreAction("Ekolayzer", NagIcons.Equalizer, { nav.open(Destination.Equalizer) })),
                                 ),
                             ),
                         )
@@ -118,6 +118,8 @@ class PhoneNavigationTest {
         tab("Daha fazla").assertIsSelected()
         listOf("Kütüphane", "Çalma listeleri", "Kaynaklar", "Bu cihaz", "Ağ", "Akışlar", "Araçlar", "İndirmeler", "Ayarlar", "Oynatma", "Ekolayzer")
             .forEach { compose.onNodeWithText(it).assertExists() }
+        // 1.6.0: the names alone
+        compose.onNodeWithText("harici disklerdeki", substring = true).assertDoesNotExist()
         // a tab's first page: no back arrow
         compose.onNodeWithContentDescription("Geri").assertDoesNotExist()
     }

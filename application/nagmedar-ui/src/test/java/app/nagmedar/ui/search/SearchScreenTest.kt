@@ -7,12 +7,15 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.nagmedar.data.PodcastFeed
 import app.nagmedar.ui.music.MusicView
+import app.nagmedar.ui.radio.RadioSamples
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
@@ -29,7 +32,8 @@ import java.util.Locale
 
 /**
  * S-311: tracks found the Turkish way; network shares only when asked; nothing found said so.
- * 1.0.7: the artists and the albums are found too (an album by its artist as well) and open.
+ * 1.0.7: the artists and the albums are found too (an album by its artist as well) and open. 1.6.0: so are the podcasts
+ * followed and the favourite stations; the commands are behind a chip, the syntax behind ⓘ.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -42,9 +46,9 @@ class SearchScreenTest {
     private val played = mutableListOf<String>()
     private val opened = mutableListOf<GroupItem>()
     private var query by mutableStateOf("")
+    private val ran = mutableListOf<String>()
 
-    private fun page() {
-        val data = SearchSamples.data
+    private fun page(data: SearchData = SearchSamples.data, commands: SearchCommands? = null) {
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
                 SearchContent(
@@ -53,6 +57,10 @@ class SearchScreenTest {
                     onQueryChange = { query = it },
                     onPlayTrack = { track, _ -> played += "track:${track.title}" },
                     onOpenGroup = { opened += it },
+                    saved = SearchSamples.saved,
+                    onOpenShow = { played += "show:${it.id}" },
+                    onPlayStation = { played += "station:${it.station.name}" },
+                    commands = commands,
                 )
             }
         }
@@ -63,11 +71,96 @@ class SearchScreenTest {
 
     private fun scrollTo(text: String) = compose.onNodeWithTag("search").performScrollToNode(hasText(text, substring = true))
 
+    /** 1.6.0: the syntax's card, once always there, opens and closes by its button. */
     @Test
-    fun withoutAQueryTheSyntaxIsShown() {
+    fun theSyntaxIsBehindItsButton() {
         page()
-        compose.onNodeWithText("Arama sözdizimi").assertExists()
-        compose.onNodeWithText("Parça, sanatçı ya da albüm ara").assertExists()
+        compose.onNodeWithText("Müzik, podcast ya da radyo ara").assertExists()
+        compose.onNodeWithText("-canlı").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Arama sözdizimi").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("-canlı").assertExists()
+        compose.onNodeWithTag("search-syntax").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("-canlı").assertDoesNotExist()
+        query = "ada"
+        compose.waitForIdle()
+        compose.onNodeWithText("-canlı").assertDoesNotExist()
+        compose.onNodeWithText(" ms", substring = true).assertDoesNotExist()
+    }
+
+    /** 1.6.0: a podcast followed by its title or its author, a favourite station by its name, its country or a tag. */
+    @Test
+    fun thePodcastsFollowedAndTheFavouriteStationsAreFound() {
+        page()
+        query = "gece"
+        compose.waitForIdle()
+        listOf("ALBÜMLER · 1", "PARÇALAR · 2", "PODCASTLER · 1", "RADYO · 1").forEach { compose.onNodeWithText(it).assertExists() }
+        compose.onNodeWithText("“gece” için 5 sonuç").assertExists()
+        compose.onNode(hasText("Gece Yarısı Sohbetleri") and hasClickAction()).performClick()
+        compose.onNode(hasText("Gece Cazı") and hasClickAction()).performClick()
+        assertEquals(listOf("show:7", "station:Gece Cazı"), played)
+        query = "türkiye"
+        compose.waitForIdle()
+        compose.onNodeWithText("RADYO · 2").assertExists()
+        query = "defne"
+        compose.waitForIdle()
+        compose.onNodeWithText("PODCASTLER · 1").assertExists()
+        // the music alone
+        query = "gece tür:müzik"
+        compose.waitForIdle()
+        compose.onNodeWithText("RADYO", substring = true).assertDoesNotExist()
+    }
+
+    /** 1.6.0: a kind with others under it shows its best six, all of them when asked; the last kind shows all it has. */
+    @Test
+    fun aLongKindLeavesRoomForTheNext() {
+        page(SearchData((1..40).map { TrackItem("file:///Music/$it.flac", "Gece $it", "Ada Karan", "Gece Mavisi", 1_000) }))
+        query = "gece"
+        compose.waitForIdle()
+        compose.onNodeWithText("PARÇALAR · 40").assertExists()
+        scrollTo("Gece Cazı")
+        compose.onNodeWithText("Gece Cazı").assertExists()
+        scrollTo("40 sonucun hepsini göster")
+        compose.onNodeWithText("40 sonucun hepsini göster").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("40 sonucun hepsini göster").assertDoesNotExist()
+        scrollTo("Gece 40")
+        // nothing after the tracks: every one is listed
+        query = "gece karan"
+        compose.waitForIdle()
+        compose.onNodeWithText("sonucun hepsini göster", substring = true).assertDoesNotExist()
+    }
+
+    /** 1.6.0: the commands are out of the way until their chip is on; then the page finds them alone, as the palette does. */
+    @Test
+    fun theCommandsAreBehindTheirChip() {
+        fun item(kind: PaletteKind, label: String) = PaletteItem("${kind.name}:$label", kind, label, run = {})
+        val items = listOf(item(PaletteKind.Command, "Geri al"), item(PaletteKind.Command, "Yayınla…"), item(PaletteKind.Screen, "Ayarlar"), item(PaletteKind.Setting, "Tema: Koyu"))
+        page(commands = SearchCommands(recent = listOf("Command:Yayınla…"), run = { ran += it.label }) { items })
+        query = "geri"
+        compose.waitForIdle()
+        compose.onNodeWithText("Geri al").assertDoesNotExist()
+        compose.onNodeWithText("Komutlar").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Komut, ekran ya da ayar ara").assertExists()
+        compose.onNodeWithText("KOMUTLAR · 1").assertExists()
+        compose.onNodeWithText("Geri al").performClick()
+        assertEquals(listOf("Geri al"), ran)
+        // no media among them, nor the chip and the button that are the media's
+        query = "ada"
+        compose.waitForIdle()
+        compose.onNodeWithText("SANATÇILAR", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Ağdakiler de").assertDoesNotExist()
+        compose.onNodeWithTag("search-syntax").assertDoesNotExist()
+        // without a query: what ran lately, then the commands
+        query = ""
+        compose.waitForIdle()
+        compose.onNodeWithText("SON KULLANILANLAR · 1").assertExists()
+        compose.onNodeWithText("KOMUTLAR · 1").assertExists()
+        compose.onNodeWithText("Komutlar").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Geri al").assertDoesNotExist()
     }
 
     @Test
@@ -94,7 +187,7 @@ class SearchScreenTest {
         page()
         query = "ada"
         compose.waitForIdle()
-        compose.onNodeWithText("“ada” için 4 sonuç", substring = true).assertExists()
+        compose.onNodeWithText("“ada” için 5 sonuç", substring = true).assertExists()
         compose.onNodeWithText("SANATÇILAR · 1").assertExists()
         compose.onNodeWithText("ALBÜMLER · 1").assertExists()
         compose.onNodeWithText("PARÇALAR · 2").assertExists()
@@ -151,6 +244,8 @@ class SearchScreenTest {
     @Test @Config(qualifiers = "en-w1280dp-h1200dp-mdpi-keysexposed-qwerty")
     fun inEnglishTheSyntaxAndTheTitlesAreEnglish() {
         page()
+        compose.onNodeWithTag("search-syntax").performClick()
+        compose.waitForIdle()
         compose.onNodeWithText("\"night blue\"").assertExists()
         compose.onNodeWithText("-live").assertExists()
         query = "type:music kuzey"
@@ -167,8 +262,18 @@ class SearchScreenTest {
     }
 }
 
-/** Four tracks, one of them on a NAS; 1.0.7: their two artists and two albums. */
+/** Four tracks, one of them on a NAS; 1.0.7: their two artists and two albums; 1.6.0: two podcasts and two stations. */
 object SearchSamples {
+    val saved: SavedMedia by lazy {
+        savedMedia(
+            listOf(
+                PodcastFeed(id = 7, feedUrl = "https://yayin.example/gece.xml", title = "Gece Yarısı Sohbetleri", author = "Defne Işık"),
+                PodcastFeed(id = 8, feedUrl = "https://yayin.example/ada.xml", title = "Ada Vapuru", author = "Kuzey Ekibi"),
+            ),
+            listOf(RadioSamples.jazz, RadioSamples.news),
+            Locale.forLanguageTag("tr"),
+        )
+    }
     val data: SearchData by lazy {
         SearchData(
             tracks = listOf(

@@ -167,6 +167,7 @@ import app.nagmedar.ui.input.planDrop
 import app.nagmedar.ui.search.CommandPalette
 import app.nagmedar.ui.search.PaletteItem
 import app.nagmedar.ui.search.PaletteMedia
+import app.nagmedar.ui.search.SearchCommands
 import app.nagmedar.ui.search.SearchScreen
 import app.nagmedar.ui.search.commandItems
 import app.nagmedar.ui.search.groupItems
@@ -197,6 +198,7 @@ import app.nagmedar.ui.streams.StreamsCenter
 import app.nagmedar.ui.streams.StreamsScreen
 import app.nagmedar.ui.sleep.SleepTimerDialog
 import app.nagmedar.ui.theme.Accent
+import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.SystemBarsFollowTheme
@@ -430,6 +432,7 @@ private fun NagmedarMain(
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val widthClass = WidthClass.fromWidth(maxWidth.value)
+        val touch = NagTheme.inputMode == InputMode.Touch
         val nowPlaying = rememberNowPlaying()
         // 1.1.2: the sidebar's brand in the inks of the music that plays (the bozkır's while nothing does); 1.1.5: of a
         // station, an episode too
@@ -513,9 +516,10 @@ private fun NagmedarMain(
                 onSidebarCollapsedChange = prefs::updateSidebarCollapsed,
                 badges = sidebarBadges,
                 iconBadges = iconBadges,
-                // the menu bar's field is the palette's; phones and tablets open the search page (S-311)
+                // the menu bar's field is the palette's; phones and tablets open the search page (S-311), 1.6.0: by touch in
+                // a wide window too
                 onSearch = {
-                    if (NavKind.forWidth(widthClass) == NavKind.Sidebar) actions.perform(ShortcutId.CommandPalette) else navigator.open(Destination.Search)
+                    if (NavKind.forWidth(widthClass) == NavKind.Sidebar && !touch) actions.perform(ShortcutId.CommandPalette) else navigator.open(Destination.Search)
                 },
                 menus = { MenuBarMenus(menuSpecs(context, actions), menuBar) },
                 menuSpecs = { menuSpecs(context, actions) },
@@ -679,7 +683,19 @@ private fun NagmedarMain(
                             )
                             // S-1101, S-1102: subscriptions, the search of Podcast Index and iTunes, OPML
                             Destination.Podcasts -> PodcastsScreen(undo = undo, onSearch = { shellNavigator.open(Destination.Search) })
-                            Destination.Search -> SearchScreen(repository, searchQuery) { searchQuery = it }
+                            Destination.Search -> SearchScreen(
+                                repository, searchQuery, { searchQuery = it },
+                                // as a notification's tap: the Podcastler page opens the show
+                                onOpenShow = { feedId ->
+                                    PodcastCenter.requestOpen(feedId)
+                                    shellNavigator.navigate(Destination.Podcasts)
+                                },
+                                // 1.6.0: the palette's commands behind the page's chip, but for this page itself
+                                commands = SearchCommands(prefs.recentCommands, { runPaletteItem(prefs, it) }) {
+                                    val items = rememberCommandItems(prefs, actions, navigator)
+                                    remember(items) { items.filter { it.id != "screen:${Destination.Search.route}" } }
+                                },
+                            )
                             Destination.About -> AboutScreen(rememberThirdParties(), onOpenLink = { url -> openLink(context, url) })
                             // S-1301: SMB, FTP, SFTP, NFS, UPnP/DLNA and WebDAV through libVLC
                             Destination.Network -> NetworkScreen(undo)
@@ -726,9 +742,9 @@ private fun NagmedarMain(
                                     MoreActionGroup(
                                         stringResource(R.string.nag_menu_playback),
                                         listOf(
-                                            MoreAction(stringResource(Destination.Equalizer.label), Destination.Equalizer.icon, { shellNavigator.open(Destination.Equalizer) }, opensPage = true),
-                                            MoreAction(stringResource(R.string.nag_sc_sleep_timer), NagIcons.Sleep, { sleepTimerOpen = true }),
                                             MoreAction(stringResource(R.string.nag_queue_title), NagIcons.Queue, queuePanel::toggle),
+                                            MoreAction(stringResource(Destination.Equalizer.label), Destination.Equalizer.icon, { shellNavigator.open(Destination.Equalizer) }),
+                                            MoreAction(stringResource(R.string.nag_sleep_title), NagIcons.Sleep, { sleepTimerOpen = true }),
                                         ),
                                     ),
                                 ),
@@ -783,27 +799,12 @@ private fun NagmedarMain(
                 )
             }
         }
-        // every line of "All settings", read from its XML away from the main thread
-        val preferences by produceState(emptyList<PaletteItem>()) {
-            value = withContext(Dispatchers.Default) {
-                preferencePaletteItems(context) { key -> ShellRequests.preference = key }
-            }
-        }
-        val wallpaperAccent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val items = remember(media, preferences, actions) {
-            commandItems(context.resources, actions::isAvailable, { actions.perform(it) }) +
-                screenItems(context.resources, navigator::navigate) +
-                settingItems(context.resources, prefs, wallpaperAccent) +
-                preferences +
-                media?.items.orEmpty()
-        }
+        val commands = rememberCommandItems(prefs, actions, navigator)
+        val items = remember(media, commands) { commands + media?.items.orEmpty() }
         CommandPalette(
             items = items,
             recent = prefs.recentCommands,
-            onRun = { item ->
-                prefs.rememberCommand(item.id)
-                item.run()
-            },
+            onRun = { item -> runPaletteItem(prefs, item) },
             onDismiss = { paletteOpen = false },
             onSearchAll = { query ->
                 searchQuery = query
@@ -812,6 +813,31 @@ private fun NagmedarMain(
             reading = media == null,
         )
     }
+}
+
+/** The palette's items but the media, for it and (1.6.0) the search page's chip: the commands, the screens, the settings. */
+@Composable
+private fun rememberCommandItems(prefs: NagmedarPreferences, actions: AppActions, navigator: ShellNavigator): List<PaletteItem> {
+    val context = LocalContext.current
+    // every line of "All settings", read from its XML away from the main thread
+    val preferences by produceState(emptyList<PaletteItem>()) {
+        value = withContext(Dispatchers.Default) {
+            preferencePaletteItems(context) { key -> ShellRequests.preference = key }
+        }
+    }
+    val wallpaperAccent = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    return remember(preferences, actions) {
+        commandItems(context.resources, actions::isAvailable, { actions.perform(it) }) +
+            screenItems(context.resources, navigator::navigate) +
+            settingItems(context.resources, prefs, wallpaperAccent) +
+            preferences
+    }
+}
+
+/** Runs [item] and remembers it among those run lately. */
+private fun runPaletteItem(prefs: NagmedarPreferences, item: PaletteItem) {
+    prefs.rememberCommand(item.id)
+    item.run()
 }
 
 /**

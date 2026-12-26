@@ -29,7 +29,7 @@ enum class NavMove {
 /**
  * 1.0.1: the shell's navigation rules, free of Compose so they can be tested on their own.
  *
- * Each tab (Müzik · Podcast · Radyo · ⋯ on a phone; the rail's and the sidebar's entries) keeps a
+ * Each tab (Müzik · Podcastler · Radyo · ⋯ on a phone; the rail's and the sidebar's entries) keeps a
  * stack of its own pages: a page opened from a page is pushed on the stack of the tab it was opened
  * in, so Back and the top bar's arrow return to the page that opened it. Back from another tab's
  * first page goes to Müzik, the start, as it was left; Back on Müzik's first page leaves the app.

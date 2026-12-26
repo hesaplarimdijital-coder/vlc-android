@@ -48,7 +48,7 @@ class NavIconBadgeTest {
     fun thePhonesBarShowsTheCountAndADotOnMore() {
         shell(WidthClass.Compact)
         compose.onNodeWithText("4").assertExists()
-        compose.onNodeWithContentDescription("Podcast, 4 yeni bölüm").assertExists()
+        compose.onNodeWithContentDescription("Podcastler, 4 yeni bölüm").assertExists()
         // the downloads are among "Daha fazla"'s pages: a dot there
         compose.onNodeWithContentDescription("Daha fazla, Yeni").assertExists()
         compose.onAllNodesWithTag("nav-badge", useUnmergedTree = true).assertCountEquals(2)
@@ -58,7 +58,7 @@ class NavIconBadgeTest {
     fun pastNinetyNineIsNinetyNinePlus() {
         shell(WidthClass.Compact, mapOf(Destination.Podcasts to NavIconBadge(120)))
         compose.onNodeWithText("99+").assertExists()
-        compose.onNodeWithContentDescription("Podcast, 120 yeni").assertExists()
+        compose.onNodeWithContentDescription("Podcastler, 120 yeni").assertExists()
     }
 
     @Test

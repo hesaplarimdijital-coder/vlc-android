@@ -10,6 +10,13 @@ package app.nagmedar.ui.search
 /** What a hit is: the groups of the page. */
 enum class SearchKind(vararg val words: String) {
     Music("muzik", "parca", "parcalar", "sarki", "music", "track", "tracks", "song", "songs"),
+
+    /**
+     * 1.6.0: the search page's podcasts and stations. No tür: word of theirs: the query is the command palette's too,
+     * which has neither and would find nothing.
+     */
+    Podcast,
+    Radio,
 }
 
 /** A query taken apart; every part is folded with [foldForSearch]. */

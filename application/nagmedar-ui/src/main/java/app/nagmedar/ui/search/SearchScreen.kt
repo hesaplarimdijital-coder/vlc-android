@@ -39,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
@@ -65,7 +66,9 @@ import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.lazyKeys
 import app.nagmedar.ui.components.nagClickable
+import app.nagmedar.ui.covers.CoverTile
 import app.nagmedar.ui.input.ContextMenuArea
+import app.nagmedar.ui.input.keyHint
 import app.nagmedar.ui.library.LibrarySection
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.components.tabMovesFocus
@@ -82,6 +85,11 @@ import app.nagmedar.ui.music.MusicView
 import app.nagmedar.ui.music.toTrack
 import app.nagmedar.ui.playback.Artwork
 import app.nagmedar.ui.playback.PlaybackActions
+import app.nagmedar.ui.podcast.rememberPodcastCover
+import app.nagmedar.ui.radio.RadioCenter
+import app.nagmedar.ui.radio.StationLogo
+import app.nagmedar.ui.shell.Destination
+import app.nagmedar.ui.shell.KeyCap
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.LocalShellTopPadding
 import app.nagmedar.ui.shell.WidthClass
@@ -127,31 +135,27 @@ class SearchData(val tracks: List<TrackItem>, val groups: List<GroupItem> = empt
     override fun hashCode(): Int = 31 * tracks.size + groups.size
 }
 
-/** What a query found, by kind; [hiddenOnNetwork] counts hits on network shares left out. */
+/** What a query found, by kind; [hiddenOnNetwork] counts the tracks on network shares left out. */
 @Immutable
 class SearchResults(
     val query: SearchQuery,
     val tracks: List<TrackItem>,
     val hiddenOnNetwork: Int,
-    val millis: Long,
     /** 1.0.7: the artists and the albums found, each best first. */
     val artists: List<GroupItem> = emptyList(),
     val albums: List<GroupItem> = emptyList(),
+    /** 1.6.0: the podcasts followed and the favourite stations found ([SavedMedia]). */
+    val shows: List<ShowItem> = emptyList(),
+    val stations: List<StationItem> = emptyList(),
 ) {
-    val count: Int get() = artists.size + albums.size + tracks.size
+    val count: Int get() = artists.size + albums.size + tracks.size + shows.size + stations.size
 }
 
 /** A key on a network share (smb://, upnp://, nfs://, ftp…): searched only when asked for. */
 fun isOnNetwork(key: String): Boolean = Uri.parse(key).scheme?.lowercase() !in setOf(null, "file", "content")
 
-/** The clock a search is timed by; the screenshots' goes on in even steps, for the same picture each time. */
-internal object SearchClock {
-    var nanoTime: () -> Long = System::nanoTime
-}
-
-/** Searches [data] (S-311); files on network shares count only with [includeNetwork]. */
-fun searchLibrary(data: SearchData, raw: String, includeNetwork: Boolean): SearchResults {
-    val start = SearchClock.nanoTime()
+/** Searches [data] (S-311) and [saved] (1.6.0); files on network shares count only with [includeNetwork]. */
+fun searchLibrary(data: SearchData, raw: String, includeNetwork: Boolean, saved: SavedMedia = SavedMedia.None): SearchResults {
     val query = SearchQuery.parse(raw)
     val tracks = data.trackIndex.search(query)
     var hidden = 0
@@ -167,9 +171,10 @@ fun searchLibrary(data: SearchData, raw: String, includeNetwork: Boolean): Searc
         query = query,
         tracks = shownTracks.map { it.value },
         hiddenOnNetwork = hidden,
-        millis = (SearchClock.nanoTime() - start) / 1_000_000,
         artists = groups.filter { it.view == MusicView.Artists },
         albums = groups.filter { it.view == MusicView.Albums },
+        shows = saved.showIndex.search(query).map { it.value },
+        stations = saved.stationIndex.search(query).map { it.value },
     )
 }
 
@@ -205,13 +210,31 @@ internal fun searchData(all: List<MediaWrapper>, music: List<MediaWrapper>, loca
 }
 
 /**
- * The search page (S-311): the library's tracks and (1.0.7) its artists and albums, with a chip for the
- * files on network shares (off until asked).
+ * 1.6.0: the shell's commands as the search page offers them, behind their chip: [items] (made only while the chip is
+ * on), the ids of those run lately, and what running one does. The command palette's own items without the media.
+ */
+class SearchCommands(
+    val recent: List<String> = emptyList(),
+    val run: (PaletteItem) -> Unit = {},
+    val items: @Composable () -> List<PaletteItem>,
+)
+
+/**
+ * The search page (S-311): the library's artists, albums and tracks, and (1.6.0, Y14) the podcasts followed and the
+ * favourite stations: the one search by touch, media first, with [commands] behind a chip. Files on network shares are
+ * left out until their chip is on.
  */
 @Composable
-fun SearchScreen(repository: MediaRepository, query: String, onQueryChange: (String) -> Unit) {
+fun SearchScreen(
+    repository: MediaRepository,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onOpenShow: (feedId: Long) -> Unit = {},
+    commands: SearchCommands? = null,
+) {
     val context = LocalContext.current
     val data by rememberSearchData(repository)
+    val saved by rememberSavedMedia()
     SearchContent(
         data = data ?: SearchData(emptyList()),
         query = query,
@@ -222,6 +245,10 @@ fun SearchScreen(repository: MediaRepository, query: String, onQueryChange: (Str
         },
         // as the players' artist and album links: the Music view opens the group
         onOpenGroup = { group -> MusicLinks.open(MusicLink(group.view, listOf(group.group))) },
+        saved = saved,
+        onOpenShow = { onOpenShow(it.id) },
+        onPlayStation = { RadioCenter.controller(context).play(it.station) },
+        commands = commands,
     )
 }
 
@@ -243,11 +270,25 @@ fun SearchContent(
     onQueryChange: (String) -> Unit,
     onPlayTrack: (TrackItem, List<TrackItem>) -> Unit,
     onOpenGroup: (GroupItem) -> Unit = {},
+    saved: SavedMedia = SavedMedia.None,
+    onOpenShow: (ShowItem) -> Unit = {},
+    onPlayStation: (StationItem) -> Unit = {},
+    commands: SearchCommands? = null,
 ) {
-    val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     var includeNetwork by rememberSaveable { mutableStateOf(false) }
-    val results = remember(data, query, includeNetwork) { searchLibrary(data, query, includeNetwork) }
+    var commandsShown by rememberSaveable { mutableStateOf(false) }
+    var syntaxShown by rememberSaveable { mutableStateOf(false) }
+    // 1.6.0: the kinds whose every hit was asked for; another query shows the best of each again
+    var whole by remember(query) { mutableStateOf(emptySet<Int>()) }
+    val results = remember(data, saved, query, includeNetwork) { searchLibrary(data, query, includeNetwork, saved) }
+    // 1.6.0: found as the command palette finds them, every one listed
+    val found = if (commandsShown && commands != null) {
+        val items = commands.items()
+        remember(items, query, commands.recent) { paletteResults(query, null, items, commands.recent, perGroup = Int.MAX_VALUE) }
+    } else {
+        null
+    }
     val field = remember { FocusRequester() }
     var fieldFocused by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
@@ -258,7 +299,7 @@ fun SearchContent(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         item(key = "field") {
-            SearchField(query, onQueryChange, field)
+            SearchField(query, onQueryChange, field, stringResource(if (found == null) R.string.nag_search_placeholder else R.string.nag_search_placeholder_commands))
             // the page opens with the field focused, once: an item is composed when the list is measured
             if (!fieldFocused) {
                 LaunchedEffect(Unit) {
@@ -267,31 +308,32 @@ fun SearchContent(
                 }
             }
         }
-        if (results.query.isEmpty) {
-            item(key = "syntax") { SyntaxHelp(Modifier.padding(top = dimens.gapL)) }
+        item(key = "chips") {
+            Row(Modifier.widthIn(max = ContentWidth).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // a phone keeps them to one line that scrolls sideways, its ends fading; wider windows wrap them
+                ChipRow(Modifier.weight(1f)) {
+                    if (commands != null) {
+                        FilterChip(stringResource(R.string.nag_palette_commands), commandsShown, { commandsShown = it }, Modifier.testTag("search-commands"))
+                    }
+                    if (found == null) FilterChip(stringResource(R.string.nag_search_network), includeNetwork, { includeNetwork = it })
+                }
+                // 1.6.0: the syntax's card opens in its place, by its button; it was always there
+                if (found == null) {
+                    NagIconButton(NagIcons.Info, stringResource(R.string.nag_search_syntax), { syntaxShown = !syntaxShown }, Modifier.testTag("search-syntax"), selected = syntaxShown)
+                }
+            }
+        }
+        if (syntaxShown && found == null) item(key = "syntax") { SyntaxHelp() }
+        if (found != null) {
+            if (query.isNotBlank()) item(key = "summary") { Summary(query, found.count) }
+            if (found.count == 0) item(key = "none") { NoResultsState(title = stringResource(R.string.nag_search_nothing, query.trim())) }
+            found.groups.forEach { group ->
+                section(group.kind?.title ?: R.string.nag_palette_recent, group.hits, { it.item.id }) { hit -> CommandHit(hit) { commands?.run?.invoke(hit.item) } }
+            }
             return@LazyColumn
         }
-        item(key = "summary") {
-            Column(Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = dimens.gapS)) {
-                Text(
-                    pluralStringResource(R.plurals.nag_search_count, results.count, query.trim(), results.count),
-                    style = NagTheme.type.headline,
-                    color = colors.text,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    stringResource(R.string.nag_search_where_library) + " · " + stringResource(R.string.nag_search_millis, results.millis),
-                    style = NagTheme.type.labelSmall,
-                    color = colors.textTertiary,
-                )
-            }
-        }
-        item(key = "chips") {
-            // a phone keeps them to one line that scrolls sideways, its ends fading; wider windows wrap them
-            ChipRow(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) {
-                FilterChip(stringResource(R.string.nag_search_network), includeNetwork, { includeNetwork = it })
-            }
-        }
+        if (results.query.isEmpty) return@LazyColumn
+        item(key = "summary") { Summary(query, results.count) }
         if (results.count == 0) {
             item(key = "none") {
                 NoResultsState(
@@ -302,16 +344,45 @@ fun SearchContent(
                 )
             }
         }
-        // 1.0.7: the artists and the albums found, then the tracks
-        section(R.string.nag_music_view_artists, results.artists, { it.key }) { GroupHit(it, results.query) { onOpenGroup(it) } }
-        section(R.string.nag_music_view_albums, results.albums, { it.key }) { GroupHit(it, results.query) { onOpenGroup(it) } }
         val tracks = results.tracks
-        section(R.string.nag_music_view_tracks, tracks, { "track-${it.key}" }) { TrackHit(it, results.query) { onPlayTrack(it, tracks) } }
+        // 1.0.7: the artists and the albums found, then the tracks; 1.6.0: then the podcasts and the stations. A kind with
+        // another under it shows its best, so that a long list of tracks does not bury what comes after it
+        val showWhole: (Int) -> Unit = { whole = whole + it }
+        val after = results.shows.size + results.stations.size
+        section(R.string.nag_music_view_artists, results.artists, { it.key }, best(results.albums.size + tracks.size + after, R.string.nag_music_view_artists in whole), showWhole) {
+            GroupHit(it, results.query) { onOpenGroup(it) }
+        }
+        section(R.string.nag_music_view_albums, results.albums, { it.key }, best(tracks.size + after, R.string.nag_music_view_albums in whole), showWhole) {
+            GroupHit(it, results.query) { onOpenGroup(it) }
+        }
+        section(R.string.nag_music_view_tracks, tracks, { "track-${it.key}" }, best(after, R.string.nag_music_view_tracks in whole), showWhole) {
+            TrackHit(it, results.query) { onPlayTrack(it, tracks) }
+        }
+        section(Destination.Podcasts.label, results.shows, { "show-${it.id}" }, best(results.stations.size, Destination.Podcasts.label in whole), showWhole) {
+            ShowHit(it, results.query) { onOpenShow(it) }
+        }
+        section(Destination.Radio.label, results.stations, { "station-${it.station.key}" }) { StationHit(it, results.query) { onPlayStation(it) } }
         if (results.hiddenOnNetwork > 0 && !includeNetwork) {
             item(key = "network") { NetworkCard(results.hiddenOnNetwork) { includeNetwork = true } }
         }
-        item(key = "syntax") { SyntaxHelp(Modifier.padding(top = dimens.gapL)) }
     }
+}
+
+/** How many hits a kind shows at first: all when nothing comes [after] it or they were asked for ([whole]). */
+private fun best(after: Int, whole: Boolean): Int = if (after == 0 || whole) Int.MAX_VALUE else BEST_HITS
+
+/** As many as the command palette shows of a kind. */
+private const val BEST_HITS = 6
+
+/** "“ada” için 4 sonuç". */
+@Composable
+private fun Summary(query: String, count: Int) {
+    Text(
+        pluralStringResource(R.plurals.nag_search_count, count, query.trim(), count),
+        style = NagTheme.type.headline,
+        color = NagTheme.colors.text,
+        modifier = Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = NagTheme.dimens.gapS).semantics { heading() },
+    )
 }
 
 private val ContentWidth = 960.dp
@@ -320,9 +391,13 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.section(
     title: Int,
     hits: List<T>,
     key: (T) -> String,
+    /** 1.6.0: how many are shown, a line under them asking for all ([onWhole], given the [title]). */
+    limit: Int = Int.MAX_VALUE,
+    onWhole: (Int) -> Unit = {},
     row: @Composable (T) -> Unit,
 ) {
     if (hits.isEmpty()) return
+    val shown = hits.take(limit)
     item(key = "header-$title") {
         Row(Modifier.widthIn(max = ContentWidth).fillMaxWidth().padding(top = 12.dp, bottom = 2.dp)) {
             Text(
@@ -334,17 +409,30 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.section(
         }
     }
     // 1.0.1: one key each, though the library lists a file twice (a key used twice would end the app)
-    val keys = lazyKeys(hits.map(key))
-    itemsIndexed(hits, key = { index, _ -> keys[index] }) { _, hit -> Box(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) { row(hit) } }
+    val keys = lazyKeys(shown.map(key))
+    itemsIndexed(shown, key = { index, _ -> keys[index] }) { _, hit -> Box(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) { row(hit) } }
+    if (shown.size < hits.size) item(key = "all-$title") { ShowAll(hits.size) { onWhole(title) } }
+}
+
+/** 1.6.0: "43 sonucun hepsini göster", under a kind that shows its best. */
+@Composable
+private fun ShowAll(count: Int, onClick: () -> Unit) {
+    val label = stringResource(R.string.nag_palette_show_all, count)
+    Box(Modifier.widthIn(max = ContentWidth).fillMaxWidth()) {
+        HitRowBody(onClick, label) {
+            // under the hits' names
+            Spacer(Modifier.width(52.dp))
+            Text(label, style = NagTheme.type.body, color = NagTheme.colors.accentText)
+        }
+    }
 }
 
 @Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit, focus: FocusRequester) {
+private fun SearchField(query: String, onQueryChange: (String) -> Unit, focus: FocusRequester, placeholder: String) {
     val focusManager = LocalFocusManager.current
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusControl)
-    val placeholder = stringResource(R.string.nag_search_placeholder)
     Row(
         Modifier
             .widthIn(max = ContentWidth)
@@ -469,6 +557,58 @@ private fun GroupHit(item: GroupItem, query: SearchQuery, onClick: () -> Unit) {
     }
 }
 
+/** 1.6.0: a podcast followed: its cover, its title and who makes it; a click opens its page. */
+@Composable
+private fun ShowHit(item: ShowItem, query: SearchQuery, onClick: () -> Unit) {
+    val cover = rememberPodcastCover(item.coverUrl, with(LocalDensity.current) { 40.dp.roundToPx() })
+    NamedHit(item.title, item.author, query, onClick, opensPage = true) { CoverTile(cover, 40.dp, placeholder = NagIcons.Podcasts) }
+}
+
+/** 1.6.0: a favourite station: its logo, its name, "Türkiye · jazz"; a click plays it. */
+@Composable
+private fun StationHit(item: StationItem, query: SearchQuery, onClick: () -> Unit) {
+    NamedHit(item.station.name, item.line, query, onClick, opensPage = false) { StationLogo(item.station, 40.dp) }
+}
+
+@Composable
+private fun NamedHit(name: String, line: String, query: SearchQuery, onClick: () -> Unit, opensPage: Boolean, picture: @Composable () -> Unit) {
+    val colors = NagTheme.colors
+    HitRowBody(onClick, name) {
+        picture()
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(marked(name, query), style = NagTheme.type.bodyStrong, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (line.isNotEmpty()) {
+                Text(marked(line, query), style = NagTheme.type.labelSmall, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (opensPage) Icon(NagIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(NagTheme.dimens.icon))
+    }
+}
+
+/** 1.6.0: a command, a screen or a setting, as the command palette lists it. */
+@Composable
+private fun CommandHit(hit: PaletteHit, onClick: () -> Unit) {
+    val colors = NagTheme.colors
+    val item = hit.item
+    HitRowBody(onClick, item.label) {
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            item.icon?.let { Icon(it, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(NagTheme.dimens.icon)) }
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(highlighted(item.label, hit.matched), style = NagTheme.type.body, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (item.detail.isNotEmpty()) {
+                Text(item.detail, style = NagTheme.type.labelSmall, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        keyHint(item.shortcut)?.let {
+            Spacer(Modifier.width(8.dp))
+            KeyCap(it)
+        }
+    }
+}
+
 @Composable
 private fun NetworkCard(count: Int, onShow: () -> Unit) {
     val colors = NagTheme.colors
@@ -490,7 +630,7 @@ private fun NetworkCard(count: Int, onShow: () -> Unit) {
     }
 }
 
-/** "tam ifade", -canlı (in English "exact phrase", -live), and the Turkish letters. */
+/** 1.6.0: behind the ⓘ button. "tam ifade", -canlı (in English "exact phrase", -live), and the Turkish letters. */
 @Composable
 private fun SyntaxHelp(modifier: Modifier = Modifier) {
     val colors = NagTheme.colors
