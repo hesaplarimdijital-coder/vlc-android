@@ -10,9 +10,14 @@ import android.net.Uri
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,6 +35,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -37,6 +43,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -78,16 +85,15 @@ import app.nagmedar.ui.components.InspectorCommands
 import app.nagmedar.ui.components.InspectorState
 import app.nagmedar.ui.components.InspectorToggleButton
 import app.nagmedar.ui.components.LocalClickModifiers
+import app.nagmedar.ui.components.ListAppear
 import app.nagmedar.ui.components.rememberClickPlays
 import app.nagmedar.ui.components.trackClick
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.MultiSelection
-import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NoResultsState
-import app.nagmedar.ui.components.SelectionBar
 import app.nagmedar.ui.components.SelectionCommands
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
@@ -141,7 +147,6 @@ import app.nagmedar.ui.shell.LocalHeightClass
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.MUSIC_GROUPS_PANE
 import app.nagmedar.ui.shell.MovableDetails
-import app.nagmedar.ui.shell.OnReselect
 import app.nagmedar.ui.shell.PlayerAside
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
@@ -159,9 +164,11 @@ import app.nagmedar.ui.theme.NagTheme
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.Medialibrary
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.tools.NAGMEDAR_ARTIST_ORDER
 import org.videolan.tools.NAGMEDAR_MUSIC_COLUMNS
 import org.videolan.tools.NAGMEDAR_MUSIC_LAYOUT
 import org.videolan.tools.NAGMEDAR_MUSIC_VIEW
@@ -188,6 +195,10 @@ class MusicBrowserState(
     layout: MusicLayout = MusicLayout.Grid,
     quick: QuickFilter = QuickFilter.All,
     private val keepLayout: (MusicLayout) -> Unit = {},
+    artistOrder: ArtistOrder = ArtistOrder.Album,
+    private val keepArtistOrder: (ArtistOrder) -> Unit = {},
+    /** 1.6.0: an album's columns changed where it is not the way in: on an artist's page ([album]). */
+    private val keepColumns: (MusicView, List<MusicColumn>) -> Unit = { _, _ -> },
 ) {
     var view by mutableStateOf(view)
         private set
@@ -208,8 +219,73 @@ class MusicBrowserState(
         keepLayout(next)
     }
 
-    /** The group open in [view]; null for none (the first one on a wide window). */
-    var group by mutableStateOf(group)
+    private var openGroup by mutableStateOf(group)
+
+    /** The group open in [view]; null for none (the first one on a wide window). Another one, or none, closes [album]. */
+    var group: String?
+        get() = openGroup
+        set(value) {
+            if (value != openGroup) album = null
+            openGroup = value
+        }
+
+    /**
+     * 1.6.0 (artist → album → Back): the album open over the open artist's page, which stays under it; null for none. A
+     * state of its own, an album's: its key ([group]), its table's order and an album's columns, not the artist's.
+     */
+    var album by mutableStateOf<MusicBrowserState?>(null)
+        private set
+
+    /** 1.6.0: what the artists' tracks are in order by; kept in the settings, for every artist. */
+    var artistOrder by mutableStateOf(artistOrder)
+        private set
+
+    /** 1.6.0: an artist's albums, the oldest first ("Eskiden yeniye"); not kept. */
+    var oldestFirst by mutableStateOf(false)
+
+    /** 1.6.0: the group's page on screen, for what stands outside the browser: a phone's chips. */
+    internal var opened by mutableStateOf<OpenedGroup?>(null)
+
+    /** 1.6.0: the lists asked to go to their top ([again]); [OnAgain] hears it. */
+    internal val tops = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** 1.6.0: [order] for the artists' tracks, over a sort by a table's column. */
+    fun changeArtistOrder(order: ArtistOrder) {
+        sort = null
+        if (order == artistOrder) return
+        artistOrder = order
+        keepArtistOrder(order)
+    }
+
+    /** 1.6.0: the album [key] over the page of [artist] (beside the groups the first artist's page is open unasked). */
+    fun openAlbum(artist: String, key: String) {
+        if (view != MusicView.Artists) return
+        group = artist
+        album = albumState(key, columnsOf?.invoke(MusicView.Albums) ?: MusicColumn.defaultFor(MusicView.Albums), null)
+    }
+
+    private fun albumState(key: String, columns: List<MusicColumn>, sort: MusicSort?) =
+        MusicBrowserState(MusicView.Albums, columns, key, sort = sort, keep = keepColumns, columnsOf = columnsOf)
+
+    /** 1.6.0: the artist's page alone again. */
+    fun closeAlbum() {
+        album = null
+    }
+
+    /** 1.6.0: a level back: from an artist's album to the artist, from a group's page to the groups. */
+    fun back() {
+        if (album != null) album = null else group = null
+    }
+
+    /** 1.6.0: the tab of [view] tapped again: the open group closes; with none open the list goes to its top. */
+    fun again() {
+        if (view.grouped && group != null) group = null else toTop()
+    }
+
+    /** 1.6.0: the lists on screen go to their top. */
+    fun toTop() {
+        tops.tryEmit(Unit)
+    }
 
     var filter by mutableStateOf(filter)
 
@@ -223,14 +299,17 @@ class MusicBrowserState(
 
     /**
      * A player's link: [view] with the group [key] open, the list scrolled to it, no filter hiding its tracks
-     * ([clearFilter]) nor the group (1.1.0: [clearQuick], the quick filter).
+     * ([clearFilter]) nor the group (1.1.0: [clearQuick], the quick filter). 1.6.0: [listed] false for an artist who is
+     * not among the groups (on others' albums alone): nothing to scroll to.
      */
-    fun show(view: MusicView, key: String, clearFilter: Boolean, clearQuick: Boolean = false) {
+    fun show(view: MusicView, key: String, clearFilter: Boolean, clearQuick: Boolean = false, listed: Boolean = true) {
         open(view)
         if (clearFilter) filter = TechFilter()
         if (clearQuick) quick = QuickFilter.All
         group = key
-        reveal = key
+        // the artist asked for from the album on their page: the page itself
+        album = null
+        reveal = key.takeIf { listed }
     }
 
     fun open(next: MusicView) {
@@ -265,18 +344,32 @@ class MusicBrowserState(
     }
 
     companion object {
+        /** 1.6.0: how the saved state writes the open group without a name, whose key is "". */
+        private const val NAMELESS = "\u0000"
+
+        private fun text(sort: MusicSort?): String = sort?.let { "${it.column.name}:${it.ascending}" }.orEmpty()
+
+        private fun sort(text: String?): MusicSort? = text?.takeIf { it.isNotEmpty() }?.let { s ->
+            MusicColumn.entries.firstOrNull { it.name == s.substringBefore(':') }?.let { MusicSort(it, s.substringAfter(':') == "true") }
+        }
+
         fun saver(
             keep: (MusicView, List<MusicColumn>) -> Unit,
             columnsOf: ((MusicView) -> List<MusicColumn>)? = null,
             keepLayout: (MusicLayout) -> Unit = {},
+            keepArtistOrder: (ArtistOrder) -> Unit = {},
+            keepColumns: (MusicView, List<MusicColumn>) -> Unit = { _, _ -> },
         ) = Saver<MusicBrowserState, List<String>>(
             save = {
                 listOf(
-                    it.view.name, MusicColumn.format(it.columns), it.group.orEmpty(),
+                    it.view.name, MusicColumn.format(it.columns), it.group?.ifEmpty { NAMELESS }.orEmpty(),
                     it.filter.depths.joinToString(",") { d -> d.name }, it.filter.rates.joinToString(",") { r -> r.name },
-                    it.sort?.let { s -> "${s.column.name}:${s.ascending}" }.orEmpty(),
+                    text(it.sort),
                     it.layout.name, it.quick.name,
                     it.groupSort?.let { g -> "${g.order.name}:${g.ascending}" }.orEmpty(),
+                    // 1.6.0: an artist's page: its tracks' order, its albums', the album open over it
+                    it.artistOrder.name, it.oldestFirst.toString(),
+                    it.album?.group.orEmpty(), it.album?.let { a -> MusicColumn.format(a.columns) }.orEmpty(), text(it.album?.sort),
                 )
             },
             restore = { saved ->
@@ -284,19 +377,24 @@ class MusicBrowserState(
                 MusicBrowserState(
                     view = MusicView.entries.firstOrNull { it.name == saved[0] } ?: MusicView.Tracks,
                     columns = MusicColumn.parse(saved[1]),
-                    group = saved[2].ifEmpty { null },
+                    group = saved[2].ifEmpty { null }?.let { if (it == NAMELESS) "" else it },
                     filter = TechFilter(names(saved[3], Depth.entries.toTypedArray()), names(saved[4], RateBand.entries.toTypedArray())),
-                    sort = saved[5].takeIf { it.isNotEmpty() }?.let { s ->
-                        MusicColumn.entries.firstOrNull { it.name == s.substringBefore(':') }?.let { MusicSort(it, s.substringAfter(':') == "true") }
-                    },
+                    sort = sort(saved[5]),
                     keep = keep,
                     columnsOf = columnsOf,
                     layout = MusicLayout.entries.firstOrNull { it.name == saved.getOrNull(6) } ?: MusicLayout.Grid,
                     quick = QuickFilter.entries.firstOrNull { it.name == saved.getOrNull(7) } ?: QuickFilter.All,
                     keepLayout = keepLayout,
+                    artistOrder = ArtistOrder.entries.firstOrNull { it.name == saved.getOrNull(9) } ?: ArtistOrder.Album,
+                    keepArtistOrder = keepArtistOrder,
+                    keepColumns = keepColumns,
                 ).also { state ->
                     state.groupSort = saved.getOrNull(8)?.takeIf { it.isNotEmpty() }?.let { g ->
                         GroupOrder.entries.firstOrNull { it.name == g.substringBefore(':') }?.let { GroupSort(it, g.substringAfter(':') == "true") }
+                    }
+                    state.oldestFirst = saved.getOrNull(10) == "true"
+                    saved.getOrNull(11)?.takeIf { it.isNotEmpty() && state.group != null }?.let { key ->
+                        state.album = state.albumState(key, MusicColumn.parse(saved.getOrNull(12)), sort(saved.getOrNull(13)))
                     }
                 }
             },
@@ -314,28 +412,45 @@ fun rememberMusicBrowserState(): MusicBrowserState {
             settings.edit().putString(NAGMEDAR_MUSIC_VIEW, view.name.lowercase()).putString(columnsKey(view), MusicColumn.format(columns)).apply()
         }
     }
+    // 1.6.0: an album's on an artist's page: the way in stays Sanatçılar
+    val keepColumns: (MusicView, List<MusicColumn>) -> Unit = remember(settings) {
+        { view, columns -> settings.edit().putString(columnsKey(view), MusicColumn.format(columns)).apply() }
+    }
     // a way in whose columns were never chosen takes those kept before there was one set per way in
     // 1.1.2 (the design's tablet page): an album's own are No, Ad, Süre, Çalınma, Biçim
     val columnsOf: (MusicView) -> List<MusicColumn> = remember(settings) {
         { view ->
-            (settings.getString(columnsKey(view), null) ?: settings.getString(NAGMEDAR_MUSIC_COLUMNS, null))?.let { MusicColumn.parse(it) }
-                ?: MusicColumn.defaultFor(view)
+            // 1.6.0: an artist's page is new: it starts from its own columns, not from the one set there was before
+            val before = if (view == MusicView.Artists) null else settings.getString(NAGMEDAR_MUSIC_COLUMNS, null)
+            (settings.getString(columnsKey(view), null) ?: before)?.let { MusicColumn.parse(it) } ?: MusicColumn.defaultFor(view)
         }
     }
     val keepLayout: (MusicLayout) -> Unit = remember(settings) {
         { layout -> settings.edit().putString(NAGMEDAR_MUSIC_LAYOUT, layout.name.lowercase()).apply() }
     }
-    return rememberSaveable(saver = MusicBrowserState.saver(keep, columnsOf, keepLayout)) {
+    // 1.6.0: an artist's tracks open in the order chosen last, whoever the artist was
+    val keepArtistOrder: (ArtistOrder) -> Unit = remember(settings) {
+        { order -> settings.edit().putString(NAGMEDAR_ARTIST_ORDER, order.name.lowercase(Locale.ROOT)).apply() }
+    }
+    return rememberSaveable(saver = MusicBrowserState.saver(keep, columnsOf, keepLayout, keepArtistOrder, keepColumns)) {
         // 1.1.1 (the design): the albums until another way in was chosen
         val view = MusicView.entries.firstOrNull { it.name.lowercase() == settings.getString(NAGMEDAR_MUSIC_VIEW, null) } ?: MusicView.Albums
         // 1.1.0 (Ebru): the covers unless the rows were chosen
         val layout = if (settings.getString(NAGMEDAR_MUSIC_LAYOUT, null) == MusicLayout.List.name.lowercase()) MusicLayout.List else MusicLayout.Grid
-        MusicBrowserState(view = view, columns = columnsOf(view), keep = keep, columnsOf = columnsOf, layout = layout, keepLayout = keepLayout)
+        val order = ArtistOrder.entries.firstOrNull { it.name.lowercase(Locale.ROOT) == settings.getString(NAGMEDAR_ARTIST_ORDER, null) } ?: ArtistOrder.Album
+        MusicBrowserState(
+            view = view, columns = columnsOf(view), keep = keep, columnsOf = columnsOf, layout = layout, keepLayout = keepLayout,
+            artistOrder = order, keepArtistOrder = keepArtistOrder, keepColumns = keepColumns,
+        )
     }
 }
 
-/** Desktop Kit 1.0: where a way in's columns are kept ("nagmedar_music_columns_albums"). */
-internal fun columnsKey(view: MusicView): String = NAGMEDAR_MUSIC_COLUMNS + "_" + view.name.lowercase(Locale.ROOT)
+/**
+ * Desktop Kit 1.0: where a way in's columns are kept ("nagmedar_music_columns_albums"). 1.6.0: an artist's page has a key
+ * of its own: what was chosen for the one flat list there was before is not the page's.
+ */
+internal fun columnsKey(view: MusicView): String =
+    NAGMEDAR_MUSIC_COLUMNS + "_" + if (view == MusicView.Artists) "artist_page" else view.name.lowercase(Locale.ROOT)
 
 /** What the library asks of playback: the playback service in the app, a recorder in tests. */
 interface MusicActions {
@@ -351,6 +466,12 @@ interface MusicActions {
 
     /** A track's context menu; [select] starts selecting by touch. */
     fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?): List<MenuEntry> = emptyList()
+
+    /**
+     * 1.6.0: the same on the page of [here] (the keys of the album or the artist shown): "Albüme git" and "Sanatçıya git"
+     * without the way to where one is.
+     */
+    fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?, here: Set<String>): List<MenuEntry> = menu(track, play, select)
 
     /**
      * A track dragged out with the mouse, with [others] when it is among those selected (S-406). 1.0.8: where [atOnce]
@@ -550,9 +671,9 @@ internal fun WideMusicPage(
     val length = library?.let { known -> remember(known) { known.tracks.sumOf { it.durationMs.coerceAtLeast(0) } } }
     val wideCounts = listOfNotNull(counts, length?.let { libraryLength(it) }).joinToString(" · ").ifEmpty { null }
     val listed = library?.tracks?.isNotEmpty() == true
-    val header: @Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?) -> Unit = { play, shuffle ->
+    val header: @Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?, show: WideTop) -> Unit = { play, shuffle, show ->
         WideMusicTop(
-            inks, band, bandSearch, wideCounts, play, shuffle,
+            inks, band, bandSearch, wideCounts, play, shuffle, show,
             // the panel's button while it is hidden (its own menu hides it; Ctrl+I both); below the docking width it
             // comes up as a sheet (1.0.8). 1.1.3: in a window too short for the band (a phone on its side) the band's
             // search field's place before it
@@ -573,13 +694,15 @@ internal fun WideMusicPage(
     }
     if (library == null || !listed) {
         Column(Modifier.fillMaxSize().testTag("music-page")) {
-            header(null, null)
+            header(null, null, WideTop.Full)
             Box(Modifier.weight(1f)) { MusicContent(library, scan, onAddFolder) {} }
         }
     } else {
         MusicBrowser(
             library, state, actions, Modifier.fillMaxSize(), probing = probing, inspector = inspector, inspectorState = inspectorState,
             stats = stats, recent = recent, wideHeader = header,
+            // 1.6.0: in a window too short for the band an open group's page has the search beside the tabs
+            wideSearch = bandSearch.takeIf { band == 0.dp },
         )
     }
 }
@@ -655,7 +778,9 @@ internal fun PhoneMusicPage(
             add(MenuEntry.Item(res.getString(R.string.nag_state_add_folder), onAddFolder, icon = NagIcons.FolderAdd))
         }
     }
-    val open = state.view.grouped && state.group != null
+    // 1.6.0: a group's page is open: the way back and "⋮" are its own (an album's on an artist's page too)
+    val open = state.view.grouped && state.group != null && library?.tracks?.isNotEmpty() == true
+    val opened = state.opened.takeIf { open }
     Box(Modifier.fillMaxSize().onGloballyPositioned { phoneTop.pageTop = it.positionInWindow().y }.testTag("music-page")) {
         CompositionLocalProvider(LocalPhoneTop provides phoneTop, LocalPhoneBand provides remember(inks, statusTop) { PhoneBand(inks, statusTop) }) {
             if (library == null || library.tracks.isEmpty()) {
@@ -672,12 +797,15 @@ internal fun PhoneMusicPage(
             PhoneMusicChips(
                 statusTop = statusTop,
                 inks = inks,
-                onBack = if (open) ({ state.group = null }) else null,
+                onBack = if (open) state::back else null,
+                backLabel = stringResource(if (open && state.album != null) R.string.nag_music_back_artist else R.string.nag_music_back),
                 onSearch = onSearch,
-                options = options,
-                marked = filtered != null,
-                // 1.1.3: the way in shown, once the band has gone from under the chips
-                section = stringResource(viewLabel(state.view)),
+                // 1.6.0: the group's own menu on its page (the library's filters until 1.5.0)
+                options = opened?.menu ?: options,
+                optionsLabel = stringResource(if (opened != null) R.string.nag_more_actions else R.string.nag_music_options),
+                marked = filtered != null && opened == null,
+                // 1.1.3: the way in shown, once the band has gone from under the chips; 1.6.0: a group's page by its name
+                section = opened?.let { groupTitle(it.group, it.view) } ?: stringResource(viewLabel(state.view)),
                 optionsAnchor = { if (filterOpen) FilterPanel(state, probing, onDismiss = { filterOpen = false }) },
             )
         }
@@ -860,8 +988,19 @@ internal class ServiceMusicActions(
 
     override fun playNext(tracks: List<Track>) = MediaUtils.insertNext(context, media(tracks).toTypedArray())
 
-    override fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?): List<MenuEntry> {
-        val entries = lookup(track.uri)?.let { mediaMenu(context, it, play, select = select) }.orEmpty()
+    override fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?): List<MenuEntry> = menu(track, play, select, emptySet())
+
+    override fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?, here: Set<String>): List<MenuEntry> {
+        val media = lookup(track.uri)?.let { mediaMenu(context, it, play, select = select) }.orEmpty()
+        // 1.6.0: "Albüme git", "Sanatçıya git", between what is done with the track and what the file is
+        val links = if (media.isEmpty()) emptyList() else listOfNotNull(
+            MusicLinks.albumOf(track)?.takeIf { it.keys.first() !in here }
+                ?.let { link -> MenuEntry.Item(context.getString(R.string.nag_music_go_album), { MusicLinks.open(link) }, icon = NagIcons.Albums) },
+            MusicLinks.artistOf(track)?.takeIf { it.keys.first() !in here }
+                ?.let { link -> MenuEntry.Item(context.getString(R.string.nag_music_go_artist), { MusicLinks.open(link) }, icon = NagIcons.Artists) },
+        )
+        val split = media.indexOf(MenuEntry.Separator)
+        val entries = if (links.isEmpty() || split < 0) media + links else media.subList(0, split) + MenuEntry.Separator + links + media.subList(split, media.size)
         // after "Sıraya ekle": "Listeye ekle…", "Puan ver…", "Dönüştür…", 1.2.0: "Etiketleri düzenle…"
         val added = listOfNotNull(
             onAddToPlaylist?.let { add -> MenuEntry.Item(context.getString(R.string.nag_pl_add), { add(listOf(track)) }, icon = NagIcons.PlaylistAdd) },
@@ -957,22 +1096,37 @@ private fun rememberOrdered(
 ): List<Track> {
     if (open == null) return emptyList()
     val key = OrderKey(view, filter, open.key, sort, locale, stats, if (view == MusicView.Recent) recent else emptyList())
+    return rememberOrder(library, key) { sortTracks(open.tracks, sort, locale, stats) }
+}
+
+/** 1.6.0: an artist's page's tracks in the page's order ([ArtistPage.tracks]), made as [rememberOrdered] makes a group's. */
+@Composable
+private fun rememberArtistOrdered(library: MusicLibrary, page: ArtistPage, state: MusicBrowserState, locale: Locale, stats: Map<String, TrackStats>): List<Track> {
+    val sort = state.sort
+    val order = state.artistOrder
+    val oldest = state.oldestFirst
+    val counted = if (sort?.column in STATS_COLUMNS || (sort == null && order == ArtistOrder.Plays)) stats else emptyMap()
+    return rememberOrder(library, ArtistOrderKey(page.artist.key, state.filter, order, oldest, sort, locale, counted)) { page.tracks(order, oldest, sort, locale, counted) }
+}
+
+@Composable
+private fun rememberOrder(library: MusicLibrary, key: Any, compute: () -> List<Track>): List<Track> {
     val held = remember { HeldOrder() }
     library.madeOrder(key)?.let { return held.keep(key, it) }
     val last = held.tracks
-    if (last == null || held.key != key) return held.keep(key, library.ordered(key) { sortTracks(open.tracks, sort, locale, stats) })
+    if (last == null || held.key != key) return held.keep(key, library.ordered(key, compute))
     val made by produceState<List<Track>?>(null, library, key) {
-        value = withContext(Dispatchers.Default) { library.ordered(key) { sortTracks(open.tracks, sort, locale, stats) } }
+        value = withContext(Dispatchers.Default) { library.ordered(key, compute) }
     }
     return made?.let { held.keep(key, it) } ?: last
 }
 
 /** The order on screen and what it is of; plain, as [HeldGroups]. */
 private class HeldOrder {
-    var key: OrderKey? = null
+    var key: Any? = null
     var tracks: List<Track>? = null
 
-    fun keep(key: OrderKey, tracks: List<Track>): List<Track> {
+    fun keep(key: Any, tracks: List<Track>): List<Track> {
         this.key = key
         this.tracks = tracks
         return tracks
@@ -1035,7 +1189,9 @@ fun MusicBrowser(
      * 1.1.2 (the design's tablet page): a wide window's top (the band, the masthead with Oynat and Karıştır: the shown
      * tracks) over the tabs and the toolbar, beside the panel.
      */
-    wideHeader: (@Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?) -> Unit)? = null,
+    wideHeader: (@Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?, show: WideTop) -> Unit)? = null,
+    /** 1.6.0: the search, beside the tabs over an open group's page where the band has no field for it; null elsewhere. */
+    wideSearch: (() -> Unit)? = null,
 ) {
     val dimens = NagTheme.dimens
     val width = currentWidthClass()
@@ -1090,18 +1246,40 @@ fun MusicBrowser(
     val open = if (!grouped) {
         groups.firstOrNull()
     } else {
-        state.group?.let { key -> all.firstOrNull { it.key == key } } ?: groups.firstOrNull().takeIf { wide && !grid }
+        // 1.6.0: an artist on others' albums alone is not among the groups, and has a page all the same
+        val named = state.group?.let { key ->
+            all.firstOrNull { it.key == key } ?: if (state.view == MusicView.Artists) remember(library, key, state.filter) { library.artist(key, state.filter) } else null
+        }
+        named ?: groups.firstOrNull().takeIf { wide && !grid }
     }
-    // (a phone's group closes with its transition's Back, as the grid's does)
-    if (!wide && !grid && grouped && state.group != null && width != WidthClass.Compact) BackHandler { state.group = null }
+    // 1.6.0: an artist's page, and the album open over it
+    val artistPage = rememberArtistPage(library, open?.key.takeIf { state.view == MusicView.Artists }, state.filter)
+    val albumState = state.album.takeIf { artistPage != null && open?.key == state.group }
+    val openAlbum = if (albumState == null) null else {
+        rememberGroups(library, MusicView.Albums, state.filter).firstOrNull { it.key == albumState.group }
+    }
+    // one the library or the filter no longer has: not a level Back would close unseen
+    LaunchedEffect(albumState, openAlbum == null) { if (albumState != null && openAlbum == null) state.closeAlbum() }
+    // (a phone's group closes with its transition's Back, as the grid's does; 1.6.0: an album over an artist's page first,
+    // with its own)
+    if (!wide && !grid && grouped && state.group != null && width != WidthClass.Compact) BackHandler(enabled = openAlbum == null) { state.group = null }
     // the toolbar's Play and Shuffle take the open group's tracks as the table shows them
     val locale = LocalContext.current.resources.locale()
     val sort = effectiveSort(state)
     val sortStats = if (sort?.column in STATS_COLUMNS) stats else emptyMap()
-    val shown = rememberOrdered(library, state.view, state.filter, open, sort, locale, sortStats, recent)
+    val pageTracks = if (artistPage != null) {
+        rememberArtistOrdered(library, artistPage, state, locale, stats)
+    } else {
+        rememberOrdered(library, state.view, state.filter, open, sort, locale, sortStats, recent)
+    }
+    val albumSort = albumState?.let { effectiveSort(it) }
+    val albumTracks = rememberOrdered(library, MusicView.Albums, state.filter, openAlbum, albumSort, locale, if (albumSort?.column in STATS_COLUMNS) stats else emptyMap())
+    // the tracks of the page on screen: what the panel's subject and the selection are among
+    val shown = if (openAlbum != null) albumTracks else pageTracks
     // a player's artist or album link: its group, wherever the library was
     val context = LocalContext.current
     val link = MusicLinks.pending
+    val latestArtist = rememberUpdatedState(artistPage)
     LaunchedEffect(link, library) {
         val asked = link ?: return@LaunchedEffect
         val filter = state.filter
@@ -1111,19 +1289,29 @@ fun MusicBrowser(
         val found = withContext(Dispatchers.Default) {
             // 1.4.0: in the whole library; the checks' lists hide it as a filter does
             val all = whole.groups(asked.view)
-            val key = asked.keys.firstOrNull { k -> all.any { it.key == k } } ?: return@withContext null
-            val hidden = filter.active && library.groups(asked.view, filter).none { it.key == key }
+            // 1.6.0: an artist on others' albums alone has a page too
+            val artists = asked.view == MusicView.Artists
+            val key = asked.keys.firstOrNull { k -> all.any { it.key == k } || (artists && whole.artist(k) != null) } ?: return@withContext null
+            val listed = all.any { it.key == key }
+            val hidden = filter.active &&
+                library.groups(asked.view, filter).none { it.key == key } && !(artists && library.artist(key, filter) != null)
             // 1.1.0: nor the quick filter, over the groups the tech filter leaves (all of them once it is cleared)
             val shown = if (hidden || !filter.active) all else library.groups(asked.view, filter)
-            val unquick = quickNow != QuickFilter.All && asked.view.grouped && shown.quick(quickNow, counts, currentYear()).none { it.key == key }
-            Triple(key, hidden, unquick)
+            val unquick = listed && quickNow != QuickFilter.All && asked.view.grouped && shown.quick(quickNow, counts, currentYear()).none { it.key == key }
+            LinkFound(key, hidden, unquick, listed)
         }
         MusicLinks.taken(asked)
         if (found == null) {
             Notices.show(context, R.string.nag_music_link_missing)
             return@LaunchedEffect
         }
-        state.show(asked.view, found.first, clearFilter = found.second, clearQuick = found.third)
+        // 1.6.0: "Albüme git" on an artist's page opens the album over it, as its cover does: Back returns to the artist
+        val page = latestArtist.value
+        if (asked.within && !found.hidden && page != null && (page.albums + page.appearsOn).any { it.key == found.key }) {
+            state.openAlbum(page.artist.key, found.key)
+        } else {
+            state.show(asked.view, found.key, clearFilter = found.hidden, clearQuick = found.unquick, listed = found.listed)
+        }
     }
     // the open group's tracks play from it: an album's or an artist's, as the phone's player names it
     val openActions = remember(actions, state.view, open?.title) { actions.playingFrom(groupSource(state.view, open)) }
@@ -1154,8 +1342,6 @@ fun MusicBrowser(
         withFrameNanos { }
         if (!inspectorState.docked) inspectorState.sheetOpen = true
     }
-    // a phone's group closing keeps the order its tracks were shown in
-    val closing = remember { ClosingOrder() }
     if (inspector != null) InspectorCommands(inspectorState::toggle)
     // 1.0.8 (Desktop Kit 2.8.0's list and detail): the groups are one list in every layout, so a window crossing a width
     // (resized on DeX, a tablet or a phone turned, the inspector shown) keeps their place, as does a group's tracks
@@ -1197,6 +1383,8 @@ fun MusicBrowser(
                     n, n,
                 )
             },
+            // 1.6.0: an artist's picture is round, an album's cover square
+            round = view == MusicView.Artists,
         )
     }
     val currentWords by rememberUpdatedState(gridWords)
@@ -1213,7 +1401,7 @@ fun MusicBrowser(
             GroupGrid(
                 groups, gridWords, stats, playingUri,
                 onOpen = { state.group = it.key },
-                menu = { group -> groupMenu(resources, group, actions.playingFrom(groupSource(state.view, group))) },
+                menu = { group -> groupMenu(resources, group, actions.playingFrom(groupSource(state.view, group)), state.view) },
                 modifier = gridModifier,
                 leading = leading,
                 reveal = state.reveal,
@@ -1221,11 +1409,39 @@ fun MusicBrowser(
                 chipsRoom = chipsRoom,
                 // 1.1.2 (the design's tablet page): a cover's play button
                 onPlay = if (width == WidthClass.Compact) null else ({ group -> actions.playingFrom(groupSource(state.view, group)).play(group.tracks, 0) }),
+                tops = state.tops,
             )
         }
     }
+    // 1.6.0 (Y3): the menu of the group's page on screen: its "⋯" on a wide window, a phone's chips' "⋮"
+    val pageView = if (openAlbum != null) MusicView.Albums else state.view
+    val pageGroup = openAlbum ?: open.takeIf { grouped }
+    val resources = LocalContext.current.resources
+    val coverMenu = rememberCoverMenu(remember(pageGroup?.key, pageView) { pageGroup?.tracks?.firstOrNull()?.takeIf { pageView == MusicView.Albums }?.let(CoverTrack::of) })
+    val latestMenu = rememberUpdatedState {
+        pageGroup?.let { group -> pageMenu(resources, pageView, group, shown, actions.playingFrom(groupSource(pageView, group)), coverMenu()) }.orEmpty()
+    }
+    val menuOfPage: () -> List<MenuEntry> = remember { { latestMenu.value() } }
+    val opened = remember(pageView, pageGroup) { pageGroup?.let { OpenedGroup(pageView, it, menuOfPage) } }
+    SideEffect { state.opened = opened }
     val trackPanes = rememberMovableDetails<String, TrackPaneArgs>(open?.key) { args ->
-        TrackPane(args.group, args.tracks, state, args.actions, args.showBack, stats, selection, args.leading, args.leadingPresent, chipsRoom, playingUri)
+        val artist = args.artist
+        if (artist == null) {
+            TrackPane(args.group, args.tracks, state, args.actions, args.showBack, menuOfPage, stats, selection, args.leading, args.leadingPresent, chipsRoom, playingUri)
+        } else {
+            // 1.6.0: an artist's page, an album's over it
+            ArtistPane(artist, args.tracks, state, args.actions, args.showBack, menuOfPage, stats, selection, chipsRoom, playingUri) { album, stateOfAlbum, tracks ->
+                val albumActions = remember(currentActions, album.title) { currentActions.playingFrom(groupSource(MusicView.Albums, album)) }
+                TrackPane(
+                    album, tracks, stateOfAlbum, albumActions, showBack = true, menuOfPage, stats, selection, chipsRoom = chipsRoom, playing = playingUri,
+                    onBack = { state.back() }, backLabel = stringResource(R.string.nag_music_back_artist),
+                )
+            }
+        }
+    }
+    /** What the open group's pane shows; null for one on its way out, which keeps what it showed. */
+    fun paneArgs(group: MusicGroup, showBack: Boolean): TrackPaneArgs? = open?.takeIf { it.key == group.key }?.let {
+        TrackPaneArgs(it, pageTracks, openActions, showBack, artist = artistPage?.let { page -> ArtistArgs(page, openAlbum, albumState, albumTracks) })
     }
     // the groups' width beside their tracks, dragged and kept
     // 1.1.2 (the design): the margin, the rows and their letters' wave
@@ -1256,16 +1472,14 @@ fun MusicBrowser(
                 )
             }
             // 1.1.0 (Ebru): the covers, in every window; a group opens over them, as a phone's does, and Back returns
+            // 1.6.0: Back is the album's page's own while one lies over an artist's
             grid -> DetailTransition(
                 detail = open,
                 onBack = { state.group = null },
+                handleBack = openAlbum == null,
                 detailKey = { it.key },
                 list = { groupGrid(Modifier.fillMaxSize(), quickOverGrid) },
-            ) { group ->
-                val tracks = closing.of(group.key, if (group.key == open?.key) shown else null) ?: group.tracks
-                val groupActions = remember(actions, state.view, group.title) { actions.playingFrom(groupSource(state.view, group)) }
-                trackPanes.Show(group.key, TrackPaneArgs(group, tracks, groupActions, showBack = true))
-            }
+            ) { group -> trackPanes.Show(group.key, paneArgs(group, showBack = true)) }
             // the groups and the open group's tracks side by side, the divider between them dragged and kept (1.0.8)
             wide && grouped -> HorizontalSplitPane(
                 state = groupsSplit,
@@ -1288,8 +1502,7 @@ fun MusicBrowser(
                     ) { group ->
                         if (group != null) {
                             // the one going keeps what it showed
-                            val current = open?.takeIf { it.key == group.key }
-                            trackPanes.Show(group.key, current?.let { TrackPaneArgs(it, shown, openActions, showBack = false) })
+                            trackPanes.Show(group.key, paneArgs(group, showBack = false))
                         }
                     }
                 },
@@ -1302,19 +1515,16 @@ fun MusicBrowser(
             width == WidthClass.Compact && grouped -> DetailTransition(
                 detail = open,
                 onBack = { state.group = null },
+                handleBack = openAlbum == null,
                 detailKey = { it.key },
                 list = { groupList(null, Modifier.fillMaxSize(), dimens.pagePadding - 12.dp, quickOverGrid) },
-            ) { group ->
-                val tracks = closing.of(group.key, if (group.key == open?.key) shown else null) ?: group.tracks
-                val groupActions = remember(actions, state.view, group.title) { actions.playingFrom(groupSource(state.view, group)) }
-                trackPanes.Show(group.key, TrackPaneArgs(group, tracks, groupActions, showBack = true))
-            }
+            ) { group -> trackPanes.Show(group.key, paneArgs(group, showBack = true)) }
             !grouped || open != null -> if (open != null) {
                 trackPanes.Show(
                     open.key,
-                    TrackPaneArgs(
-                        open, shown, openActions, showBack = grouped,
-                        leading = phoneShelf.takeIf { !grouped }, leadingPresent = shelfPresent.takeIf { !grouped && phoneShelf != null },
+                    if (grouped) paneArgs(open, showBack = true) else TrackPaneArgs(
+                        open, shown, openActions, showBack = false,
+                        leading = phoneShelf, leadingPresent = shelfPresent.takeIf { phoneShelf != null },
                     ),
                 )
             }
@@ -1326,29 +1536,66 @@ fun MusicBrowser(
     val playFrom = rememberUpdatedState(if (grouped) null else shown)
     val playShown: () -> Unit = remember(actions) { { actions.play(playFrom.value ?: shuffleFrom.value.flatMap { it.tracks }, 0) } }
     val shuffleShown: () -> Unit = remember(actions) { { actions.play((playFrom.value ?: shuffleFrom.value.flatMap { it.tracks }).shuffled(), 0) } }
-    val covers = grid && open == null
+    // 1.6.0 (Y7): a group's page over the groups on a wide window (not the tracks beside them): the band folds to its strip,
+    // the masthead and the toolbar (the groups' filters, their order, covers or rows) go until Back; the tabs stay
+    val beside = wide && grouped && !grid
+    val over = wideTop && grouped && open != null && !beside
     // 1.1.3: a wide window's band and masthead fold away as its covers, groups and tracks scroll, the tabs and the
     // toolbar staying at the top, so that the lists have the window's height; back at a list's top they come down again
     val top = rememberCollapsingTopState()
     val folded by remember(top) { derivedStateOf { top.fraction > 0.5f } }
+    // 1.6.0: the page opens under the whole of its top, and the groups come back under theirs as they were left
+    val before = remember { TopBefore() }
+    LaunchedEffect(over) {
+        if (over && !before.over) {
+            before.folded = top.fraction > 0.5f
+            top.expand()
+        } else if (!over && before.over) {
+            if (before.folded) top.fold() else top.expand()
+        }
+        before.over = over
+    }
+    LaunchedEffect(state) { state.tops.collect { top.animateExpand() } }
+    val showTop = when {
+        over -> WideTop.Folded
+        beside && open != null -> WideTop.Beside
+        else -> WideTop.Full
+    }
+    // 1.6.0 (O4): the chosen tab tapped again; beside the groups the open one is a choice among them, not a page over them
+    val tabAgain: () -> Unit = { if (!beside) state.again() else if (state.album != null) state.back() else state.toTop() }
+    val panelButton: @Composable () -> Unit = { if (inspector != null && inspectorState.hidden) InspectorToggleButton(inspectorState) }
     // (the panes in the same place in every width: a window crossing one keeps their lists where they were)
     val main: @Composable () -> Unit = {
         CollapsingTop(
             top,
-            header = { if (wideTop) wideHeader?.invoke(playShown.takeIf { canShuffle }, shuffleShown.takeIf { canShuffle }) },
+            header = { if (wideTop) wideHeader?.invoke(playShown.takeIf { canShuffle }, shuffleShown.takeIf { canShuffle }, showTop) },
             pinned = {
                 if (wideTop) {
                     Column(Modifier.fillMaxWidth()) {
-                        WideTabs(state)
-                        WideToolbar(
-                            state, probing,
-                            // the order of the covers; the table's columns where there is a table (its titles sort it)
-                            orderShown = covers || (!grouped && state.view != MusicView.Recent),
-                            columnsShown = !covers,
-                            // the panel's button folds away with the masthead: here meanwhile
-                            trailing = { if (folded && inspector != null && inspectorState.hidden) InspectorToggleButton(inspectorState) },
+                        WideTabs(
+                            state, onAgain = tabAgain,
+                            trailing = if (!over) null else ({
+                                if (wideSearch != null) {
+                                    NagIconButton(NagIcons.Search, stringResource(R.string.nag_search), wideSearch, modifier = Modifier.testTag("music-search"))
+                                }
+                                panelButton()
+                            }),
                         )
-                        Spacer(Modifier.height(16.dp))
+                        AnimatedVisibility(
+                            visible = !over,
+                            enter = if (instant) EnterTransition.None else expandVertically(tween(NagMotion.LONG, easing = NagMotion.Emphasized)) + fadeIn(tween(NagMotion.LONG)),
+                            exit = if (instant) ExitTransition.None else shrinkVertically(tween(NagMotion.LONG, easing = NagMotion.Emphasized)) + fadeOut(tween(NagMotion.SHORT)),
+                        ) {
+                            WideToolbar(
+                                state, probing,
+                                // the order of the covers; the table's columns where there is a table (its titles sort it)
+                                orderShown = grid || (!grouped && state.view != MusicView.Recent),
+                                columnsShown = !grid && (beside || !grouped),
+                                // the panel's button folds away with the masthead: here meanwhile
+                                trailing = { if (folded) panelButton() },
+                            )
+                        }
+                        Spacer(Modifier.height(if (over) 8.dp else 16.dp))
                     }
                 } else if (!phone) {
                     // 1.1.1: a phone's toolbar is in its header
@@ -1431,7 +1678,8 @@ internal fun groupLine(group: MusicGroup, view: MusicView): String {
     val tracks = pluralStringResource(R.plurals.nag_tracks_count, group.tracks.size, group.tracks.size)
     val parts = when (view) {
         MusicView.Albums -> listOfNotNull(group.artist, group.year?.toString(), tracks)
-        MusicView.Artists -> listOf(pluralStringResource(R.plurals.nag_music_albums, group.albumCount, group.albumCount), tracks)
+        // 1.6.0: an artist whose tracks have no album's name has none
+        MusicView.Artists -> listOfNotNull(group.namedAlbums.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_music_albums, it, it) }, tracks)
         MusicView.Folders -> listOfNotNull(group.title?.let { path -> path.substringBeforeLast('/', "").ifEmpty { null } }, tracks)
         else -> listOf(tracks, formatDuration(group.durationMs))
     }
@@ -1469,7 +1717,7 @@ private fun GroupList(
         return
     }
     // 1.0.8 (Desktop Kit 2.8.0): Müzik's entry tapped again: the groups go to their top
-    OnReselect { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
+    OnAgain(state.tops) { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
     // 1.0.3: on a phone the first groups arrive in turn, again for another way in, not when a group's tracks close
     val appear = rememberListAppear(state.view)
     LaunchedEffect(state.reveal, groups) {
@@ -1486,7 +1734,7 @@ private fun GroupList(
         itemsIndexed(groups, key = { _, group -> group.key }) { index, group ->
             // the group shown beside, the first one on a wide window until another is opened
             // the menu plays the group's tracks, as the table's rows do one track
-            val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group))) }
+            val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group)), state.view) }
             ContextMenuArea(
                 entries = menu,
                 modifier = Modifier.listAppear(appear, index).padding(horizontal = rowPadding),
@@ -1507,6 +1755,8 @@ private class TrackPaneArgs(
     val showBack: Boolean,
     val leading: (@Composable () -> Unit)? = null,
     val leadingPresent: (() -> Boolean)? = null,
+    /** 1.6.0: an artist's page in place of the table alone, with the album open over it. */
+    val artist: ArtistArgs? = null,
 )
 
 /** The groups' saved state while they are out of sight (a narrow window's open group covering them). */
@@ -1519,20 +1769,13 @@ private const val GROUP_GRID = "group-grid"
 /** 1.1.0: an album row's listening trace, under its line. */
 private val TRACE_WIDTH = 120.dp
 
-/** The order a phone's open group showed its tracks in, kept while it closes; plain, so keeping it never redraws anything. */
-private class ClosingOrder {
-    private var key: String? = null
-    private var tracks: List<Track>? = null
+/** 1.6.0: what a player's or a menu's link found: the group's key, what hides it, whether it is among the view's groups. */
+private class LinkFound(val key: String, val hidden: Boolean, val unquick: Boolean, val listed: Boolean)
 
-    /** [shown] kept as [key]'s when there is one; else what was kept for [key], if anything. */
-    fun of(key: String, shown: List<Track>?): List<Track>? {
-        if (shown != null) {
-            this.key = key
-            tracks = shown
-            return shown
-        }
-        return tracks.takeIf { this.key == key }
-    }
+/** 1.6.0: how the page's top stood when a group's page opened over the groups ([MusicBrowser]); plain. */
+private class TopBefore {
+    var over = false
+    var folded = false
 }
 
 /** The key of a group list's first item that is not a group (the phone's shelf); no group's key holds a NUL. */
@@ -1540,27 +1783,36 @@ internal const val LEADING_ITEM = "\u0000leading"
 
 /**
  * An album's, an artist's or a folder's menu (right click, long press): play, queue, convert; its
- * tracks' files shared together, the first one shown in its folder.
+ * tracks' files shared together, the first one shown in its folder. 1.6.0: with [view], an album's artist too.
  */
-internal fun groupMenu(res: android.content.res.Resources, group: MusicGroup, actions: MusicActions): List<MenuEntry> =
-    tracksMenu(res, group.tracks, actions)
+internal fun groupMenu(res: android.content.res.Resources, group: MusicGroup, actions: MusicActions, view: MusicView? = null): List<MenuEntry> =
+    tracksMenu(res, group.tracks, actions, more = if (view == null) emptyList() else artistEntry(res, view, group))
 
 /**
  * [tracks]' menu: a group's, or (Desktop Kit 1.0) the table's selection's, opened on one of the selected rows, with
- * their rating too ([rate]); the selection bar's actions as a menu.
+ * their rating too ([rate]); the selection bar's actions as a menu. 1.6.0: without "Oynat" where the page has the button
+ * ([play] false); [more] after what is done with the tracks.
  */
-internal fun tracksMenu(res: android.content.res.Resources, tracks: List<Track>, actions: MusicActions, rate: Boolean = false): List<MenuEntry> {
+internal fun tracksMenu(
+    res: android.content.res.Resources,
+    tracks: List<Track>,
+    actions: MusicActions,
+    rate: Boolean = false,
+    play: Boolean = true,
+    more: List<MenuEntry> = emptyList(),
+): List<MenuEntry> {
     val share = actions.share
     val reveal = actions.reveal
     val first = tracks.firstOrNull()
     return listOfNotNull(
-        MenuEntry.Item(res.getString(R.string.nag_play), { actions.play(tracks, 0) }, icon = NagIcons.Play),
+        if (play) MenuEntry.Item(res.getString(R.string.nag_play), { actions.play(tracks, 0) }, icon = NagIcons.Play) else null,
         MenuEntry.Item(res.getString(R.string.nag_play_next), { actions.playNext(tracks) }, icon = NagIcons.Next),
         MenuEntry.Item(res.getString(R.string.nag_add_to_queue), { actions.queue(tracks) }, icon = NagIcons.PlaylistAdd),
         actions.addToPlaylist?.let { add -> MenuEntry.Item(res.getString(R.string.nag_pl_add), { add(tracks) }, icon = NagIcons.PlaylistAdd) },
         if (rate) actions.askRating?.let { ask -> MenuEntry.Item(res.getString(R.string.nag_rate), { ask(tracks) }, icon = NagIcons.Star) } else null,
         actions.convert?.let { convert -> MenuEntry.Item(res.getString(R.string.nag_convert), { convert(tracks) }, icon = NagIcons.Convert) },
         if (first != null) actions.editTags?.let { edit -> MenuEntry.Item(res.getString(R.string.nag_tag_edit), { edit(tracks) }, icon = NagIcons.Edit) } else null,
+        *more.toTypedArray(),
         if (first != null && (share != null || reveal != null)) MenuEntry.Separator else null,
         if (first != null) share?.let { MenuEntry.Item(res.getString(R.string.nag_media_share), { it(tracks) }, icon = NagIcons.Share) } else null,
         if (first != null) reveal?.let { MenuEntry.Item(res.getString(R.string.nag_media_reveal), { it(first) }, icon = NagIcons.Folder) } else null,
@@ -1632,8 +1884,8 @@ private fun GroupRow(
 }
 
 /**
- * A group's tracks, [shown] in the order the table has: its name and the way back, then the table. [selection] is the
- * browser's, which the inspector follows.
+ * A group's tracks, [shown] in the order the table has: its header with the way back ([onBack]), Oynat and Karıştır and
+ * its own [menu] (1.6.0), then the table. [selection] is the browser's, which the inspector follows.
  */
 @Composable
 private fun TrackPane(
@@ -1642,6 +1894,7 @@ private fun TrackPane(
     state: MusicBrowserState,
     actions: MusicActions,
     showBack: Boolean,
+    menu: () -> List<MenuEntry>,
     stats: Map<String, TrackStats>,
     selection: MultiSelection,
     /** A phone's shelf over the rows, scrolling away with them. */
@@ -1651,22 +1904,12 @@ private fun TrackPane(
     /** 1.1.1: what a phone's chips cover at the list's top. */
     chipsRoom: Dp = 0.dp,
     playing: String? = null,
+    /** 1.6.0: over an artist's page the way back is to the artist. */
+    onBack: () -> Unit = { state.back() },
+    backLabel: String = stringResource(R.string.nag_music_back),
 ) {
-    val dimens = NagTheme.dimens
     val compact = currentWidthClass() == WidthClass.Compact
-    val pointer = NagTheme.inputMode == InputMode.Pointer
-    val sort = effectiveSort(state)
-    val columns = if (compact) listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Duration) else state.columns
-    val tableColumns = rememberMusicColumns(
-        columns, stats, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null,
-        // 1.1.2 (the design's tablet page): an album's tracks as the design draws them
-        designed = !compact, playing = playing?.takeIf { uri -> shown.any { it.uri == uri } },
-    )
-    val labels = MusicColumn.entries.associateWith { stringResource(it.label) }
-    val words = rememberColumnMenuWords()
-    val res = LocalContext.current.resources
-    val modifiers = LocalClickModifiers.current
-    val plays = rememberClickPlays()
+    val grouped = state.view.grouped
     val keys = remember(shown) { shown.map { it.uri } }
     LaunchedEffect(keys) { selection.retain(keys) }
     SelectionCommands(selection, keys)
@@ -1675,107 +1918,141 @@ private fun TrackPane(
     // beside the groups comes with the panes' fade, as the kit's list and detail does)
     val appear = rememberListAppear(state.view, group.key)
     // 1.0.3 (Desktop Kit 2.2): Back clears a selection being made: any by touch or in "Seç", several with a mouse
-    ClearSelectionOnBack(selection, touchLayout = !pointer)
+    ClearSelectionOnBack(selection, touchLayout = NagTheme.inputMode != InputMode.Pointer)
     // 1.0.8 (Desktop Kit 2.8.0): Müzik's entry tapped again: the tracks go to their top
     val tableState = rememberLazyListState()
     // 1.1.1 (the design's phone page): a phone's rows (a group's own page, or the library's tracks under the header); the
     // same list's state as the table's, so the rows keep their place as the window crosses the width
     if (compact) {
-        PhoneTrackList(group, shown, state, actions, stats, selection, tableState, leading, chipsRoom, playing, page = state.view.grouped, appear = appear)
+        PhoneTrackList(group, shown, state, actions, selection, tableState, leading, chipsRoom, playing, page = grouped, appear = appear)
         return
     }
     // 1.1.2 (the design's tablet page): beside the groups the pane runs from 16 dp after their divider to the page's
     // margin; over the covers, between the margins
     Column(Modifier.fillMaxSize().padding(start = if (showBack) WIDE_MARGIN - 8.dp else 16.dp, end = WIDE_MARGIN)) {
-        // a group's name, line and trace, the way back over the covers, its play button and its conversion; S-1006: an
-        // album's cover changed from the header's menu (a right click, a long press)
-        if (state.view.grouped) {
-            val coverMenu = rememberCoverMenu(remember(group.key) { group.tracks.firstOrNull()?.takeIf { state.view == MusicView.Albums }?.let(CoverTrack::of) })
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                if (showBack) NagIconButton(NagIcons.ChevronLeft, stringResource(R.string.nag_music_back), { state.group = null }, Modifier.testTag("music-back"))
-                ContextMenuArea(entries = coverMenu, modifier = Modifier.weight(1f), accessibilityLabel = stringResource(R.string.nag_cover_menu)) {
-                    WideGroupHeader(
-                        group, state.view, stats, playing,
-                        onPlay = if (shown.isEmpty()) null else ({ actions.play(shown, 0) }),
-                    ) {
-                        // S-1010: an album's, an artist's, a folder's tracks converted
-                        actions.convert?.let { convert ->
-                            NagIconButton(NagIcons.Convert, stringResource(R.string.nag_convert), { convert(shown) }, modifier = Modifier.testTag("music-convert"))
-                        }
-                    }
-                }
-            }
+        // a group's name, line and trace, the way back over the covers, its Oynat, Karıştır and menu; S-1006: an album's
+        // cover changed from its cover and its menu
+        if (grouped) {
+            val ready = shown.isNotEmpty()
+            WideGroupHeader(
+                group, state.view, stats, playing,
+                onPlay = if (ready) ({ actions.play(shown, 0) }) else null,
+                onShuffle = if (ready) ({ actions.play(shown.shuffled(), 0) }) else null,
+                menu = menu,
+                onBack = onBack.takeIf { showBack },
+                backLabel = backLabel,
+                onArtist = MusicLinks.artistOf(group)?.let { link -> { MusicLinks.open(link) } },
+                // beside the groups the toolbar has them
+                tools = { if (showBack) ColumnsIconButton(state) },
+            )
         }
         if (selection.count > 1 || selection.selecting) {
-            val chosen = shown.filter { it.uri in selection }
-            SelectionBar(
-                text = pluralStringResource(R.plurals.nag_selected_tracks, chosen.size, chosen.size),
-                onClear = selection::clear,
-                clearLabel = stringResource(R.string.nag_selection_clear),
-                modifier = Modifier.padding(horizontal = dimens.pagePadding, vertical = dimens.gapXs),
-            ) {
-                NagButton(stringResource(R.string.nag_selection_play), { actions.play(chosen, 0) }, primary = true)
-                NagButton(stringResource(R.string.nag_play_next), { actions.playNext(chosen) })
-                NagButton(stringResource(R.string.nag_add_to_queue), { actions.queue(chosen) })
-                actions.addToPlaylist?.let { add -> NagButton(stringResource(R.string.nag_pl_add), { add(chosen) }) }
-                actions.askRating?.let { ask -> NagButton(stringResource(R.string.nag_rate), { ask(chosen) }) }
-                actions.convert?.let { convert -> NagButton(stringResource(R.string.nag_convert), { convert(chosen) }) }
-                actions.share?.let { share -> NagButton(stringResource(R.string.nag_media_share), { share(chosen) }) }
-            }
+            TrackSelectionBar(shown, selection, actions, Modifier.padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapXs))
         }
         // 1.1.2 (the design): the column titles' rule under the header, none over it
-        if (!state.view.grouped) HorizontalRule()
-        val columnsLabel = stringResource(R.string.nag_music_columns)
+        if (!grouped) HorizontalRule()
         val reducedMotion = NagTheme.motion.reduced
-        OnReselect { if (reducedMotion) tableState.scrollToItem(0) else tableState.animateScrollToItem(0) }
-        DenseTable(
-            columns = tableColumns,
-            rows = shown,
-            key = { it.uri },
-            state = tableState,
-            selectedKeys = selection.keys,
-            sort = sort?.let { s -> columns.indexOf(s.column).takeIf { it >= 0 }?.let { TableSort(it, s.ascending) } },
-            onSortChange = { s -> state.sort = MusicSort(columns[s.column], s.ascending) },
-            // 1.1.5: a click plays as a tap does (Ctrl and Shift select; 1.0.3-1.1.4: a mouse's click selected), and the
-            // panel beside the table shows it; Enter plays the focused row, a double click's next click starts nothing
-            onRowClick = { track, index ->
-                selection.trackClick(track.uri, keys, modifiers, touchLayout = !pointer, plays) { actions.play(shown, index) }
-            },
-            onRowDoubleClick = if (pointer && !selection.selecting) ({ track, index -> if (plays.fresh(track.uri)) actions.play(shown, index) }) else null,
-            rowMenu = { track, index ->
-                // on one of several selected rows, the menu is the selection's (Desktop Kit 1.0)
-                if (track.uri in selection && selection.count > 1) {
-                    tracksMenu(res, shown.filter { it.uri in selection }, actions, rate = true)
-                } else {
-                    actions.menu(track, play = { actions.play(shown, index) }, select = if (pointer) null else ({ selection.startSelecting(track.uri) }))
-                }
-            },
-            rowMenuLabel = stringResource(R.string.nag_more_actions),
-            // 1.0.8 (Desktop Kit 2.8.0): a mouse drags a selected row at once; from another row it draws a selection frame
-            rowModifier = { track ->
-                actions.rowModifier(track, atOnce = { track.uri in selection }) {
-                    if (track.uri in selection && selection.count > 1) shown.filter { it.uri in selection } else listOf(track)
-                }
-            },
-            selection = selection,
-            // a title's menu: the columns shown, the one clicked moved (Desktop Kit 1.0)
-            headerMenu = if (compact) null else ({ index -> columnMenu(state, labels, words, columns.getOrNull(index)) }),
-            headerMenuLabel = columnsLabel,
-            // a phone's rows end with "⋯": the same menu as the long press, as a sheet (Desktop Kit 1.0)
-            rowMoreButton = compact,
-            rowMoreTitle = { it.title },
-            // the last rows rest clear of the phone's bars (Desktop Kit 1.0)
-            contentPadding = PaddingValues(bottom = 8.dp) + LocalShellBottomPadding.current,
-            // tablet and DeX: the rows pass under a glass header; Shift+↑ and Shift+↓ grow the selection
-            glassHeader = !compact,
-            onExtendSelection = if (compact) null else ({ track, delta -> selection.extend(track.uri, keys, delta) }),
-            leading = leading,
-            leadingPresent = leadingPresent,
-            rowAppear = appear,
-            // 1.1.2 (the design): the track that plays in bold
-            rowEmphasis = playing?.let { uri -> { track: Track -> track.uri == uri } },
+        OnAgain(state.tops) { if (reducedMotion) tableState.scrollToItem(0) else tableState.animateScrollToItem(0) }
+        TrackTable(
+            shown, state, actions, stats, selection, tableState, playing, state.columns, effectiveSort(state),
+            here = if (state.view == MusicView.Albums) remember(group.key) { setOf(group.key) } else emptySet(),
+            appear = appear,
         )
     }
+}
+
+/**
+ * The table of tracks on a wide window ([rows] in their order, [columns], [sort]: the title marked as sorting them): the
+ * open group's, the library's; 1.6.0: an artist's too, whose page's other parts scroll away over it ([leading]) and whose
+ * albums' headings stand over their first tracks ([rowHeading]). [here]: the keys of the page it is on.
+ */
+@Composable
+internal fun TrackTable(
+    rows: List<Track>,
+    state: MusicBrowserState,
+    actions: MusicActions,
+    stats: Map<String, TrackStats>,
+    selection: MultiSelection,
+    tableState: LazyListState,
+    playing: String?,
+    columns: List<MusicColumn>,
+    sort: MusicSort?,
+    here: Set<String>,
+    modifier: Modifier = Modifier,
+    appear: ListAppear? = null,
+    leading: (@Composable () -> Unit)? = null,
+    rowHeading: ((Track, Int) -> (@Composable () -> Unit)?)? = null,
+) {
+    val pointer = NagTheme.inputMode == InputMode.Pointer
+    val tableColumns = rememberMusicColumns(
+        columns, stats, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null,
+        // 1.1.2 (the design's tablet page): an album's tracks as the design draws them
+        designed = true, playing = playing?.takeIf { uri -> rows.any { it.uri == uri } },
+    )
+    val labels = MusicColumn.entries.associateWith { stringResource(it.label) }
+    val words = rememberColumnMenuWords()
+    val res = LocalContext.current.resources
+    val modifiers = LocalClickModifiers.current
+    val plays = rememberClickPlays()
+    val keys = remember(rows) { rows.map { it.uri } }
+    val columnsLabel = stringResource(R.string.nag_music_columns)
+    // 1.6.0: under an artist's albums another order starts the tracks at theirs, not the page at its top; one asked for
+    // from the page over them leaves the page where it is
+    if (leading != null) {
+        val seen = remember { arrayOf<Any?>(sort) }
+        SideEffect {
+            if (seen[0] != sort) {
+                seen[0] = sort
+                if (tableState.firstVisibleItemIndex > 0) tableState.requestScrollToItem(1)
+            }
+        }
+    }
+    DenseTable(
+        columns = tableColumns,
+        rows = rows,
+        key = { it.uri },
+        modifier = modifier,
+        state = tableState,
+        selectedKeys = selection.keys,
+        sort = sort?.let { s -> columns.indexOf(s.column).takeIf { it >= 0 }?.let { TableSort(it, s.ascending) } },
+        onSortChange = { s -> state.sort = MusicSort(columns[s.column], s.ascending) },
+        // 1.1.5: a click plays as a tap does (Ctrl and Shift select; 1.0.3-1.1.4: a mouse's click selected), and the
+        // panel beside the table shows it; Enter plays the focused row, a double click's next click starts nothing
+        onRowClick = { track, index ->
+            selection.trackClick(track.uri, keys, modifiers, touchLayout = !pointer, plays) { actions.play(rows, index) }
+        },
+        onRowDoubleClick = if (pointer && !selection.selecting) ({ track, index -> if (plays.fresh(track.uri)) actions.play(rows, index) }) else null,
+        rowMenu = { track, index ->
+            // on one of several selected rows, the menu is the selection's (Desktop Kit 1.0)
+            if (track.uri in selection && selection.count > 1) {
+                tracksMenu(res, rows.filter { it.uri in selection }, actions, rate = true)
+            } else {
+                actions.menu(track, play = { actions.play(rows, index) }, select = if (pointer) null else ({ selection.startSelecting(track.uri) }), here = here)
+            }
+        },
+        rowMenuLabel = stringResource(R.string.nag_more_actions),
+        // 1.0.8 (Desktop Kit 2.8.0): a mouse drags a selected row at once; from another row it draws a selection frame
+        rowModifier = { track ->
+            actions.rowModifier(track, atOnce = { track.uri in selection }) {
+                if (track.uri in selection && selection.count > 1) rows.filter { it.uri in selection } else listOf(track)
+            }
+        },
+        selection = selection,
+        // a title's menu: the columns shown, the one clicked moved (Desktop Kit 1.0)
+        headerMenu = { index -> columnMenu(state, labels, words, columns.getOrNull(index)) },
+        headerMenuLabel = columnsLabel,
+        // the last rows rest clear of the floating player (Desktop Kit 1.0)
+        contentPadding = PaddingValues(bottom = 8.dp) + LocalShellBottomPadding.current,
+        // tablet and DeX: the rows pass under a glass header; Shift+↑ and Shift+↓ grow the selection
+        glassHeader = leading == null,
+        onExtendSelection = { track, delta -> selection.extend(track.uri, keys, delta) },
+        leading = leading,
+        rowAppear = appear,
+        // 1.1.2 (the design): the track that plays in bold
+        rowEmphasis = playing?.let { uri -> { track: Track -> track.uri == uri } },
+        order = if (leading == null) sort else null,
+        rowHeading = rowHeading,
+    )
 }
 
 /** The table's sort: the whole library by artist when nothing else is asked; a group plays in album order. */
@@ -1816,5 +2093,5 @@ internal fun columnMenu(
         MenuEntry.Item(words.moveLeft, { state.move(clicked, -1) }, icon = NagIcons.ChevronLeft, enabled = at > 0),
         MenuEntry.Item(words.moveRight, { state.move(clicked, 1) }, icon = NagIcons.ChevronRight, enabled = at < state.columns.lastIndex),
     )
-    return toggles + moves + listOf(MenuEntry.Separator, MenuEntry.Item(words.reset, state::resetColumns, enabled = state.columns != MusicColumn.DEFAULT))
+    return toggles + moves + listOf(MenuEntry.Separator, MenuEntry.Item(words.reset, state::resetColumns, enabled = state.columns != MusicColumn.defaultFor(state.view)))
 }

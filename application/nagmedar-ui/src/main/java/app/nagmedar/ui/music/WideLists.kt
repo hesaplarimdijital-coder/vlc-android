@@ -45,7 +45,6 @@ import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.shell.LocalShellBottomPadding
-import app.nagmedar.ui.shell.OnReselect
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.stats.TrackStats
 import app.nagmedar.ui.theme.NagTheme
@@ -80,7 +79,7 @@ internal fun WideGroupList(
     val letters = remember(entries, alphabet) { if (words.letters) waveLetters(runsOf(entries, 0), alphabet) else emptyList() }
     val wave = letters.count { it.count > 0 } >= 2
     // 1.0.8 (Desktop Kit 2.8.0): Müzik's entry tapped again: the groups go to their top
-    OnReselect { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
+    OnAgain(state.tops) { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
     val appear = rememberListAppear(state.view)
     LaunchedEffect(state.reveal, entries) {
         val key = state.reveal ?: return@LaunchedEffect
@@ -106,7 +105,7 @@ internal fun WideGroupList(
                         val group = entry.item
                         val title = if (state.view == MusicView.Folders) group.title?.substringAfterLast('/') ?: groupTitle(group, state.view) else groupTitle(group, state.view)
                         // the menu plays the group's tracks, as the table's rows do one track
-                        val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group))) }
+                        val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group)), state.view) }
                         ContextMenuArea(
                             entries = menu,
                             modifier = Modifier.listAppear(appear, index),

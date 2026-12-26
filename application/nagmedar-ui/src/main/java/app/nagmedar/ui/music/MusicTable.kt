@@ -1,7 +1,6 @@
 package app.nagmedar.ui.music
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,9 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -84,8 +80,18 @@ enum class MusicColumn(val key: String, @StringRes val label: Int, val width: Co
         /** 1.1.2 (the design's tablet page): what an album's tracks show until other columns are chosen: No, Ad, Süre, Çalınma, Biçim. */
         val ALBUM_DEFAULT = listOf(Number, Title, Duration, Plays, Format)
 
+        /** 1.6.0: what an artist's tracks show under their albums' headings: No, Ad, Çalınma, Süre. */
+        val ARTIST_DEFAULT = listOf(Number, Title, Plays, Duration)
+
+        /** 1.6.0: [ARTIST_DEFAULT] without the headings (the most played, by name): the album in place of a number within it. */
+        val ARTIST_FLAT_DEFAULT = listOf(Title, Album, Plays, Duration)
+
         /** The columns of [view] until the user chose some. */
-        fun defaultFor(view: MusicView): List<MusicColumn> = if (view == MusicView.Albums) ALBUM_DEFAULT else DEFAULT
+        fun defaultFor(view: MusicView): List<MusicColumn> = when (view) {
+            MusicView.Albums -> ALBUM_DEFAULT
+            MusicView.Artists -> ARTIST_DEFAULT
+            else -> DEFAULT
+        }
 
         /**
          * The columns kept in the settings, in the order kept (Desktop Kit 1.0: the user moves them), Title among
@@ -185,6 +191,8 @@ fun rememberMusicColumns(
             }
             val quality: (@Composable (Track, Boolean) -> Unit)? = if (column != MusicColumn.Quality) null else { track, selected -> QualityCell(track.uri, selected) }
             val drawn: (@Composable (Track, Boolean) -> Unit)? = stars ?: quality ?: if (!designed) null else when (column) {
+                // 1.6.0: a name after its number is the row's name still, in the text's colour
+                MusicColumn.Title -> if (i == 0) null else { track, selected -> DesignedTitle(track.title, track.uri == playing, selected) }
                 MusicColumn.Number -> { track, selected -> DesignedNumber(track, track.uri == playing, selected) }
                 MusicColumn.Plays -> { track, selected -> DesignedPlays(stats[track.statsKey]?.plays ?: 0, playing != null, selected) }
                 MusicColumn.Format -> { track, selected -> track.tech?.let { DesignedFormat(formatLabel(it), selected) } }
@@ -199,11 +207,7 @@ fun rememberMusicColumns(
                     MusicColumn.Genre -> track.genre.orEmpty()
                     MusicColumn.Composer -> track.composer.orEmpty()
                     MusicColumn.Year -> track.year?.takeIf { it > 0 }?.toString().orEmpty()
-                    MusicColumn.Number -> when {
-                        track.trackNumber <= 0 -> ""
-                        track.discNumber > 1 -> "${track.discNumber}-${track.trackNumber}"
-                        else -> "${track.trackNumber}"
-                    }
+                    MusicColumn.Number -> numberOf(track)
                     MusicColumn.Duration -> formatDuration(track.durationMs)
                     MusicColumn.Format -> track.tech?.let(::formatLabel).orEmpty()
                     MusicColumn.Depth -> track.tech?.let { tech ->
@@ -280,26 +284,35 @@ fun sortTracks(tracks: List<Track>, sort: MusicSort?, locale: Locale, stats: Map
     return ordered
 }
 
+/** A track's number on its album, its disc's before it past the first: "4", "2-4"; "" for one without. */
+internal fun numberOf(track: Track): String = when {
+    track.trackNumber <= 0 -> ""
+    track.discNumber > 1 -> "${track.discNumber}-${track.trackNumber}"
+    else -> "${track.trackNumber}"
+}
+
+/** 1.6.0 (the design): a track's name in the text's colour where its number comes first; the playing one's in bold. */
+@Composable
+private fun DesignedTitle(title: String, now: Boolean, selected: Boolean) {
+    val style = NagTheme.type.body
+    Text(
+        title,
+        style = if (now) style.copy(fontWeight = FontWeight.SemiBold) else style,
+        color = if (selected) NagTheme.colors.onSelection else NagTheme.colors.text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
 /** 1.1.2 (the design): a track's number, or the bars of the one that plays, in the ink. */
 @Composable
 private fun DesignedNumber(track: Track, now: Boolean, selected: Boolean) {
     val colors = NagTheme.colors
     if (now) {
-        Canvas(Modifier.size(14.dp).semantics { contentDescription = "" }) {
-            val w = size.width * 2.6f / 16f
-            val r = CornerRadius(size.width / 16f)
-            listOf(2f to 6f, 6.7f to 2f, 11.4f to 8f).forEach { (x, top) ->
-                drawRoundRect(colors.accent, Offset(size.width * x / 16f, size.height * top / 16f), Size(w, size.height * (14f - top) / 16f), r)
-            }
-        }
+        PlayingBars(Modifier.semantics { contentDescription = "" })
         return
     }
-    val number = when {
-        track.trackNumber <= 0 -> ""
-        track.discNumber > 1 -> "${track.discNumber}-${track.trackNumber}"
-        else -> "${track.trackNumber}"
-    }
-    Text(number, style = designText(13f, 18f).copy(fontFeatureSettings = "tnum"), color = if (selected) colors.onSelection else colors.textTertiary, maxLines = 1)
+    Text(numberOf(track), style = designText(13f, 18f).copy(fontFeatureSettings = "tnum"), color = if (selected) colors.onSelection else colors.textTertiary, maxLines = 1)
 }
 
 /** 1.1.2 (the design): a bar as long as the track's plays (the ink's while its album plays), then how many; "—" for none. */

@@ -1,0 +1,483 @@
+package app.nagmedar.ui.music
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertHeightIsEqualTo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.nagmedar.ui.components.MenuEntry
+import app.nagmedar.ui.library.ScanState
+import app.nagmedar.ui.components.rememberInspectorState
+import app.nagmedar.ui.playback.PlayFrom
+import app.nagmedar.ui.playback.PlaySource
+import app.nagmedar.ui.shell.LocalWidthClass
+import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.theme.InputMode
+import app.nagmedar.ui.theme.NagmedarTheme
+import app.nagmedar.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * 1.6.0 (the owner, 27 Dec: "sanatçıya tıkladığımda tek bir liste var, ben sanatçıların albümlerini de görmeliyim"): the
+ * artist's page on a phone and on a wide window, artist → album → Back, an open group's own Oynat, Karıştır and menu, the
+ * wide page's top folding over it, the chosen tab tapped again.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+class ArtistPaneTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private class Played(val titles: List<String>, val index: Int, val from: PlaySource?)
+
+    private val played = mutableListOf<Played>()
+    private val queued = mutableListOf<List<String>>()
+
+    private val actions = object : MusicActions {
+        override fun play(tracks: List<Track>, index: Int) = play(tracks, index, null)
+
+        override fun play(tracks: List<Track>, index: Int, from: PlaySource?) {
+            played += Played(tracks.map { it.title }, index, from)
+        }
+
+        override fun queue(tracks: List<Track>) {
+            queued += tracks.map { it.title }
+        }
+
+        override fun menu(track: Track, play: () -> Unit, select: (() -> Unit)?): List<MenuEntry> = emptyList()
+    }
+
+    private val library = ArtistSamples.library
+
+    private var width by mutableStateOf(WidthClass.Compact)
+
+    /** The page as the app has it in [width]: a phone's with its chips, a wide window's with its band and masthead. */
+    private fun show(state: MusicBrowserState, first: WidthClass = WidthClass.Compact, input: InputMode = InputMode.Touch): MusicBrowserState {
+        width = first
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
+                CompositionLocalProvider(LocalWidthClass provides width) {
+                    if (width == WidthClass.Compact) {
+                        PhoneMusicPage(
+                            library, ScanState.Idle, state, actions, EbruInks.Default, counts = null, probing = 0, stats = ArtistSamples.stats,
+                            recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
+                        )
+                    } else {
+                        WideMusicPage(
+                            library, ScanState.Idle, state, actions, EbruInks.Default, counts = null, probing = 0, stats = ArtistSamples.stats,
+                            recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {}, inspector = null,
+                            inspectorState = rememberInspectorState(),
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        return state
+    }
+
+    private fun artists(layout: MusicLayout = MusicLayout.Grid) = MusicBrowserState(view = MusicView.Artists, layout = layout)
+
+    private fun ada(layout: MusicLayout = MusicLayout.Grid) = MusicBrowserState(view = MusicView.Artists, group = ArtistSamples.ada, layout = layout)
+
+    private fun back() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    /** Through its own click: a row scrolled to the list's top lies under a phone's chips. */
+    private fun tap(text: String) {
+        compose.onAllNodes(hasText(text) and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+    }
+
+    private fun scrollTo(text: String) {
+        compose.onNodeWithTag("music-artist").performScrollToNode(hasText(text))
+        compose.waitForIdle()
+    }
+
+    /** Whether [text] is on the screen now, a covered page's not. */
+    private fun onScreen(text: String): Boolean {
+        val window = compose.onAllNodes(isRoot())[0].fetchSemanticsNode().boundsInRoot
+        return compose.onAllNodesWithText(text).fetchSemanticsNodes().any { it.layoutInfo.isPlaced && it.boundsInRoot.let { b -> b.height > 0f && b.overlaps(window) } }
+    }
+
+    private fun headings(): List<String> = compose.onAllNodes(isHeading()).fetchSemanticsNodes().flatMap { node ->
+        node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+    }
+
+    // ------------------------------------------------------------ on a phone
+
+    @Test
+    fun aPhonesArtistShowsTheAlbumsThenTheTracksUnderThem() {
+        val state = show(artists())
+        compose.onNodeWithTag("music-grid").performScrollToNode(hasText("Ada Karan"))
+        tap("Ada Karan")
+        assertEquals(ArtistSamples.ada, state.group)
+        assertTrue(onScreen("Albümler"))
+        assertTrue(onScreen("Tuz ve Kül") && onScreen("Gece Mavisi"))
+        assertTrue(onScreen("2023 · 10 parça"))
+        assertTrue(onScreen("4 albüm · 38 parça"))
+        scrollTo("Uzak Sinyal")
+        assertTrue(onScreen("Kuzey Ekibi · 2021"))
+        scrollTo("Rüzgâra Karşı")
+        // the track by its number on its album under the album's name, without the artist's again
+        assertTrue(onScreen("4"))
+        assertFalse(onScreen("Ada Karan · 2:53"))
+        scrollTo("Kuyu")
+        compose.onNode(isHeading() and hasText("Gece Mavisi") and hasText("2019")).assertExists()
+    }
+
+    @Test
+    fun anAlbumOpensOverTheArtistAndBackReturnsToThem() {
+        val state = show(ada())
+        tap("Gece Mavisi")
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        // the tab is the artists' still, the album's page its own
+        assertEquals(MusicView.Artists, state.view)
+        compose.onNodeWithTag("music-tracks").assertIsDisplayed()
+        assertTrue(onScreen("Yakamoz"))
+        assertFalse(onScreen("Yer aldığı albümler"))
+        compose.onNode(hasContentDescription("Sanatçıya dön")).assertExists()
+        back()
+        assertNull(state.album)
+        assertEquals(ArtistSamples.ada, state.group)
+        assertTrue(onScreen("4 albüm · 38 parça"))
+        // the way back is the artists' now
+        compose.onNode(hasContentDescription("Listeye dön")).performClick()
+        compose.waitForIdle()
+        assertNull(state.group)
+        compose.onNodeWithTag("music-grid").assertIsDisplayed()
+    }
+
+    @Test
+    fun theWayBackFromAnAlbumIsTheArtist() {
+        val state = show(ada())
+        scrollTo("Uzak Sinyal")
+        tap("Uzak Sinyal")
+        assertEquals(ArtistSamples.album("Uzak Sinyal"), state.album?.group)
+        // the whole album, its guest named on her track
+        assertTrue(onScreen("Parazit") && onScreen("Kuzey Ekibi feat. Ada Karan"))
+        compose.onNode(hasContentDescription("Sanatçıya dön")).performClick()
+        compose.waitForIdle()
+        assertNull(state.album)
+        // the page where it was left, not back at its top
+        assertTrue(onScreen("Uzak Sinyal"))
+        assertFalse(onScreen("4 albüm · 38 parça"))
+    }
+
+    @Test
+    fun theTracksOrderIsThePagesAndOynatsAndIsKept() {
+        var kept: ArtistOrder? = null
+        val state = show(MusicBrowserState(view = MusicView.Artists, group = ArtistSamples.ada, keepArtistOrder = { kept = it }))
+        compose.onNodeWithTag("music-play").performClick()
+        compose.waitForIdle()
+        assertEquals(38, played.last().titles.size)
+        assertEquals(listOf("Tuz ve Kül", "Fener"), played.last().titles.take(2))
+        assertEquals(PlaySource(PlayFrom.Artist, "Ada Karan"), played.last().from)
+        compose.onNodeWithTag("music-artist").performScrollToNode(hasTestTag("artist-order"))
+        compose.onNodeWithTag("artist-order").performClick()
+        compose.waitForIdle()
+        tap("En çok çalınan")
+        assertEquals(ArtistOrder.Plays, state.artistOrder)
+        assertEquals(ArtistOrder.Plays, kept)
+        // without the albums' headings, each with its album
+        scrollTo("Fener")
+        compose.onNode(isHeading() and hasText("2023")).assertDoesNotExist()
+        compose.onAllNodes(hasText("Tuz ve Kül ·", substring = true)).onFirst().assertExists()
+        tap("Fener")
+        assertEquals(listOf("Sabaha Kadar (Canlı, Kadıköy Sahnesi 2019)", "Gece Mavisi", "Tuz ve Kül", "Fener"), played.last().titles.take(4))
+        assertEquals(3, played.last().index)
+        // another artist opens in it too
+        compose.runOnIdle { state.group = MusicLibrary.artistKey("Kuzey Ekibi") }
+        compose.waitForIdle()
+        assertEquals(ArtistOrder.Plays, state.artistOrder)
+    }
+
+    @Test
+    fun theAlbumsTurnOldestFirst() {
+        show(ada())
+        compose.onNodeWithText("Yeniden eskiye").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Eskiden yeniye").assertExists()
+        val first = compose.onAllNodes(hasText("İlk Kayıtlar")).onFirst().fetchSemanticsNode().boundsInRoot
+        val last = compose.onAllNodes(hasText("Gece Mavisi")).onFirst().fetchSemanticsNode().boundsInRoot
+        assertTrue(first.top < last.top)
+        compose.onNodeWithTag("music-play").performClick()
+        compose.waitForIdle()
+        assertEquals("Oda", played.last().titles.first())
+    }
+
+    /** Y3: a phone's "⋮" on a group's page is the group's own; the library's filters are not in it. */
+    @Test
+    fun aPhonesOpenGroupHasItsOwnMenu() {
+        val state = show(ada())
+        compose.onNodeWithTag("music-options").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Filtrele").assertDoesNotExist()
+        compose.onNodeWithText("Yarım kalanlar").assertDoesNotExist()
+        compose.onNodeWithText("Sıraya ekle").performClick()
+        compose.waitForIdle()
+        assertEquals(38, queued.last().size)
+        compose.runOnIdle { state.openAlbum(ArtistSamples.ada, ArtistSamples.album("Liman Işıkları")) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("music-options").performClick()
+        compose.waitForIdle()
+        // the album's: its cover, its artist
+        compose.onNodeWithText("Kapağı değiştir…").assertExists()
+        compose.onNodeWithText("Sanatçıya git").assertExists()
+        compose.onNodeWithText("Sıraya ekle").performClick()
+        compose.waitForIdle()
+        assertEquals(9, queued.last().size)
+        compose.runOnIdle { state.group = null }
+        compose.waitForIdle()
+        compose.onNodeWithTag("music-options").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Filtrele").assertExists()
+    }
+
+    /** O3: from the library's menus an album of the artist opens over their page; an album's artist's name leads to theirs. */
+    @Test
+    fun theMenusLinksStayOnTheArtistsPage() {
+        val state = show(ada())
+        val kuyu = ArtistSamples.tracks.first { it.title == "Kuyu" }
+        compose.runOnIdle { MusicLinks.open(MusicLinks.albumOf(kuyu)!!) }
+        compose.waitForIdle()
+        assertEquals(MusicView.Artists, state.view)
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        // the artist's name on the album's page: back on the artist's
+        compose.onNode(hasText("Ada Karan") and hasClickAction() and hasTestTag("link")).performClick()
+        compose.waitForIdle()
+        assertNull(state.album)
+        assertEquals(ArtistSamples.ada, state.group)
+        // a player's album link goes to the albums, as before
+        compose.runOnIdle { MusicLinks.open(MusicLink(MusicView.Albums, listOf(ArtistSamples.album("Gece Mavisi")))) }
+        compose.waitForIdle()
+        assertEquals(MusicView.Albums, state.view)
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.group)
+        // from there the artist's name opens the artist
+        compose.onNode(hasText("Ada Karan") and hasClickAction() and hasTestTag("link")).performClick()
+        compose.waitForIdle()
+        assertEquals(MusicView.Artists, state.view)
+        assertEquals(ArtistSamples.ada, state.group)
+    }
+
+    /** An artist on a compilation alone is not among the artists, and "Sanatçıya git" finds them all the same. */
+    @Test
+    fun aGuestHasAPageToGoTo() {
+        val state = show(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Boğaz'da Bir Akşam")))
+        val track = ArtistSamples.tracks.first { it.title == "Vapur Saati" }
+        compose.runOnIdle { MusicLinks.open(MusicLinks.artistOf(track)!!) }
+        compose.waitForIdle()
+        assertEquals("deniz su", state.group)
+        assertTrue(onScreen("Yer aldığı albümler") && onScreen("Boğaz'da Bir Akşam") && onScreen("Vapur Saati"))
+        assertFalse("Albümler" in headings())
+        back()
+        compose.onNodeWithTag("music-grid").assertIsDisplayed()
+    }
+
+    /** The page's name in the way back once the header has scrolled away (the design's scrolled artist page). */
+    @Test
+    fun theWayBackNamesThePageOnceItsHeaderHasGone() {
+        show(ada())
+        compose.onNodeWithTag("music-section", useUnmergedTree = true).assertDoesNotExist()
+        scrollTo("Kuyu")
+        compose.onNode(hasTestTag("music-section") and hasText("Ada Karan"), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    /** O4: with no group open the chosen tab takes the list to its top. */
+    @Test
+    fun theChosenTabTakesTheListToItsTop() {
+        val state = show(MusicBrowserState(view = MusicView.Artists, layout = MusicLayout.List))
+        compose.onNodeWithTag("music-groups").performScrollToNode(hasText("Kuzey Ekibi"))
+        compose.waitForIdle()
+        compose.runOnIdle { state.again() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("music-views").assertIsDisplayed()
+        assertNull(state.group)
+    }
+
+    // ------------------------------------------------------------ on a wide window
+
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun aWideWindowsTopFoldsOverAnOpenGroupAndComesBack() {
+        val state = show(artists(), WidthClass.Large)
+        compose.onNodeWithText("Müzikler").assertIsDisplayed()
+        compose.onNodeWithTag("music-quick").assertIsDisplayed()
+        tap("Ada Karan")
+        assertEquals(ArtistSamples.ada, state.group)
+        compose.onNodeWithText("Müzikler").assertDoesNotExist()
+        compose.onNodeWithTag("music-quick").assertDoesNotExist()
+        // the tabs stay, under the band's strip with the search field
+        compose.onNodeWithTag("music-views").assertIsDisplayed()
+        compose.onNodeWithTag("music-search").assertIsDisplayed()
+        compose.onNodeWithTag("music-header").assertHeightIsEqualTo(68.dp)
+        assertTrue(onScreen("Albümler") && onScreen("Yer aldığı albümler") && onScreen("Fener"))
+        back()
+        compose.onNodeWithText("Müzikler").assertIsDisplayed()
+        compose.onNodeWithTag("music-quick").assertIsDisplayed()
+    }
+
+    /** Y2: on an album's page Oynat and Karıştır are the album's, and the only ones. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi-keysexposed-qwerty")
+    fun aWideAlbumPlaysItself() {
+        show(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Liman Işıkları")), WidthClass.Large, InputMode.Pointer)
+        // with a pointer the menu bar has the search: nothing of the band is left
+        compose.onNodeWithTag("music-header").assertHeightIsEqualTo(0.dp)
+        assertEquals(1, compose.onAllNodesWithTag("music-play").fetchSemanticsNodes().size)
+        compose.onNodeWithTag("music-play").performClick()
+        compose.waitForIdle()
+        assertEquals(9, played.last().titles.size)
+        assertEquals(PlaySource(PlayFrom.Album, "Liman Işıkları"), played.last().from)
+        compose.onNodeWithTag("music-shuffle").performClick()
+        compose.waitForIdle()
+        assertEquals(9, played.last().titles.size)
+        // its own menu
+        compose.onNode(hasAnyAncestor(hasTestTag("music-group-menu")) and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Sıraya ekle").performClick()
+        compose.waitForIdle()
+        assertEquals("Liman Işıkları", queued.last().first())
+        assertEquals(9, queued.last().size)
+    }
+
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun aWideArtistsAlbumOpensOverTheirPage() {
+        val state = show(ada(), WidthClass.Large)
+        tap("Gece Mavisi")
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        assertTrue(onScreen("Yakamoz"))
+        // an album's own columns, the artist's kept
+        assertEquals(MusicColumn.ALBUM_DEFAULT, state.album?.columns)
+        assertEquals(MusicColumn.ARTIST_DEFAULT, state.columns)
+        compose.onNode(hasContentDescription("Sanatçıya dön")).performClick()
+        compose.waitForIdle()
+        assertNull(state.album)
+        assertTrue(onScreen("4 albüm · 38 parça"))
+        // and Back, from an album's heading over the tracks
+        compose.onNodeWithTag("music-artist").performScrollToNode(hasText("Kuyu"))
+        compose.onAllNodes(isHeading() and hasText("Gece Mavisi") and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        back()
+        assertNull(state.album)
+        assertEquals(ArtistSamples.ada, state.group)
+        back()
+        assertNull(state.group)
+    }
+
+    /** O4: on a wide window the tabs stay over an open group: its tab closes it, the album over an artist with it. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun theChosenTabClosesTheOpenGroup() {
+        val state = show(ada(), WidthClass.Large)
+        tap("Gece Mavisi")
+        tap("Sanatçılar")
+        assertNull(state.album)
+        assertNull(state.group)
+        compose.onNodeWithTag("music-grid").assertIsDisplayed()
+    }
+
+    /** Beside the groups: another artist's page takes the place of the one with an album open; Back closes the album alone. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun besideTheArtistsTheAlbumOpensInThePane() {
+        val state = show(artists(MusicLayout.List), WidthClass.Large)
+        // the first artist's page unasked, the library's Oynat gone beside it
+        assertNull(state.group)
+        assertEquals(1, compose.onAllNodesWithTag("music-play").fetchSemanticsNodes().size)
+        assertTrue(onScreen("Müzikler"))
+        tap("Gece Mavisi")
+        assertEquals(ArtistSamples.ada, state.group)
+        assertTrue(onScreen("Yakamoz") && onScreen("Cemre Kaya"))
+        back()
+        assertNull(state.album)
+        assertTrue(onScreen("Yer aldığı albümler"))
+        tap("Gece Mavisi")
+        tap("Kuzey Ekibi")
+        assertNull(state.album)
+        assertEquals("kuzey ekibi", state.group)
+        assertTrue(onScreen("Uzak Sinyal"))
+    }
+
+    /** A window crossing a width keeps the artist's page and the album open over it, and Back still closes the album first. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun aWindowCrossingAWidthKeepsTheAlbumOverTheArtist() {
+        val state = show(ada(MusicLayout.List), WidthClass.Large)
+        tap("Gece Mavisi")
+        width = WidthClass.Compact
+        compose.waitForIdle()
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        compose.onNodeWithTag("music-tracks").assertIsDisplayed()
+        back()
+        assertNull(state.album)
+        assertEquals(ArtistSamples.ada, state.group)
+        assertTrue(onScreen("4 albüm · 38 parça"))
+        width = WidthClass.Large
+        compose.waitForIdle()
+        assertEquals(ArtistSamples.ada, state.group)
+        assertTrue(onScreen("Yer aldığı albümler"))
+    }
+
+    // ------------------------------------------------------------ for every hand
+
+    /** What can be tapped on the page is a finger's size (S-1407: 48 dp) and has a name. */
+    private fun assertAFingersTargets() {
+        val density = compose.density
+        val nodes = compose.onAllNodes(hasClickAction() and (hasAnyAncestor(hasTestTag("music-artist")) or hasAnyAncestor(hasTestTag("music-group-header")))).fetchSemanticsNodes()
+        assertTrue(nodes.size > 5)
+        val small = nodes.filter { with(density) { it.size.width.toDp() < 47.5.dp || it.size.height.toDp() < 47.5.dp } }
+        assertTrue(small.joinToString { "${it.config} ${it.size}" }, small.isEmpty())
+        val unnamed = nodes.filter {
+            it.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() && it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty()
+        }
+        assertTrue(unnamed.joinToString { "${it.config}" }, unnamed.isEmpty())
+    }
+
+    @Test
+    fun aPhonesTargetsAreAFingers() {
+        show(ada())
+        assertAFingersTargets()
+        scrollTo("Rüzgâra Karşı")
+        assertAFingersTargets()
+    }
+
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun aTabletsTargetsAreAFingers() {
+        show(ada(), WidthClass.Large)
+        assertAFingersTargets()
+    }
+}

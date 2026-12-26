@@ -69,9 +69,22 @@ class CollapsingTopState {
     /** Whether all of the header shows (a pull on the list at its top may then refresh it). */
     val expanded: Boolean get() = offset > -0.5f
 
+    /** 1.6.0: [fold] asked for before the header is measured at the height it folds from. */
+    private var foldNext = false
+
     /** The header shown again at once. */
     fun expand() {
+        foldNext = false
         offset = 0f
+    }
+
+    /**
+     * 1.6.0: the header folded away at once, as its list had left it (a page that stood over the list closed); one that
+     * grows into place meanwhile grows folded.
+     */
+    fun fold() {
+        foldNext = true
+        offset = -limit
     }
 
     /** The header shown again, sliding down (the tab chosen again: its list back at its top). */
@@ -90,7 +103,8 @@ class CollapsingTopState {
      */
     internal fun resized(newLimit: Float) {
         if (newLimit == limit) return
-        val folded = limit > 0f && offset <= -limit + 0.5f
+        val folded = foldNext || (limit > 0f && offset <= -limit + 0.5f)
+        foldNext = false
         limit = newLimit
         offset = if (folded) -newLimit else offset.coerceIn(-newLimit, 0f)
     }
@@ -100,6 +114,7 @@ class CollapsingTopState {
 
     private fun moveBy(dy: Float): Float {
         // a header grown shorter meanwhile: from where it is now
+        foldNext = false
         val old = offset.coerceIn(-limit, 0f)
         val new = (old + dy).coerceIn(-limit, 0f)
         offset = new

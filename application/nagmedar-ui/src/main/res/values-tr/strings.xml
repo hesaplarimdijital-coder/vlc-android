@@ -1099,6 +1099,8 @@
     <string name="nag_sort_year">Yıla göre</string>
     <string name="nag_sort_added">Eklenme tarihine göre</string>
     <string name="nag_sort_duration">Süreye göre</string>
+    <!-- 1.6.0: an artist's tracks, the most played first -->
+    <string name="nag_sort_plays">En çok çalınan</string>
     <string name="nag_sort_dir_az">A\'dan Z\'ye</string>
     <string name="nag_sort_dir_za">Z\'den A\'ya</string>
     <string name="nag_sort_dir_new">Yeniden eskiye</string>
@@ -1113,7 +1115,6 @@
     <!-- 1.1.2 (tasarımın tablet sayfası) -->
     <string name="nag_music_search">Müzikte ara</string>
     <string name="nag_music_search_hint">Albüm, sanatçı ya da parça</string>
-    <string name="nag_music_played_of">%1$d/%2$d parça çalındı</string>
     <plurals name="nag_music_length_days">
         <item quantity="one">%d gün</item>
         <item quantity="other">%d gün</item>
@@ -1227,6 +1228,10 @@
     <string name="nag_music_filter_depth">Bit derinliği</string>
     <string name="nag_music_filter_rate">Örnekleme hızı</string>
     <string name="nag_music_back">Listeye dön</string>
+    <!-- 1.6.0: an artist's page: the way back from an album opened on it, the others' albums the artist is on, the rest of a long list of albums -->
+    <string name="nag_music_back_artist">Sanatçıya dön</string>
+    <string name="nag_music_appears_on">Yer aldığı albümler</string>
+    <string name="nag_music_albums_all">Tümünü göster (%1$d)</string>
     <string name="nag_column_album_artist">Albüm sanatçısı</string>
     <string name="nag_column_genre">Tür</string>
     <string name="nag_column_composer">Besteci</string>
@@ -1244,6 +1249,9 @@
     <string name="nag_music_position">%1$s / %2$s</string>
     <string name="nag_music_open_artist">Sanatçının parçalarını göster</string>
     <string name="nag_music_open_album">Albümün parçalarını göster</string>
+    <!-- 1.6.0: a track's and an album's menu -->
+    <string name="nag_music_go_album">Albüme git</string>
+    <string name="nag_music_go_artist">Sanatçıya git</string>
     <string name="nag_music_link_missing">Bu parça müzik kütüphanesinde yok</string>
     <string name="nag_time_remaining">−%1$s</string>
     <!-- S-804: çalma listeleri -->

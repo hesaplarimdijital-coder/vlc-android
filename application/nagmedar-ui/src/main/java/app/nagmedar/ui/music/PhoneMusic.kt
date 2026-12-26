@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -250,6 +251,8 @@ private tailrec fun Context.activity(): Activity? = when (this) {
  * them and the status bar; 1.1.3: the brand's mark then names [section] (the tab the page is on: "Albümler",
  * "Favoriler"), in place of 1.1.1's "Nağmedar". [optionsAnchor] lies over the options' chip (the filter's panel opens
  * under it); [covered]: a page over the whole of this one (a show's on a phone), whose colour lies under the status bar.
+ * 1.6.0: on a group's page the way back ([backLabel]) names the page's group ([section]) once the band has gone, and "⋮"
+ * is that group's own menu ([optionsLabel]).
  */
 @Composable
 internal fun PhoneMusicChips(
@@ -262,6 +265,8 @@ internal fun PhoneMusicChips(
     modifier: Modifier = Modifier,
     section: String? = null,
     covered: () -> Boolean = NOT_COVERED,
+    backLabel: String = stringResource(R.string.nag_music_back),
+    optionsLabel: String = stringResource(R.string.nag_music_options),
     optionsAnchor: @Composable BoxScope.() -> Unit = {},
 ) {
     val top = LocalPhoneTop.current
@@ -313,7 +318,7 @@ internal fun PhoneMusicChips(
             // the brand's chip opens towards the others, never under them: a long name is cut short
             val trailing = (if (onSearch != null) 1 else 0) + (if (options != null) 1 else 0)
             if (onBack != null) {
-                ChipButton(NagIcons.ChevronLeft, stringResource(R.string.nag_music_back), onBack, Modifier.align(Alignment.CenterStart).testTag("music-back"))
+                BackChip(backLabel, section, named, onBack, Modifier.align(Alignment.CenterStart).padding(end = (CHIP + 8.dp) * trailing))
             } else {
                 BrandChip(inks, section, named, Modifier.align(Alignment.CenterStart).padding(end = (CHIP + 8.dp) * trailing))
             }
@@ -327,7 +332,7 @@ internal fun PhoneMusicChips(
                     var open by remember { mutableStateOf(false) }
                     var height by remember { mutableIntStateOf(0) }
                     Box(Modifier.onSizeChanged { height = it.height }) {
-                        ChipButton(NagIcons.MoreVertical, stringResource(R.string.nag_music_options), { open = true }, Modifier.testTag("music-options"),
+                        ChipButton(NagIcons.MoreVertical, optionsLabel, { open = true }, Modifier.testTag("music-options"),
                             dot = marked, selected = open)
                         MenuPopup(visible = open, onDismiss = { open = false }, entries = if (open) options() else emptyList(), offset = IntOffset(0, height))
                         optionsAnchor()
@@ -346,8 +351,6 @@ private val NOT_COVERED: () -> Boolean = { false }
  */
 @Composable
 private fun BrandChip(inks: EbruInks, section: String?, named: Boolean, modifier: Modifier = Modifier) {
-    val colors = NagTheme.colors
-    val type = NagTheme.type
     val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
     // the last name stays while the chip closes over it
     var last by remember { mutableStateOf(section) }
@@ -366,37 +369,77 @@ private fun BrandChip(inks: EbruInks, section: String?, named: Boolean, modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BandMark(inks, Modifier.size(18.dp))
-        AnimatedVisibility(
-            visible = shown,
-            enter = if (instant) EnterTransition.None else {
-                expandHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), expandFrom = Alignment.Start) +
-                    fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2))
+        ChipName(last.orEmpty(), shown, instant, Modifier.padding(start = 10.dp, end = 1.dp).testTag("music-section"))
+    }
+}
+
+/**
+ * 1.6.0 (the design's scrolled artist page): a group's page's way back, a round chip while the band lies under it; once the
+ * band has gone ([named]) it opens and names the group ([name]): the page's header has scrolled away with its name.
+ */
+@Composable
+private fun BackChip(label: String, name: String?, named: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = NagTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
+    var last by remember { mutableStateOf(name) }
+    if (name != null) last = name
+    val shape = RoundedCornerShape(CHIP / 2)
+    Row(
+        modifier
+            .height(CHIP)
+            .pressScale(state.pressed, 0.92f)
+            .focusRing(state, shape)
+            .clip(shape)
+            .background(chipColor())
+            .background(stateBackground(state))
+            .nagClickable(interaction, onBack, onClickLabel = label)
+            .testTag("music-back"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(CHIP), contentAlignment = Alignment.Center) {
+            Icon(NagIcons.ChevronLeft, contentDescription = label, tint = colors.text, modifier = Modifier.size(22.dp))
+        }
+        ChipName(last.orEmpty(), named && name != null, instant, Modifier.padding(end = 18.dp).testTag("music-section"))
+    }
+}
+
+/** A chip's name in Bodoni's italic, opening towards the other chips; another name fades in over the last one's. */
+@Composable
+private fun RowScope.ChipName(name: String, shown: Boolean, instant: Boolean, modifier: Modifier) {
+    val colors = NagTheme.colors
+    val type = NagTheme.type
+    AnimatedVisibility(
+        visible = shown,
+        enter = if (instant) EnterTransition.None else {
+            expandHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), expandFrom = Alignment.Start) +
+                fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2))
+        },
+        exit = if (instant) ExitTransition.None else {
+            shrinkHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), shrinkTowards = Alignment.Start) + fadeOut(tween(NagMotion.SHORT))
+        },
+    ) {
+        // another tab chosen while the chip is open: its name fades in over the last one's
+        AnimatedContent(
+            name,
+            transitionSpec = {
+                if (instant) {
+                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                } else {
+                    fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2)) togetherWith fadeOut(tween(NagMotion.SHORT))
+                } using SizeTransform(clip = false)
             },
-            exit = if (instant) ExitTransition.None else {
-                shrinkHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), shrinkTowards = Alignment.Start) + fadeOut(tween(NagMotion.SHORT))
-            },
-        ) {
-            // another tab chosen while the chip is open: its name fades in over the last one's
-            AnimatedContent(
-                last.orEmpty(),
-                transitionSpec = {
-                    if (instant) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2)) togetherWith fadeOut(tween(NagMotion.SHORT))
-                    } using SizeTransform(clip = false)
-                },
-                label = "chipSection",
-            ) { name ->
-                Text(
-                    name,
-                    style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = type.size(20f), lineHeight = type.size(22f)),
-                    color = colors.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 10.dp, end = 1.dp).testTag("music-section"),
-                )
-            }
+            label = "chipSection",
+        ) { text ->
+            Text(
+                text,
+                style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = type.size(20f), lineHeight = type.size(22f)),
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = modifier,
+            )
         }
     }
 }
@@ -517,10 +560,18 @@ internal val PHONE_VIEWS = listOf(
  * The ways in as a strip of tabs over a rule, the chosen one in the text's colour over the ink's line; it scrolls
  * sideways, the page's colour over the tabs past its end while there are some. A phone's runs from the window's edges
  * ([start] 4 dp: the first tab's words line up with the page's); 1.1.2: the tablet's inside the page's margins, its
- * first tab's words on the margin and the rule from there ([ruleStart]).
+ * first tab's words on the margin and the rule from there ([ruleStart]). 1.6.0: the chosen one tapped again closes the
+ * open group, or takes the list to its top ([onAgain]).
  */
 @Composable
-internal fun ViewTabs(state: MusicBrowserState, modifier: Modifier = Modifier, start: Dp = 4.dp, fade: Boolean = true, ruleStart: Dp = 0.dp) {
+internal fun ViewTabs(
+    state: MusicBrowserState,
+    modifier: Modifier = Modifier,
+    start: Dp = 4.dp,
+    fade: Boolean = true,
+    ruleStart: Dp = 0.dp,
+    onAgain: () -> Unit = state::again,
+) {
     val colors = NagTheme.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val rule = colors.border
@@ -543,7 +594,7 @@ internal fun ViewTabs(state: MusicBrowserState, modifier: Modifier = Modifier, s
                 .selectableGroup()
                 .testTag("music-views"),
         ) {
-            PHONE_VIEWS.forEach { view -> ViewTab(stringResource(viewLabel(view)), view == state.view) { state.open(view) } }
+            PHONE_VIEWS.forEach { view -> ViewTab(stringResource(viewLabel(view)), view == state.view) { if (view == state.view) onAgain() else state.open(view) } }
         }
         // more tabs past the end: the page's colour comes over them
         if (fade && scroll.value < scroll.maxValue) Box(
@@ -644,7 +695,7 @@ internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) 
             .padding(start = 13.dp, end = 17.dp)
             .testTag("music-shuffle"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(NagIcons.Shuffle, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
         Text(stringResource(R.string.nag_shuffle), style = designText(15f, 20f, SemiBoldPlus), color = colors.onAccent, maxLines = 1)
@@ -674,7 +725,7 @@ internal fun PlayPill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
             .padding(start = 14.dp, end = 18.dp)
             .testTag("music-play"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(NagIcons.Play, contentDescription = null, tint = if (enabled) colors.text else colors.textTertiary, modifier = Modifier.size(20.dp))
         Text(stringResource(R.string.nag_play), style = designText(15f, 20f, FontWeight.SemiBold), color = if (enabled) colors.text else colors.textTertiary, maxLines = 1)
@@ -1174,9 +1225,8 @@ internal fun GroupSign(view: MusicView, title: String?, size: Dp = 48.dp) {
     val colors = NagTheme.colors
     when (view) {
         MusicView.Artists, MusicView.Composers -> {
-            val letter = title?.trim()?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"
             Box(Modifier.size(size).background(colors.selection, CircleShape), contentAlignment = Alignment.Center) {
-                Text(letter, style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = NagTheme.type.size(22f)),
+                Text(initialOf(title), style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = NagTheme.type.size(22f)),
                     color = colors.onSelection, maxLines = 1)
             }
         }
