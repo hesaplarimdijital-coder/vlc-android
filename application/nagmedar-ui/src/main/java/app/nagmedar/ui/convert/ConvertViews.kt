@@ -122,7 +122,7 @@ private fun keepFolder(context: Context, prefs: SharedPreferences, before: Strin
     return folder
 }
 
-/** The window's content: what is converted, the choices, the folder, Vazgeç and Dönüştür. */
+/** The window's content: what is converted, the choices, the folder, Vazgeç and Dönüştür. 1.6.0: the only words under a choice are an example of a file's name. */
 @Composable
 fun ConvertSurface(
     tracks: List<Track>,
@@ -156,7 +156,6 @@ fun ConvertSurface(
                     onSelect = { codec -> if (codec != options.preset.codec) onOptions(options.copy(preset = firstOf(codec))) },
                     modifier = Modifier.testTag("convert-codec"),
                 )
-                Text(stringResource(codecHint(options.preset.codec)), style = NagTheme.type.labelSmall, color = colors.textSecondary)
             }
             Labelled(stringResource(R.string.nag_convert_quality)) {
                 SegmentedChoice(
@@ -176,11 +175,6 @@ fun ConvertSurface(
                     enabled = options.rateApplies,
                     modifier = Modifier.testTag("convert-rate"),
                 )
-                when (options.preset.codec) {
-                    ConvertCodec.Opus -> Text(stringResource(R.string.nag_convert_rate_opus), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                    ConvertCodec.Mp3 -> Text(stringResource(R.string.nag_convert_rate_mp3), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                    ConvertCodec.Aac -> Unit
-                }
             }
             Labelled(stringResource(R.string.nag_convert_channels)) {
                 SegmentedChoice(
@@ -192,11 +186,6 @@ fun ConvertSurface(
                     onSelect = { onOptions(options.copy(channels = it)) },
                     enabled = options.channelsApply,
                     modifier = Modifier.testTag("convert-channels"),
-                )
-                Text(
-                    stringResource(if (options.channelsApply) R.string.nag_convert_channels_hint else R.string.nag_convert_channels_mp3),
-                    style = NagTheme.type.labelSmall,
-                    color = colors.textSecondary,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_naming)) {
@@ -251,11 +240,8 @@ fun ConvertSurface(
                 }
             }
             val lossy = remember(tracks) { tracks.count { it.tech?.lossless == false } }
-            val notes = listOfNotNull(
-                stringResource(R.string.nag_convert_originals),
-                lossy.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_convert_lossy, it, it) },
-            )
-            notes.forEach { note -> Text(note, style = NagTheme.type.labelSmall, color = colors.textSecondary) }
+            // a warning about these tracks, not an explanation: it stays
+            if (lossy > 0) Text(pluralStringResource(R.plurals.nag_convert_lossy, lossy, lossy), style = NagTheme.type.labelSmall, color = colors.textSecondary)
             if (!engineAvailable) {
                 Text(
                     stringResource(R.string.nag_convert_no_engine),
@@ -297,12 +283,6 @@ internal fun codecName(codec: ConvertCodec): String = when (codec) {
     ConvertCodec.Opus -> "Opus"
     ConvertCodec.Mp3 -> "MP3"
     ConvertCodec.Aac -> "AAC"
-}
-
-private fun codecHint(codec: ConvertCodec): Int = when (codec) {
-    ConvertCodec.Opus -> R.string.nag_convert_hint_opus
-    ConvertCodec.Mp3 -> R.string.nag_convert_hint_mp3
-    ConvertCodec.Aac -> R.string.nag_convert_hint_aac
 }
 
 /** "160 kbps", "V0 (değişken)". */

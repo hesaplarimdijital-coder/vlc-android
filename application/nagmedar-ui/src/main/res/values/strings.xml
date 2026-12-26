@@ -1992,18 +1992,11 @@
     <string name="nag_convert_format">Format</string>
     <string name="nag_convert_quality">Quality</string>
     <string name="nag_convert_quality_v0">V0 (variable)</string>
-    <string name="nag_convert_hint_opus">The smallest files at the same quality. Android, browsers and most players play Opus; some car stereos and older devices do not.</string>
-    <string name="nag_convert_hint_mp3">Plays everywhere. V0 is LAME\'s best variable bitrate: close to 320 kbps in smaller files.</string>
-    <string name="nag_convert_hint_aac">The best fit for Apple devices, in M4A files.</string>
     <string name="nag_convert_rate">Sample rate</string>
     <string name="nag_convert_rate_source">As the source</string>
-    <string name="nag_convert_rate_opus">Opus is always 48 kHz.</string>
-    <string name="nag_convert_rate_mp3">MP3 goes up to 48 kHz: a higher source is resampled.</string>
     <string name="nag_convert_channels">Channels</string>
     <string name="nag_convert_channels_source">As the source</string>
     <string name="nag_convert_channels_stereo">Mix down to stereo</string>
-    <string name="nag_convert_channels_hint">The source\'s layout is kept up to 7.1, and the bitrate above is a stereo pair\'s: it grows with the channels. Mixing down follows ITU-R BS.775 and leaves the LFE out.</string>
-    <string name="nag_convert_channels_mp3">MP3 is always stereo: more channels are mixed down.</string>
     <string name="nag_convert_naming">File names</string>
     <string name="nag_convert_naming_folders">Artist/Album folders</string>
     <string name="nag_convert_naming_flat">One folder</string>
@@ -2016,7 +2009,6 @@
         <item quantity="other">%d tracks are lossy already: converted again, they lose a little more.</item>
     </plurals>
     <string name="nag_convert_no_engine">This build has no music engine: converting is not possible.</string>
-    <string name="nag_convert_originals">The original files stay as they are; the tags, the lyrics (synced ones too) and the front cover go along.</string>
     <string name="nag_convert_start">Convert</string>
     <string name="nag_convert_channel">Converting music</string>
     <string name="nag_convert_running_title">Converting music</string>
@@ -2667,11 +2659,7 @@
     <string name="nag_tag_lookup_note">Nothing is written yet: the fields chosen become changes, which Save writes.</string>
     <string name="nag_tag_track_total">Track total</string>
     <string name="nag_tag_disc_total">Disc total</string>
-    <string name="nag_tag_mb_recording">MusicBrainz recording</string>
-    <string name="nag_tag_mb_release_track">MusicBrainz release track</string>
-    <string name="nag_tag_mb_release">MusicBrainz release</string>
-    <string name="nag_tag_mb_release_group">MusicBrainz release group</string>
-    <string name="nag_tag_mb_artist">MusicBrainz artist</string>
+    <string name="nag_tag_mb_record">MusicBrainz record</string>
     <string name="nag_tag_lookup_applied">The fields are filled; Save writes them to the file</string>
     <string name="nag_tag_match_high">strong match</string>
     <string name="nag_tag_match_medium">good match</string>

@@ -2,12 +2,14 @@ package app.nagmedar.ui.tags
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -24,6 +26,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -157,7 +160,10 @@ class TagEditorScreenTest {
         compose.onNodeWithTag("tag-lookup-field-DATE").assertIsOn()
         compose.onNodeWithTag("tag-lookup-field-GENRE").assertIsOn()
         compose.onNodeWithTag("tag-lookup-field-ARTIST").assertIsOff()
+        // 1.6.0: MusicBrainz's record is named, its identifier is not shown
         compose.onNodeWithText("MusicBrainz kaydı").assertExists()
+        compose.onNodeWithTag("tag-lookup-field-musicbrainz").assertIsOn()
+        compose.onAllNodesWithText("8f1c2d3e", substring = true).assertCountEquals(0)
         compose.onNodeWithTag("tag-lookup-field-GENRE").performClick()
         compose.onNodeWithTag("tag-lookup-apply").performClick()
         compose.waitForIdle()
@@ -171,6 +177,35 @@ class TagEditorScreenTest {
         assertEquals(listOf("Moğollar", "Cahit Berkay"), saved["ARTIST"])
         assertEquals(listOf("1"), saved["TRACKNUMBER"])
         assertEquals(listOf("8f1c2d3e-0000-4000-8000-000000000002"), saved["MUSICBRAINZ_TRACKID"])
+    }
+
+    /** 1.6.0: MusicBrainz's identifiers are left out together, by their one line. */
+    @Test
+    fun theMusicBrainzRecordCanBeLeftOut() {
+        tags.put(sampleRef("01.flac"), "TITLE" to listOf("Bir Sana Bir Bana"), "MUSICBRAINZ_TRACKID" to listOf("eski"))
+        val found = musicBrainzMatch().let { it.copy(identifiers = it.identifiers + ("MUSICBRAINZ_ARTISTID" to "sanatçı")) }
+        compose.setContent {
+            NagmedarTheme {
+                CompositionLocalProvider(LocalTagFiles provides fake.files, LocalTagLookups provides fakeTagLookups(found)) {
+                    TagEditorPane(listOf(sampleTarget("01.flac")))
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-find-info").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-lookup-result-0").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-lookup-field-musicbrainz").performScrollTo().assertIsOn().performClick()
+        compose.onNodeWithTag("tag-lookup-field-musicbrainz").assertIsOff()
+        compose.onNodeWithTag("tag-lookup-apply").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-save").performClick()
+        compose.waitForIdle()
+        val saved = tags.tags(sampleRef("01.flac"))
+        assertEquals(listOf("eski"), saved["MUSICBRAINZ_TRACKID"])
+        assertTrue(saved["MUSICBRAINZ_ARTISTID"].isNullOrEmpty())
+        assertEquals(listOf("1971-03-01"), saved["DATE"])
     }
 
     @Test

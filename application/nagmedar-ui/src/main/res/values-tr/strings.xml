@@ -1986,18 +1986,11 @@
     <string name="nag_convert_format">Biçim</string>
     <string name="nag_convert_quality">Kalite</string>
     <string name="nag_convert_quality_v0">V0 (değişken)</string>
-    <string name="nag_convert_hint_opus">Aynı kalitede en küçük dosyalar. Android, tarayıcılar ve çoğu oynatıcı Opus çalar; bazı araç ses sistemleri ve eski cihazlar çalmaz.</string>
-    <string name="nag_convert_hint_mp3">Her yerde çalar. V0, LAME\'in en iyi değişken bit hızıdır: 320 kbps\'ye yakın kalite, daha küçük dosyada.</string>
-    <string name="nag_convert_hint_aac">Apple cihazlarıyla en uyumlusu; M4A dosyaları.</string>
     <string name="nag_convert_rate">Örnekleme hızı</string>
     <string name="nag_convert_rate_source">Kaynaktaki gibi</string>
-    <string name="nag_convert_rate_opus">Opus her zaman 48 kHz\'dir.</string>
-    <string name="nag_convert_rate_mp3">MP3 en çok 48 kHz\'dir: daha yüksek bir kaynak yeniden örneklenir.</string>
     <string name="nag_convert_channels">Kanallar</string>
     <string name="nag_convert_channels_source">Kaynaktaki gibi</string>
     <string name="nag_convert_channels_stereo">Stereoya indir</string>
-    <string name="nag_convert_channels_hint">Kaynağın kanal düzeni 7.1\'e kadar korunur; yukarıdaki bit hızı bir stereo çiftinindir, kanal sayısıyla artar. Stereoya indirme ITU-R BS.775\'i izler, LFE\'yi dışarıda bırakır.</string>
-    <string name="nag_convert_channels_mp3">MP3 her zaman stereodur: ikiden çok kanal stereoya indirilir.</string>
     <string name="nag_convert_naming">Dosya adları</string>
     <string name="nag_convert_naming_folders">Sanatçı/Albüm klasörleri</string>
     <string name="nag_convert_naming_flat">Tek klasör</string>
@@ -2010,7 +2003,6 @@
         <item quantity="other">%d parça zaten kayıplı biçimde: yeniden dönüştürülünce kaliteleri biraz daha düşer.</item>
     </plurals>
     <string name="nag_convert_no_engine">Bu sürümde müzik motoru yok: dönüştürme yapılamaz.</string>
-    <string name="nag_convert_originals">Asıl dosyalara dokunulmaz; etiketler, sözler (zamanlı olanlar da) ve ön kapak yeni dosyalara taşınır.</string>
     <string name="nag_convert_start">Dönüştür</string>
     <string name="nag_convert_channel">Müzik dönüştürme</string>
     <string name="nag_convert_running_title">Müzik dönüştürülüyor</string>
@@ -2660,11 +2652,7 @@
     <string name="nag_tag_lookup_note">Henüz bir şey yazılmaz: seçilen alanlar değişiklik olur, Kaydet yazar.</string>
     <string name="nag_tag_track_total">Parça sayısı</string>
     <string name="nag_tag_disc_total">Disk sayısı</string>
-    <string name="nag_tag_mb_recording">MusicBrainz kaydı</string>
-    <string name="nag_tag_mb_release_track">MusicBrainz yayın parçası</string>
-    <string name="nag_tag_mb_release">MusicBrainz yayını</string>
-    <string name="nag_tag_mb_release_group">MusicBrainz yayın grubu</string>
-    <string name="nag_tag_mb_artist">MusicBrainz sanatçısı</string>
+    <string name="nag_tag_mb_record">MusicBrainz kaydı</string>
     <string name="nag_tag_lookup_applied">Alanlar dolduruldu; Kaydet dosyaya yazar</string>
     <string name="nag_tag_match_high">çok iyi eşleşme</string>
     <string name="nag_tag_match_medium">iyi eşleşme</string>
