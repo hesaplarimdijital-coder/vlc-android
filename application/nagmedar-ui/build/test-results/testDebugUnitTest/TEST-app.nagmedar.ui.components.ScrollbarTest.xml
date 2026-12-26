@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.ScrollbarTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:12:58.928Z" hostname="runnervmee2he" time="0.193">
+  <properties/>
+  <testcase name="aPressOnTheTrackJumpsThere" classname="app.nagmedar.ui.components.ScrollbarTest" time="0.07"/>
+  <testcase name="aFingerAtTheEdgeTapsTheRow" classname="app.nagmedar.ui.components.ScrollbarTest" time="0.063"/>
+  <testcase name="aMouseDragsTheThumbToTheEndAndNoRowIsClicked" classname="app.nagmedar.ui.components.ScrollbarTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

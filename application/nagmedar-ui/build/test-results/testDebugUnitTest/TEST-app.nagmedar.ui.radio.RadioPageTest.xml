@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.radio.RadioPageTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:13:57.336Z" hostname="runnervmee2he" time="1.291">
+  <properties/>
+  <testcase name="enterPlaysTheStationThatHasTheKeyboard" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.13"/>
+  <testcase name="whatIsTypedIsSearched" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.036"/>
+  <testcase name="aCodecAndABitrateAreFilters" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.092"/>
+  <testcase name="aCountryIsPickedFromTheDirectorysListWithTheDevicesFirst" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.048"/>
+  <testcase name="aBusyDirectoryAndAnErrorEachSayWhat" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.032"/>
+  <testcase name="aForeignNameNotFoundInTheCountryIsSearchedInTheWorld" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.043"/>
+  <testcase name="whileItSearchesItSaysSo" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.03"/>
+  <testcase name="aGenreIsPickedAndTheFiltersPanelClearsIt" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.064"/>
+  <testcase name="aClickPlaysTheStation" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.038"/>
+  <testcase name="withoutAConnectionItSaysSoAndTriesAgain" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.036"/>
+  <testcase name="aFullPageOffersMore" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.224"/>
+  <testcase name="theStationsAreListedWithTheirCountryAndGenre" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.042"/>
+  <testcase name="theSearchShortcutPutsTheKeyboardInTheBox" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.039"/>
+  <testcase name="withNoCountryKnownTheChipOffersTheList" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.054"/>
+  <testcase name="nothingFoundSaysItAndOffersToClearTheFilters" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.037"/>
+  <testcase name="theStationOnTheAirIsMarkedAndAClickPausesIt" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.063"/>
+  <testcase name="theOrderIsChosen" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.06"/>
+  <testcase name="itOpensOnTheDevicesCountryWithTheWorldOneTapAway" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.035"/>
+  <testcase name="theMenuVotesAndCopiesTheAddress" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.102"/>
+  <testcase name="aPhonesRowHasNoCodecAndSaysTheVotesOnItsLine" classname="app.nagmedar.ui.radio.RadioPageTest" time="0.078"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

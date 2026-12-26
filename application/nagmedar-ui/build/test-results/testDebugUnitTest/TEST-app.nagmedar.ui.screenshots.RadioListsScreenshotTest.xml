@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:14:24.147Z" hostname="runnervmee2he" time="1.203">
+  <properties/>
+  <testcase name="phoneNoFavourites" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.125"/>
+  <testcase name="phoneFavouritesEnglish" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.127"/>
+  <testcase name="dexSearchWithTheStrip" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.133"/>
+  <testcase name="dexImportedEnglish" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.125"/>
+  <testcase name="tabletNothingImportedEnglish" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.082"/>
+  <testcase name="phoneFavouritesWithALongName" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.118"/>
+  <testcase name="tabletFavouritesWithALongName" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.095"/>
+  <testcase name="phoneImported" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.171"/>
+  <testcase name="phoneNothingPlayedYet" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.127"/>
+  <testcase name="tabletRecent" classname="app.nagmedar.ui.screenshots.RadioListsScreenshotTest" time="0.097"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

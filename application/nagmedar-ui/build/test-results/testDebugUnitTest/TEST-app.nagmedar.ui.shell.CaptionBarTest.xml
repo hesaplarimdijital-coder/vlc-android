@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.CaptionBarTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:14:44.093Z" hostname="runnervmee2he" time="0.487">
+  <properties/>
+  <testcase name="theRailsMarkIsBelowTheAppChipWithAPointer" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.052"/>
+  <testcase name="theMenuBarIsTheCaptionBar" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.034"/>
+  <testcase name="narrowWindowScreenshot" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.062"/>
+  <testcase name="theChipIsAtTheBarsStart" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.014"/>
+  <testcase name="theRailsMarkIsBelowTheAppChipByTouch" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.025"/>
+  <testcase name="theAppChipTakesTheBrandsPlace" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.029"/>
+  <testcase name="theTopBarIsTheCaptionBarOfANarrowWindow" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.026"/>
+  <testcase name="dexChipScreenshot" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.085"/>
+  <testcase name="dexScreenshot" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.09"/>
+  <testcase name="railWindowScreenshot" classname="app.nagmedar.ui.shell.CaptionBarTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

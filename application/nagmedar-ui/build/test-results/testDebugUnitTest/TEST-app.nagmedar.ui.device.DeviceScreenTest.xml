@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.device.DeviceScreenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:13:03.220Z" hostname="runnervmee2he" time="0.634">
+  <properties/>
+  <testcase name="whereNoBarHasAnArrowTheTrailKeepsItsOwn" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.102"/>
+  <testcase name="aFolderOpensAndBackGoesUpToTheDriveAndThePlaces" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.064"/>
+  <testcase name="aClickSelectsARowBesideThePlaces" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.068"/>
+  <testcase name="underThePhonesTopBarTheFolderHasNoArrowOfItsOwnAndIsNamedOnce" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.064"/>
+  <testcase name="theInternalStorageListsItsFoldersAndFiles" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.052"/>
+  <testcase name="aPickedFolderListsItsDocuments" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.058"/>
+  <testcase name="underTheRailsTopBarTooTheFolderHasNoArrowOfItsOwn" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.076"/>
+  <testcase name="aLongWayKeepsTheOpenFolderInSight" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.076"/>
+  <testcase name="anOpenFolderKeepsItsStateWhenTheWindowSavesIt" classname="app.nagmedar.ui.device.DeviceScreenTest" time="0.07"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

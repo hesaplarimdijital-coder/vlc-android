@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:14:45.380Z" hostname="runnervmee2he" time="3.668">
+  <properties/>
+  <testcase name="onAPhoneABackGestureGivenUpSpringsBackOpaque" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.253"/>
+  <testcase name="onAPhoneTheDetailSlidesInOpaqueOverTheDarkeningListAndOutAgain" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.521"/>
+  <testcase name="onAPhoneWithThreeButtonsABackThatNamesAnEdgeLeavesTheDetailWholeToo" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.324"/>
+  <testcase name="onAPhoneAFingersBackAtTheButtonsProgressShrinksTheDetail" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.324"/>
+  <testcase name="onAPhoneTheBackButtonLeavesTheDetailWholeAndItsReleaseSlidesItOut" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.336"/>
+  <testcase name="widerUpTheSharedAxisFadesInTurn" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.357"/>
+  <testcase name="onAPhoneTheBackGestureShrinksTheOpaqueDetailOverTheDimmedList" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.361"/>
+  <testcase name="onAPhoneAnOpeningTurnedAroundStaysOpaque" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.296"/>
+  <testcase name="onAPhoneWithACardTheScreensFadeThroughNotOverEachOther" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.643"/>
+  <testcase name="widerUpTheBackButtonLeavesTheDetailWhole" classname="app.nagmedar.ui.shell.DetailNoDoubleExposureTest" time="0.25"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

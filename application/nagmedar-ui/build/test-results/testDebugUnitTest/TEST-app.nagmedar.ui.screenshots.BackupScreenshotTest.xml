@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.BackupScreenshotTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:14:04.604Z" hostname="runnervmee2he" time="0.319">
+  <properties/>
+  <testcase name="restoreDex" classname="app.nagmedar.ui.screenshots.BackupScreenshotTest" time="0.077"/>
+  <testcase name="restoredPhone" classname="app.nagmedar.ui.screenshots.BackupScreenshotTest" time="0.099"/>
+  <testcase name="settingsDex" classname="app.nagmedar.ui.screenshots.BackupScreenshotTest" time="0.073"/>
+  <testcase name="settingsPhoneEnglish" classname="app.nagmedar.ui.screenshots.BackupScreenshotTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
