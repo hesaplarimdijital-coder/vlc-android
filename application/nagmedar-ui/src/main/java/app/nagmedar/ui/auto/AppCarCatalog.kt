@@ -3,13 +3,13 @@ package app.nagmedar.ui.auto
 import android.content.Context
 import android.net.Uri
 import android.os.Build
-import android.telephony.TelephonyManager
 import app.nagmedar.audio.cue.CueUri
 import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.ui.R
 import app.nagmedar.ui.audio.locale
+import app.nagmedar.ui.deviceCountries
 import app.nagmedar.ui.library.LibrarySection
 import app.nagmedar.ui.library.MediaRepository
 import app.nagmedar.ui.music.DatabaseSmartLists
@@ -47,6 +47,7 @@ import app.nagmedar.ui.radio.Station
 import app.nagmedar.ui.radio.StationOrder
 import app.nagmedar.ui.radio.StationQuery
 import app.nagmedar.ui.radio.toStation
+import app.nagmedar.ui.radioCountry
 import app.nagmedar.ui.stats.TrackStatsIndex
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -510,19 +511,9 @@ class AppCarData(private val context: Context, private val scope: CoroutineScope
         deviceCountries().firstNotNullOfOrNull { code -> ApplePodcasts.storefront(code)?.takeIf { it in ApplePodcasts.COUNTRIES } } ?: DEFAULT_COUNTRY
 
     /** 1.0.3: the device's country for the radio directory: the first of [deviceCountries] that is a country's code. */
-    override fun homeCountry(): String? =
-        deviceCountries().firstNotNullOfOrNull { code -> code?.trim()?.takeIf { it.length == 2 && it.all(Char::isLetter) }?.uppercase(Locale.ROOT) }
+    override fun homeCountry(): String? = radioCountry(deviceCountries())
 
-    /** The countries the device names, the likeliest first: its mobile network's, its SIM's, its language's region, the default's. */
-    private fun deviceCountries(): List<String?> {
-        val phone = runCatching { context.getSystemService(TelephonyManager::class.java) }.getOrNull()
-        return listOf(
-            runCatching { phone?.networkCountryIso }.getOrNull(),
-            runCatching { phone?.simCountryIso }.getOrNull(),
-            context.resources.locale().country,
-            Locale.getDefault().country,
-        )
-    }
+    private fun deviceCountries(): List<String?> = deviceCountries(context)
 
     /** 1.0.3: Apple's popular shows of [country], kept for [CHART_KEEP_MS]; through the app's one iTunes client and its pace. */
     override suspend fun chart(country: String): List<ChartShow> {

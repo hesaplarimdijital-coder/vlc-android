@@ -3,9 +3,11 @@ package app.nagmedar.ui.radio
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +31,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 
-/** S-1106: the radio screen's tabs (favourites, recent, search, imported), the now-playing strip, and what the lists say while empty. */
+/** S-1106: the radio screen's tabs (1.6.0: favourites, Keşfet, recent; the imported stations in its menu), the now-playing strip, and what the lists say while empty. */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,13 +49,13 @@ class RadioTabsPageTest {
     private var imports = 0
     private var toggles = 0
 
-    private fun show(): RadioController {
+    private fun show(width: WidthClass = WidthClass.Large, onSearch: (() -> Unit)? = null): RadioController {
         val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
         val controller = RadioController(directory, library, RadioPlayer(directory, library, sink, { now }, clickScope = inlineClicks()), scope, { now }, debounceMs = 0, playingNow = onAir, work = Dispatchers.Unconfined)
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
-                CompositionLocalProvider(LocalWidthClass provides WidthClass.Large) {
-                    RadioPage(controller, onImport = { imports++ }, onTogglePlay = { toggles++ }, now = { now })
+                CompositionLocalProvider(LocalWidthClass provides width) {
+                    RadioPage(controller, onImport = { imports++ }, onTogglePlay = { toggles++ }, now = { now }, onSearch = onSearch)
                 }
             }
         }
@@ -65,33 +68,85 @@ class RadioTabsPageTest {
         compose.waitForIdle()
     }
 
+    private fun options() {
+        compose.onNodeWithContentDescription("Seçenekler").performClick()
+        compose.waitForIdle()
+    }
+
     @Test
-    fun theTabsAreThereAndSearchIsFirst() {
+    fun theTabsAreThereAndKesfetOpensWithNoFavourite() {
         show()
-        listOf("favourites", "recent", "search", "imported").forEach { compose.onNodeWithTag("radio-tab-$it").assertExists() }
+        listOf("favourites", "discover", "recent").forEach { compose.onNodeWithTag("radio-tab-$it").assertExists() }
+        compose.onNodeWithTag("radio-tab-imported").assertDoesNotExist()
+        compose.onNodeWithTag("radio-tab-recordings").assertDoesNotExist()
         compose.onNodeWithTag("radio-search-field").assertExists()
+        compose.onNodeWithText("Radio Browser", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withAFavouriteItOpensOnTheFavouritesAndAsksTheDirectoryNothing() {
+        runBlocking { library.favourite(RadioSamples.jazz, true) }
+        show()
+        compose.onNodeWithTag("station-a1-caz").assertExists()
+        compose.onNodeWithTag("radio-search-field").assertDoesNotExist()
+        assertEquals(0, directory.searches.size)
+    }
+
+    @Test
+    fun theMenuHasTheImportAndTheImportedStationsWhenThereAreSome() {
+        val controller = show()
+        options()
+        compose.onNodeWithText("İçe aktarılanlar").assertDoesNotExist()
+        compose.onNodeWithText("Dosya içe aktar…").performClick()
+        compose.waitForIdle()
+        assertEquals(1, imports)
+        controller.import(javaClass.getResourceAsStream("/radio/stations.m3u8")!!.use { it.readBytes() }, "stations.m3u8")
+        tab("recent")
+        options()
+        compose.onNodeWithText("İçe aktarılanlar").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Nağmedar Test FM (MP3)").assertExists()
+        // back to the tab it was opened from
+        compose.onNodeWithTag("radio-imported-back").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("radio-empty-recent").assertExists()
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun onAPhoneTheFourTabsFitAndTheChipOpensTheRadioSearch() {
+        runBlocking { library.favourite(RadioSamples.jazz, true) }
+        var elsewhere = 0
+        show(WidthClass.Compact, onSearch = { elsewhere++ })
+        compose.onNodeWithContentDescription("Ara").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("radio-search-field").assertIsFocused()
+        assertEquals(0, elsewhere)
+        // on Keşfet the box is there: no second way to it
+        compose.onNodeWithContentDescription("Ara").assertDoesNotExist()
     }
 
     @Test
     fun emptyListsSayWhatTheyAreFor() {
-        show()
+        val controller = show()
         tab("favourites")
         compose.onNodeWithTag("radio-empty-favourites").assertExists()
         compose.onNodeWithText("Henüz favori radyo yok").assertExists()
         tab("recent")
         compose.onNodeWithText("Henüz bir şey çalınmadı").assertExists()
-        tab("imported")
+        controller.select(RadioTab.Imported)
+        compose.waitForIdle()
         compose.onNodeWithText("İçe aktarılan radyo yok").assertExists()
     }
 
     @Test
     fun theEmptyListsOfferTheSearchAndTheImport() {
-        show()
+        val controller = show()
         tab("favourites")
         compose.onNodeWithText("Radyo ara").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("radio-search-field").assertExists()
-        tab("imported")
+        controller.select(RadioTab.Imported)
+        compose.waitForIdle()
         compose.onNodeWithText("Dosya içe aktar…").performClick()
         assertEquals(1, imports)
     }

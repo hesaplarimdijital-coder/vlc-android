@@ -81,9 +81,21 @@ object RadioLabels {
         return list.map { it to language(it.name, it.code, locale) }.sortedWith { a, b -> collator.compare(a.second, b.second) }
     }
 
-    /** A station's place line: "Türkiye · Türkçe". */
-    fun place(station: Station, locale: Locale): String = listOfNotNull(
+    /**
+     * 1.6.0: a station's line under its name: "Türkiye · jazz", the country and one genre (before 1.6.0 the language, three
+     * tags, the codec and the votes too, on three lines).
+     */
+    fun line(station: Station, locale: Locale): String = listOfNotNull(
         station.countryCode?.let { country(it, station.country, locale) } ?: station.country,
-        station.language?.let { language(it, null, locale) },
+        genre(station, locale),
     ).filter { it.isNotBlank() }.joinToString(" · ")
+
+    /** The first tag that says something the country does not: the directory's stations are often tagged "turkey" or "turkish" first. */
+    private fun genre(station: Station, locale: Locale): String? {
+        val said = listOfNotNull(
+            station.countryCode, station.country, station.countryCode?.let { country(it, null, locale) },
+            station.language, station.language?.let { language(it, null, locale) },
+        ).mapTo(HashSet(), ::normalisedName)
+        return station.tags.firstOrNull { normalisedName(it) !in said }
+    }
 }

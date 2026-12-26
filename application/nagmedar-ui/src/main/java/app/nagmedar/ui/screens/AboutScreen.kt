@@ -315,6 +315,8 @@ private fun People(onAll: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Person(stringResource(R.string.nag_about_people_vlc), stringResource(R.string.nag_about_people_vlc_desc))
             Person(stringResource(R.string.nag_about_people_nagmedar), stringResource(R.string.nag_about_people_nagmedar_desc))
+            // 1.6.0: from under the radio page's title
+            Person(stringResource(R.string.nag_about_people_radio), stringResource(R.string.nag_about_people_radio_desc))
             HorizontalRule()
             Text(stringResource(R.string.nag_about_copyright), style = NagTheme.type.labelSmall, color = colors.textTertiary)
         }

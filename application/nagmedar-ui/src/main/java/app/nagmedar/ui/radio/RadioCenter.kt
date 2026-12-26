@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.copyToClipboard
+import app.nagmedar.ui.deviceCountries
 import app.nagmedar.ui.rememberNagmedarPreferences
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.playback.PlaybackActions
@@ -20,6 +21,7 @@ import app.nagmedar.ui.radio.record.RadioRecordings
 import app.nagmedar.ui.radio.record.RecordedTrack
 import app.nagmedar.ui.radio.record.forgetRadioRecordingFolder
 import app.nagmedar.ui.radio.record.keepRadioRecordingFolder
+import app.nagmedar.ui.radioCountry
 import app.nagmedar.ui.sleep.Alarms
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -87,7 +89,7 @@ object RadioCenter {
     private fun build(context: Context): RadioController {
         val parts = parts(context)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        return RadioController(parts.directory, parts.library, parts.player, scope, playingNow = RadioNowPlaying.flow())
+        return RadioController(parts.directory, parts.library, parts.player, scope, playingNow = RadioNowPlaying.flow(), home = radioCountry(deviceCountries(context)))
     }
 }
 
