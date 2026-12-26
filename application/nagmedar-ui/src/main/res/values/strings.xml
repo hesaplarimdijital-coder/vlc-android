@@ -2058,7 +2058,6 @@
     <string name="nag_cast_title_play">Play on a device</string>
     <string name="nag_cast_play_on">Play on…</string>
     <string name="nag_cast_this_device">This device</string>
-    <string name="nag_cast_why">Why is it not here?</string>
     <string name="nag_cast_here">Plays here</string>
     <string name="nag_cast_here_stop">Casting stops; it goes on here</string>
     <string name="nag_cast_kind_chromecast">Chromecast</string>
@@ -2068,6 +2067,7 @@
     <string name="nag_cast_searching">Looking for devices on this network…</string>
     <string name="nag_cast_still_searching">Devices show up as they answer</string>
     <string name="nag_cast_empty_title">No device found</string>
+    <string name="nag_cast_why">Why is it not here?</string>
     <string name="nag_cast_empty_desc">Chromecasts and DLNA TVs, receivers and speakers on this network show up here.</string>
     <string name="nag_cast_tip_wifi">This device and the TV are on the same Wi-Fi, not a guest network.</string>
     <string name="nag_cast_tip_multicast">The router lets devices find each other: multicast (mDNS, UPnP) on, client isolation off.</string>
@@ -2157,7 +2157,6 @@
     <string name="nag_lrc_close">Close the editor</string>
     <string name="nag_lrc_mode_line">Line</string>
     <string name="nag_lrc_mode_word">Word</string>
-    <string name="nag_lrc_preview_close">Close the preview</string>
     <string name="nag_lrc_mode_label">Stamp by</string>
     <string name="nag_lrc_stamp">Stamp</string>
     <string name="nag_lrc_unstamp">Undo last stamp</string>
@@ -2167,6 +2166,7 @@
     <string name="nag_lrc_play">Play</string>
     <string name="nag_lrc_pause">Pause</string>
     <string name="nag_lrc_preview">Preview</string>
+    <string name="nag_lrc_preview_close">Close the preview</string>
     <string name="nag_lrc_preview_empty">Stamp at least one line to preview the result.</string>
     <string name="nag_lrc_import">Import</string>
     <string name="nag_lrc_hint">%1$s stamps · %2$s plays or pauses · %3$s %4$s choose the line · %5$s undoes · %6$s %7$s nudge by 0.1 s</string>

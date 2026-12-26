@@ -2052,7 +2052,6 @@
     <string name="nag_cast_title_play">Bir cihazda oynat</string>
     <string name="nag_cast_play_on">Bir cihazda oynat…</string>
     <string name="nag_cast_this_device">Bu cihaz</string>
-    <string name="nag_cast_why">Neden görünmüyor?</string>
     <string name="nag_cast_here">Burada oynatılır</string>
     <string name="nag_cast_here_stop">Yayın durur; burada sürer</string>
     <string name="nag_cast_kind_chromecast">Chromecast</string>
@@ -2062,6 +2061,7 @@
     <string name="nag_cast_searching">Bu ağdaki cihazlar aranıyor…</string>
     <string name="nag_cast_still_searching">Cihazlar yanıt verdikçe görünür</string>
     <string name="nag_cast_empty_title">Cihaz bulunamadı</string>
+    <string name="nag_cast_why">Neden görünmüyor?</string>
     <string name="nag_cast_empty_desc">Bu ağdaki Chromecast\'ler ile DLNA TV\'ler, alıcılar ve hoparlörler burada görünür.</string>
     <string name="nag_cast_tip_wifi">Bu cihaz ve TV aynı Wi-Fi\'de, misafir ağında değil.</string>
     <string name="nag_cast_tip_multicast">Modem cihazların birbirini bulmasına izin veriyor: multicast (mDNS, UPnP) açık, istemci yalıtımı kapalı.</string>
@@ -2151,7 +2151,6 @@
     <string name="nag_lrc_close">Düzenleyiciyi kapat</string>
     <string name="nag_lrc_mode_line">Satır</string>
     <string name="nag_lrc_mode_word">Sözcük</string>
-    <string name="nag_lrc_preview_close">Önizlemeyi kapat</string>
     <string name="nag_lrc_mode_label">Damga türü</string>
     <string name="nag_lrc_stamp">Damgala</string>
     <string name="nag_lrc_unstamp">Son damgayı geri al</string>
@@ -2161,6 +2160,7 @@
     <string name="nag_lrc_play">Oynat</string>
     <string name="nag_lrc_pause">Duraklat</string>
     <string name="nag_lrc_preview">Önizleme</string>
+    <string name="nag_lrc_preview_close">Önizlemeyi kapat</string>
     <string name="nag_lrc_preview_empty">Sonucu görmek için en az bir satırı damgalayın.</string>
     <string name="nag_lrc_import">İçe aktar</string>
     <string name="nag_lrc_hint">%1$s damgalar · %2$s oynatır ya da duraklatır · %3$s %4$s satır seçer · %5$s geri alır · %6$s %7$s 0,1 sn kaydırır</string>
