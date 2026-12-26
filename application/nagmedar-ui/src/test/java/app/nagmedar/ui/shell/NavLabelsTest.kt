@@ -80,7 +80,12 @@ class NavLabelsTest {
 
     /** Nothing cut, and no word broken over two lines. */
     private fun assertWhole(label: String, layout: TextLayoutResult) {
-        assertFalse("$label is cut", layout.hasVisualOverflow || (0 until layout.lineCount).any { layout.isLineEllipsized(it) })
+        // not hasVisualOverflow, which a line a fraction of a pixel wider or higher than its whole pixels sets too
+        val last = layout.lineCount - 1
+        assertFalse("$label ends in …", (0..last).any { layout.isLineEllipsized(it) })
+        assertEquals("$label is cut", label.length, layout.getLineEnd(last, visibleEnd = true))
+        val widest = (0..last).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
+        assertTrue("$label: $widest px in ${layout.size.width}", widest <= layout.size.width + 1f)
         (0 until layout.lineCount - 1).forEach { line ->
             assertTrue("$label breaks inside a word", label[layout.getLineEnd(line) - 1] == ' ' || label.getOrNull(layout.getLineEnd(line)) == ' ')
         }
