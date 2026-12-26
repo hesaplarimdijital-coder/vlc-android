@@ -27,7 +27,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,7 @@ import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MenuPopup
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.PlayingName
 import app.nagmedar.ui.components.SliderMark
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
@@ -101,6 +101,8 @@ fun ChapterStrip(
     onStep: (forward: Boolean) -> Unit,
     onSeekToMs: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    /** 1.6.0: whether it plays: the chapter's name scrolls then where it does not fit ([PlayingName]). */
+    playing: Boolean = false,
 ) {
     if (chapters.isEmpty()) return
     val colors = NagTheme.colors
@@ -140,7 +142,7 @@ fun ChapterStrip(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(NagIcons.Chapters, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(dimens.icon))
-                Text(title, style = NagTheme.type.label, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                PlayingName(title, NagTheme.type.label, colors.text, playing, Modifier.weight(1f), hovered = state.hovered)
                 Icon(NagIcons.ChevronDown, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))
             }
             MenuPopup(

@@ -30,10 +30,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.NoPlayerActions
 import app.nagmedar.ui.R
 import app.nagmedar.ui.TestShell
-import app.nagmedar.audio.AbSide
-import app.nagmedar.audio.EngineState
-import app.nagmedar.audio.ReplayGainMode
-import app.nagmedar.audio.SignalPath
 import app.nagmedar.ui.audio.SignalPathCard
 import app.nagmedar.ui.components.InspectorState
 import app.nagmedar.ui.components.InspectorToggleButton
@@ -108,7 +104,8 @@ class MusicScreenshotTest {
         title = "Neva Kâr",
         artist = "Kadri Erdem",
         album = "Itrî'nin İzinde",
-        format = "FLAC 24/96 · USB DAC · 96 kHz · Bit-perfect",
+        format = "FLAC 24/96",
+        bitPerfect = true,
         lengthMs = 498_000,
         playing = true,
         rating = 4,
@@ -174,27 +171,6 @@ class MusicScreenshotTest {
 
     private val neva = MusicSamples.tracks.first { it.title == "Neva Kâr" }
 
-    /** A 24/96 FLAC to the USB DAC, untouched: bit-perfect. */
-    private val usbPath = SignalPath(
-        state = EngineState.Playing,
-        source = SignalPath.Source(1, "file:///music/neva.flac", "flac", "flac", 96_000, 2, 24, false, 498_000, 0, 0, false),
-        output = SignalPath.Output("usb", 96_000, 2, "s24", 24, true),
-        volume = 1.0,
-        crossfadeMs = 0,
-        replayGain = SignalPath.ReplayGainStage(ReplayGainMode.Off, 0.0, 0.0, true, false),
-        tempo = 1.0,
-        pitch = 0.0,
-        balance = 0.0,
-        mono = false,
-        dsp = listOf(SignalPath.DspStage("bypass", null, null, null, null, null)),
-        dspActive = false,
-        dspLevelDb = 0.0,
-        abSide = AbSide.A,
-        abGainDb = 0.0,
-        bitPerfect = true,
-        reason = SignalPath.Reason.None,
-    )
-
     private val queue = FakeQueue(
         listOf(QueueEntry("n#1", "Neva Kâr", "Kadri Erdem", 498_000)) + upNext,
         current = 0,
@@ -232,7 +208,7 @@ class MusicScreenshotTest {
                 )
             }
         },
-        signal = { _ -> Column(Modifier.fillMaxSize().padding(16.dp)) { SignalPathCard(usbPath, "USB DAC") } },
+        signal = { _ -> Column(Modifier.fillMaxSize().padding(16.dp)) { SignalPathCard(MusicSamples.usbPath, "USB DAC") } },
         lyrics = { _ ->
             LyricsPane(
                 load = LyricsLoad.Found(LyricsSamples.track, LyricsSamples.synced.copy(offsetMs = 300)),
@@ -403,7 +379,7 @@ class MusicScreenshotTest {
      */
     @Composable
     private fun Player(
-        info: NowPlayingInfo = playing.copy(format = "FLAC 24/96 · AAudio · 48 kHz"),
+        info: NowPlayingInfo = playing.copy(bitPerfect = false),
         tint: Color? = null,
         from: PlaySource? = null,
         lineAtMs: Long? = null,

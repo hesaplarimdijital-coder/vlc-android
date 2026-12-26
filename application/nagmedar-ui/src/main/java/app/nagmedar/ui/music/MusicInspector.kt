@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -60,7 +62,6 @@ import app.nagmedar.ui.components.InspectorState
 import app.nagmedar.ui.components.InspectorTab
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.NagIcons
-import app.nagmedar.ui.components.RatingStars
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.covers.CoverMenuButton
 import app.nagmedar.ui.covers.CoverTrack
@@ -92,6 +93,12 @@ internal object InspectorTabs {
     /** 1.2.0: the tag editor (Metamatik's) on the selection, else on what plays. */
     const val EDIT = "edit"
 }
+
+/**
+ * 1.6.0: opens a view of the music panel by its id ([InspectorTabs]) from inside the panel (the format opens "Sinyal
+ * yolu"); null outside it.
+ */
+internal val LocalMusicPanelView = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 /** 1.2.0: where "Düzenle" is among the music panel's views ([MusicInspectorPane]'s order): the last. */
 internal const val MUSIC_EDIT_TAB = 4
@@ -164,14 +171,18 @@ internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorCo
     // 1.3.0: the view "Düzenle" was opened from, where its "Vazgeç" goes back to
     var beforeEdit by remember { mutableIntStateOf(0) }
     LaunchedEffect(state.selectedTab) { if (state.selectedTab != MUSIC_EDIT_TAB) beforeEdit = state.selectedTab }
+    val ids = tabs.map { it.id }
+    val openView = remember(state, ids) { { id: String -> state.selectedTab = ids.indexOf(id).coerceAtLeast(0) } }
     InspectorPane(tabs, state.selectedTab, { state.selectedTab = it }, onCollapse = state::toggle, menu = content.menu) { tab ->
-        Box(Modifier.fillMaxSize().padding(bottom)) {
-            when (tab.id) {
-                InspectorTabs.TAGS -> content.tags(subject)
-                InspectorTabs.SIGNAL -> content.signal(subject)
-                InspectorTabs.LYRICS -> content.lyrics(subject)
-                InspectorTabs.EDIT -> content.edit(subject) { state.selectedTab = beforeEdit.takeIf { it != MUSIC_EDIT_TAB } ?: 0 }
-                else -> content.queue()
+        CompositionLocalProvider(LocalMusicPanelView provides openView) {
+            Box(Modifier.fillMaxSize().padding(bottom)) {
+                when (tab.id) {
+                    InspectorTabs.TAGS -> content.tags(subject)
+                    InspectorTabs.SIGNAL -> content.signal(subject)
+                    InspectorTabs.LYRICS -> content.lyrics(subject)
+                    InspectorTabs.EDIT -> content.edit(subject) { state.selectedTab = beforeEdit.takeIf { it != MUSIC_EDIT_TAB } ?: 0 }
+                    else -> content.queue()
+                }
             }
         }
     }
@@ -185,7 +196,7 @@ fun InspectorNote(text: String, modifier: Modifier = Modifier) {
 
 /**
  * The tags tab for a track selected in the table that is not what plays: whose it is ([selected]
- * of them selected), its cover, title, artist and album, its stars ([onRate] sets them), its
+ * of them selected), its cover, title, artist and album, its stars ([onRate] opens the rating's window), its
  * technical line and [waveform], then every tag the library and the engine's probe know.
  */
 @Composable
@@ -194,7 +205,7 @@ fun TrackInspector(
     selected: Int,
     waveform: Waveform?,
     rating: Int,
-    onRate: ((Int) -> Unit)?,
+    onRate: (() -> Unit)?,
     modifier: Modifier = Modifier,
     stats: Map<String, TrackStats> = emptyMap(),
     /** 1.0.3: its ReplayGain tags, once the probe has read them. */
@@ -222,7 +233,7 @@ fun TrackInspector(
             val parts = listOfNotNull(formatLabel(tech), tech.channels.takeIf { it > 0 }?.let { channelsText(it) })
             Text(parts.joinToString(" · "), style = NagTheme.type.mono, color = colors.textTertiary, maxLines = 2)
         }
-        RatingStars(rating, onRate, starSize = 16.dp, target = 22.dp, focusable = onRate != null)
+        StarsButton(rating, onRate)
         if (waveform != null) {
             WaveformStrip(waveform, Modifier.fillMaxWidth().height(40.dp).padding(vertical = 4.dp), stringResource(R.string.nag_music_waveform))
         }
@@ -380,7 +391,15 @@ private fun TagsTab(subject: InspectorSubject, onFullScreenVisualizer: () -> Uni
     val track = subject.track
     if (track == null || !subject.notPlaying(playing)) {
         // 1.1.2 (the design's tablet page): what plays as the design's panel, its tags under it
-        MusicNowPlaying(onFullScreenVisualizer = onFullScreenVisualizer, withQueue = false, withLyrics = false, below = { PlayingTags(stats) }, designed = true)
+        val openView = LocalMusicPanelView.current
+        MusicNowPlaying(
+            onFullScreenVisualizer = onFullScreenVisualizer,
+            withQueue = false,
+            withLyrics = false,
+            below = { PlayingTags(stats) },
+            designed = true,
+            onSignalPath = openView?.let { open -> { open(InspectorTabs.SIGNAL) } },
+        )
         return
     }
     // 1.0.3: the file's ReplayGain tags, read now if the probe has not come to it yet
@@ -393,12 +412,15 @@ private fun TagsTab(subject: InspectorSubject, onFullScreenVisualizer: () -> Uni
     val coverLabel = stringResource(R.string.nag_cover_menu)
     val image = rememberCover(coverTrack, px)
     val coverMenu = rememberCoverMenu(coverTrack)
+    // 1.6.0: the rating's window, opened by the stars
+    var rate by remember(track) { mutableStateOf(false) }
+    if (rate) RatingDialog(listOf(track), stats, onRate = { stars -> TrackStatsIndex.rate(context, track.statsKey, stars) }, onDismiss = { rate = false })
     TrackInspector(
         track = track,
         selected = subject.selected,
         waveform = rememberWaveform(track.uri),
         rating = stats[track.statsKey]?.rating ?: 0,
-        onRate = { stars -> TrackStatsIndex.rate(context, track.statsKey, stars) },
+        onRate = { rate = true },
         stats = stats,
         replayGain = gains[file],
         cover = { CoverMenuButton(image, side, coverLabel, coverMenu) },

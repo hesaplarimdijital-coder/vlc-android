@@ -106,7 +106,8 @@ class VisualizerScreenshotTest {
         title = "Neva Kâr",
         artist = "Kadri Erdem",
         album = "Itrî'nin İzinde",
-        format = "FLAC 24/96 · USB DAC · 96 kHz · Bit-perfect",
+        format = "FLAC 24/96",
+        bitPerfect = true,
         lengthMs = 498_000,
         playing = true,
         rating = 4,
@@ -140,7 +141,7 @@ class VisualizerScreenshotTest {
         val state = still()
         capture("visualizer-phone-dark-vu", ThemeMode.Dark, InputMode.Touch) {
             PhonePlayer(
-                info = playing.copy(format = "FLAC 24/96 · AAudio · 48 kHz"),
+                info = playing.copy(bitPerfect = false),
                 progress = { 0.42f },
                 waveform = MusicSamples.waveform,
                 actions = NoPlayerActions,

@@ -1,18 +1,14 @@
 package app.nagmedar.ui.playback
 
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.setProgress
 import app.nagmedar.ui.components.pressScale
 import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.shell.LocalOnBottomGlass
@@ -48,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -89,17 +86,22 @@ import app.nagmedar.ui.components.ArtistAlbumLine
 import app.nagmedar.ui.components.ExpandablePlayer
 import app.nagmedar.ui.components.ExpandablePlayerState
 import app.nagmedar.ui.components.HorizontalRule
+import app.nagmedar.ui.components.LocalNamesStill
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagSlider
+import app.nagmedar.ui.components.NameTurns
 import app.nagmedar.ui.components.PlayerCard
 import app.nagmedar.ui.components.PlayerShared
+import app.nagmedar.ui.components.PlayingName
+import app.nagmedar.ui.components.SHEET_OUT
 import app.nagmedar.ui.components.SliderMark
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.inPlayerSheetStrip
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.playerSharedElement
+import app.nagmedar.ui.components.rememberNameTurns
 import app.nagmedar.ui.covers.CoverCenter
 import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.input.ShortcutId
@@ -237,7 +239,7 @@ private object ShownArtwork {
 @Immutable
 data class PlayerBarInfo(
     val title: String,
-    /** The artist, or "Şimdi çalıyor". */
+    /** The artist, or "Şimdi çalıyor"; 1.6.0: of a station on the air [stationWords]'s second line. */
     val subtitle: String,
     val isVideo: Boolean,
     val playing: Boolean,
@@ -405,6 +407,8 @@ fun PlayerBar(
     val artwork: @Composable (Dp) -> Unit = { size -> Artwork(media, size, video = info.isVideo) }
     // Desktop Kit 1.0: in the shell's floating bar (tablet, DeX) the bars draw no surface of their own
     val transparent = LocalFloatingPlayer.current
+    // 1.6.0: under the phone's open full player the card's names keep still
+    val covered = remember(phonePlayer) { derivedStateOf { phonePlayer != null && phonePlayer.progress > SHEET_OUT } }
     // Desktop Kit 1.0: while music plays the bar takes its artwork's accent, cross-fading from one track to the next
     val music = media.type == MediaWrapper.TYPE_AUDIO
     ArtworkAccent(rememberArtworkColor(media.takeIf { music })) {
@@ -412,7 +416,7 @@ fun PlayerBar(
             navKind == NavKind.Sidebar -> TransportBar(info, { progress }, actions, artwork, modifier, queueOpen, transparent = transparent)
             navKind == NavKind.BottomBar && phonePlayer != null && fullPlayer != null -> ExpandablePlayer(
                 state = phonePlayer,
-                mini = { CompactTransportBar(info, { progress }, actions, artwork) },
+                mini = { CompositionLocalProvider(LocalNamesStill provides { covered.value }) { CompactTransportBar(info, { progress }, actions, artwork) } },
                 full = fullPlayer,
                 modifier = modifier,
                 expandable = music,
@@ -437,9 +441,17 @@ private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): Player
     val links = remember(media) { MusicLinks.artistOf(media) to MusicLinks.albumOf(media) }
     // 1.0.4: the podcast episode it is the audio of (its feed's length), null for anything else
     val episode = rememberEpisodeLength(media)
+    // 1.0.4: a station on the air, never a podcast episode streamed from its enclosure ([PlayingLength])
+    val live = PlayingLength.live(media.length, media.uri?.scheme, episode != null)
+    // 1.6.0: a station keeps its name whatever its stream says is on
+    val words = if (live) {
+        stationWords(media.title, media.nowPlaying, stringResource(R.string.nag_radio_live))
+    } else {
+        BarWords(media.nowPlaying ?: media.title ?: "", if (artist.isNullOrBlank()) stringResource(R.string.nag_now_playing) else artist)
+    }
     return PlayerBarInfo(
-        title = media.nowPlaying ?: media.title ?: "",
-        subtitle = if (artist.isNullOrBlank()) stringResource(R.string.nag_now_playing) else artist,
+        title = words.title,
+        subtitle = words.subtitle,
         isVideo = video,
         playing = playing,
         lengthMs = rememberPlayingLength(media, playing, episode),
@@ -455,8 +467,7 @@ private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): Player
         linked = links.first != null && !artist.isNullOrBlank(),
         repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
         rate = playbackRate(),
-        // 1.0.4: a station on the air, never a podcast episode streamed from its enclosure ([PlayingLength])
-        live = PlayingLength.live(media.length, media.uri?.scheme, episode != null),
+        live = live,
     )
 }
 
@@ -534,6 +545,7 @@ fun MiniPlayer(
     var titleHeight by remember { mutableIntStateOf(0) }
     val artSize = dimens.miniPlayerHeight - 20.dp
     val marks = rememberChapterMarks(info.chapters, info.lengthMs)
+    val turns = rememberNameTurns()
     Box(modifier.fillMaxWidth()) {
         Column(
             Modifier
@@ -564,15 +576,16 @@ fun MiniPlayer(
                         artwork(artSize)
                         Spacer(Modifier.width(dimens.gapM))
                         Column(Modifier.weight(1f)) {
-                            Text(info.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.onSizeChanged { titleHeight = it.height })
+                            PlayingName(info.title, NagTheme.type.bodyStrong, colors.text, info.playing, Modifier.onSizeChanged { titleHeight = it.height },
+                                hovered = openState.hovered, turns = turns)
                             if (extras) {
                                 Spacer(Modifier.height(SeekRowHeight))
                             } else if (info.casting != null) {
                                 // S-1302: where it plays
                                 CastingLine(info.casting)
                             } else {
-                                SubtitleLine(info, progress, withFormat = true)
+                                // 1.6.0: without the format, which took the names' room
+                                SubtitleLine(info, progress, withFormat = false, hovered = openState.hovered, turns = turns)
                             }
                         }
                     }
@@ -616,6 +629,13 @@ fun MiniPlayer(
 
 private val SeekRowHeight = 24.dp
 
+/**
+ * 1.6.0: the transport bar's seek row takes a finger's height by touch (its track stays in the middle of it); 24 dp
+ * took a finger that missed it to the buttons above.
+ */
+@Composable
+private fun transportSeekHeight(): Dp = SeekRowHeight.coerceAtLeast(NagTheme.dimens.minTarget)
+
 /** "1:42 ━━━●──── −2:36": seeking from a bar, the times either side in even figures; [height] the row's. */
 @Composable
 private fun SeekRow(
@@ -641,39 +661,49 @@ private fun SeekRow(
 }
 
 /**
- * The second line of a bar: the artist (and the format), or for a podcast episode with chapters the chapter playing
- * (S-1104). Reads the progress itself, so that only this line changes as the episode goes on. With [actions] (the
- * transport bar's line, without the format), the library's music has its artist and album as links to their tracks.
+ * The second line of a bar: the artist and the album (a video's with the format), or for a podcast episode with
+ * chapters the show and the chapter playing (S-1104). Reads the progress itself, so that only this line changes as the
+ * episode goes on. With [actions] (the transport bar's line), the library's music has its artist and album as links to
+ * their tracks. 1.6.0: it scrolls where it does not fit, after the title ([turns]).
  */
 @Composable
-private fun SubtitleLine(info: PlayerBarInfo, progress: () -> Float, withFormat: Boolean, actions: PlayerBarActions? = null, phone: Boolean = false) {
+private fun SubtitleLine(
+    info: PlayerBarInfo,
+    progress: () -> Float,
+    withFormat: Boolean,
+    hovered: Boolean,
+    turns: NameTurns,
+    actions: PlayerBarActions? = null,
+    phone: Boolean = false,
+) {
     val chapter = if (info.chapters.isEmpty()) null else chapterNameAt(info.chapters, info.lengthMs, progress())
-    if (actions != null && info.linked && chapter == null && !withFormat) {
-        val colors = NagTheme.colors
-        val style = NagTheme.type.labelSmall
-        Row(Modifier.testTag("bar-subtitle"), verticalAlignment = Alignment.CenterVertically) {
-            ArtistAlbumLine(
-                info.subtitle,
-                info.album,
-                style,
-                colors.textTertiary,
-                Modifier.weight(1f, fill = false),
-                onArtist = actions::openArtist,
-                onAlbum = actions::openAlbum,
-                artistLabel = stringResource(R.string.nag_music_open_artist),
-                albumLabel = stringResource(R.string.nag_music_open_album),
-            )
-        }
+    val type = NagTheme.type
+    if (actions != null && info.linked && chapter == null) {
+        ArtistAlbumLine(
+            info.subtitle,
+            info.album,
+            type.labelSmall,
+            NagTheme.colors.textTertiary,
+            info.playing,
+            Modifier.testTag("bar-subtitle"),
+            onArtist = actions::openArtist,
+            onAlbum = actions::openAlbum,
+            artistLabel = stringResource(R.string.nag_music_open_artist),
+            albumLabel = stringResource(R.string.nag_music_open_album),
+            item = info.title,
+            turns = turns,
+        )
         return
     }
-    val type = NagTheme.type
-    Text(
-        listOfNotNull(info.subtitle, chapter ?: info.format.takeIf { withFormat }).joinToString(" · "),
+    PlayingName(
+        listOfNotNull(info.subtitle, chapter ?: info.album, info.format.takeIf { withFormat }).joinToString(" · "),
         style = if (phone) type.body.copy(fontSize = type.size(13f), lineHeight = type.size(18f)) else type.labelSmall,
         color = if (phone) NagTheme.colors.textSecondary else NagTheme.colors.textTertiary,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
+        playing = info.playing,
         modifier = Modifier.testTag("bar-subtitle"),
+        item = info.title,
+        hovered = hovered,
+        turns = turns,
     )
 }
 
@@ -708,7 +738,7 @@ fun TransportBar(
             Spacer(Modifier.width(dimens.gapL))
             Column(Modifier.widthIn(min = 360.dp, max = 640.dp).weight(1.4f), horizontalAlignment = Alignment.CenterHorizontally) {
                 TransportControls(info.playing, info.shuffling, info.repeating, actions, repeatOne = info.repeatOne, horizontalArrangement = Arrangement.spacedBy(8.dp))
-                BarTimeline(info, progress, actions, Modifier.fillMaxWidth())
+                BarTimeline(info, progress, actions, Modifier.fillMaxWidth(), height = transportSeekHeight())
             }
             Spacer(Modifier.width(dimens.gapL))
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
@@ -732,9 +762,10 @@ fun TransportBar(
  * 1.0.2: the phone's bar, the full player growing out of it. 1.1.1 (the design's mini player, Main.dc.html and the
  * components' "Küçük oynatıcı"): a raised card with a shadow, 84 dp, floating 8 dp from the window's sides over the
  * page: the artwork and the words that open the player, play in the ink's circle and next; under them the track's
- * waveform as its progress, in the ink as far as it has played, which a finger drags or taps to seek (TalkBack: a
- * slider, with the times). A station on the air shows that it is live instead ([LiveLine]); while casting the second
- * line names the device.
+ * waveform as its progress, in the ink as far as it has played (TalkBack: the times). A station on the air shows that
+ * it is live instead ([LiveLine]); while casting the second line names the device. 1.6.0: the waveform only shows; a
+ * finger on it is the card's, which opens the player and changes the track (on its 22 dp the seeking and the card's
+ * swipe took each other's place). Seeking is the full player's.
  */
 @Composable
 fun CompactTransportBar(
@@ -762,8 +793,8 @@ fun CompactTransportBar(
                 PlayCircle(info.playing, actions::togglePlayPause)
                 NagIconButton(NagIcons.Next, stringResource(R.string.nag_next), actions::next, size = 48.dp, iconSize = 22.dp, tint = colors.text, shortcut = ShortcutId.Next)
             }
-            // its own node: the times with the waveform that seeks, apart from the card that opens the player
-            BarWave(info, progress, actions, Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("mini-player-seek"))
+            // its own node: the times, apart from the card that opens the player
+            BarWave(info, progress, Modifier.fillMaxWidth().padding(horizontal = 16.dp).testTag("mini-player-seek"))
         }
     }
 }
@@ -803,56 +834,34 @@ private fun PlayCircle(playing: Boolean, onClick: () -> Unit) {
 
 /**
  * The phone's card's progress (1.1.1, the design's): sixty bars of the track's shape (its title's, the same each time it
- * plays), in the ink as far as it has played, the rest faint; a finger along it seeks, a tap seeks there. TalkBack hears a
- * slider with the time played and the length; a station on the air shows that it is live ([LiveLine]).
+ * plays), in the ink as far as it has played, the rest faint. TalkBack hears the time played and the length; 1.6.0: it
+ * takes no touch. A station on the air shows that it is live ([LiveLine]).
  */
 @Composable
-private fun BarWave(info: PlayerBarInfo, progress: () -> Float, actions: PlayerBarActions, modifier: Modifier) {
+private fun BarWave(info: PlayerBarInfo, progress: () -> Float, modifier: Modifier) {
     if (info.live) {
-        LiveLine(modifier.padding(bottom = 6.dp), WAVE_ROW - 6.dp)
+        LiveLine(info, modifier.padding(bottom = 6.dp), WAVE_ROW - 6.dp)
         return
     }
     val colors = NagTheme.colors
     val accent = animatedAccent(colors.accent, "barWave")
     val off = colors.text.copy(alpha = 0.14f)
     val bars = remember(info.title) { waveShape(info.title) }
-    var dragged by remember { mutableStateOf<Float?>(null) }
     val length = info.lengthMs
     // the times for TalkBack (and the walk's reading of the bar), once a second
     val seconds by remember(length) {
         derivedStateOf { if (length > 0) (progress() * length / 1000f).toLong() else playbackPositionMs() / 1000 }
     }
     val said = if (length > 0) "${formatDuration(seconds * 1000)} / ${formatDuration(length)}" else formatDuration(seconds * 1000)
-    val seek: (Float) -> Unit = { f -> actions.seekTo(f.coerceIn(0f, 1f)) }
     Box(
         modifier
             .height(WAVE_ROW)
             .semantics(mergeDescendants = true) {
                 contentDescription = said
                 progressBarRangeInfo = ProgressBarRangeInfo(if (length > 0) (seconds * 1000f / length).coerceIn(0f, 1f) else 0f, 0f..1f)
-                setProgress { target ->
-                    seek(target)
-                    true
-                }
-            }
-            .pointerInput(length) {
-                detectTapGestures { offset -> if (length > 0) seek(offset.x / size.width) }
-            }
-            .pointerInput(length) {
-                detectHorizontalDragGestures(
-                    onDragStart = { offset -> if (length > 0) dragged = (offset.x / size.width).coerceIn(0f, 1f) },
-                    onDragEnd = {
-                        dragged?.let(seek)
-                        dragged = null
-                    },
-                    onDragCancel = { dragged = null },
-                ) { change, _ ->
-                    change.consume()
-                    if (length > 0) dragged = (change.position.x / size.width).coerceIn(0f, 1f)
-                }
             }
             .drawBehind {
-                val played = dragged ?: progress()
+                val played = progress()
                 val gap = 2.dp.toPx()
                 val n = bars.size
                 val w = ((size.width - gap * (n - 1)) / n).coerceAtLeast(1f)
@@ -920,6 +929,7 @@ private fun NowPlayingWords(
     val dimens = NagTheme.dimens
     val open = remember { MutableInteractionSource() }
     val openState = open.collectState()
+    val turns = rememberNameTurns()
     Row(
         modifier = modifier
             .focusRing(openState, RoundedCornerShape(dimens.radiusControl))
@@ -933,18 +943,19 @@ private fun NowPlayingWords(
         Spacer(Modifier.width(if (phone) 10.dp else dimens.gapM))
         Column(Modifier.weight(1f)) {
             val type = NagTheme.type
-            Text(
+            PlayingName(
                 info.title,
                 style = if (phone) type.bodyStrong.copy(fontWeight = SemiBoldPlus, fontSize = type.size(15f), lineHeight = type.size(20f)) else type.bodyStrong,
                 color = colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                playing = info.playing,
                 modifier = Modifier.playerSharedElement(PlayerShared.Title),
+                hovered = openState.hovered,
+                turns = turns,
             )
             if (info.casting != null) {
                 CastingLine(info.casting)
             } else {
-                SubtitleLine(info, progress, withFormat = withFormat, actions = actions.takeIf { links }, phone = phone)
+                SubtitleLine(info, progress, withFormat = withFormat, hovered = openState.hovered, turns = turns, actions = actions.takeIf { links }, phone = phone)
             }
         }
     }
@@ -957,7 +968,7 @@ private fun NowPlayingWords(
 @Composable
 private fun BarTimeline(info: PlayerBarInfo, progress: () -> Float, actions: PlayerBarActions, modifier: Modifier, height: Dp = SeekRowHeight) {
     if (info.live) {
-        LiveLine(modifier, height)
+        LiveLine(info, modifier, height)
     } else {
         SeekRow(info, progress, actions::seekTo, modifier, marks = rememberChapterMarks(info.chapters, info.lengthMs), height = height)
     }
@@ -966,24 +977,21 @@ private fun BarTimeline(info: PlayerBarInfo, progress: () -> Float, actions: Pla
 /**
  * 1.0.2: a station on the air has nothing to seek: "● Canlı yayın" where the time played would be, and the track
  * whole in the accent, as tall as the seek bar it stands for ([height]) so that the bar does not change its height.
+ * 1.6.0: the words are left out where the second line says them already (a station that names no song).
  */
 @Composable
-private fun LiveLine(modifier: Modifier, height: Dp) {
+private fun LiveLine(info: PlayerBarInfo, modifier: Modifier, height: Dp) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val accent = animatedAccent(colors.accent, "liveAccent")
+    val live = stringResource(R.string.nag_radio_live)
     Row(modifier.height(height), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).drawBehind { drawCircle(accent.value) })
+        Box(Modifier.size(8.dp).testTag("bar-live").drawBehind { drawCircle(accent.value) })
         Spacer(Modifier.width(dimens.gapS))
-        Text(
-            stringResource(R.string.nag_radio_live),
-            style = NagTheme.type.caption,
-            color = colors.accentText,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.testTag("bar-live"),
-        )
-        Spacer(Modifier.width(dimens.gapS))
+        if (info.casting != null || info.subtitle != live) {
+            Text(live, style = NagTheme.type.caption, color = colors.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("bar-live-words"))
+            Spacer(Modifier.width(dimens.gapS))
+        }
         Box(
             Modifier
                 .weight(1f)

@@ -68,6 +68,8 @@ import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.PlayingName
+import app.nagmedar.ui.components.rememberNameTurns
 import app.nagmedar.ui.components.NoResultsState
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
@@ -292,6 +294,8 @@ private fun NowStrip(now: RadioNow, onToggle: () -> Unit) {
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusControl)
     val display = now.display
+    // 1.6.0: the names scroll where they do not fit, as in the player
+    val turns = rememberNameTurns()
     val line = if (display.hasTrack) listOf(display.artist, display.album).filter { it.isNotEmpty() }.joinToString(" · ") else stringResource(R.string.nag_radio_live)
     Box(Modifier.fillMaxWidth().padding(horizontal = dimens.pagePadding, vertical = dimens.gapXs)) {
         Row(
@@ -308,16 +312,16 @@ private fun NowStrip(now: RadioNow, onToggle: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // a new title is said to a screen reader when it changes
-                Text(
+                PlayingName(
                     display.title,
                     style = NagTheme.type.bodyStrong,
                     color = colors.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    playing = now.playing,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("radio-now-title"),
+                    turns = turns,
                 )
                 if (line.isNotEmpty()) {
-                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("radio-now-line"))
+                    PlayingName(line, NagTheme.type.labelSmall, colors.textSecondary, now.playing, Modifier.testTag("radio-now-line"), item = display.title, turns = turns)
                 }
             }
             NagIconButton(

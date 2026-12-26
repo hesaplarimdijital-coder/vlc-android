@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,21 +67,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nagmedar.audio.Waveform
 import app.nagmedar.ui.R
+import app.nagmedar.ui.components.HoverTooltip
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.PlayingName
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.pressScale
+import app.nagmedar.ui.components.rememberNameTurns
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.input.ShortcutId
 import app.nagmedar.ui.input.ShortcutRegistry
-import app.nagmedar.ui.input.keyHint
 import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.playback.QueueEntry
 import app.nagmedar.ui.playback.softLevels
 import app.nagmedar.ui.playback.waveShape
-import app.nagmedar.ui.shell.KeyCap
 import app.nagmedar.ui.theme.BodoniHeadline
 import app.nagmedar.ui.theme.NagTheme
 import kotlin.math.max
@@ -115,10 +114,11 @@ private const val TURN_MS = 1_800f
 /**
  * 1.1.2 (the design's tablet page, the panel "Şimdi çalıyor"): what plays, as the design draws it. The album's sleeve with
  * its record slid out from under it (the record's label in the band's [inks], turning while it plays); the title in
- * Bodoni's italic, the artist and the album ([links]); the waveform's bars, the played part in the ink, a tap or a drag
+ * Bodoni's italic, on two lines where one does not hold it (1.6.0; a longer one scrolls: [PlayingName]), the artist and
+ * the album ([links]), under each other where they do not fit on one line; the waveform's bars, the played part in the ink, a tap or a drag
  * seeking ([onSeek]); the times; the transport ([transport]: shuffle, previous, play, next, repeat); "Sıradaki" with the
  * next four ([upNext], [onPlayUpNext], numbered from [upNextFrom]); [below] (the visualiser, the format, the stars, the
- * tags), then the keys at the panel's foot with a keyboard.
+ * tags). 1.6.0: no keys at its foot: play's are in its tooltip, all of them on the shortcut card (Ctrl+/).
  */
 @Composable
 internal fun DesignedPlaying(
@@ -143,15 +143,18 @@ internal fun DesignedPlaying(
             Spacer(Modifier.height(16.dp))
             Record(artwork, inks, info.playing)
             Spacer(Modifier.height(26.dp))
-            Text(
+            val turns = rememberNameTurns()
+            PlayingName(
                 info.title,
                 style = TextStyle(fontFamily = BodoniHeadline, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium, fontSize = type.size(30f), lineHeight = type.size(36f)),
                 color = colors.text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                playing = info.playing,
+                modifier = Modifier.testTag("panel-title"),
+                lines = 2,
+                turns = turns,
             )
             Spacer(Modifier.height(4.dp))
-            PlayingArtistAlbum(info, links, designText(15f, 20f))
+            PlayingArtistAlbum(info, links, designText(15f, 20f), turns)
             Spacer(Modifier.height(22.dp))
             val levels = remember(waveform, info.title) {
                 waveform?.let { w -> softLevels(w, BARS).map { max(0.12f, it) }.toFloatArray() } ?: waveShape(info.title, BARS)
@@ -163,12 +166,11 @@ internal fun DesignedPlaying(
             Transport(info.playing, transport)
             if (upNext.isNotEmpty()) {
                 Spacer(Modifier.height(26.dp))
-                UpNext(upNext, upNextFrom, transport.shuffling, onPlayUpNext)
+                UpNext(upNext, upNextFrom, onPlayUpNext)
             }
             below()
             Spacer(Modifier.height(16.dp))
         }
-        PanelKeys()
     }
 }
 
@@ -326,13 +328,14 @@ private fun ModeButton(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     }
 }
 
-/** Play or pause: 64 dp in the ink, its shadow under it. */
+/** Play or pause: 64 dp in the ink, its shadow under it; its key in its tooltip (1.6.0; it stood at the panel's foot). */
 @Composable
 private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val label = stringResource(if (playing) R.string.nag_pause else R.string.nag_play)
+    val keys = ShortcutRegistry.chordLabel(ShortcutId.PlayPause, LocalContext.current.resources)
     Box(
         Modifier
             .size(64.dp)
@@ -347,18 +350,19 @@ private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(if (playing) NagIcons.Pause else NagIcons.Play, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(28.dp))
+        HoverTooltip(state.hovered && !state.pressed, label, keys, focused = state.focused && !state.pressed)
     }
 }
 
 /** "Sıradaki" and the next four tracks, numbered as the queue has them; a tap plays one. */
 @Composable
-private fun UpNext(upNext: List<QueueEntry>, from: Int, shuffled: Boolean, onPlay: (Int) -> Unit) {
+private fun UpNext(upNext: List<QueueEntry>, from: Int, onPlay: (Int) -> Unit) {
     val colors = NagTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.nag_queue_title), style = designText(15f, 20f, WideTitleWeight), color = colors.text, modifier = Modifier.weight(1f))
             Text(
-                if (shuffled) stringResource(R.string.nag_music_queue_shuffled) else pluralStringResource(R.plurals.nag_tracks_count, upNext.size, upNext.size),
+                pluralStringResource(R.plurals.nag_tracks_count, upNext.size, upNext.size),
                 style = designText(13f, 18f),
                 color = colors.textTertiary,
                 maxLines = 1,
@@ -398,32 +402,5 @@ private fun UpNextRow(number: Int, entry: QueueEntry, onPlay: () -> Unit) {
         Text(number.toString().padStart(2, '0'), style = designText(13f, 18f).copy(fontFeatureSettings = tnum), color = colors.textTertiary, modifier = Modifier.width(22.dp))
         Text(entry.title, style = designText(14f, 20f), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (entry.lengthMs > 0) Text(formatDuration(entry.lengthMs), style = designText(13f, 18f).copy(fontFeatureSettings = tnum), color = colors.textTertiary)
-    }
-}
-
-/** With a keyboard, the panel's foot: Space plays or pauses, the jump keys go 10 seconds. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PanelKeys() {
-    val resources = LocalContext.current.resources
-    val play = keyHint(ShortcutRegistry.chordLabel(ShortcutId.PlayPause, resources)) ?: return
-    val back = keyHint(ShortcutRegistry.chordLabel(ShortcutId.JumpBack, resources))
-    val forward = keyHint(ShortcutRegistry.chordLabel(ShortcutId.JumpForward, resources))
-    val colors = NagTheme.colors
-    val style = designText(12f, 18f)
-    FlowRow(
-        Modifier.fillMaxWidth().padding(top = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        KeyCap(play)
-        Text(stringResource(R.string.nag_music_keys_play), style = style, color = colors.textTertiary, maxLines = 1)
-        if (back != null && forward != null) {
-            Text("·", style = style, color = colors.textTertiary)
-            KeyCap(back)
-            KeyCap(forward)
-            Text(stringResource(R.string.nag_music_keys_jump), style = style, color = colors.textTertiary, maxLines = 1)
-        }
     }
 }
