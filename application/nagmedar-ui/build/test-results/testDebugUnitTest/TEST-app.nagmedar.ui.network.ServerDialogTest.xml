@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.network.ServerDialogTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:22:17.609Z" hostname="runnervmee2he" time="0.283">
+  <properties/>
+  <testcase name="nothingIsSavedWhileAFaultStays" classname="app.nagmedar.ui.network.ServerDialogTest" time="0.114"/>
+  <testcase name="aPastedAddressFillsTheForm" classname="app.nagmedar.ui.network.ServerDialogTest" time="0.064"/>
+  <testcase name="aKeptSignInStaysUnlessChanged" classname="app.nagmedar.ui.network.ServerDialogTest" time="0.05"/>
+  <testcase name="thePortsFaultIsWrittenAcrossTheForm" classname="app.nagmedar.ui.network.ServerDialogTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

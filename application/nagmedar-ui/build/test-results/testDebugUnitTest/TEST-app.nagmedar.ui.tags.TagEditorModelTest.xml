@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.tags.TagEditorModelTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:23:28.916Z" hostname="runnervmee2he" time="0.163">
+  <properties/>
+  <testcase name="aChangeIsTakenBackFieldByFieldOrAllAtOnce" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.011"/>
+  <testcase name="severalFilesShowWhatTheyShareAndWhereTheyDiffer" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.017"/>
+  <testcase name="aFileIsReadWithEveryTagAndItsAudio" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.008"/>
+  <testcase name="aFieldEmptiedWhereTheyDifferKeepsTheirsAndOneTheyShareIsCleared" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.017"/>
+  <testcase name="theEditorWithChangesStaysWhenOtherFilesAreAskedFor" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="fieldsOfSeveralValuesAreJoinedWhenAsked" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="oneCoverIsWrittenToEveryFile" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.009"/>
+  <testcase name="aLibraryTrackIsAFileAndACueSheetsIsNot" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.006"/>
+  <testcase name="theCoverIsReplacedAndTheOtherPicturesStay" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.006"/>
+  <testcase name="whatIsSetForAllIsWrittenToEachAndTheirOwnStays" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.009"/>
+  <testcase name="aSaveIsUndoneFromItsMessage" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="aFileThatDoesNotReadIsLeftOutAndSaid" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.006"/>
+  <testcase name="aBatchIsUndoneAllAtOnce" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.008"/>
+  <testcase name="aFileNotThereIsAProblemToShow" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="garbledTextIsOfferedPutRight" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="onlyWhatChangedIsWrittenAndTheRestStaysAsItWas" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.007"/>
+  <testcase name="aTagsNameIsWrittenAsTagLibNamesThem" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.009"/>
+  <testcase name="aFileThatMayNotBeWrittenSaysSoAndKeepsTheChanges" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.006"/>
+  <testcase name="aPositionIsWrittenAsTheFormatKeepsIt" classname="app.nagmedar.ui.tags.TagEditorModelTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

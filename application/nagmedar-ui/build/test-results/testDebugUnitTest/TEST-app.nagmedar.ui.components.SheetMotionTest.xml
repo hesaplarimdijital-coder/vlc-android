@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.SheetMotionTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-26T23:21:30.642Z" hostname="runnervmee2he" time="0.472">
+  <properties/>
+  <testcase name="aMoreSheetsSwitchShowsItsNewState" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.07"/>
+  <testcase name="withAMouseNothingTicks" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.075"/>
+  <testcase name="theSheetsWayRules" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.029"/>
+  <testcase name="anOnOffActionIsASwitchThatLeavesTheSheetOpen" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.075"/>
+  <testcase name="aFlingCarriesTheSheetOutBeforeItIsDismissed" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.066"/>
+  <testcase name="aPullPastTheClosingPointTicksOnce" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.069"/>
+  <testcase name="onATabletAFlingClosesAtOnceAndItGoesFromWhereItIs" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.056"/>
+  <testcase name="theTickComesOncePerCrossing" classname="app.nagmedar.ui.components.SheetMotionTest" time="0.025"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
