@@ -3,12 +3,14 @@ package app.nagmedar.ui.walkman
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,9 +18,15 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
+import app.nagmedar.walkman.model.RemovableVolume
 import app.nagmedar.walkman.model.SyncState
 import app.nagmedar.walkman.model.TransferOutcome
 import app.nagmedar.walkman.model.TransferSummary
+import app.nagmedar.walkman.model.VolumeBinding
+import app.nagmedar.walkman.model.VolumeKind
+import app.nagmedar.walkman.model.VolumeRole
+import app.nagmedar.walkman.model.VolumeStatus
+import app.nagmedar.walkman.workflow.VolumeSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -59,6 +67,37 @@ class WalkmanScreenTest {
         compose.onNodeWithTag("walkman-transfer").assertIsEnabled().performClick()
         compose.waitForIdle()
         assertEquals(listOf(setOf("Download/Garip.flac", "Download/Haliç.mp3")), controller.transfers)
+    }
+
+    /** 1.6.0: a card shows its name and its folder, no identifier, connection or file system. */
+    @Test
+    fun aCardShowsItsNameAndItsFolderAlone() {
+        val controller = FakeWalkmanController()
+        val sd = RemovableVolume(sampleSource, "SD kart", VolumeKind.SD_CARD, isWritable = true)
+        val source = VolumeBinding(VolumeRole.SOURCE, sampleSource, "content://tree/$sampleSource%3AMusic", "$sampleSource:Music", "SD kart", 0)
+        val target = VolumeBinding(VolumeRole.TARGET, sampleTarget, "content://tree/$sampleTarget%3A", "$sampleTarget:", "WALKMAN", 0)
+        controller.mountedVolumes.value = listOf(sd)
+        controller.volumes.value = VolumeSnapshot(VolumeStatus.Ready(source, sd), VolumeStatus.NotMounted(target))
+        compose.setContent { NagmedarTheme { WalkmanScreen(WalkmanViewModel(controller, SavedStateHandle())) } }
+        compose.waitForIdle()
+        compose.onNodeWithText("Music").assertExists()
+        compose.onNodeWithText("Kartın kökü").assertExists()
+        compose.onNodeWithText("Kayıtlı kart (WALKMAN) takılı değil", substring = true).assertExists()
+        listOf(sampleSource.toString(), sampleTarget.toString(), "UUID", "Bağlantı", "Dosya sistemi", "Salt okunur").forEach {
+            compose.onAllNodesWithText(it, substring = true).assertCountEquals(0)
+        }
+    }
+
+    /** 1.6.0: the list has no cut paths; a row's details have them whole. */
+    @Test
+    fun thePathsAreInTheDetails() {
+        val controller = FakeWalkmanController()
+        controller.state.value = SyncState.PlanReady(sampleWalkmanPlan())
+        compose.setContent { NagmedarTheme { WalkmanScreen(WalkmanViewModel(controller, SavedStateHandle())) } }
+        checked(2)
+        compose.onAllNodesWithText("MUSIC/", substring = true).assertCountEquals(0)
+        compose.onNodeWithText("Garip").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("MUSIC/", substring = true).fetchSemanticsNodes().size == 1 }
     }
 
     /** The page drawn again (the tablet turned, a DeX window made again) keeps the view chosen; the work's next step moves it. */

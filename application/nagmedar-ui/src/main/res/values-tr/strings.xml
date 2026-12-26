@@ -2781,7 +2781,7 @@
     <!-- 1.5.0: Walkman Sync (sahibinin kendi uygulaması): yeni müzikler Walkman kartına kopyalanır, yalnızca eklenir -->
     <string name="nag_nav_walkman">Walkman\'e aktar</string>
     <string name="nag_walkman_description">Yeni müzikleri Walkman kartına kopyalar.</string>
-    <string name="nag_walkman_subtitle">Tabletin kartındaki yeni müzikler Walkman\'in kartına; hiçbir şeyin üzerine yazılmaz, hiçbir şey silinmez.</string>
+    <string name="nag_walkman_subtitle">Yeni müzikler tabletin kartından Walkman\'in kartına</string>
     <string name="nag_walkman_action_clear_search">Aramayı temizle</string>
     <string name="nag_walkman_included">Aktarılacak</string>
     <string name="nag_walkman_nav_cards">Kartlar</string>
@@ -2813,7 +2813,6 @@
     <string name="nag_walkman_failed_recoverable_hint">Sorunu giderin (kartı yeniden takın ya da erişim izni verin) ve yeniden tarayın.</string>
     <string name="nag_walkman_role_source">Kaynak kart</string>
     <string name="nag_walkman_role_target">Hedef kart</string>
-    <string name="nag_walkman_role_source_hint">Salt okunur: uygulama bundan yalnızca müzik okur.</string>
     <string name="nag_walkman_role_target_hint">Walkman kartınız: yeni dosyalar eklenir, hiçbir şeyin üzerine yazılmaz ya da silinmez.</string>
     <string name="nag_walkman_status_unbound">Seçilmedi</string>
     <string name="nag_walkman_status_not_mounted">Takılı değil</string>
@@ -2822,19 +2821,9 @@
     <string name="nag_walkman_status_read_only">Salt okunur</string>
     <string name="nag_walkman_status_conflict">Çakışma</string>
     <string name="nag_walkman_card_name">Ad</string>
-    <string name="nag_walkman_card_uuid">UUID</string>
     <string name="nag_walkman_card_folder">Klasör</string>
-    <string name="nag_walkman_card_reader">Bağlantı</string>
-    <string name="nag_walkman_card_access">Erişim</string>
-    <string name="nag_walkman_card_filesystem">Dosya sistemi</string>
-    <string name="nag_walkman_card_free">Boş alan</string>
-    <string name="nag_walkman_card_fs_after_scan">Dosya sistemi ve boş alan tarama sırasında okunur.</string>
-    <string name="nag_walkman_kind_sd">SD kart</string>
-    <string name="nag_walkman_kind_usb">USB kart okuyucu</string>
-    <string name="nag_walkman_kind_unknown">Çıkarılabilir depolama</string>
-    <string name="nag_walkman_access_rw">Okuma ve yazma</string>
-    <string name="nag_walkman_access_ro">Salt okunur</string>
-    <string name="nag_walkman_hint_unbound">Henüz kart yok. “Klasör seç”le dosya seçicide kartın kök klasörünü seçin.</string>
+    <string name="nag_walkman_card_root">Kartın kökü</string>
+    <string name="nag_walkman_hint_unbound">Kartın kök klasörünü seçin.</string>
     <string name="nag_walkman_hint_not_mounted">Kayıtlı kart (%1$s) takılı değil. Kartı takın ya da başka bir kart seçin.</string>
     <string name="nag_walkman_hint_permission_missing">Kart takılı ama erişim izni kaybolmuş. Erişimi yeniden verin.</string>
     <string name="nag_walkman_hint_conflict">Takılı iki kart aynı UUID’yi bildiriyor (kopyalanmış kart). Güvenle kullanılamaz; birini çıkarın.</string>
@@ -2927,9 +2916,7 @@
     <string name="nag_walkman_col_album">Albüm</string>
     <string name="nag_walkman_col_format">Biçim</string>
     <string name="nag_walkman_col_size">Boyut</string>
-    <string name="nag_walkman_col_target">Hedef yol</string>
     <string name="nag_walkman_col_reason">Neden</string>
-    <string name="nag_walkman_col_source">Kaynak yol</string>
     <string name="nag_walkman_select_all_shown">Görünenlerin hepsini dahil et</string>
     <string name="nag_walkman_select_all_shown_skipped">Görünenlerin hepsini yine de kopyala</string>
     <string name="nag_walkman_highlighted_count">%1$d satır vurgulu</string>

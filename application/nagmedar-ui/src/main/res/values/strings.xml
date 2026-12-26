@@ -2788,7 +2788,7 @@
     <!-- 1.5.0: Walkman Sync (the owner's own app): new music copied onto a Walkman's card, only added -->
     <string name="nag_nav_walkman">Copy to Walkman</string>
     <string name="nag_walkman_description">Copies new music onto a Walkman\'s card.</string>
-    <string name="nag_walkman_subtitle">New music from the tablet\'s card onto the Walkman\'s; nothing is overwritten or deleted.</string>
+    <string name="nag_walkman_subtitle">New music from the tablet\'s card to the Walkman\'s</string>
     <string name="nag_walkman_action_clear_search">Clear the search</string>
     <string name="nag_walkman_included">To copy</string>
     <string name="nag_walkman_nav_cards">Cards</string>
@@ -2820,7 +2820,6 @@
     <string name="nag_walkman_failed_recoverable_hint">Fix the problem (re-insert the card or grant access again) and scan again.</string>
     <string name="nag_walkman_role_source">Source card</string>
     <string name="nag_walkman_role_target">Target card</string>
-    <string name="nag_walkman_role_source_hint">Read-only: the app only reads music from it.</string>
     <string name="nag_walkman_role_target_hint">Your Walkman card: new files are added, nothing is overwritten or deleted.</string>
     <string name="nag_walkman_status_unbound">Not selected</string>
     <string name="nag_walkman_status_not_mounted">Not inserted</string>
@@ -2829,19 +2828,9 @@
     <string name="nag_walkman_status_read_only">Read-only</string>
     <string name="nag_walkman_status_conflict">Conflict</string>
     <string name="nag_walkman_card_name">Name</string>
-    <string name="nag_walkman_card_uuid">UUID</string>
     <string name="nag_walkman_card_folder">Folder</string>
-    <string name="nag_walkman_card_reader">Connection</string>
-    <string name="nag_walkman_card_access">Access</string>
-    <string name="nag_walkman_card_filesystem">File system</string>
-    <string name="nag_walkman_card_free">Free space</string>
-    <string name="nag_walkman_card_fs_after_scan">File system and free space are read during a scan.</string>
-    <string name="nag_walkman_kind_sd">SD card</string>
-    <string name="nag_walkman_kind_usb">USB card reader</string>
-    <string name="nag_walkman_kind_unknown">Removable storage</string>
-    <string name="nag_walkman_access_rw">Read and write</string>
-    <string name="nag_walkman_access_ro">Read-only</string>
-    <string name="nag_walkman_hint_unbound">No card chosen yet. Press “Select folder” and choose the card’s root folder in the window that opens.</string>
+    <string name="nag_walkman_card_root">The card\'s root</string>
+    <string name="nag_walkman_hint_unbound">Choose the card\'s root folder.</string>
     <string name="nag_walkman_hint_not_mounted">The saved card (%1$s) is not inserted. Insert it, or choose another card.</string>
     <string name="nag_walkman_hint_permission_missing">The card is inserted but access was lost. Grant access again.</string>
     <string name="nag_walkman_hint_conflict">Two inserted cards report the same UUID (a copied card). It cannot be used safely; remove one of them.</string>
@@ -2934,9 +2923,7 @@
     <string name="nag_walkman_col_album">Album</string>
     <string name="nag_walkman_col_format">Format</string>
     <string name="nag_walkman_col_size">Size</string>
-    <string name="nag_walkman_col_target">Target path</string>
     <string name="nag_walkman_col_reason">Reason</string>
-    <string name="nag_walkman_col_source">Source path</string>
     <string name="nag_walkman_select_all_shown">Include all shown</string>
     <string name="nag_walkman_select_all_shown_skipped">Copy all shown anyway</string>
     <string name="nag_walkman_highlighted_count">%1$d highlighted</string>
