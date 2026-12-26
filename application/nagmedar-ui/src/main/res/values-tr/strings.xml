@@ -2160,6 +2160,7 @@
     <string name="nag_lrc_close">Düzenleyiciyi kapat</string>
     <string name="nag_lrc_mode_line">Satır</string>
     <string name="nag_lrc_mode_word">Sözcük</string>
+    <string name="nag_lrc_preview_close">Önizlemeyi kapat</string>
     <string name="nag_lrc_mode_label">Damga türü</string>
     <string name="nag_lrc_stamp">Damgala</string>
     <string name="nag_lrc_unstamp">Son damgayı geri al</string>
@@ -2192,7 +2193,7 @@
     <string name="nag_lrc_save_to">Kaydedilecek yer</string>
     <string name="nag_lrc_target_file">Dosyanın yanına (.lrc)</string>
     <string name="nag_lrc_target_tag">Etikete</string>
-    <string name="nag_lrc_target_file_hint">Parçayla aynı adlı bir .lrc dosyası, parçanın klasörüne yazılır.</string>
+    <string name="nag_lrc_save_in_tag">Etikete kaydet (.lrc yerine)</string>
     <string name="nag_lrc_target_tag_hint">Sözler dosyanın etiketine yazılır (MP3\'te SYLT ve USLT, FLAC, Ogg ve Opus\'ta LYRICS, M4A\'da ©lyr). Dosyanın sesine dokunulmaz; önceki sözler saklanır.</string>
     <string name="nag_lrc_save">Kaydet</string>
     <string name="nag_lrc_saved_file">%1$s olarak kaydedildi. Değiştirdiği sözler saklandı.</string>

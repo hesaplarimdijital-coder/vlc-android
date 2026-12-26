@@ -5,6 +5,7 @@ package app.nagmedar.ui.lyrics.editor
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.Resources
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.focusable
 import androidx.compose.material3.Text
@@ -66,6 +69,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import app.nagmedar.ui.components.ActionGroup
+import app.nagmedar.ui.components.MenuEntry
+import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.NagDialog
 import app.nagmedar.data.LyricsSource
 import app.nagmedar.ui.R
@@ -96,6 +102,8 @@ import app.nagmedar.ui.lyrics.LyricsPane
 import app.nagmedar.ui.lyrics.delayNumber
 import app.nagmedar.ui.components.DialogCard
 import app.nagmedar.ui.components.DialogFrame
+import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.onboarding.FolderGrants
 import app.nagmedar.ui.onboarding.GrantHolder
@@ -114,6 +122,10 @@ private val SIDE_BY_SIDE = 840.dp
  * (all through [ShortcutRegistry]'s editor scope), a click goes to a line. The result is previewed
  * as the views show it, saved beside the file or into its tags, or sent to LRCLIB after a
  * confirmation. [timeMs] is where the track is; [playing] whether it plays.
+ *
+ * 1.6.0: on a phone what is done line after line is under the thumb, a large "Damgala" beside play;
+ * "Kaydet" is in the header, and the import, the preview, the tenth of a second and where the
+ * lyrics are saved are in its ⋮.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -130,7 +142,10 @@ fun LyricsEditorScreen(
     val context = LocalContext.current
     var confirmClose by remember { mutableStateOf(false) }
     val close = { if (controller.dirty) confirmClose = true else onClose() }
+    val phone = currentWidthClass() == WidthClass.Compact
     BackHandler(onBack = close)
+    // 1.6.0: on a phone the preview stands in the lines' place: Back goes back to them first
+    BackHandler(enabled = phone && controller.preview) { controller.preview = false }
     val focus = remember { FocusRequester() }
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri != null) {
@@ -159,11 +174,13 @@ fun LyricsEditorScreen(
             .testTag("lrc-editor"),
         verticalArrangement = Arrangement.spacedBy(dimens.gapS),
     ) {
-        Header(controller, close)
+        if (phone) PhoneHeader(controller, close) else Header(controller, close)
         if (!onTrack) {
             Text(stringResource(R.string.nag_lrc_other_track), style = NagTheme.type.label, color = colors.warning, modifier = Modifier.testTag("lrc-other-track"))
         }
-        Toolbar(controller, timeMs, playing)
+        val pickFolder: () -> Unit = { runCatching { folderPicker.launch(null) } }
+        // on a phone what a save says stands under the button that made it
+        if (phone) controller.message?.let { MessageLine(it, pickFolder) } else Toolbar(controller, timeMs, playing)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val wide = maxWidth >= SIDE_BY_SIDE
             if (wide) {
@@ -172,12 +189,12 @@ fun LyricsEditorScreen(
                     Box(Modifier.weight(1f).fillMaxSize()) { Preview(controller, timeMs) }
                 }
             } else if (controller.preview) {
-                Preview(controller, timeMs)
+                if (phone) PhonePreview(controller, timeMs) else Preview(controller, timeMs)
             } else {
                 Lines(controller)
             }
         }
-        Footer(controller, onPickFolder = { runCatching { folderPicker.launch(null) } })
+        if (phone) StampBar(controller, timeMs, playing) else Footer(controller, pickFolder)
     }
     if (controller.importing) ImportDialog(controller)
     PublishDialogs(controller)
@@ -211,17 +228,143 @@ private fun editorKey(event: KeyEvent, controller: LyricsEditorController, dialo
 
 @Composable
 private fun Header(controller: LyricsEditorController, onClose: () -> Unit) {
-    val colors = NagTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.nag_lrc_title), style = NagTheme.type.title, color = colors.text)
-            val track = controller.track
-            val subtitle = listOfNotNull(track.title?.takeIf { it.isNotBlank() }, track.artist?.takeIf { it.isNotBlank() }).joinToString(" · ")
-            if (subtitle.isNotEmpty()) Text(subtitle, style = NagTheme.type.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        Titles(controller, Modifier.weight(1f))
         NagIconButton(NagIcons.Close, stringResource(R.string.nag_lrc_close), onClose, modifier = Modifier.testTag("lrc-close"))
     }
 }
+
+/** The editor's name and the track's. */
+@Composable
+private fun Titles(controller: LyricsEditorController, modifier: Modifier) {
+    val colors = NagTheme.colors
+    Column(modifier) {
+        Text(stringResource(R.string.nag_lrc_title), style = NagTheme.type.title, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val track = controller.track
+        val subtitle = listOfNotNull(track.title?.takeIf { it.isNotBlank() }, track.artist?.takeIf { it.isNotBlank() }).joinToString(" · ")
+        if (subtitle.isNotEmpty()) Text(subtitle, style = NagTheme.type.body, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** 1.6.0: the phone's header: close, the names, "Kaydet" and what is needed now and then in ⋮. */
+@Composable
+private fun PhoneHeader(controller: LyricsEditorController, onClose: () -> Unit) {
+    val res = LocalContext.current.resources
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        NagIconButton(NagIcons.Close, stringResource(R.string.nag_lrc_close), onClose, modifier = Modifier.testTag("lrc-close"))
+        Titles(controller, Modifier.weight(1f).padding(horizontal = NagTheme.dimens.gapXs))
+        SaveButton(controller)
+        MoreButton(groups = { phoneActions(controller, res) }, icon = NagIcons.MoreVertical, modifier = Modifier.testTag("lrc-more"))
+    }
+}
+
+private fun phoneActions(controller: LyricsEditorController, res: Resources): List<ActionGroup> {
+    val stamped = controller.stamps.canUndo
+    return listOf(
+        ActionGroup(
+            null,
+            listOf(
+                MenuEntry.Item(res.getString(R.string.nag_lrc_import), { controller.importing = true }, icon = NagIcons.PlaylistAdd),
+                MenuEntry.Item(res.getString(R.string.nag_lrc_preview), { controller.preview = !controller.preview }, icon = NagIcons.Lyrics, checked = controller.preview),
+            ),
+        ),
+        ActionGroup(
+            null,
+            listOf(
+                MenuEntry.Item(res.getString(R.string.nag_lrc_nudge_earlier), { controller.nudge(-LyricsEditorController.NUDGE_MS) }, icon = NagIcons.Minus, enabled = stamped),
+                MenuEntry.Item(res.getString(R.string.nag_lrc_nudge_later), { controller.nudge(LyricsEditorController.NUDGE_MS) }, icon = NagIcons.Plus, enabled = stamped),
+            ),
+        ),
+        ActionGroup(
+            null,
+            listOfNotNull(
+                MenuEntry.Item(
+                    res.getString(R.string.nag_lrc_save_in_tag),
+                    { controller.target = if (controller.target == SaveTarget.Tag) SaveTarget.File else SaveTarget.Tag },
+                    checked = controller.target == SaveTarget.Tag,
+                ),
+                if (controller.canPublish) {
+                    MenuEntry.Item(res.getString(R.string.nag_lrc_publish), controller::askPublish, icon = NagIcons.Share, enabled = controller.stamps.lines.isNotEmpty())
+                } else {
+                    null
+                },
+            ),
+        ),
+    )
+}
+
+@Composable
+private fun SaveButton(controller: LyricsEditorController) = NagButton(
+    stringResource(R.string.nag_lrc_save),
+    { controller.save() },
+    primary = true,
+    enabled = !controller.saving && controller.stamps.lines.isNotEmpty(),
+    modifier = Modifier.testTag("lrc-save"),
+)
+
+/** 1.6.0: the phone's controls under the lines: where the track is, the stamp's kind and the way back; under them play and a large "Damgala". */
+@Composable
+private fun StampBar(controller: LyricsEditorController, timeMs: () -> Long, playing: Boolean) {
+    val dimens = NagTheme.dimens
+    val state = controller.stamps
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapS)) {
+            Position(timeMs, Modifier.weight(1f))
+            ModeChoice(controller)
+            NagIconButton(NagIcons.History, stringResource(R.string.nag_lrc_unstamp), controller::unstamp, enabled = state.canUndo, shortcut = ShortcutId.LrcUnstamp, modifier = Modifier.testTag("lrc-unstamp"))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapS)) {
+            NagIconButton(
+                if (playing) NagIcons.Pause else NagIcons.Play,
+                stringResource(if (playing) R.string.nag_lrc_pause else R.string.nag_lrc_play),
+                controller::togglePlay,
+                size = BAR_HEIGHT,
+                iconSize = 28.dp,
+                tint = NagTheme.colors.text,
+                shortcut = ShortcutId.PlayPause,
+                modifier = Modifier.testTag("lrc-play").border(1.dp, NagTheme.colors.borderStrong, CircleShape),
+            )
+            StampButton(controller, Modifier.weight(1f).height(BAR_HEIGHT))
+        }
+    }
+}
+
+/** The phone's play and "Damgala": larger than any other button, pressed without looking. */
+private val BAR_HEIGHT = 64.dp
+
+@Composable
+private fun Position(timeMs: () -> Long, modifier: Modifier = Modifier) {
+    val res = LocalContext.current.resources
+    val position = Lrc.stamp(timeMs())
+    Text(
+        position,
+        style = NagTheme.type.mono,
+        color = NagTheme.colors.text,
+        maxLines = 1,
+        modifier = modifier.semantics { contentDescription = res.getString(R.string.nag_lrc_position, position) }.testTag("lrc-position"),
+    )
+}
+
+@Composable
+private fun ModeChoice(controller: LyricsEditorController) {
+    val res = LocalContext.current.resources
+    SegmentedChoice(
+        listOf(StampMode.Line to stringResource(R.string.nag_lrc_mode_line), StampMode.Word to stringResource(R.string.nag_lrc_mode_word)),
+        controller.stamps.mode,
+        controller::setMode,
+        modifier = Modifier.semantics { contentDescription = res.getString(R.string.nag_lrc_mode_label) }.testTag("lrc-mode"),
+    )
+}
+
+@Composable
+private fun StampButton(controller: LyricsEditorController, modifier: Modifier = Modifier) = NagButton(
+    // 1.0.1: its key beside it with a keyboard only
+    listOfNotNull(stringResource(R.string.nag_lrc_stamp), keyHint(ShortcutRegistry.chordLabel(ShortcutId.LrcStamp, LocalContext.current.resources))).joinToString(" · "),
+    controller::stamp,
+    primary = true,
+    enabled = !controller.stamps.finished,
+    modifier = modifier.testTag("lrc-stamp"),
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -243,27 +386,9 @@ private fun Toolbar(controller: LyricsEditorController, timeMs: () -> Long, play
             shortcut = ShortcutId.PlayPause,
             modifier = Modifier.testTag("lrc-play"),
         )
-        val position = Lrc.stamp(timeMs())
-        Text(
-            position,
-            style = NagTheme.type.mono,
-            color = colors.text,
-            modifier = Modifier.widthIn(min = 72.dp).semantics { contentDescription = res.getString(R.string.nag_lrc_position, position) }.testTag("lrc-position"),
-        )
-        SegmentedChoice(
-            listOf(StampMode.Line to stringResource(R.string.nag_lrc_mode_line), StampMode.Word to stringResource(R.string.nag_lrc_mode_word)),
-            state.mode,
-            controller::setMode,
-            modifier = Modifier.semantics { contentDescription = res.getString(R.string.nag_lrc_mode_label) }.testTag("lrc-mode"),
-        )
-        NagButton(
-            // 1.0.1: its key beside it with a keyboard only
-            listOfNotNull(stringResource(R.string.nag_lrc_stamp), keyHint(ShortcutRegistry.chordLabel(ShortcutId.LrcStamp, res))).joinToString(" · "),
-            controller::stamp,
-            primary = true,
-            enabled = !state.finished,
-            modifier = Modifier.testTag("lrc-stamp"),
-        )
+        Position(timeMs, Modifier.widthIn(min = 72.dp).align(Alignment.CenterVertically))
+        ModeChoice(controller)
+        StampButton(controller)
         NagIconButton(NagIcons.History, stringResource(R.string.nag_lrc_unstamp), controller::unstamp, enabled = state.canUndo, shortcut = ShortcutId.LrcUnstamp, modifier = Modifier.testTag("lrc-unstamp"))
         val nudgeEarlier = stringResource(R.string.nag_lrc_nudge_earlier)
         val nudgeLater = stringResource(R.string.nag_lrc_nudge_later)
@@ -410,6 +535,18 @@ private fun Preview(controller: LyricsEditorController, timeMs: () -> Long) {
     )
 }
 
+/** 1.6.0: on a phone the preview has the lines' place, with its way back to them. */
+@Composable
+private fun PhonePreview(controller: LyricsEditorController, timeMs: () -> Long) {
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.nag_lrc_preview), style = NagTheme.type.bodyStrong, color = NagTheme.colors.text, modifier = Modifier.weight(1f))
+            NagIconButton(NagIcons.Close, stringResource(R.string.nag_lrc_preview_close), { controller.preview = false }, modifier = Modifier.testTag("lrc-preview-close"))
+        }
+        Box(Modifier.weight(1f)) { Preview(controller, timeMs) }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Footer(controller: LyricsEditorController, onPickFolder: () -> Unit) {
@@ -422,29 +559,22 @@ private fun Footer(controller: LyricsEditorController, onPickFolder: () -> Unit)
             horizontalArrangement = Arrangement.spacedBy(dimens.gapS),
             verticalArrangement = Arrangement.spacedBy(dimens.gapS),
             ) {
-            Text(stringResource(R.string.nag_lrc_save_to), style = NagTheme.type.labelSmall, color = colors.textSecondary)
+            Text(stringResource(R.string.nag_lrc_save_to), style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.align(Alignment.CenterVertically))
             SegmentedChoice(
                 listOf(SaveTarget.File to stringResource(R.string.nag_lrc_target_file), SaveTarget.Tag to stringResource(R.string.nag_lrc_target_tag)),
                 controller.target,
                 { controller.target = it },
                 modifier = Modifier.testTag("lrc-target"),
             )
-            NagButton(
-                stringResource(R.string.nag_lrc_save),
-                { controller.save() },
-                primary = true,
-                enabled = !controller.saving && controller.stamps.lines.isNotEmpty(),
-                modifier = Modifier.testTag("lrc-save"),
-            )
+            SaveButton(controller)
             if (controller.canPublish) {
                 NagButton(stringResource(R.string.nag_lrc_publish), controller::askPublish, enabled = controller.stamps.lines.isNotEmpty(), modifier = Modifier.testTag("lrc-publish"))
             }
         }
-        Text(
-            stringResource(if (controller.target == SaveTarget.File) R.string.nag_lrc_target_file_hint else R.string.nag_lrc_target_tag_hint),
-            style = NagTheme.type.labelSmall,
-            color = colors.textTertiary,
-        )
+        // what is written into the music file itself is said; a .lrc beside it needs no word (1.6.0)
+        if (controller.target == SaveTarget.Tag) {
+            Text(stringResource(R.string.nag_lrc_target_tag_hint), style = NagTheme.type.labelSmall, color = colors.textTertiary)
+        }
     }
 }
 

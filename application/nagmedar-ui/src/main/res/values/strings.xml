@@ -2166,6 +2166,7 @@
     <string name="nag_lrc_close">Close the editor</string>
     <string name="nag_lrc_mode_line">Line</string>
     <string name="nag_lrc_mode_word">Word</string>
+    <string name="nag_lrc_preview_close">Close the preview</string>
     <string name="nag_lrc_mode_label">Stamp by</string>
     <string name="nag_lrc_stamp">Stamp</string>
     <string name="nag_lrc_unstamp">Undo last stamp</string>
@@ -2198,7 +2199,7 @@
     <string name="nag_lrc_save_to">Save to</string>
     <string name="nag_lrc_target_file">Beside the file (.lrc)</string>
     <string name="nag_lrc_target_tag">In the tag</string>
-    <string name="nag_lrc_target_file_hint">An .lrc file with the track\'s name is written in the track\'s folder.</string>
+    <string name="nag_lrc_save_in_tag">Save in the tag, not an .lrc</string>
     <string name="nag_lrc_target_tag_hint">The lyrics are written into the file\'s tag (SYLT and USLT in MP3, LYRICS in FLAC, Ogg and Opus, ©lyr in M4A). The file\'s audio is not touched; the lyrics it had are kept.</string>
     <string name="nag_lrc_save">Save</string>
     <string name="nag_lrc_saved_file">Saved as %1$s. The lyrics it replaced are kept.</string>
