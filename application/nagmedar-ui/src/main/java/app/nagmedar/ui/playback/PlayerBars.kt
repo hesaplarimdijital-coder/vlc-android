@@ -736,7 +736,9 @@ fun TransportBar(
         ) {
             NowPlayingWords(info, progress, actions, artwork, 48.dp, Modifier.weight(1f), withFormat = false, links = true)
             Spacer(Modifier.width(dimens.gapL))
-            Column(Modifier.widthIn(min = 360.dp, max = 640.dp).weight(1.4f), horizontalAlignment = Alignment.CenterHorizontally) {
+            // 1.6.0: by touch, some air over the buttons: the taller seek row pushed play against the bar's edge
+            val air = if (NagTheme.inputMode == InputMode.Touch) 4.dp else 0.dp
+            Column(Modifier.widthIn(min = 360.dp, max = 640.dp).weight(1.4f).padding(top = air), horizontalAlignment = Alignment.CenterHorizontally) {
                 TransportControls(info.playing, info.shuffling, info.repeating, actions, repeatOne = info.repeatOne, horizontalArrangement = Arrangement.spacedBy(8.dp))
                 BarTimeline(info, progress, actions, Modifier.fillMaxWidth(), height = transportSeekHeight())
             }

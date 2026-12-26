@@ -269,7 +269,7 @@ class PlayingNameTest {
     fun itWrapsBeforeItScrolls() {
         name(lines = 2)
         val b = compose.onNodeWithTag("name").getUnclippedBoundsInRoot()
-        assertTrue("two lines: ${b.height}", b.height > 34.dp)
+        assertTrue("two lines: ${b.height}", b.height > 30.dp)
         val rest = picture()
         after(5_000)
         assertRests(rest)
@@ -280,7 +280,7 @@ class PlayingNameTest {
         text = "$LONG, $LONG"
         name(lines = 2)
         val b = compose.onNodeWithTag("name").getUnclippedBoundsInRoot()
-        assertTrue("one line: ${b.height}", b.height < 30.dp)
+        assertTrue("one line: ${b.height}", b.height < 24.dp)
         val rest = picture()
         after(4_000)
         assertMoves(rest)

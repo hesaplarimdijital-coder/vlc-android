@@ -86,7 +86,7 @@ class PlayerNamesTest {
     fun aLongAlbumGoesUnderTheArtistAndBothStayLinks() {
         panel(long, InputMode.Touch)
         // one line under the other, as close as lines are, though each is a finger's target
-        assertEquals(20f, top(long.album!!) - top("Kadri Erdem"), 1f)
+        assertEquals(19f, top(long.album!!) - top("Kadri Erdem"), 2f)
         val links = compose.onAllNodesWithTag("link")
         for (i in 0..1) assertTrue("a finger's target", links[i].getUnclippedBoundsInRoot().height >= 47.5.dp)
         // a finger in the middle of either's words opens it

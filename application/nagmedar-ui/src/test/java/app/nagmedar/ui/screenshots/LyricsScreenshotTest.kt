@@ -72,7 +72,7 @@ class LyricsScreenshotTest {
         title = "Sabaha Kadar",
         artist = "Ada Karan",
         album = "Gece Mavisi",
-        format = "FLAC 24/48 · AAudio · 48 kHz",
+        format = "FLAC 24/48",
         lengthMs = 241_600,
         playing = true,
         rating = 4,
