@@ -5,6 +5,7 @@ import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.playback.PlayButton
 import app.nagmedar.ui.playback.PlaybackRules
 import java.util.Calendar
@@ -117,7 +118,7 @@ data class PagePlaying(val episodeId: Long, val playing: Boolean, val positionMs
  */
 internal fun headEpisode(episodes: List<PodcastEpisode>, loaded: Long? = null, heard: List<Long> = emptyList()): PodcastEpisode? {
     if (loaded != null) episodes.firstOrNull { it.id == loaded }?.let { return it }
-    val left = episodes.filter { PlaybackRules.playButton(it.positionMs, it.played, now = null, durationMs = it.durationMs) is PlayButton.Resume }
+    val left = episodes.filter { !it.leftAtItsEnd && PlaybackRules.playButton(it.positionMs, it.played, now = null, durationMs = it.durationMs) is PlayButton.Resume }
     return left.minByOrNull { episode -> heard.indexOf(episode.id).let { if (it < 0) Int.MAX_VALUE else it } } ?: episodes.firstOrNull()
 }
 

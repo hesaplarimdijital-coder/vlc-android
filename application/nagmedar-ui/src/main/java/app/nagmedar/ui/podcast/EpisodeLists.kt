@@ -7,6 +7,7 @@ import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.auto.CarPodcasts
 import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.search.foldForSearch
@@ -20,7 +21,7 @@ enum class EpisodeFilter {
 
     fun takes(episode: PodcastEpisode): Boolean = when (this) {
         All -> true
-        Unplayed -> !episode.played
+        Unplayed -> !episode.played && !episode.leftAtItsEnd
         Downloaded -> episode.downloadState == DownloadState.DONE
     }
 }
@@ -54,7 +55,7 @@ class EpisodeListing(val view: EpisodeView, val episodes: List<PodcastEpisode>) 
     }
 }
 
-/** 1.6.0: the shows whose episodes are listed the oldest first, by the addresses a feed goes by ([addressKeys]): remembered per show. */
+/** 1.6.0: the shows whose episodes are listed the oldest first, by the addresses a feed goes by ([addressKeys]): remembered per show ([ShowOrderStore] in the app). */
 interface ShowOrders {
     fun oldestFirst(keys: Collection<String>): Boolean
 
@@ -127,12 +128,12 @@ data class PodcastShelves(
         fun continuing(inProgress: List<PodcastEpisode>, heard: List<Long>): List<PodcastEpisode> =
             CarPodcasts.continuing(inProgress.filter { it.positionMs >= PlaybackRules.RESUME_MIN_MS }, heard) { null }.take(MAX_CONTINUING)
 
-        /** The shelves of the shows subscribed to; a new episode that is on the first shelf is not on the second as well. */
+        /** The shelves of the shows subscribed to; a new episode that is on the first shelf is not on the second as well, nor one heard to its end ([leftAtItsEnd]). */
         fun of(shows: List<PodcastFeedSummary>, continuing: List<PodcastEpisode>, fresh: List<PodcastEpisode>): PodcastShelves {
             val feeds = shows.associate { it.feed.id to it.feed }
             val begun = continuing.mapTo(HashSet()) { it.id }
             fun List<PodcastEpisode>.shelf() = mapNotNull { row -> feeds[row.feedId]?.let { ShelfEpisode(it, row) } }
-            return PodcastShelves(continuing.shelf(), fresh.filter { it.id !in begun }.shelf())
+            return PodcastShelves(continuing.shelf(), fresh.filter { it.id !in begun && !it.leftAtItsEnd }.shelf())
         }
     }
 }

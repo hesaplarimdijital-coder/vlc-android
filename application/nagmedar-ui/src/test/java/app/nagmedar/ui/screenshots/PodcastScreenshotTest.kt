@@ -118,7 +118,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun gridTablet() = capture("podcasts-grid-tablet-light", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Expanded, PodcastSamples.model()))
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
     fun listPhoneEnglish() = capture("podcasts-list-phone-light-en", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Compact, PodcastSamples.model()))
 
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
@@ -282,7 +282,7 @@ class PodcastScreenshotTest {
         shell(WidthClass.Compact, PodcastSamples.model(page = page(EpisodeView(query = "gece")))),
     )
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
     fun pageNoneDownloadedPhoneEnglish() = capture(
         "podcasts-page-none-downloaded-phone-light-en", ThemeMode.Light, InputMode.Touch,
         shell(WidthClass.Compact, PodcastSamples.model(page = PodcastSamples.page.copy(view = EpisodeView(EpisodeFilter.Downloaded), listing = EpisodeListing(EpisodeView(EpisodeFilter.Downloaded), emptyList())))),
@@ -310,6 +310,15 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
     fun showSettingsPhone() = capture("podcasts-show-settings-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShowSettingsSurface(PodcastSamples.gece, PodcastActions()) }
+    }
+
+    /** With the automatic download on, how many under its switch; and what "Kapanışı atla" does, opened. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun showSettingsAutoPhone() = capture(
+        "podcasts-show-settings-auto-phone-light", ThemeMode.Light, InputMode.Touch,
+        before = { compose.onNodeWithTag("explain").performClick() },
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShowSettingsSurface(PodcastSamples.gece.copy(autoDownload = true), PodcastActions()) }
     }
 
     // ------------------------------------------------------------ 1.6.0: Keşfet
@@ -366,6 +375,22 @@ class PodcastScreenshotTest {
     fun discoverDex() = capture(
         "podcasts-discover-dex-light", ThemeMode.Light, InputMode.Pointer,
         shell(WidthClass.Large, PodcastSamples.model(tab = PodcastTab.Discover)),
+    )
+
+    /** Subscribed to from their covers' menus: one is being added, one could not be. */
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun discoverRefusedTablet() = capture(
+        "podcasts-discover-refused-tablet-light", ThemeMode.Light, InputMode.Touch,
+        shell(
+            WidthClass.Expanded,
+            PodcastSamples.model(
+                tab = PodcastTab.Discover,
+                subscribing = mapOf(
+                    FeedUrl.key(PodcastSamples.popular[1].hit.feedUrl) to SubscribeUi.Working,
+                    FeedUrl.key(PodcastSamples.popular[2].hit.feedUrl) to SubscribeUi.Failed(FeedFailure.Invalid(InvalidReason.NotXml)),
+                ),
+            ),
+        ),
     )
 
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")

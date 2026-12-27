@@ -78,7 +78,7 @@ class EpisodeTrackerTest {
         look(episode(), time = 100)
         assertTrue(look(time = 1_100, afterMs = 1_000).isEmpty())
         assertTrue(look(time = 4_100, afterMs = 3_000).isEmpty())
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 6_100, false)), look(time = 6_100, afterMs = 2_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 6_100)), look(time = 6_100, afterMs = 2_000))
         assertTrue(look(time = 7_100, afterMs = 1_000).isEmpty())
     }
 
@@ -86,7 +86,7 @@ class EpisodeTrackerTest {
     fun thePlaceIsSavedWhenItPauses() {
         look(episode(), time = 100)
         look(time = 2_100)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 2_100, false)), look(time = 2_100, playing = false))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 2_100)), look(time = 2_100, playing = false))
         assertTrue(look(time = 2_100, playing = false).isEmpty())
     }
 
@@ -95,14 +95,14 @@ class EpisodeTrackerTest {
         look(episode(), time = 100)
         look(time = 90_100)
         val commands = look(context = episode(id = 8), time = 300, location = "https://cdn.example.org/b.mp3")
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 90_100, false)), commands)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 90_100)), commands)
     }
 
     @Test
     fun thePlaceIsSavedWhenTheServiceGoes() {
         look(episode(), time = 100)
         look(time = 45_100)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 45_100, false)), tracker.end())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 45_100)), tracker.end())
         assertTrue(tracker.end().isEmpty())
     }
 
@@ -125,11 +125,61 @@ class EpisodeTrackerTest {
     fun leavingNearTheEndMarksItPlayed() {
         look(episode(), time = 100)
         look(time = 560_000, afterMs = 1_000)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 560_000, false)), look(time = 560_000, playing = false))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 560_000)), look(time = 560_000, playing = false))
         look(time = 575_000, playing = true)
         val commands = look(context = episode(id = 8), time = 100, location = "https://cdn.example.org/b.mp3")
-        // it was already marked played at 575 s; leaving only keeps the place
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000, false)), commands)
+        // it was already marked played at 575 s; leaving only keeps the place (1.6.0: it said "not played", and Room took it at its word)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000)), commands)
+    }
+
+    /** 1.6.0: once marked, no save has a word on it: not the next one due, nor a pause, nor the last. */
+    @Test
+    fun theMarkIsMadeOnceAndNoLaterSaveSpeaksOfIt() {
+        look(episode(), time = 100)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000, true)), look(time = 575_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 580_000)), look(time = 580_000, afterMs = 5_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 581_000)), look(time = 581_000, playing = false))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 581_000)), tracker.end())
+    }
+
+    /** 1.6.0: started again a played episode is not played: said once, with its first save. */
+    @Test
+    fun aPlayedEpisodeStartedFromItsBeginningIsBegunAgain() {
+        assertTrue(look(episode(played = true, position = 590_000, intro = 20), time = 21_000).isEmpty())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 26_000, false)), look(time = 26_000, afterMs = 5_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 31_000)), look(time = 31_000, afterMs = 5_000))
+        // and is played again at its end
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000, true)), look(time = 575_000))
+    }
+
+    @Test
+    fun aPlayedEpisodeStartedFurtherOnStaysPlayed() {
+        // a chapter of it, a line of its transcript
+        assertTrue(look(episode(played = true), time = 300_000).isEmpty())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 305_000)), look(episode(played = true), time = 305_000, afterMs = 5_000))
+        // and then gone back to its beginning
+        assertTrue(look(episode(played = true), time = 1_000).isEmpty())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 2_000, false)), look(episode(played = true), time = 2_000, playing = false))
+    }
+
+    /** 1.6.0: its show unsubscribed from and brought back while it plays: the place goes to the row it has now. */
+    @Test
+    fun anEpisodeWithANewRowIsFollowedThere() {
+        look(episode(), time = 100)
+        look(time = 90_000)
+        // away: nothing is known of it; back: another row
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 96_000)), look(context = null, time = 96_000, afterMs = 6_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(12, 102_000)), look(episode(id = 12, feed = 4), time = 102_000, afterMs = 6_000))
+        // the speed chosen is the new row's show's too, and neither its start nor its speed is set again
+        assertEquals(listOf(TrackerCommand.SaveSpeed(4, 1.5f)), look(episode(id = 12, feed = 4), time = 103_000, rate = 1.5f))
+        assertEquals(listOf(TrackerCommand.SavePosition(12, 103_000)), tracker.end())
+    }
+
+    @Test
+    fun aNewRowOfAnEpisodeAtItsEndIsMarkedToo() {
+        look(episode(), time = 100)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000, true)), look(time = 575_000))
+        assertEquals(listOf(TrackerCommand.SavePosition(12, 576_000, true)), look(episode(id = 12), time = 576_000))
     }
 
     @Test
@@ -199,7 +249,7 @@ class EpisodeTrackerTest {
         look(episode(speed = 1.5f), time = 100)
         look(time = 300_000, rate = 1.5f)
         // the stream dropped: libVLC stopped where it was, the place is kept as when it pauses
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 300_000, false)), look(time = 300_000, playing = false, rate = 1.5f))
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 300_000)), look(time = 300_000, playing = false, rate = 1.5f))
         tracker.reopened(now)
         // opening again: the player says 0, then plays at normal speed; nothing is saved, the speed is no listener's
         assertTrue(look(time = 0, playing = false, afterMs = 6_000).isEmpty())
@@ -207,7 +257,7 @@ class EpisodeTrackerTest {
         assertEquals(listOf(TrackerCommand.SetRate(1.5f)), look(time = 297_000, rate = 1f, afterMs = 6_000))
         assertTrue(look(time = 298_000, rate = 1.5f).isEmpty())
         // the service goes meanwhile: the place it played to
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 298_000, false)), tracker.end())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 298_000)), tracker.end())
     }
 
     @Test
@@ -217,6 +267,6 @@ class EpisodeTrackerTest {
         look(time = 120_000, playing = false)
         tracker.reopened(now)
         look(time = 0, playing = false)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 120_000, false)), tracker.end())
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 120_000)), tracker.end())
     }
 }

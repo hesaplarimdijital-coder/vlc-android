@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -77,6 +78,9 @@ class GridZoomAndStopsTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private val albums = (1..40).map { "Albüm $it" }
+
+    /** What stands over the covers in the grid (the Podcasts' shelves). */
+    private var shelves by mutableStateOf(emptyList<String>())
     private lateinit var zoom: GridZoom
     private lateinit var state: LazyGridState
     private lateinit var view: View
@@ -119,6 +123,9 @@ class GridZoomAndStopsTest {
                                 state = state,
                                 modifier = Modifier.fillMaxSize().testTag("grid").then(stops.grid).gridZoom(zoom),
                             ) {
+                                shelves.forEach { shelf ->
+                                    item(key = shelf, span = { GridItemSpan(maxLineSpan) }) { Box(stops.lead(shelf)) { NagButton(shelf, {}) } }
+                                }
                                 items(albums, key = { it }) { title ->
                                     val interaction = remember { MutableInteractionSource() }
                                     Box(
@@ -191,6 +198,24 @@ class GridZoomAndStopsTest {
         assertEquals("and comes back to the cover it left", "Albüm 7", focusedText())
         press(KeyEvent.KEYCODE_TAB, shift = true)
         assertEquals("Önce", focusedText())
+    }
+
+    /** 1.6.0: Tab goes along what stands over the covers, then to the covers, then out; also when more of it has just come into view. */
+    @Test
+    fun whatStandsOverTheCoversIsGoneThroughFirst() {
+        shelves = listOf("Raf 1")
+        grid()
+        keyboard()
+        compose.onNodeWithText("Raf 1").requestFocus()
+        // another comes, without the focus: the first has it still
+        compose.runOnIdle { shelves = listOf("Raf 1", "Raf 2") }
+        compose.waitForIdle()
+        press(KeyEvent.KEYCODE_TAB)
+        assertEquals("Raf 2", focusedText())
+        press(KeyEvent.KEYCODE_TAB)
+        assertEquals("Albüm 1", focusedText())
+        press(KeyEvent.KEYCODE_TAB)
+        assertEquals("the covers are one stop", "Sonra", focusedText())
     }
 
     @Test

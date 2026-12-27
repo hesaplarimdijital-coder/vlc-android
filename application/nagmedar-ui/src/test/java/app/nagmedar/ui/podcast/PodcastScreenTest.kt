@@ -24,6 +24,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -38,6 +39,7 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -228,6 +230,29 @@ class PodcastScreenTest {
         compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Zihin Haritası") and hasText(text(R.string.nag_pod_subscribed))).assertDoesNotExist()
     }
 
+    /** Asked for from a cover's menu, a subscription says on the cover how it goes, and why it could not be. */
+    @Test
+    fun aCoverSaysHowItsSubscriptionGoes() {
+        fun chart(state: SubscribeUi?) = PodcastSamples.model(
+            tab = PodcastTab.Discover,
+            subscribing = if (state == null) emptyMap() else mapOf(FeedUrl.key(PodcastSamples.popular[0].hit.feedUrl) to state),
+        )
+        model = chart(null)
+        show()
+        val cover = compose.onAllNodesWithTag("podcast-chart-tile")[0]
+        cover.performMouseInput { rightClick() }
+        compose.onNodeWithText(text(R.string.nag_pod_subscribe)).performClick()
+        assertEquals(listOf("subscribe:Gece Kuşları"), calls)
+        model = chart(SubscribeUi.Working)
+        compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Kuşları") and hasText(text(R.string.nag_pod_adding))).assertExists()
+        model = chart(SubscribeUi.Failed(FeedFailure.Server(404)))
+        compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Kuşları") and hasText(text(R.string.nag_pod_fail_gone))).assertExists()
+        compose.onNodeWithText(text(R.string.nag_pod_adding)).assertDoesNotExist()
+        // one there is by now a subscription of says that alone
+        model = chart(null).copy(subscribing = mapOf(FeedUrl.key(PodcastSamples.gece.feedUrl) to SubscribeUi.Failed(FeedFailure.Offline())))
+        compose.onNodeWithText(text(R.string.nag_pod_fail_offline)).assertDoesNotExist()
+    }
+
     @Test
     fun theChipsAreTheCategoriesWithSomeShows() {
         model = PodcastSamples.model(tab = PodcastTab.Discover)
@@ -243,6 +268,92 @@ class PodcastScreenTest {
         compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Yayını") and hasText("1")).assertExists()
         compose.onNodeWithText(text(R.string.nag_pod_popular_all)).performClick()
         assertEquals("category:null", calls.last())
+    }
+
+    /** 1.6.0: the list beside an open show has no room for all of it on one line: the chips have theirs, as on a phone. */
+    @Test @Config(qualifiers = "tr-w924dp-h1480dp-mdpi")
+    fun besideAShowTheChipsHaveALineOfTheirOwn() {
+        fun top(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        model = PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview())
+        show(InputMode.Touch)
+        assertTrue("under each other: ${top("podcast-categories")}, ${top("podcast-country")}", top("podcast-categories").bottom <= top("podcast-country").top)
+        compose.onNodeWithText(text(R.string.nag_auto_genre_comedy)).assertIsDisplayed()
+        model = PodcastSamples.model(tab = PodcastTab.Discover)
+        compose.waitForIdle()
+        assertTrue("on one", top("podcast-categories").bottom > top("podcast-country").top)
+    }
+
+    /** Where the name leaves the count no room, the count is on a line of its own, whole; where both fit they share one. */
+    @Test
+    fun theEpisodesAreCountedWholeHoweverLongTheName() {
+        val shows = PodcastSamples.summaries
+        val long = shows[0].let { it.copy(feed = it.feed.copy(author = "Bilim ve Teknoloji Yayıncıları Derneği"), episodeCount = 1480) }
+        model = PodcastSamples.model(subscriptions = listOf(long, shows.first { it.feed.id == PodcastSamples.gece.id }))
+        show()
+        val tile = compose.onAllNodesWithTag("podcast-tile")[0].fetchSemanticsNode().boundsInRoot
+        val author = compose.onNodeWithTag("podcast-author", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val count = compose.onNodeWithTag("podcast-count", useUnmergedTree = true).assertTextEquals("1480 bölüm").fetchSemanticsNode().boundsInRoot
+        assertTrue("under the name: $author, $count", count.top >= author.bottom)
+        assertTrue("with room to spare: $count in $tile", count.right < tile.right - 6)
+        compose.onNodeWithText("Gece Ekibi · 42 bölüm", useUnmergedTree = true).assertExists()
+    }
+
+    /** The owner's phone, in English: a subscription's row with "new" at its end, the search's hint, the page's buttons. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun nothingIsCutOnTheOwnersPhoneInEnglish() {
+        show(InputMode.Touch)
+        val whole = compose.onAllNodesWithText("Gece Ekibi · 42 episodes", useUnmergedTree = true).fetchSemanticsNodes().size
+        val under = compose.onAllNodes(hasTestTag("podcast-count") and hasText("42 episodes"), useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals("on one line whole, or under the name", 1, whole + under)
+        compose.onNodeWithText("Search podcasts", useUnmergedTree = true).assertExists()
+        // with no room beside each other the main button is the first
+        model = PodcastSamples.model(page = PodcastSamples.page)
+        compose.waitForIdle()
+        fun place(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        assertTrue(place("podcast-page-play").bottom <= place("podcast-page-subscribed").top)
+    }
+
+    /** "14. bölüm" stays together where the line ends. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun anEpisodesNumberIsNotPartedFromItsWord() {
+        model = PodcastSamples.model(page = PodcastSamples.page).copy(episodeId = 10, episode = PodcastSamples.episodePage())
+        show(InputMode.Touch)
+        compose.onNode(hasTestTag("episode-meta") and hasText("14.\u00A0bölüm", substring = true), useUnmergedTree = true).assertExists()
+    }
+
+    /** The owner's phone with One UI's largest letters: the hint is the short one, whole; the field's name says it all. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.5f)
+    fun theSearchsHintIsNotCut() {
+        show(InputMode.Touch)
+        compose.onNodeWithText(text(R.string.nag_sc_podcast_search), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(text(R.string.nag_pod_search_placeholder), useUnmergedTree = true).assertDoesNotExist()
+        compose.onNode(hasTestTag("podcast-search") and hasContentDescription(text(R.string.nag_pod_search_placeholder))).assertExists()
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun theSearchsHintIsWholeWhereItFits() {
+        show(InputMode.Touch)
+        compose.onNodeWithText(text(R.string.nag_pod_search_placeholder), useUnmergedTree = true).assertExists()
+    }
+
+    /** 1.6.0: on the owner's phone every setting's control ends its line; what "Kapanışı atla" does is behind its ⓘ. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aShowsSettingsHaveTheirControlsAtTheEnd() {
+        var feed by mutableStateOf(PodcastSamples.gece)
+        compose.setContent { NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { ShowSettingsSurface(feed, actions) } }
+        fun place(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        fun auto() = compose.onNodeWithText(text(R.string.nag_pod_set_auto)).fetchSemanticsNode().boundsInRoot
+        assertEquals("ends where the one above does", place("podcast-set-notify").right, place("podcast-set-auto").right, 1f)
+        assertTrue("on its line", place("podcast-set-auto").top < auto().bottom && place("podcast-set-auto").left >= auto().right)
+        compose.onNodeWithTag("podcast-set-auto-count").assertDoesNotExist()
+        // on, how many is under it, at the end as well
+        feed = feed.copy(autoDownload = true)
+        compose.waitForIdle()
+        assertEquals(place("podcast-set-notify").right, place("podcast-set-auto").right, 1f)
+        assertTrue(place("podcast-set-auto-count").top >= place("podcast-set-auto").bottom)
+        compose.onNodeWithText(text(R.string.nag_pod_set_outro_hint)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.nag_explain, text(R.string.nag_pod_set_outro))).performClick()
+        compose.onNodeWithText(text(R.string.nag_pod_set_outro_hint)).assertExists()
     }
 
     @Test
@@ -388,6 +499,26 @@ class PodcastScreenTest {
         compose.waitForIdle()
         val first = compose.onNode(hasTestTag("podcast-episode") and hasText("Bölüm 1")).fetchSemanticsNode().boundsInRoot
         assertEquals("the oldest, right under them", tools.bottom, first.top, 2f)
+    }
+
+    /** Another show chosen while the page stood far down one: its page starts at its top, also with its episodes there at once. */
+    @Test
+    fun anotherShowsPageStartsAtItsTop() {
+        fun many(feed: PodcastFeed, name: String) = PodcastPage(
+            PodcastSamples.summaries.first { it.feed.id == feed.id },
+            List(40) { PodcastSamples.episodes[0].copy(id = feed.id * 100 + it, feedId = feed.id, guid = "$name-$it", title = "$name ${40 - it}") },
+        )
+        model = PodcastSamples.model(page = many(PodcastSamples.gece, "Gece"))
+        show()
+        compose.onNodeWithTag("podcast-page").performScrollToNode(hasText("Gece 5"))
+        compose.onNodeWithTag("podcast-page-close").assertDoesNotExist()
+        // the same show, moved to another address: where it was
+        val moved = PodcastSamples.gece.copy(feedUrl = "https://yeni.example.org/gece.xml", aliasKeys = FeedUrl.key(PodcastSamples.gece.feedUrl))
+        model = PodcastSamples.model(page = many(PodcastSamples.gece, "Gece").let { it.copy(summary = it.summary.copy(feed = moved)) })
+        compose.onNodeWithTag("podcast-page-close").assertDoesNotExist()
+        model = PodcastSamples.model(page = many(PodcastSamples.bilim, "Bilim"))
+        compose.onNodeWithTag("podcast-page-close").assertIsDisplayed()
+        compose.onNodeWithText("Bilim 40").assertIsDisplayed()
     }
 
     // ------------------------------------------------------------ 1.6.0: the shelves

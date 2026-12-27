@@ -266,7 +266,8 @@ fun <T> SwatchChoice(
  * 1.6.0 (Y12): a row says no more than its title, its control and one short [subtitle] (its state). What needs
  * explaining is [info]: an ⓘ ([InfoButton]) on the line opens it under the row, closed at first. With the control beside
  * the label the ⓘ follows the label; with the control under it (a phone) the ⓘ ends the label's line. The ⓘ alone sends no
- * control under its label: the label gives it the room, on one line more if need be.
+ * control under its label: the label gives it the room, on one line more if need be. [labelMin]: the
+ * room a long label (its [subtitle] wraps) must have for the control to stay beside it.
  */
 @Composable
 fun SettingRow(
@@ -275,15 +276,16 @@ fun SettingRow(
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     info: String? = null,
+    labelMin: Dp = MinLabelWidth,
     control: @Composable () -> Unit = {},
 ) {
     if (info == null) {
-        SettingLine(title, modifier, subtitle, onClick, explain = null, control = control)
+        SettingLine(title, modifier, subtitle, onClick, explain = null, labelMin, control = control)
     } else {
         var open by rememberSaveable { mutableStateOf(false) }
         val gap = NagTheme.dimens.gapS
         Column(modifier) {
-            SettingLine(title, Modifier, subtitle, onClick, explain = { InfoButton(title, open, { open = !open }) }, control = control)
+            SettingLine(title, Modifier, subtitle, onClick, explain = { InfoButton(title, open, { open = !open }) }, labelMin, control = control)
             if (open) InfoText(info, Modifier.padding(bottom = gap))
         }
     }
@@ -297,6 +299,7 @@ private fun SettingLine(
     subtitle: String?,
     onClick: (() -> Unit)?,
     explain: (@Composable () -> Unit)?,
+    labelMin: Dp,
     control: @Composable () -> Unit,
 ) {
     val colors = NagTheme.colors
@@ -346,7 +349,7 @@ private fun SettingLine(
         val gap = if (info == null) dimens.gapL.roundToPx() else (dimens.gapL.roundToPx() - (infoWidth - INFO_SIGN.roundToPx()) / 2).coerceAtLeast(0)
         val room = if (constraints.hasBoundedWidth) constraints.maxWidth - control.width - gap - infoWidth else Constraints.Infinity
         // the ⓘ's room comes off the label's, not the control's, but never so much that a word breaks
-        val least = if (info == null) MinLabelWidth.roundToPx() else maxOf(MinLabelWidth.roundToPx() - infoWidth, measurables[0].minIntrinsicWidth(Constraints.Infinity))
+        val least = if (info == null) labelMin.roundToPx() else maxOf(labelMin.roundToPx() - infoWidth, measurables[0].minIntrinsicWidth(Constraints.Infinity))
         val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), least)
         // the ⓘ's sign, not its target, lines up with the edge of what is under it
         val overhang = dimens.infoOverhang.roundToPx()
