@@ -59,7 +59,7 @@ enum class MusicColumn(val key: String, @StringRes val label: Int, val width: Co
     Title("title", R.string.nag_column_title, ColumnWidth.Weight(1.6f)),
     Artist("artist", R.string.nag_column_artist, ColumnWidth.Weight(1f)),
     /** 1.6.0: wider than an artist's: album names are longer, and were cut beside a title's empty room; the composers' too. */
-    Album("album", R.string.nag_column_album, ColumnWidth.Weight(1.5f)),
+    Album("album", R.string.nag_column_album, ColumnWidth.Weight(1.4f)),
     AlbumArtist("album_artist", R.string.nag_column_album_artist, ColumnWidth.Weight(1f)),
     Genre("genre", R.string.nag_column_genre, ColumnWidth.Weight(0.7f)),
     Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.6f)),
@@ -260,8 +260,8 @@ fun rememberMusicColumns(
 ): List<TableColumn<Track>> {
     val scale = LocalDensity.current.fontScale
     val artistUnder = twoLines && MusicColumn.Artist in columns
-    // large text: a long name on two lines
-    val nameLines = if (largeText()) 2 else 1
+    // large text, and a phone's narrow rows: a long name on two lines
+    val nameLines = if (largeText() || currentWidthClass() == WidthClass.Compact) 2 else 1
     val made = if (artistUnder) besideName(columns) else columns
     val resources = LocalContext.current.resources
     val locale = resources.locale()

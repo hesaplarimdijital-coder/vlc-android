@@ -375,7 +375,7 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         val filed = here.filter { keyOf(view, it) == group.key }
         if (group.by == GroupedBy.Tags || filed.isEmpty() || filed.size == here.size) return filed
         // on the artist's page: the tracks with a guest stay while the album they are on is the artist's
-        val albums = filed.mapTo(HashSet()) { fold(it.album.orEmpty()) }
+        val albums = filed.mapNotNullTo(HashSet()) { t -> t.album?.takeIf { it.isNotBlank() }?.let { fold(it) } }
         return here.filter { track ->
             keyOf(view, track) == group.key || (fold(track.album.orEmpty()) in albums &&
                 leadKeys(track).any { lead -> group.key == if (view == MusicView.Albums) albumKey(lead, track.album) else lead })

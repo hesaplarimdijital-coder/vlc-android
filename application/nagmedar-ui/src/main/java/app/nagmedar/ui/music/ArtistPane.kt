@@ -237,7 +237,6 @@ private fun PhoneArtistList(
                     number = if (args.grouped) numberOf(track) else null,
                     line = if (args.grouped) otherArtist(track, args.artist) else listOfNotNull(played(args, track), album, formatDuration(track.durationMs)).joinToString(" · "),
                     here = args.here,
-                    longTitle = true,
                 )
             }
         }

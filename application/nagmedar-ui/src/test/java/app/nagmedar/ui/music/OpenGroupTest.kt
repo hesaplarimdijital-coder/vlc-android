@@ -65,6 +65,8 @@ class OpenGroupTest {
     private var library by mutableStateOf(MusicLibrary(ArtistSamples.tracks, tr))
     private var width by mutableStateOf(WidthClass.Compact)
 
+    private lateinit var open: MusicBrowserState
+
     private val played = mutableListOf<Pair<List<String>, Int>>()
     private val queued = mutableListOf<List<String>>()
     private val deleted = mutableListOf<List<String>>()
@@ -94,6 +96,7 @@ class OpenGroupTest {
 
     private fun show(state: MusicBrowserState, first: WidthClass = WidthClass.Compact, input: InputMode = InputMode.Touch, inspector: Boolean = false): MusicBrowserState {
         width = first
+        open = state
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
                 CompositionLocalProvider(LocalWidthClass provides width) {
@@ -130,7 +133,8 @@ class OpenGroupTest {
             Thread.sleep(50)
             compose.waitForIdle()
         }
-        compose.waitUntil(5_000) { library.madeGroups(MusicView.Albums) != null }
+        // (the way in on screen has its groups made; an artist's page its albums with it)
+        compose.waitUntil(5_000) { library.madeGroups(open.view, open.filter) != null }
         compose.waitForIdle()
         check()
     }

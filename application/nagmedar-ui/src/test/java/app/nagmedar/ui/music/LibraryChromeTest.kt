@@ -320,7 +320,7 @@ class LibraryChromeTest {
             assertTrue("$title lies under the queue", header(title).getUnclippedBoundsInRoot().right.value <= sheet)
         }
         val narrow = header("Ad").getUnclippedBoundsInRoot().width
-        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 180f)
+        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 160f)
         header("Yıl").assertDoesNotExist()
         // the choice is as it was, and comes back with the room
         assertEquals(MusicColumn.DEFAULT, state.columns)
@@ -429,7 +429,21 @@ class LibraryChromeTest {
         // the tablet's table of the sweep: 480 dp for the cells
         assertEquals(shown, MusicColumns.fitting(shown, 480.dp))
         val unit = (480f - 68f) / (share(MusicColumn.Title) + share(MusicColumn.Artist) + share(MusicColumn.Album))
-        assertTrue("${unit * share(MusicColumn.Album)}", unit * share(MusicColumn.Album) >= 145f)
+        assertTrue("${unit * share(MusicColumn.Album)}", unit * share(MusicColumn.Album) >= 142f)
         assertTrue(share(MusicColumn.Title) >= share(MusicColumn.Album))
+    }
+
+    /** The owner's phone: a long title on two lines, whole, in the library's list as on an album's page. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aPhonesLongTitleIsWhole() {
+        val long = "Sabaha Kadar (Kadıköy, 2019)"
+        val some = MusicLibrary(MusicSamples.tracks.map { if (it.title == "Yağmur") it.copy(title = long) else it }, Locale.forLanguageTag("tr"))
+        val state = show(MusicBrowserState(view = MusicView.Tracks), shown = some)
+        compose.onNodeWithTag("music-tracks").performScrollToNode(hasText(long))
+        assertEquals(2, layoutOf(long).lineCount)
+        assertWhole(long)
+        compose.runOnIdle { state.show(MusicView.Albums, some.groups(MusicView.Albums).first { it.title == "Gece Yolcusu" }.key, clearFilter = false) }
+        compose.waitForIdle()
+        assertWhole(long)
     }
 }

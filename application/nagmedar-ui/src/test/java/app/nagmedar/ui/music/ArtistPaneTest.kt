@@ -452,7 +452,7 @@ class ArtistPaneTest {
         compose.onNodeWithTag("music-header").assertHeightIsEqualTo(68.dp)
         compose.onNodeWithTag("music-toolbar").assertIsDisplayed()
         // one button for the table's columns, not the page's and the toolbar's
-        compose.onNodeWithTag("music-columns").assertDoesNotExist()
+        assertEquals(1, compose.onAllNodesWithTag("music-columns").fetchSemanticsNodes().size)
         compose.onNodeWithText("Sütunlar").assertExists()
         tap("Gece Mavisi")
         assertEquals(ArtistSamples.ada, state.group)
@@ -630,5 +630,23 @@ class ArtistPaneTest {
         tap("Albümler")
         val header = compose.onNodeWithTag("music-header").fetchSemanticsNode()
         assertEquals(0f, header.positionInRoot.y, 1f)
+    }
+
+    /** An album's page on the owner's phone: the artist's name whole, the rest under it where they do not share a line. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun anAlbumsArtistIsWholeInItsHeader() {
+        val state = show(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Boğaz'da Bir Akşam")))
+        fun whole(name: String) {
+            val laid = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            compose.onNode(hasText(name) and hasAnyAncestor(hasTestTag("link")), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+            assertFalse(name, laid.first().isLineEllipsized(laid.first().lineCount - 1))
+        }
+        whole("Çeşitli Sanatçılar")
+        // no line starts with the dot
+        compose.onNodeWithText("2018 · 2 parça · 8 dk", useUnmergedTree = true).assertIsDisplayed()
+        compose.runOnIdle { state.group = ArtistSamples.album("Itrî'nin İzinde") }
+        compose.waitForIdle()
+        whole("Kadri Erdem")
     }
 }

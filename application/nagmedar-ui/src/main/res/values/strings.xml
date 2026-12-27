@@ -1289,7 +1289,7 @@
     <string name="nag_pl_sort_name">Name</string>
     <string name="nag_pl_sort_recent">Last played</string>
     <string name="nag_pl_sort_created">Created</string>
-    <string name="nag_pl_last_played">Last played: %s</string>
+    <string name="nag_pl_last_played">Played %s</string>
     <string name="nag_pl_never_played">Never played</string>
     <string name="nag_pl_smart_badge">Smart</string>
     <string name="nag_pl_no_match">No playlist matches “%s”</string>

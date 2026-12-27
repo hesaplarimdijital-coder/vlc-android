@@ -246,7 +246,7 @@ private fun PlaylistGridCard(
                     playlistLastPlayed(card.lastPlayedAt, dates),
                     style = NagTheme.type.labelSmall,
                     color = if (selected) colors.onSelection else colors.textTertiary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -302,7 +302,7 @@ private fun PlaylistRowCard(
                         playlistLastPlayed(card.lastPlayedAt, dates),
                         style = NagTheme.type.labelSmall,
                         color = if (selected) colors.onSelection else colors.textTertiary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

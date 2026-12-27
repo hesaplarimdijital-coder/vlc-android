@@ -228,8 +228,8 @@ private fun BandSearchField(onSearch: () -> Unit, modifier: Modifier) {
         val window = LocalConfiguration.current
         var cut by remember(window.screenWidthDp, window.fontScale) { mutableStateOf(false) }
         Text(
-            stringResource(if (cut) R.string.nag_search else R.string.nag_music_search_hint),
-            onTextLayout = { if (it.hasVisualOverflow) cut = true },
+            stringResource(if (cut) R.string.nag_nav_search else R.string.nag_music_search_hint),
+            onTextLayout = { if (it.hasVisualOverflow || it.isLineEllipsized(0)) cut = true },
             style = designText(15f, 20f),
             color = colors.textTertiary,
             maxLines = 1,
