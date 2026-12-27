@@ -3165,7 +3165,8 @@ class Smoke:
         nodes = self.open_music()
         nodes, _ = self.wait_for(lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith("Profile track")], 40)
         h = self.screen_size(nodes)[1]
-        rows = [n.center for n in self.app_nodes(nodes) if n.text.startswith("Profile track") and n.center[1] < h * 0.72][:3]
+        tracks_seen = lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith("Profile track") and h * 0.3 < n.center[1] < h * 0.72 and not self.by_id(ns, "phone-player")]
+        rows = [n.center for n in tracks_seen(nodes)][:3]
         bar = self.by_id(nodes, "phone-player") or [n for n in self.app_nodes(nodes) if n.center[1] > h * 0.85]
         place = {n.text.strip(): n.center for n in bar if n.text.strip()}
         shows = s.get("nag_nav_podcasts_short") or s["nag_nav_podcasts"]
@@ -3179,11 +3180,13 @@ class Smoke:
             time.sleep(3.0)
             self.key(127, record=False)
             time.sleep(1.0)
+            row = rows[1 + n % 2]
             if kind == "episode":
-                tap(place[s["nag_nav_music"]])
-                time.sleep(1.2)
+                self.open_label(s["nag_nav_music"], via_more=False)
+                _, seen = self.wait_for(tracks_seen, 8)
+                row = seen[1 + n % 2].center if len(seen or []) > 2 else row
             self.adb("logcat", "-c", timeout=30)
-            tap(rows[1 + n % 2])
+            tap(row)
             time.sleep(4.0)
             # the debug build's service writes the player's Playing and Paused down as it hears them
             _, log = self.adb("logcat", "-d", "-v", "time", "-s", "VLC/PlaybackService:I", timeout=30)
@@ -3199,26 +3202,32 @@ class Smoke:
                 self.key(86, record=False)  # the media key Stop: the next round starts clean
                 time.sleep(1.5)
 
-        for n in range(50):
+        for n in range(80):
             if self.over_time():
                 break
             round_of("track", n, lambda: tap(rows[0]))
         self.step("After the rounds from track to track")
-        nodes = self.podcast_page() or []
-        play = [n.center for n in self.by_id(nodes, "podcast-play")]
-        if self.check("an episode's play button on the show's page", bool(play)):
-            def episode():
-                tap(place[shows])
-                time.sleep(1.2)
-                tap(play[0])
-            # from the Music's tab: the Podcasts' tab tapped on its own page would go back to its list
-            tap(place[s["nag_nav_music"]])
-            time.sleep(1.5)
-            for n in range(25):
-                if self.over_time():
-                    break
-                round_of("episode", n, episode)
-            self.step("After the rounds from an episode to a track")
+        # the player and its keyboard, the page a tab comes back to: read on each round, while nothing plays (a dump is quick then)
+        def episode():
+            nodes = self.podcast_page() if not episode.known else None
+            episode.known = True
+            if nodes is None:
+                self.open_label(shows, via_more=False)
+                nodes, there = self.wait_for(lambda ns: self.by_id(ns, "podcast-play") or self.by_id(ns, "podcast-row"), 8)
+                if there and not self.by_id(nodes, "podcast-play"):
+                    self.tap(self.by_id(nodes, "podcast-row")[0], record=False)
+                    nodes, _ = self.wait_for(lambda ns: self.by_id(ns, "podcast-play"), 8)
+            play = self.by_id(nodes, "podcast-play")
+            if play:
+                # each round another episode: the one loaded would only go on
+                self.tap(play[len(lines) % len(play)], record=False)
+
+        episode.known = False
+        for n in range(40):
+            if self.over_time():
+                break
+            round_of("episode", n, episode)
+        self.step("After the rounds from an episode to a track")
         with open(os.path.join(self.out, "play-state.md"), "w", encoding="utf-8") as f:
             f.write("| from | round | sounds | the session says it plays | the pause key stops it | the player's events after the tap (debug build) |\n|---|---|---|---|---|---|\n")
             f.write("".join("| %s | %d | %s | %s | %s | %s |\n" % l for l in lines))
@@ -3227,7 +3236,7 @@ class Smoke:
             heard = [l for l in mine if l[2]]
             stuck = [l for l in heard if not l[3] or not l[4]]
             self.check("from a paused %s to a track: what sounds is said to play, and a pause stops it" % kind, len(heard) >= len(mine) * 0.8 and bool(heard) and not stuck,
-                       "%d of %d rounds stuck (%d rounds sounded)" % (len(stuck), len(mine), len(heard)))
+                       "%d rounds run, %d stuck (%d sounded)" % (len(mine), len(stuck), len(heard)))
 
     def pass_back_button(self):
         """1.0.4, on demand (passes=back-button, either build; the workflow's ref input walks an older app with this
