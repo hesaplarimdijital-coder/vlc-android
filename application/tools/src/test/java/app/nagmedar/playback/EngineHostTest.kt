@@ -14,6 +14,7 @@ class EngineHostTest {
         var speed = 1f
         var stops = 0
         var pauses = 0
+        var canPause = true
 
         override fun canPlay(media: EngineMedia) = accepts(media)
         override val seekable = true
@@ -23,6 +24,7 @@ class EngineHostTest {
         }
 
         override fun pause(): Boolean {
+            if (!canPause) return false
             playing = false
             pauses++
             return true
@@ -70,22 +72,26 @@ class EngineHostTest {
         assertSame(vlc, router.engineFor(movie))
     }
 
-    /** 1.6.0: a pause pauses what sounds: the current engine, and one that plays though it is no longer the current. */
+    /** 1.6.0: a pause silences an engine that plays though it is no longer the current one; the current one has its own rules. */
     @Test
-    fun aPausePausesWhateverSounds() {
+    fun aPauseSilencesTheOtherEngines() {
         val vlc = libVlc()
         val audio = audioEngine()
         val host = EngineHost(EngineRouter(listOf(audio, vlc)))
         host.prepareFor(localFlac)
         audio.play()
-        assertTrue(host.pause())
-        assertEquals(1, audio.pauses)
-        assertEquals("an engine that is silent is left alone", 0, vlc.pauses)
+        host.pauseOthers()
+        assertEquals("an engine that is silent is left alone, and so is the current one", listOf(0, 0), listOf(audio.pauses, vlc.pauses))
         // libVLC started late, under the music engine's track
-        audio.play()
         vlc.play()
-        assertTrue(host.pause())
-        assertEquals(listOf(false, false), listOf(audio.playing, vlc.playing))
+        host.pauseOthers()
+        assertEquals(listOf(true, false), listOf(audio.playing, vlc.playing))
+        // a stream that cannot be paused is stopped
+        vlc.play()
+        vlc.pauses = 0
+        vlc.canPause = false
+        host.pauseOthers()
+        assertEquals(listOf(true, false), listOf(audio.playing, vlc.playing))
     }
 
     @Test

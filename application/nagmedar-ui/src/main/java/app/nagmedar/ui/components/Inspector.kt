@@ -1,5 +1,6 @@
 package app.nagmedar.ui.components
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
@@ -403,7 +404,7 @@ fun InspectorPane(
 
 /**
  * [InspectorPane] with its tabs in the header's menu (1.1.2, the design's): the chosen one's name, (1.6.0) the buttons of
- * the tabs that have an icon, "⋯", the content. A pane too narrow for the name beside them has it on two lines.
+ * the tabs that have an icon, "⋯", the content. A pane too narrow for the name beside them goes without it.
  */
 @Composable
 private fun MenuInspectorPane(
@@ -447,9 +448,9 @@ private fun MenuInspectorPane(
                     remember(title, locale) { title.uppercase(locale) },
                     style = NagTheme.type.overline,
                     color = colors.textTertiary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.clearAndSetSemantics {
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.shownWhole().clearAndSetSemantics {
                         heading()
                         text = AnnotatedString(title)
                     },
@@ -481,6 +482,12 @@ private fun MenuInspectorPane(
             }
         }
     }
+}
+
+/** One line of words, whole or not at all: it takes no room where it does not fit. */
+private fun Modifier.shownWhole(): Modifier = layout { measurable, constraints ->
+    val whole = measurable.measure(Constraints())
+    if (whole.width > constraints.maxWidth) layout(0, 0) {} else layout(whole.width, whole.height) { whole.placeRelative(0, 0) }
 }
 
 /** The header's [status]: its icon and words, small, a target as high as a line's with the name's above it. */

@@ -62,8 +62,20 @@ interface DropoutGuard {
      */
     val recovering: Boolean
 
+    /** 1.6.0: the live stream at [location] is stopped by the listener's pause: opened again when they play ([playRequested]). */
+    fun park(location: String): Boolean = false
+
     /** The listener plays while an opening is [reopenPending]: one given up while it was paused is opened now. */
     fun playRequested() {}
+}
+
+/**
+ * 1.6.0: what Nağmedar's Radio pages started: the address of their last station's stream. The service asks it whether what
+ * plays is a station, as the app's players do ([PlaybackService.playingKind]).
+ */
+object RadioHook {
+    @Volatile
+    var station: String? = null
 }
 
 object ResumeHook {
@@ -75,6 +87,13 @@ object ResumeHook {
 
     @Volatile
     var dropout: DropoutGuard? = null
+
+    /**
+     * 1.6.0: where the episode at a location, of a length in ms, is over because its show's outro is skipped; null where
+     * it is not. A skip forward stops short of it ([PlaybackService.skip]). Main thread; never blocks.
+     */
+    @Volatile
+    var outroStart: ((String, Long) -> Long?)? = null
 
     private val halts = LinkedHashMap<String, Int>()
     private var haltCount = 0

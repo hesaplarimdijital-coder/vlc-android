@@ -100,11 +100,9 @@ class EngineHost(private val router: EngineRouter, private val onEngineChanged: 
         return current
     }
 
-    /** 1.6.0: a pause pauses what sounds: the current engine, and any other that plays though it should not. */
-    fun pause(): Boolean {
-        val paused = current.pause()
-        router.engines.forEach { if (it !== current && it.sounds) it.pause() }
-        return paused
+    /** 1.6.0: a pause silences every engine that sounds: any but the current one, which plays though it should not, here (stopped where it cannot be paused). */
+    fun pauseOthers() {
+        router.engines.forEach { if (it !== current && it.sounds && !it.pause()) it.stop() }
     }
 }
 
@@ -142,17 +140,19 @@ enum class NextPress {
 /**
  * 1.6.0 (the owner's finding Y1): what Next does, the same for every surface that has it (the bars, the keys, a headset,
  * the notification, the media session, Android Auto, the widget, remote access). It never stops what plays: with nothing
- * after it, music and a station go on as they were, and a podcast episode goes [SessionButtons.EPISODE_FORWARD_S] on,
- * as the button in Next's place does, but never past its end.
+ * after it, music goes on as it was, a station always does, and a podcast episode goes
+ * [SessionButtons.EPISODE_FORWARD_S] on, as the button in Next's place does, but never past its end ([SkipRule]).
  */
 object NextRule {
     /**
-     * [hasNext]: something follows, itself again when the queue of one repeats ([itself]): an [episode] would lose its
-     * place by that and a station (not [seekable]) its sound for a moment, so neither starts over.
+     * [kind]: what plays, by the players' own rule. [hasNext]: something follows, itself again when the queue of one
+     * repeats ([itself]): an episode would lose its place by that and a stream (not [seekable]) its sound for a moment,
+     * so neither starts over.
      */
-    fun of(hasNext: Boolean, itself: Boolean, episode: Boolean, seekable: Boolean, timeMs: Long, lengthMs: Long): NextPress = when {
-        hasNext && !(itself && (episode || !seekable)) -> NextPress.Goes
-        episode && seekable && lengthMs - timeMs > SessionButtons.EPISODE_FORWARD_S * 1_000L -> NextPress.Forward
+    fun of(kind: PlayingKind, hasNext: Boolean, itself: Boolean, seekable: Boolean, timeMs: Long, lengthMs: Long): NextPress = when {
+        kind == PlayingKind.Station -> NextPress.Stays
+        hasNext && !(itself && (kind == PlayingKind.Episode || !seekable)) -> NextPress.Goes
+        kind == PlayingKind.Episode && seekable && SkipRule.target(timeMs, SessionButtons.EPISODE_FORWARD_S * 1_000L, lengthMs) != null -> NextPress.Forward
         else -> NextPress.Stays
     }
 }

@@ -168,6 +168,8 @@ internal class DropoutRecovery(
 
     override fun takesOver(location: String, timeMs: Long, lengthMs: Long, error: Boolean): Boolean {
         if (location != this.location) return false
+        // libVLC's own word of the stop that parked it
+        if (parked != null) return true
         if (episode == null && !streamed(location)) return false
         // an opening again is waited for: libVLC's stop after its error, or another word of the same dropout
         if (reopenPending) return true
@@ -221,6 +223,21 @@ internal class DropoutRecovery(
     private fun live(): Boolean = episode == null && seenLengthMs <= 0L
 
     override fun stopped() = reset()
+
+    override fun park(location: String): Boolean {
+        reset()
+        if (location != this.location) {
+            this.location = location
+            episode = null
+        }
+        seenMs = 0L
+        // as one given up while paused: loaded, paused, opened at its live edge when the listener plays
+        val again = DropoutVerdict.Reopen(0L, 0L, 1)
+        reopenedAtMs = again.atMs
+        droppedAtMs = 0L
+        parked = again
+        return true
+    }
 
     override fun playRequested() {
         val again = parked ?: return
