@@ -134,27 +134,27 @@ class NetworkScreenshotTest {
         SampleNetworkBrowser(lan = LanState.Disabled)
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun noLanPhone() = capture("network-nolan-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) {
         SampleNetworkBrowser(lan = LanState.NoLan)
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun serversPhone() = capture("network-phone-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch) {
         Opened { }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun folderPhone() = capture("network-folder-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) { Opened { it.openNas() } }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun emptyPhone() = capture("network-empty-phone-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch) { Opened { it.openFound(2) } }
 
     /** S-1501: in English. */
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun signInPhoneEnglish() = capture("network-signin-phone-dark-en", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) { Opened { it.openFtp() } }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun addServerPhoneEnglish() = capture(
         "network-add-phone-light-en",
         WidthClass.Compact,

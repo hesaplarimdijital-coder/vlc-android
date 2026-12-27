@@ -92,7 +92,7 @@ class HeightClassTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp")
+    @Config(qualifiers = "tr-w360dp-h780dp")
     fun theKeyboardDoesNotMakeAPhoneShort() {
         var seen: HeightClass? = null
         compose.setContent {

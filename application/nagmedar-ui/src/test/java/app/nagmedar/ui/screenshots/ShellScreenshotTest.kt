@@ -76,10 +76,10 @@ class ShellScreenshotTest {
         save(name, bitmap)
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactDark() = capture("compact-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch)
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactLight() = capture("compact-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch)
 
     @Test @Config(qualifiers = "tr-w700dp-h1000dp-mdpi")
@@ -113,17 +113,17 @@ class ShellScreenshotTest {
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun largeDarkEnglish() = capture("large-dark-en", WidthClass.Large, ThemeMode.Dark, InputMode.Pointer)
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun compactLightEnglish() = capture("compact-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch)
 
     /** 1.0.1: the phone's "⋯" tab is the "Daha fazla" page: the other pages by section and "Oynatma"; 1.6.0: as tiles. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactMorePageDark() = capture("compact-more-page-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactMorePageLight() = capture("compact-more-page-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun compactMorePageLightEnglish() = capture("compact-more-page-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
     /** 1.6.0: the mockup's 360 dp, the owner's Galaxy S24's width: two columns, everything over the mini player. */
@@ -135,23 +135,23 @@ class ShellScreenshotTest {
     fun expandedMorePageLight() = capture("expanded-more-page-light", WidthClass.Expanded, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
     /** 1.0.1: Settings from "Daha fazla", a page of its own: the back arrow, no bottom bar, no mini player. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactSettingsPageDark() = capture(
         "compact-settings-page-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, taps = listOf(R.string.nag_nav_more, R.string.nag_nav_settings),
     )
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun compactSettingsPageLightEnglish() = capture(
         "compact-settings-page-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more, R.string.nag_nav_settings),
     )
 
     /** 1.0.1: a content page from "⋯" (Network): the back arrow, the bars, "⋯" lit. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun compactNetworkPageLight() = capture(
         "compact-network-page-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more, R.string.nag_nav_network),
     )
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun compactNetworkPageDarkEnglish() = capture(
         "compact-network-page-dark-en", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, taps = listOf(R.string.nag_nav_more, R.string.nag_nav_network),
     )

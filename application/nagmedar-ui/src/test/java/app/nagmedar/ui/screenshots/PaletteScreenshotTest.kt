@@ -88,7 +88,7 @@ class PaletteScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun tabletQuery() = capture("palette-tablet-light", WidthClass.Expanded, ThemeMode.Light, InputMode.Touch, "ada karan", emptyList())
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phoneRecent() = capture(
         "palette-phone-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, "",
         listOf("media:sabaha", "screen:${Destination.Settings.route}", "command:${ShortcutId.OpenFile.name}"),

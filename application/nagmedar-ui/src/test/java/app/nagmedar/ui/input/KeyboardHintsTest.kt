@@ -80,7 +80,7 @@ class KeyboardHintsTest {
         compose.waitForIdle()
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-mdpi")
     fun theUndoBarOfATouchPhoneHasNoKeycap() {
         undoBar(keyboard = false)
         compose.onNodeWithText("Geri al").assertExists()

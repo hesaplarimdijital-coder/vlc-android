@@ -54,6 +54,6 @@ class DropScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun tablet() = capture("drop-tablet-light", WidthClass.Expanded, ThemeMode.Light, InputMode.Touch)
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phone() = capture("drop-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch)
 }

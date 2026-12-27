@@ -53,7 +53,7 @@ import androidx.compose.ui.input.InputMode as ComposeInputMode
 @OptIn(ExperimentalComposeUiApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "tr-w411dp-h891dp-mdpi-keysexposed-qwerty")
+@Config(qualifiers = "tr-w360dp-h780dp-mdpi-keysexposed-qwerty")
 class SheetAccessTest {
 
     @get:Rule

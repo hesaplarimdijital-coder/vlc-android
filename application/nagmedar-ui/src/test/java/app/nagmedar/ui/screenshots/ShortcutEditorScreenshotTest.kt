@@ -81,7 +81,7 @@ class ShortcutEditorScreenshotTest {
         mapOf(ShortcutId.Mute to null, ShortcutId.Stop to KeyChord(Key.Q, ctrl = true)),
     )
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phone() = capture(
         "shortcuts-phone-light", ThemeMode.Light, InputMode.Touch,
         ShortcutPreset.Mpv.overrides + (ShortcutId.Repeat to KeyChord(Key.M)),

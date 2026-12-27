@@ -124,7 +124,7 @@ class EbruPageTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun aPhonesChipNamesTheTabOnceTheBandHasGone() {
         page()
         compose.onNodeWithText("Radyo").assertExists()
@@ -164,7 +164,7 @@ class EbruPageTest {
 
     /** A phone turned (or a DeX window crossing a phone's width): the list stays where it was. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun theListKeepsItsPlaceAcrossWidths() {
         width = WidthClass.Compact
         page()
@@ -182,7 +182,7 @@ class EbruPageTest {
 
     /** Folded under a phone's chips, the faded masthead and the station's strip take no touch and are not read out. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun whatHasFadedUnderTheChipsTakesNoTouch() {
         page()
         compose.onNodeWithTag("strip").performClick()
@@ -208,7 +208,7 @@ class EbruPageTest {
 
     /** The page's tab chosen again takes its list to the top: the folded top comes down with it. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun choosingTheTabAgainBringsTheTopDown() {
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
         compose.setContent {

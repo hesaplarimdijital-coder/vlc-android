@@ -43,7 +43,7 @@ import kotlin.math.abs
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+@Config(qualifiers = "tr-w360dp-h780dp-hdpi")
 class ShellPaddingTest {
 
     @get:Rule

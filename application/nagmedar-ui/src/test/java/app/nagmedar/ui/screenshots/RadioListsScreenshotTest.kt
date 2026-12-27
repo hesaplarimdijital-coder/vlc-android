@@ -134,7 +134,7 @@ class RadioListsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneFavouritesEnglish() {
         capture("radio-phone-light-favourites-en", ThemeMode.Light, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
@@ -152,7 +152,7 @@ class RadioListsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneImported() {
         capture("radio-phone-dark-imported", ThemeMode.Dark, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
@@ -170,7 +170,7 @@ class RadioListsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneNoFavourites() {
         capture("radio-phone-dark-favourites-empty", ThemeMode.Dark, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(RadioTab.Favourites) }
@@ -210,7 +210,7 @@ class RadioListsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneNothingPlayedYet() {
         capture("radio-phone-dark-recent-empty", ThemeMode.Dark, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(RadioTab.Recent) }

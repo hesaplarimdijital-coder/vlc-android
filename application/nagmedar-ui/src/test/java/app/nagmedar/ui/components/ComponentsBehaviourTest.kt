@@ -63,7 +63,7 @@ import kotlin.math.abs
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+@Config(qualifiers = "tr-w360dp-h780dp-mdpi")
 class ComponentsBehaviourTest {
 
     @get:Rule
