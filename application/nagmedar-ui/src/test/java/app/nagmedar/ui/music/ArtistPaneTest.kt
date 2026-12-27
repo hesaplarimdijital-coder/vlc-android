@@ -362,11 +362,11 @@ class ArtistPaneTest {
     @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
     fun aWideWindowsTopFoldsOverAnOpenGroupAndComesBack() {
         val state = show(artists(), WidthClass.Large)
-        compose.onNodeWithText("Müzikler").assertIsDisplayed()
+        compose.onNodeWithText("Müzik").assertIsDisplayed()
         compose.onNodeWithTag("music-quick").assertIsDisplayed()
         tap("Ada Karan")
         assertEquals(ArtistSamples.ada, state.group)
-        compose.onNodeWithText("Müzikler").assertDoesNotExist()
+        compose.onNodeWithText("Müzik").assertDoesNotExist()
         compose.onNodeWithTag("music-quick").assertDoesNotExist()
         // the tabs stay, under the band's strip with the search field
         compose.onNodeWithTag("music-views").assertIsDisplayed()
@@ -374,7 +374,7 @@ class ArtistPaneTest {
         compose.onNodeWithTag("music-header").assertHeightIsEqualTo(68.dp)
         assertTrue(onScreen("Albümler") && onScreen("Yer aldığı albümler") && onScreen("Fener"))
         back()
-        compose.onNodeWithText("Müzikler").assertIsDisplayed()
+        compose.onNodeWithText("Müzik").assertIsDisplayed()
         compose.onNodeWithTag("music-quick").assertIsDisplayed()
     }
 
@@ -444,7 +444,7 @@ class ArtistPaneTest {
         // the first artist's page unasked, the library's Oynat gone beside it
         assertNull(state.group)
         assertEquals(1, compose.onAllNodesWithTag("music-play").fetchSemanticsNodes().size)
-        assertTrue(onScreen("Müzikler"))
+        assertTrue(onScreen("Müzik"))
         tap("Gece Mavisi")
         assertEquals(ArtistSamples.ada, state.group)
         assertTrue(onScreen("Yakamoz") && onScreen("Cemre Kaya"))
