@@ -1,0 +1,9 @@
+321 s, 30 steps, pass page-opens, 0 crashes
+23 page-opens an episode's page over the show's: the UI asked ok
+24 page-opens the show's page again, Back from the episode: the UI asked ok
+25 page-opens the show's page again, Back from the episode: swiped up ok
+26 page-opens Back on the Podcasts (after the episode) ok
+27 page-opens The Podcasts' menu ok
+28 page-opens Show as covers ok
+29 page-opens the show's page, its tile tapped: the UI asked ok
+30 page-opens the show's page, its tile tapped: swiped up ok
