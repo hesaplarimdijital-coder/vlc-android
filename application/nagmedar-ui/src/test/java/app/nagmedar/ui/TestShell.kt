@@ -92,6 +92,7 @@ fun TestShell(
     iconBadges: NavIconBadges = emptyMap(),
     /** 1.1.1: the pages that draw their own top on a phone, as the app's Müzik (none for the sample pages). */
     ownTop: (Destination) -> Boolean = { false },
+    onSearch: () -> Unit = {},
     screen: @Composable (Destination, ShellNavigator) -> Unit = { destination, navigator -> SampleScreen(destination, navigator, moreActions) },
 ) {
     val res = LocalContext.current.resources
@@ -111,7 +112,7 @@ fun TestShell(
             Destination.Music to "4 812",
             Destination.Podcasts to if (currentLocale().language == "tr") "4 yeni" else "4 new",
         ),
-        onSearch = {},
+        onSearch = onSearch,
         menus = {
             // the app's menus, from the shortcut table (S-302)
             val res = LocalContext.current.resources
@@ -167,7 +168,7 @@ fun wayTo(destination: Destination, kind: NavKind): List<Destination> {
 fun SampleScreen(destination: Destination, navigator: ShellNavigator? = null, moreActions: List<MoreActionGroup> = emptyList()) {
     when (destination) {
         Destination.More -> MoreScreen(
-            destinations = NavRules.overflow(LocalNavKind.current, navigator?.railShown ?: Destination.rail),
+            destinations = NavRules.overflow(LocalNavKind.current, navigator?.railShown ?: Destination.railEntries),
             onSelect = { navigator?.open(it) },
             actions = moreActions,
         )

@@ -33,14 +33,15 @@ class NavRulesTest {
     @Test
     fun whatTheRailHasNoRoomForIsInMore() {
         assertFalse(Destination.Playlists in NavRules.overflow(rail))
-        for (count in 0..Destination.rail.size) {
-            val shown = Destination.rail.take(count)
+        for (count in 0..Destination.railEntries.size) {
+            val shown = Destination.railEntries.take(count)
             val more = NavRules.overflow(rail, shown)
-            assertEquals(Destination.rail.drop(count), more.filter { it in Destination.rail })
+            assertEquals(Destination.railEntries.drop(count).toSet(), more.filter { it in Destination.railEntries }.toSet())
             val listed = (shown + Destination.railFooter + more).toSet()
             assertEquals(emptyList<Destination>(), Destination.entries.filter { it !in Destination.unlisted && it !in listed })
         }
         assertEquals(Destination.overflow(Destination.bottomBar), NavRules.overflow(phone, emptyList()))
+        assertFalse(Destination.Search in NavRules.overflow(rail))
         assertEquals(4, railFit(listOf(54, 54, 54, 70), 232))
         assertEquals(3, railFit(listOf(54, 54, 54, 70), 231))
         assertEquals(0, railFit(listOf(54, 54), 20))

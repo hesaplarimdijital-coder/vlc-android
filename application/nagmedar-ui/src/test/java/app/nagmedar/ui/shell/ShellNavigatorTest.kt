@@ -78,6 +78,24 @@ class ShellNavigatorTest {
         }
     }
 
+    /** The player's link to its playlist, where the playlists are a tab (the rail) and where they are a page of "Daha fazla" (a phone). */
+    @Test
+    fun thePlayersLinkToAPlaylistShowsThePlaylists() {
+        shell()
+        compose.runOnIdle { navigator.navKind = NavKind.Rail }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        compose.runOnIdle { navigator.open(Destination.Search) }
+        compose.runOnIdle { navigator.selectTab(Destination.Radio) }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        on(Destination.Playlists)
+        compose.runOnIdle { navigator.selectTab(Destination.Music) }
+        compose.runOnIdle { navigator.navKind = NavKind.BottomBar }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        on(Destination.Playlists)
+        compose.runOnIdle { assertTrue(navigator.back()) }
+        on(Destination.Music)
+    }
+
     /** From the tab's own search page it goes back to the page under it; on that page already nothing moves, its list neither. */
     @Test
     fun aPageShownFromItsOwnTab() {

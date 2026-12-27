@@ -80,6 +80,8 @@ enum class Destination(
         get() = when (this) {
             Downloads -> NavSection.Library
             Settings -> NavSection.Tools
+            // 1.6.0: only where the rail has no room for it
+            Search -> NavSection.Tools
             else -> section
         }
 
@@ -89,6 +91,8 @@ enum class Destination(
         /** 1.6.0: with the playlists, as the sidebar: the rail has room for the whole library. */
         val rail = listOf(Music, Podcasts, Radio, Playlists)
         val railFooter = listOf(More, Settings)
+        /** 1.6.0: what the rail shows over its footer as far as the window has room, the first ones first: its tabs, then "Ara". */
+        val railEntries = rail + Search
         /** Pages opened from others, never listed in the navigation. */
         val unlisted = setOf(Search, About, Equalizer, Guide, ShortcutCard, AllSettings)
 

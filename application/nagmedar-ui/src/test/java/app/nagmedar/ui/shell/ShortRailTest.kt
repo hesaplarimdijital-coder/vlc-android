@@ -14,12 +14,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.SampleScreen
@@ -52,6 +54,7 @@ class ShortRailTest {
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var navigator: ShellNavigator
+    private var searches = 0
 
     private fun shell(widthClass: WidthClass, height: HeightClass) {
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
@@ -59,7 +62,7 @@ class ShortRailTest {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
                 CompositionLocalProvider(LocalHeightClass provides height) {
                     Box(Modifier.fillMaxSize().background(NagTheme.colors.background)) {
-                        TestShell(widthClass, screen = { destination, nav ->
+                        TestShell(widthClass, onSearch = { searches++ }, screen = { destination, nav ->
                             navigator = nav
                             SampleScreen(
                                 destination, nav,
@@ -107,6 +110,15 @@ class ShortRailTest {
         compose.waitForIdle()
         compose.onNodeWithTag("more-page").assertIsDisplayed()
         compose.onNodeWithText("Çalma listeleri").assertIsDisplayed()
+        // "Ara" has no room either: it is there too, and opens the search page
+        compose.onNodeWithTag("rail-search").assertDoesNotExist()
+        compose.onNodeWithTag("more-page").performScrollToNode(hasText("Ara"))
+        compose.onNode(hasText("Ara") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        assertEquals(Destination.Search.route, navigator.currentRoute)
+        compose.runOnIdle { navigator.back() }
+        compose.waitForIdle()
+        compose.onNodeWithTag("more-page").performScrollToNode(hasText("Çalma listeleri"))
         save("medium-phone-sideways-more-dark")
         compose.onNodeWithText("Çalma listeleri").performClick()
         compose.waitForIdle()
@@ -125,5 +137,20 @@ class ShortRailTest {
         compose.onNode(tab and hasText("Daha fazla")).performClick()
         compose.waitForIdle()
         assertEquals(1, compose.onAllNodes(hasText("Çalma listeleri")).fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodes(hasText("Ara")).fetchSemanticsNodes().size)
+    }
+
+    /** The owner's tablet upright: "Ara" over "Daha fazla", one tap away on every page. */
+    @Test @Config(qualifiers = "tr-w924dp-h1480dp-mdpi")
+    fun aTabletUprightHasTheSearchOnItsRail() {
+        shell(WidthClass.fromWidth(924f), HeightClass.Expanded)
+        assertEquals(listOf("Müzik", "Podcastler", "Radyo", "Çalma listeleri", "Daha fazla", "Ayarlar"), entries())
+        val search = compose.onNode(hasText("Ara") and hasClickAction()).assertIsDisplayed()
+        val more = compose.onNode(tab and hasText("Daha fazla")).getBoundsInRoot()
+        val bounds = search.getBoundsInRoot()
+        assertTrue("$bounds over $more", bounds.bottom <= more.top + 0.5.dp && bounds.bottom > more.top - 8.dp)
+        save("expanded-tablet-upright-dark")
+        search.performClick()
+        assertEquals(1, searches)
     }
 }

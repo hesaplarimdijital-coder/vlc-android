@@ -58,10 +58,12 @@ object NavRules {
 
     /**
      * 1.6.0: what "Daha fazla" lists: every page [kind]'s chrome does not show. [rail]: the entries the rail has room for;
-     * a window too short for them all (a phone on its side) leaves the others to "Daha fazla".
+     * a window too short for them all (a phone on its side) leaves the others to "Daha fazla", "Ara" first of them.
      */
-    fun overflow(kind: NavKind, rail: Collection<Destination> = Destination.rail): List<Destination> =
-        Destination.overflow(if (kind == NavKind.Rail) rail + Destination.railFooter else tabs(kind))
+    fun overflow(kind: NavKind, rail: Collection<Destination> = Destination.railEntries): List<Destination> = when {
+        kind != NavKind.Rail -> Destination.overflow(tabs(kind))
+        else -> listOf(Destination.Search).filter { it !in rail } + Destination.overflow(rail + Destination.railFooter)
+    }
 
     /** The tab lit in the chrome: the one whose stack the page is in; none on the search page, which belongs to no tab. */
     fun highlighted(current: Destination, inStack: (Destination) -> Boolean, kind: NavKind): Destination? =
@@ -129,7 +131,7 @@ class ShellNavigator(private val navController: NavHostController) {
     var navKind: NavKind = NavKind.BottomBar
 
     /** 1.6.0: the entries the rail shows in this window ([NavRules.overflow]); set by the shell. */
-    var railShown: List<Destination> by mutableStateOf(Destination.rail)
+    var railShown: List<Destination> by mutableStateOf(Destination.railEntries)
         internal set
 
     /** How the last change was made; the shell's transitions read it. */

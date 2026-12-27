@@ -367,7 +367,8 @@ private fun NavIndicator(selected: Boolean, state: InteractionState, shape: Roun
  * window's [caption] bar has the system's app chip (the app's icon and name; DeX, Android's desktop windows) over the
  * rail's top, the rail's chrome reaches up under it and its mark and entries start below it (the two Nağmedar marks lay
  * one over the other there). 1.6.0: an entry the window has no room for (a phone on its side) is not cut at the foot or
- * hidden under it: it is in "Daha fazla", which is told by [onShown] which entries the rail has, and lit for it.
+ * hidden under it: it is in "Daha fazla", which is told by [onShown] which entries the rail has, and lit for it. "Ara"
+ * ([onSearch]) is over "Daha fazla" where all the entries leave it room, as at the sidebar's foot.
  */
 @Composable
 fun NavRail(
@@ -380,11 +381,12 @@ fun NavRail(
     action: (@Composable () -> Unit)? = null,
     caption: CaptionBar? = null,
     onShown: (List<Destination>) -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val label = stringResource(R.string.nag_main_navigation)
-    val entries = Destination.rail + Destination.railFooter
+    val entries = Destination.railEntries + Destination.railFooter
     // 1.6.0: the labels stay whole at every text size; "Çalma listeleri" goes on a second line
     val labelStyle = rememberNavLabelStyle(entries.map { stringResource(it.label) }, NagTheme.type.caption, dimens.railWidth - RAIL_LABEL_PADDING * 2, wraps = true)
     val belowChip = if (caption.showsAppChip()) caption?.height ?: 0.dp else 0.dp
@@ -403,17 +405,22 @@ fun NavRail(
             if (action != null) {
                 Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
             }
-            var shown by remember { mutableStateOf(Destination.rail) }
-            val heights = railItemHeights(Destination.rail, labelStyle)
+            var shown by remember { mutableStateOf(Destination.railEntries) }
+            val heights = railItemHeights(Destination.railEntries, labelStyle)
             BoxWithConstraints(Modifier.weight(1f)) {
-                val fitting = Destination.rail.take(railFit(heights, constraints.maxHeight))
+                val fitting = Destination.railEntries.take(railFit(heights, constraints.maxHeight))
                 SideEffect {
                     if (shown != fitting) shown = fitting
                     onShown(fitting)
                 }
                 Column(Modifier.selectableGroup(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    fitting.forEach { destination ->
+                    fitting.filter { it != Destination.Search }.forEach { destination ->
                         RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                    }
+                }
+                if (Destination.Search in fitting) {
+                    Box(Modifier.align(Alignment.BottomCenter).testTag("rail-search")) {
+                        RailItem(Destination.Search, selected = false, badge = null, labelStyle, role = Role.Button, onClick = onSearch)
                     }
                 }
             }
@@ -458,7 +465,7 @@ private fun railItemHeights(entries: List<Destination>, labelStyle: TextStyle): 
 private fun railItemMinHeight(dimens: NagDimens): Dp = dimens.minTarget.coerceAtLeast(52.dp)
 
 @Composable
-private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, onClick: () -> Unit) {
+private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, role: Role = Role.Tab, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
@@ -468,8 +475,9 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
         modifier = Modifier
             .width(dimens.railWidth)
             .heightIn(min = railItemMinHeight(dimens))
-            .semantics { this.selected = selected }
-            .nagClickable(interaction, onClick, role = Role.Tab)
+            // "Ara" is a button, not a tab that can be the chosen one
+            .semantics { if (role == Role.Tab) this.selected = selected }
+            .nagClickable(interaction, onClick, role = role)
             .padding(vertical = RAIL_ITEM_PADDING),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

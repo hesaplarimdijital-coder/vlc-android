@@ -480,6 +480,7 @@ fun NagmedarShell(
                         caption = caption,
                         // 1.6.0: what has no room there is in "Daha fazla"
                         onShown = { navigator.railShown = it },
+                        onSearch = onSearch,
                     )
                     NavKind.Sidebar -> Sidebar(
                         selected = selected,

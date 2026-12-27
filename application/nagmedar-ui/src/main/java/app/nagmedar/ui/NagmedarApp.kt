@@ -479,13 +479,13 @@ private fun NagmedarMain(
             PlayerLinks.showTaken()
             closePlayer()
             PlayerLinks.openShowPage(PlaybackService.instance?.currentMediaLocation)
-            if (navigator.currentRoute != Destination.Podcasts.route) navigator.navigate(Destination.Podcasts)
+            navigator.show(Destination.Podcasts)
         }
         val playlistAsked = PlayerLinks.playlist
         LaunchedEffect(playlistAsked) {
             if (playlistAsked == null) return@LaunchedEffect
             closePlayer()
-            if (navigator.currentRoute != Destination.Playlists.route) navigator.navigate(Destination.Playlists)
+            navigator.show(Destination.Playlists)
         }
         // nothing plays any more (stopped from the notification, the queue's end): the phone's player goes back to the
         // strip, so that the next track starts on the mini player with the bottom bar shown, not expanded at once
