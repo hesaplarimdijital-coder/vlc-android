@@ -32,7 +32,7 @@ Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; pop�
 - Arama yazdıkça arar: üçüncü harften sonra, yazmaya 0,7 saniye ara verince; Enter hemen arar. “Ara” düğmesi kalktı. Arama kutusuna yapıştırılan RSS adresi podcast'in sayfasını açar. “RSS adresiyle ekle…”, OPML dosyaları ve görünüm düğmesi tek bir ⋮'de.
 
 ### Açıklamalar
-- Ayarlar'da bir satır artık adını, denetimini ve en çok kısa bir durum satırını gösterir. Gereken açıklama satırdaki ⓘ'ye dokununca yerinde açılır. Ayarlar'da ve ilk açılışın ikinci adımında 26 metin kalktı, 24'ü ⓘ'nin arkasına geçti, 22'si kısaldı: sayfalardan yaklaşık 6.800 karakter eksildi.
+- Ayarlar'da bir satır artık adını, denetimini ve en çok kısa bir durum satırını gösterir. Gereken açıklama satırdaki ⓘ'ye dokununca yerinde açılır. Ayarlar'da ve ilk açılışın ikinci adımında 25 metin kalktı, 25'i ⓘ'nin arkasına geçti, 22'si kısaldı: sayfalardan yaklaşık 6.800 karakter eksildi.
 - Oynatıcıda: panelin altındaki klavye satırı (kısayollar oynat düğmesinin ipucunda), Sıradaki'nin hareketleri anlatan kutusu ve “Karışık sıra” kalktı. Biçim yalnızca “FLAC 24/96” diye yazar, bit-perfect ise yanında küçük bir “Bit-perfect” işareti durur; dokununca “Sinyal yolu” açılır.
 - Boş sayfalarda, podcast aramasında, Radyo'nun başlığında, Daha fazla'da, aramada, komut paletinde, dönüştürme penceresinde, yayın seçicide, söz düzenleyicide ve Walkman'e aktar'da, yanındaki başlığı ya da düğmeyi tekrarlayan metinler kalktı ya da kısaldı.
 - Hata metinleri, izin uyarıları ve internete ne gönderildiğini söyleyen satırlar kaldı.
