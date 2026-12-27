@@ -184,6 +184,8 @@ class PlaybackServiceSkipTest {
         // it plays: its notification follows, drawn with the service's own word that it does
         val power = ApplicationProvider.getApplicationContext<Context>().getSystemService(Context.POWER_SERVICE) as PowerManager
         ReflectionHelpers.setField(bench.service, "wakeLock", power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "bench:next"))
+        // the focus is had already: Robolectric's audio manager does not take the words VLC asks for it with
+        ReflectionHelpers.setField(ReflectionHelpers.getField<Lazy<Any>>(bench.service, "audioFocusHelper\$delegate").value, "hasAudioFocus", true)
         bench.engine.paused = false
         val playing = ReflectionHelpers.callConstructor(MediaPlayer.Event::class.java, ClassParameter.from(Int::class.javaPrimitiveType, MediaPlayer.Event.Playing))
         val then = bench.asked { bench.service.onMediaPlayerEvent(playing) }
