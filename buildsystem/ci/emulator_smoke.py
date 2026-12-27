@@ -3167,7 +3167,8 @@ class Smoke:
         if clear:
             self.tap(clear[0], record=False)
             time.sleep(0.8)
-        self.sh("input text nagmedar%sprofile")
+        # words of the show's title alone: "nagmedar profile" is in every track of the walk too, listed before the shows
+        self.sh("input text profile%sfeed")
         time.sleep(2.0)
         if self.keyboard_shown():
             self.key(4, record=False)
