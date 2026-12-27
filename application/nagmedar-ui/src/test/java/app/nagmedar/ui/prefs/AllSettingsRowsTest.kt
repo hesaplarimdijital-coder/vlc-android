@@ -109,10 +109,10 @@ class AllSettingsRowsTest {
         val title = "Kulaklık düğmesini yok say"
         val summary = "Düğmeleri bozuk bir kulaklık kullanıyorsanız işe yarayabilir"
         compose.onNode(hasText(title)).assertExists()
-        // four lines on the phone before 1.6.0's shorter name
+        // four lines on the phone before 1.6.0's shorter name; the ⓘ takes its room from the name, not from the switch: three
         val layout = mutableListOf<TextLayoutResult>()
         compose.onNode(hasText(title)).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
-        assertTrue("${layout.single().lineCount} lines", layout.single().lineCount <= 2)
+        assertTrue("${layout.single().lineCount} lines", layout.single().lineCount <= 3)
         compose.onNode(hasText(summary)).assertDoesNotExist()
         compose.onNodeWithContentDescription("$title: açıklama").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNode(hasText(summary)).assertExists()
