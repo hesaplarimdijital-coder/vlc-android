@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.ModalLayerTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:25.701Z" hostname="ip-10-0-134-116" time="0.163">
+  <properties/>
+  <testcase name="aBlockingLayerKeepsTheListStill" classname="app.nagmedar.ui.components.ModalLayerTest" time="0.037"/>
+  <testcase name="anEmptyLayerLetsTheDragThrough" classname="app.nagmedar.ui.components.ModalLayerTest" time="0.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

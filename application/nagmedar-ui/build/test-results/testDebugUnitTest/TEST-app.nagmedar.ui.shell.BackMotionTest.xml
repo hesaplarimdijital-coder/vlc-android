@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.BackMotionTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:36.960Z" hostname="ip-10-0-134-116" time="3.115">
+  <properties/>
+  <testcase name="backFromAPageSlidesItAwayOverThePageRisingInItsPlace" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.355"/>
+  <testcase name="aPageComesInOpaqueOverThePageThatSinksAndDarkensInItsPlace" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.268"/>
+  <testcase name="theBackButtonsPredictiveBackFadesThroughToo" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.259"/>
+  <testcase name="theMuzikTabChosenFadesThrough" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.238"/>
+  <testcase name="withGestureNavigationTheBackKeyFadesThroughAndDoesNotShrinkTheTab" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.25"/>
+  <testcase name="backFromAnotherTabFadesThroughToMuzik" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.236"/>
+  <testcase name="thePageUnderSinksToNinetyFiveUnderSeventyPercentOfTheScrim" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.013"/>
+  <testcase name="aPopBetweenTabsIsNotAPagesBack" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.01"/>
+  <testcase name="theBackButtonsPredictiveBackPlaysThePagesWayOut" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.262"/>
+  <testcase name="withReducedMotionPagesAndTabsAreThereAtOnce" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.138"/>
+  <testcase name="theBackGestureSeeksThePagesWayOut" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.532"/>
+  <testcase name="onTheRailAPageMovesTheSameWay" classname="app.nagmedar.ui.shell.BackMotionTest" time="0.549"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

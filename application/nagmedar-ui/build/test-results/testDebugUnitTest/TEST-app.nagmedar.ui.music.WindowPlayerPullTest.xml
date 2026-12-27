@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.WindowPlayerPullTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:53.664Z" hostname="ip-10-0-134-116" time="0.049">
+  <properties/>
+  <testcase name="theLyricsAtTheirTopPulledDownCloseIt" classname="app.nagmedar.ui.music.WindowPlayerPullTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screens.SettingsSectionsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:06.931Z" hostname="ip-10-0-134-116" time="0.003">
+  <properties/>
+  <testcase name="aTouchPhoneLeavesOutTheKeyboardsAndTheMousesSections" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.002"/>
+  <testcase name="theDeveloperToolsWaitBehindTheirRowAtTheEnd" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <testcase name="aKeyboardOrAMouseBringsThemBack" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <testcase name="whatTheUserChangedStaysInSight" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <testcase name="aLinkShowsTheSectionItAskedFor" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

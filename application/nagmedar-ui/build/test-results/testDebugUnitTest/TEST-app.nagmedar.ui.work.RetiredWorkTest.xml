@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.work.RetiredWorkTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:48.945Z" hostname="ip-10-0-134-116" time="0.27">
+  <properties/>
+  <testcase name="theTranscriptsModelsFilesAndSettingsGoAndThePodcastsStay" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.044"/>
+  <testcase name="eachStepRunsOnce" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.036"/>
+  <testcase name="theTvFilmMetadataGoesAndVlcsDatabaseStays" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.022"/>
+  <testcase name="theDroppedJobsNoteAndTvLabsFilesGoOnce" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.028"/>
+  <testcase name="theTranscriptsJobsGoAndThePodcastsWorkStays" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.035"/>
+  <testcase name="theRemovedFeaturesWorkIsCancelledAndOneZerosStays" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.033"/>
+  <testcase name="theTvLabNightAlarmIsCancelled" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.028"/>
+  <testcase name="theVideoFoldersLetGoAsFarAsNothingInOneZeroKeepsThem" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.022"/>
+  <testcase name="theVideoFeaturesFilesGoAndWhatOneZeroUsesStays" classname="app.nagmedar.ui.work.RetiredWorkTest" time="0.02"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

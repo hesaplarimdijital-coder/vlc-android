@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.ListAppearTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:25.554Z" hostname="ip-10-0-134-116" time="0.143">
+  <properties/>
+  <testcase name="withReducedMotionTheRowsAreThereAtOnce" classname="app.nagmedar.ui.components.ListAppearTest" time="0.025"/>
+  <testcase name="aListThatAppearsWithItsRowsShowsThemAtOnce" classname="app.nagmedar.ui.components.ListAppearTest" time="0.023"/>
+  <testcase name="widerUpTheRowsAreThereAtOnce" classname="app.nagmedar.ui.components.ListAppearTest" time="0.02"/>
+  <testcase name="theFirstRowsRiseIntoPlaceInTurnAndLaterRowsAreThere" classname="app.nagmedar.ui.components.ListAppearTest" time="0.041"/>
+  <testcase name="onlyTheFirstEightRowsArriveInTurn" classname="app.nagmedar.ui.components.ListAppearTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

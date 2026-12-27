@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:36.533Z" hostname="ip-10-0-134-116" time="0.116">
+  <properties/>
+  <testcase name="syltHoldsOneEntryForEachLineWhenNoLineHasWords" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.044"/>
+  <testcase name="wordTimedLinesGetWordStampsAndReadBackTheSame" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.02"/>
+  <testcase name="whichFilesKeepTheirLyricsTheId3Way" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.009"/>
+  <testcase name="syltLeavesOutLinesNotTimed" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.006"/>
+  <testcase name="anLrcFileHasItsTagsOnTop" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.009"/>
+  <testcase name="lrclibGetsLineStampsWithoutWordStampsAndWithoutTags" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.011"/>
+  <testcase name="id3FormatsKeepPlainTextAndSyltOthersKeepTheLrc" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.008"/>
+  <testcase name="syltEndsEachLineInABreakWhenSomeLineHasWords" classname="app.nagmedar.ui.lyrics.editor.LrcDocumentTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

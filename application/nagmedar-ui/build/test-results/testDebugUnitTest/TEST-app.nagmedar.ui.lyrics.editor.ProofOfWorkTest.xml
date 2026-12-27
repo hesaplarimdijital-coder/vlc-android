@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:37.715Z" hostname="ip-10-0-134-116" time="0.17">
+  <properties/>
+  <testcase name="lrclibNeedsATitleAnArtistALengthAndTimedLines" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.007"/>
+  <testcase name="aChallengeIsReadFromItsHex" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.035"/>
+  <testcase name="theSearchStopsWhenCancelled" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.02"/>
+  <testcase name="severalWorkersFindOneToo" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.006"/>
+  <testcase name="theProgressGrowsWithTheTriesButNeverReachesOne" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.006"/>
+  <testcase name="hashesAreComparedByteByByte" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.006"/>
+  <testcase name="publishingGoesThroughItsStatesAndSendsTheSolvedNonce" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.007"/>
+  <testcase name="aFailureEndsInFailedNotInAnException" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.007"/>
+  <testcase name="theFailuresAreTold" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.045"/>
+  <testcase name="theRequestHasTheTrackAndBothLyrics" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.008"/>
+  <testcase name="theTwoCallsSayWhoAsksAndCarryTheToken" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.011"/>
+  <testcase name="theNonceFoundMeetsTheTargetAsTheServerChecksIt" classname="app.nagmedar.ui.lyrics.editor.ProofOfWorkTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

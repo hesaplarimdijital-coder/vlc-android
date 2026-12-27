@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.PlayerNamesTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:52.557Z" hostname="ip-10-0-134-116" time="0.258">
+  <properties/>
+  <testcase name="theFormatOpensTheSignalPath" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.053"/>
+  <testcase name="nothingPlaysInAFewWords" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.025"/>
+  <testcase name="theStarsAreOneTargetThatOpensTheRating" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.02"/>
+  <testcase name="aLongAlbumGoesUnderTheArtistAndBothStayLinks" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.019"/>
+  <testcase name="byTouchTheTransportBarsSeekRowIsAFingersHeight" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.016"/>
+  <testcase name="theArtistAndTheAlbumShareALineThatHoldsThem" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.033"/>
+  <testcase name="aViewOfThePanelIsOpenedFromInsideIt" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.027"/>
+  <testcase name="withAPointerItStaysSlim" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.017"/>
+  <testcase name="noKeysAtTheFootPlaysAreInItsTooltip" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.027"/>
+  <testcase name="thePhonesFormatOpensTheSignalPath" classname="app.nagmedar.ui.music.PlayerNamesTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

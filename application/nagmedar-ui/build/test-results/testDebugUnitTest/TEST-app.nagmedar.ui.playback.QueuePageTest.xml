@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.QueuePageTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:56.786Z" hostname="ip-10-0-134-116" time="0.308">
+  <properties/>
+  <testcase name="theClearButtonsRule" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.011"/>
+  <testcase name="theListBehindScrollsOnceThePageHasGone" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.056"/>
+  <testcase name="aDragOnTheEmptyPageDoesNotScrollTheListBehind" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.035"/>
+  <testcase name="somethingToComeCanBeCleared" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.042"/>
+  <testcase name="theHandleMovesARowAndLeavesThePage" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.034"/>
+  <testcase name="theEmptyPageCoversTheWholeWindow" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.024"/>
+  <testcase name="backClosesIt" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.032"/>
+  <testcase name="aPullDownFromTheListsTopClosesIt" classname="app.nagmedar.ui.playback.QueuePageTest" time="0.073"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

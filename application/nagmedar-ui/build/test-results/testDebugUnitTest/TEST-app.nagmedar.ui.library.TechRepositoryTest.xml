@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.library.TechRepositoryTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:36.178Z" hostname="ip-10-0-134-116" time="0.076">
+  <properties/>
+  <testcase name="aFileReplacedInPlaceIsNotAnsweredWithTheOldProbe" classname="app.nagmedar.ui.library.TechRepositoryTest" time="0.035"/>
+  <testcase name="theProbeOfTheFileAsItWas" classname="app.nagmedar.ui.library.TechRepositoryTest" time="0.016"/>
+  <testcase name="theSameSizeAtAnotherTimeIsAnotherFile" classname="app.nagmedar.ui.library.TechRepositoryTest" time="0.011"/>
+  <testcase name="anOlderProbesResultIsNotUsed" classname="app.nagmedar.ui.library.TechRepositoryTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

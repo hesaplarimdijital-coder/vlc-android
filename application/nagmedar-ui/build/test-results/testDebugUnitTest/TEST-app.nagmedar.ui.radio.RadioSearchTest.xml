@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.radio.RadioSearchTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:03.515Z" hostname="ip-10-0-134-116" time="0.511">
+  <properties/>
+  <testcase name="aPageThatFailsKeepsTheStationsListed" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.009"/>
+  <testcase name="theFirstSearchIsTheMostListenedToStationsAndIsMadeOnce" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.007"/>
+  <testcase name="anotherPageFollowsTheSameSearchWithoutRepeats" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.008"/>
+  <testcase name="noStationsIsNotAFailure" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.006"/>
+  <testcase name="theListsForTheFiltersAreFetchedOnce" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.007"/>
+  <testcase name="thePopularListKeepsTheWordsAndTheGenreAndIsNotAskedForTwice" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.006"/>
+  <testcase name="whatTheUserDidWithAStationShowsInTheList" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.007"/>
+  <testcase name="onlyTheLatestSearchCounts" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.013"/>
+  <testcase name="tryingAgainAsksForTheMenusListsToo" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.008"/>
+  <testcase name="aNewListIsCountedAndAFurtherPageIsNot" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.006"/>
+  <testcase name="replacingAStationChangesOnlyItsRow" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.007"/>
+  <testcase name="listsThatFailCanBeAskedForAgain" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.007"/>
+  <testcase name="itStartsWithTheDevicesCountryAndTheWorldIsOneTapAway" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.006"/>
+  <testcase name="typingSearchesWhenTheTypingPauses" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.389"/>
+  <testcase name="aFailureIsKeptUntilTryingAgainWorks" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.009"/>
+  <testcase name="clearingTheFiltersLeavesTheCountry" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.008"/>
+  <testcase name="whatIsTypedChosenAndOrderedIsWhatIsAsked" classname="app.nagmedar.ui.radio.RadioSearchTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

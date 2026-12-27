@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastPullTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:00.636Z" hostname="ip-10-0-134-116" time="0.102">
+  <properties/>
+  <testcase name="aPullOnAShowsPageReadsTheShowAgain" classname="app.nagmedar.ui.podcast.PodcastPullTest" time="0.032"/>
+  <testcase name="theDiscTurnsWhileTheShowIsRead" classname="app.nagmedar.ui.podcast.PodcastPullTest" time="0.024"/>
+  <testcase name="aPullOnTheSubscriptionsReadsThemAllAgain" classname="app.nagmedar.ui.podcast.PodcastPullTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

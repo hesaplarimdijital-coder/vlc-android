@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.covers.CoverArtTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:31.282Z" hostname="ip-10-0-134-116" time="0.049">
+  <properties/>
+  <testcase name="decodedNoSmallerThanAsked" classname="app.nagmedar.ui.covers.CoverArtTest" time="0.011"/>
+  <testcase name="theFolderCover" classname="app.nagmedar.ui.covers.CoverArtTest" time="0.008"/>
+  <testcase name="theAddresses" classname="app.nagmedar.ui.covers.CoverArtTest" time="0.02"/>
+  <testcase name="theReleaseGroupFound" classname="app.nagmedar.ui.covers.CoverArtTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

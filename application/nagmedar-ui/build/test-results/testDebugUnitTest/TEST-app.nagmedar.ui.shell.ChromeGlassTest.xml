@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.ChromeGlassTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:40.451Z" hostname="ip-10-0-134-116" time="0.042">
+  <properties/>
+  <testcase name="thePhonesBottomPaddingIncludesTheButtons" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.01"/>
+  <testcase name="theProductIsTheDesignsSolidChrome" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.006"/>
+  <testcase name="aNonDebuggableBuildKeepsTheProduct" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.005"/>
+  <testcase name="theModesByTheirNamesAndLetters" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.004"/>
+  <testcase name="aDebuggableBuildFollowsTheExtra" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.005"/>
+  <testcase name="anIntentWithoutTheExtraChangesNothing" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.004"/>
+  <testcase name="aTabletsContentEndsAboveTheButtons" classname="app.nagmedar.ui.shell.ChromeGlassTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

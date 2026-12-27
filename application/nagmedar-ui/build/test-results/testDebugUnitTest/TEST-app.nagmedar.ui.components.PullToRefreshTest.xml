@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.PullToRefreshTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:28.467Z" hostname="ip-10-0-134-116" time="0.208">
+  <properties/>
+  <testcase name="theMouseAndTheKeyboardLeaveItAlone" classname="app.nagmedar.ui.components.PullToRefreshTest" time="0.034"/>
+  <testcase name="aLongPullRefreshesAndTheDiscStaysWhileItDoes" classname="app.nagmedar.ui.components.PullToRefreshTest" time="0.048"/>
+  <testcase name="inTheShellTheDiscComesOutUnderTheBarOrAtTheListsOwnTop" classname="app.nagmedar.ui.components.PullToRefreshTest" time="0.063"/>
+  <testcase name="withReducedMotionTheDiscJumpsToItsPlace" classname="app.nagmedar.ui.components.PullToRefreshTest" time="0.028"/>
+  <testcase name="aShortPullDoesNot" classname="app.nagmedar.ui.components.PullToRefreshTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

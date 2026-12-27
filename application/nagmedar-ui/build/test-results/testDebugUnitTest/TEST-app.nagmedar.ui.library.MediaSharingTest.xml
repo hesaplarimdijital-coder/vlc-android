@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.library.MediaSharingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:35.991Z" hostname="ip-10-0-134-116" time="0.029">
+  <properties/>
+  <testcase name="aDocumentIsSentAsItIs" classname="app.nagmedar.ui.library.MediaSharingTest" time="0.012"/>
+  <testcase name="aFileGoesThroughTheProvider" classname="app.nagmedar.ui.library.MediaSharingTest" time="0.008"/>
+  <testcase name="severalGoTogether" classname="app.nagmedar.ui.library.MediaSharingTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

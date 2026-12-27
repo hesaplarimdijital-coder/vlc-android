@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastChartsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:58.874Z" hostname="ip-10-0-134-116" time="0.059">
+  <properties/>
+  <testcase name="theLookupGivesTheFeedsByAppleId" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.006"/>
+  <testcase name="theAddressesAsked" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.02"/>
+  <testcase name="theChartIsReadInItsOrder" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.006"/>
+  <testcase name="aStorefrontIsTwoLettersInLowerCase" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.007"/>
+  <testcase name="theEpisodeListenedToLastGoesFirst" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.007"/>
+  <testcase name="theChartsShowsAreThoseWithAFeedEachOnce" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.006"/>
+  <testcase name="aChartWithNothingOrNonsense" classname="app.nagmedar.ui.podcast.PodcastChartsTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

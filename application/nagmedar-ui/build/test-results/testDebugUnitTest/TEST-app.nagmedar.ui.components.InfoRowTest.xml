@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.InfoRowTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:32:25.283Z" hostname="ip-10-0-134-116" time="0.195">
+  <properties/>
+  <testcase name="aWholeCardsExplanationOpensUnderItsTitle" classname="app.nagmedar.ui.components.InfoRowTest" time="0.03"/>
+  <testcase name="underItsTitleAWideControlStaysClearOfTheButton" classname="app.nagmedar.ui.components.InfoRowTest" time="0.023"/>
+  <testcase name="aControlThatLeavesTheTitleNoRoomGoesUnderIt" classname="app.nagmedar.ui.components.InfoRowTest" time="0.024"/>
+  <testcase name="aRowWithoutAnExplanationHasNoButton" classname="app.nagmedar.ui.components.InfoRowTest" time="0.033"/>
+  <testcase name="theExplanationIsClosedUntilTheButtonOpensIt" classname="app.nagmedar.ui.components.InfoRowTest" time="0.028"/>
+  <testcase name="besideItsLabelTheButtonFollowsTheTitle" classname="app.nagmedar.ui.components.InfoRowTest" time="0.021"/>
+  <testcase name="onAPhoneTheControlStaysOnTheTitlesLine" classname="app.nagmedar.ui.components.InfoRowTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

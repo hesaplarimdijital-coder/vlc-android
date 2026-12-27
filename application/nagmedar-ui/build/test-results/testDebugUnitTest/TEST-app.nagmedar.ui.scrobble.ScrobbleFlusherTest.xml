@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:33:34.977Z" hostname="ip-10-0-134-116" time="0.077">
+  <properties/>
+  <testcase name="noNetworkKeepsTheBatchCountsTheFailureAndAsksForAnotherTry" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.008"/>
+  <testcase name="aFailureInTheMiddleOfAnOneByOneSendKeepsTheRest" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.006"/>
+  <testcase name="aServiceThisBuildCannotUseIsLeftAlone" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.007"/>
+  <testcase name="aServiceThatIsOffOrNotSignedInSendsNothingAndKeepsItsQueue" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.008"/>
+  <testcase name="aBatchTheServiceRefusesIsSentOneByOneAndOnlyTheBadOnesAreGivenUp" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.007"/>
+  <testcase name="whatLastFmWouldIgnoreForAgeIsDroppedBeforeSending" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.009"/>
+  <testcase name="theQueueGoesInBatchesOfFiftyOldestFirst" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.008"/>
+  <testcase name="eachServiceSendsItsOwnQueue" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.007"/>
+  <testcase name="aRefusedAccountHoldsTheQueueUntilTheUserSignsInAgain" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.008"/>
+  <testcase name="anAccountWhoseSecretCannotBeOpenedIsHeld" classname="app.nagmedar.ui.scrobble.ScrobbleFlusherTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
