@@ -24,7 +24,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -32,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -58,8 +58,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
-import app.nagmedar.ui.components.ChipRow
-import app.nagmedar.ui.components.FilterChip
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
@@ -89,8 +87,8 @@ enum class MusicLayout { Grid, List }
  * 1.1.0 (Ebru): the quick filters over a way in's groups: all of them; those listened to in part ("Yarım kalanlar");
  * those never played; those with a track added this year.
  */
-enum class QuickFilter(val label: Int) {
-    All(R.string.nag_music_quick_all),
+enum class QuickFilter(val label: Int?) {
+    All(null),
     Unfinished(R.string.nag_music_quick_unfinished),
     Unheard(R.string.nag_music_quick_unheard),
     ThisYear(R.string.nag_music_quick_new),
@@ -114,24 +112,6 @@ internal fun yearAdded(addedAt: Long): Int {
 }
 
 internal fun currentYear(): Int = Calendar.getInstance().get(Calendar.YEAR)
-
-/**
- * The quick filters as chips over the groups, scrolling with them; one is always chosen ("Tümü" when none other is),
- * so screen readers hear them as radio buttons. [wrap] as [ChipRow]'s: a narrow pane beside the tracks keeps them on
- * one line that scrolls sideways.
- */
-@Composable
-internal fun QuickFilterRow(state: MusicBrowserState, modifier: Modifier = Modifier, wrap: Boolean = NagTheme.largeWindow) {
-    ChipRow(
-        modifier.fillMaxWidth().padding(vertical = 4.dp).selectableGroup().testTag("music-quick"),
-        contentPadding = PaddingValues(horizontal = NagTheme.dimens.pagePadding),
-        wrap = wrap,
-    ) {
-        QuickFilter.entries.forEach { filter ->
-            FilterChip(stringResource(filter.label), selected = state.quick == filter, onToggle = { state.quick = filter }, single = true)
-        }
-    }
-}
 
 /** A narrow window's one button to the other way of showing the groups, named and drawn for it. */
 @Composable
@@ -255,29 +235,12 @@ internal class GroupGridWords(
     val round: Boolean = false,
 )
 
-/** One item of the grid: a letter over the groups it starts, or a group. */
-internal sealed interface GridEntry {
-    /** [key]: the grid's key, its first group's: a letter can come twice ("#" first and last, below). */
-    class Letter(val letter: String, val count: Int, val key: String) : GridEntry
-    class Group(val group: MusicGroup) : GridEntry
-}
-
 /**
- * [groups] under their first letters, as the reader's alphabet ([locale]) tells letters apart: in Turkish "Ç" apart
+ * [items] in runs under their first letters, as the reader's alphabet ([locale]) tells letters apart: in Turkish "Ç" apart
  * from "C" and "İ" from "I", in English "Ç" (and a letter that does not come apart into a letter and its marks, as "Ø"
- * may, when the alphabet files it there) under "C", as the groups' order has them; one that starts with a digit or a
+ * may, when the alphabet files it there) under "C", as the items' order has them; one that starts with a digit or a
  * sign under "#"; those without the name at all (the order puts them last) under [nameless].
  */
-internal fun lettered(groups: List<MusicGroup>, name: (MusicGroup) -> String?, locale: java.util.Locale, nameless: String): List<GridEntry> {
-    val out = ArrayList<GridEntry>(groups.size + 30)
-    letterRanges(groups, name, locale, nameless).forEach { (letter, range) ->
-        out += GridEntry.Letter(letter, range.last - range.first + 1, LETTER_KEY + groups[range.first].key)
-        for (k in range) out += GridEntry.Group(groups[k])
-    }
-    return out
-}
-
-/** 1.1.1: [items] in runs under their first letters, as [lettered] puts groups (a phone's tracks as well). */
 internal fun <T> letterRanges(items: List<T>, name: (T) -> String?, locale: java.util.Locale, nameless: String): List<Pair<String, IntRange>> {
     val collator = java.text.Collator.getInstance(locale).apply { strength = java.text.Collator.PRIMARY }
     fun letter(item: T): String = name(item)?.takeIf { it.isNotBlank() }?.let { letterOf(it, locale, collator) } ?: nameless
@@ -320,6 +283,8 @@ private val MARKS = Regex("\\p{M}+")
  * [leading] (the page's band, a phone's header) spans the grid above them, edge to edge, scrolling with it. 1.1.1 (the
  * design's phone page): on a phone the covers are two across between 16 dp at the start and the room of the letters'
  * wave at the end ([LetterWave]), under the chips at the top ([chipsRoom]: where a letter or a group scrolled to stops).
+ * 1.6.0 (Y8): one grid from the first cover to the last: a letter no longer starts a row (with two across every letter
+ * with an odd number of albums left a hole); the wave alone tells the letters.
  */
 @Composable
 internal fun GroupGrid(
@@ -351,22 +316,20 @@ internal fun GroupGrid(
     val side = dimens.pagePadding
     val locale = app.nagmedar.ui.library.currentLocale()
     val nameless = words.nameless()
-    val entries = remember(groups, words.letters, words.sortName, locale, nameless) {
-        if (words.letters) lettered(groups, words.sortName, locale, nameless) else groups.map { GridEntry.Group(it) }
-    }
     val first = if (leading != null) 1 else 0
     // 1.1.1: the letters' wave down a phone's grid; 1.1.2: a tablet's too, its letters written
     val alphabet = rememberAlphabet()
-    val letters = remember(entries, alphabet, compact) {
+    // 1.6.0: a letter is where its first cover is
+    val letters = remember(groups, words.letters, words.sortName, locale, nameless, alphabet, first) {
         if (!words.letters) emptyList() else waveLetters(
-            entries.mapIndexedNotNull { i, e -> (e as? GridEntry.Letter)?.let { LetterRun(it.letter, it.count, i + first) } },
+            letterRanges(groups, words.sortName, locale, nameless).map { (letter, range) -> LetterRun(letter, range.last - range.first + 1, range.first + first) },
             alphabet,
         )
     }
     val wave = letters.count { it.count > 0 } >= 2
-    LaunchedEffect(reveal, entries) {
+    LaunchedEffect(reveal, groups) {
         val key = reveal ?: return@LaunchedEffect
-        val index = entries.indexOfFirst { it is GridEntry.Group && it.group.key == key }
+        val index = groups.indexOfFirst { it.key == key }
         if (index >= 0) {
             val item = index + first
             if (reduced) gridState.scrollToItem(item, -room) else gridState.animateScrollToItem(item, -room)
@@ -377,7 +340,7 @@ internal fun GroupGrid(
     // resized, the sidebar folding): each new number starts the first line where it puts the first item shown, a line
     // earlier at a time, and a slide of several steps would carry the grid back towards its top
     val anchor = remember { GridAnchor() }
-    val currentEntries by rememberUpdatedState(entries)
+    val currentGroups by rememberUpdatedState(groups)
     val hasLeading by rememberUpdatedState(leading != null)
     LaunchedEffect(gridState) {
         launch {
@@ -390,7 +353,7 @@ internal fun GroupGrid(
         snapshotFlow { gridState.layoutInfo.maxSpan }.collect { span ->
             val key = anchor.key
             if (anchor.span != 0 && span != anchor.span && key != null) {
-                val index = if (key == GRID_LEADING) 0 else currentEntries.indexOfFirst { gridKey(it) == key }.let { i ->
+                val index = if (key == GRID_LEADING) 0 else currentGroups.indexOfFirst { it.key == key }.let { i ->
                     if (i < 0) -1 else i + if (hasLeading) 1 else 0
                 }
                 if (index >= 0) {
@@ -413,8 +376,7 @@ internal fun GroupGrid(
             state = gridState,
             contentPadding = PaddingValues(start = start, end = end, top = 0.dp, bottom = 16.dp) + bottom,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
-            // the rows keep their gaps themselves: a phone's 18 dp under the covers, 4 under a letter; a tablet's 16 between
-            // the covers' rows, 18 before a letter (the design's)
+            // the rows keep their gaps themselves: a phone's 18 dp under the covers, a tablet's 16 (the design's)
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             if (leading != null) {
@@ -423,40 +385,36 @@ internal fun GroupGrid(
                     Box(Modifier.bleed(start, end)) { leading() }
                 }
             }
-            items(
-                entries,
-                key = ::gridKey,
-                span = { entry -> if (entry is GridEntry.Letter) GridItemSpan(maxLineSpan) else GridItemSpan(1) },
-                contentType = { entry -> if (entry is GridEntry.Letter) GRID_LETTER else GRID_GROUP },
-            ) { entry ->
-                when (entry) {
-                    is GridEntry.Letter -> LetterHeading(
-                        entry.letter, words.count(entry.count),
-                        Modifier.padding(top = if (compact) 6.dp else 2.dp, bottom = 4.dp),
-                        line = if (compact) 40f else 36f,
-                    )
-                    is GridEntry.Group -> ContextMenuArea(entries = { menu(entry.group) }, accessibilityLabel = stringResource(R.string.nag_more_actions)) {
-                        GroupCard(
-                            entry.group, words.title(entry.group), words.line(entry.group), stats, playing,
-                            Modifier.padding(bottom = if (compact) 18.dp else 16.dp),
-                            wide = !compact,
-                            onPlay = onPlay?.let { play -> { play(entry.group) } },
-                            round = words.round,
-                        ) { onOpen(entry.group) }
-                    }
+            items(groups, key = { it.key }, contentType = { GRID_GROUP }) { group ->
+                ContextMenuArea(entries = { menu(group) }, accessibilityLabel = stringResource(R.string.nag_more_actions)) {
+                    GroupCard(
+                        group, words.title(group), words.line(group), stats, playing,
+                        Modifier.padding(bottom = if (compact) 18.dp else 16.dp),
+                        wide = !compact,
+                        onPlay = onPlay?.let { play -> { play(group) } },
+                        round = words.round,
+                    ) { onOpen(group) }
                 }
             }
         }
         if (wave) {
             val waveGap = with(density) { 8.dp.roundToPx() }
+            // 1.6.0: the letter jumped to stays the wave's until the grid moves: its first cover may stand after another
+            // letter's in the row now at the top, or at the grid's end below it (TalkBack's slider would never pass it)
+            val jumped = remember(letters) { mutableStateOf<GridJump?>(null) }
             LetterWave(
                 letters,
                 current = {
                     val items = gridState.layoutInfo.visibleItemsInfo
                     val under = items.firstOrNull { it.offset.y + it.size.height > room }?.index ?: gridState.firstVisibleItemIndex
-                    currentWaveLetter(letters, under)
+                    jumped.value?.takeIf { it.at(gridState) }?.letter ?: currentWaveLetter(letters, under)
                 },
-                onJump = { letter -> scope.launch { gridState.scrollToItem(letter.index, -room) } },
+                onJump = { letter ->
+                    scope.launch {
+                        gridState.scrollToItem(letter.index, -room)
+                        jumped.value = GridJump(letters.indexOf(letter), gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset)
+                    }
+                },
                 top = {
                     val head = gridState.layoutInfo.visibleItemsInfo.firstOrNull()?.takeIf { it.index == 0 && leading != null }
                     maxOf(room, (head?.let { it.offset.y + it.size.height } ?: 0) + if (compact) waveGap else 0)
@@ -477,8 +435,10 @@ internal fun GroupGrid(
     }
 }
 
-/** An entry's key in the grid. */
-internal fun gridKey(entry: GridEntry): Any = if (entry is GridEntry.Group) entry.group.key else (entry as GridEntry.Letter).key
+/** 1.6.0: the wave's [letter] (its place among the letters) the grid was taken to, and where the grid stood then. */
+private class GridJump(val letter: Int, private val item: Int, private val offset: Int) {
+    fun at(state: LazyGridState): Boolean = state.firstVisibleItemIndex == item && state.firstVisibleItemScrollOffset == offset
+}
 
 /** What the grid shows first, all of it: the item a change of columns keeps in sight ([GroupGrid]). */
 private class GridAnchor {
@@ -494,25 +454,23 @@ private fun firstFullyShown(state: LazyGridState): Any? {
 }
 
 /**
- * A letter over the groups it starts: the letter large in Bodoni's italic, a rule, how many there are; a heading for
- * TalkBack, which hears what they are ([said]: "C, 5 albüm").
+ * A letter over the rows it starts: the letter large in Bodoni's italic and a rule; a heading for TalkBack, which hears how
+ * many there are ([said]: "C, 5 albüm"; written at the rule's end until 1.6.0).
  */
 @Composable
-internal fun LetterHeading(letter: String, said: String, modifier: Modifier = Modifier, line: Float = 40f) {
+internal fun LetterHeading(letter: String, said: String, modifier: Modifier = Modifier) {
     val colors = NagTheme.colors
     Row(
-        modifier.fillMaxWidth().heightIn(min = line.dp).clearAndSetSemantics {
+        modifier.fillMaxWidth().heightIn(min = 40.dp).clearAndSetSemantics {
             heading()
             contentDescription = "$letter, $said"
         },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // a letter, or the nameless groups' words ("Bilinmeyen sanatçı"): the rule and the count keep their room. 1.1.1 (the
-        // design): the letter in the ink, how many there are in words ("5 albüm")
-        Text(letter, style = letterStyle().copy(lineHeight = NagTheme.type.size(line)), color = colors.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        // a letter in the ink, or the nameless groups' words ("Bilinmeyen sanatçı"): the rule keeps its room
+        Text(letter, style = letterStyle(), color = colors.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.widthIn(max = 280.dp))
-        Box(Modifier.padding(horizontal = 12.dp).weight(1f).height(1.dp).background(colors.borderStrong))
-        Text(said, style = designText(13f, 18f), color = colors.textTertiary, maxLines = 1)
+        Box(Modifier.padding(start = 12.dp).weight(1f).height(1.dp).background(colors.borderStrong))
     }
 }
 
@@ -520,7 +478,7 @@ internal fun LetterHeading(letter: String, said: String, modifier: Modifier = Mo
  * One group of the grid: its cover, name, line and trace, one target. 1.1.2 (the design's tablet page): a tablet's
  * ([wide]) name a size smaller; a pointer resting on it (or the keyboard's focus) brings the ink's play button on its
  * cover, which plays it ([onPlay]). 1.6.0: an artist's picture [round], the words in the middle under it; without its
- * listening [trace] on an artist's page.
+ * listening [trace] on an artist's page; a long name takes a second line (D2).
  */
 @Composable
 internal fun GroupCard(
@@ -564,7 +522,7 @@ internal fun GroupCard(
         Spacer(Modifier.height(10.dp))
         val words = if (round) Modifier.fillMaxWidth() else Modifier
         val align = if (round) TextAlign.Center else TextAlign.Start
-        Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = align, modifier = words)
         Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = words)
         if (trace) {
@@ -596,5 +554,4 @@ private const val GRID_LEADING = "\u0000grid-leading"
 internal const val LETTER_KEY = "\u0000letter-"
 
 /** The grid's kinds of items, for the lazy grid's reuse. */
-private const val GRID_LETTER = "letter"
 private const val GRID_GROUP = "group"

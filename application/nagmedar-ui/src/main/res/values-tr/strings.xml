@@ -1082,15 +1082,14 @@
     <string name="nag_music_view_recent">Son çalınanlar</string>
     <string name="nag_music_layout_grid">Izgara görünümü</string>
     <string name="nag_music_layout_list">Liste görünümü</string>
-    <string name="nag_music_quick_all">Tümü</string>
     <string name="nag_music_quick_unfinished">Yarım kalanlar</string>
     <string name="nag_music_quick_unheard">Hiç çalınmayanlar</string>
     <string name="nag_music_quick_new">Bu yıl eklenenler</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
     <string name="nag_music_masthead">Müzikler</string>
     <string name="nag_music_options">Seçenekler</string>
-    <string name="nag_sort_az">A–Z</string>
-    <string name="nag_sort_za">Z–A</string>
+    <!-- 1.6.0: what a list goes by, on the order button: "Ad"; the other fields as the columns are called -->
+    <string name="nag_sort_field_name">Ad</string>
     <!-- "Sırala: ada göre, A'dan Z'ye" -->
     <string name="nag_sort_described">Sırala: %1$s, %2$s</string>
     <string name="nag_sort_name">Ada göre</string>
@@ -1115,18 +1114,6 @@
     <!-- 1.1.2 (tasarımın tablet sayfası) -->
     <string name="nag_music_search">Müzikte ara</string>
     <string name="nag_music_search_hint">Albüm, sanatçı ya da parça</string>
-    <plurals name="nag_music_length_days">
-        <item quantity="one">%d gün</item>
-        <item quantity="other">%d gün</item>
-    </plurals>
-    <plurals name="nag_music_length_hours">
-        <item quantity="one">%d saat</item>
-        <item quantity="other">%d saat</item>
-    </plurals>
-    <plurals name="nag_music_length_minutes">
-        <item quantity="one">%d dakika</item>
-        <item quantity="other">%d dakika</item>
-    </plurals>
     <string name="nag_music_forgotten">Bir yıldır açmadıkların</string>
     <string name="nag_music_queue_shuffled">Karışık sıra</string>
     <string name="nag_music_keys_play">çal ya da duraklat</string>
@@ -1136,7 +1123,6 @@
     <string name="nag_music_trace">Çalınan parça: %1$d / %2$d</string>
     <string name="nag_music_recent_shelf">Son çalınan müzik</string>
     <string name="nag_music_recent_none_title">Henüz parça çalınmadı</string>
-    <string name="nag_music_recent_none_desc">Dinlediğiniz parçalar burada görünür, en yenisi başta.</string>
     <!-- 1.0: Android Auto's tabs and lists (Music, Podcast, Radio, Recently played), its search's headings -->
     <string name="nag_auto_continue">Devam eden bölümler</string>
     <string name="nag_auto_subscriptions">Programlarım</string>
@@ -1215,6 +1201,14 @@
         <item quantity="one">%d besteci</item>
         <item quantity="other">%d besteci</item>
     </plurals>
+    <plurals name="nag_music_years_count">
+        <item quantity="one">%d yıl</item>
+        <item quantity="other">%d yıl</item>
+    </plurals>
+    <plurals name="nag_music_folders_count">
+        <item quantity="one">%d klasör</item>
+        <item quantity="other">%d klasör</item>
+    </plurals>
     <string name="nag_music_lossy">Kayıplı</string>
     <string name="nag_music_rate_and_up">%1$s ve üstü</string>
     <plurals name="nag_music_probing">
@@ -1223,8 +1217,11 @@
     </plurals>
     <string name="nag_music_no_match">Filtrelere uyan parça yok</string>
     <string name="nag_music_columns">Sütunlar</string>
+    <!-- 1.6.0: a column chosen that the table has no room for now, in the column chooser -->
+    <string name="nag_music_column_no_room">%1$s (sığmıyor)</string>
     <string name="nag_music_filter">Filtrele</string>
     <string name="nag_music_filter_on">Filtre açık</string>
+    <string name="nag_music_filter_quick">Hızlı filtreler</string>
     <string name="nag_music_filter_depth">Bit derinliği</string>
     <string name="nag_music_filter_rate">Örnekleme hızı</string>
     <string name="nag_music_back">Listeye dön</string>

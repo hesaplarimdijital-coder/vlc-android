@@ -77,7 +77,6 @@ import app.nagmedar.ui.components.SelectionCommands
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
-import app.nagmedar.ui.components.TableColumn
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
@@ -682,10 +681,17 @@ private fun PlaylistPane(
                 )
             }
         } else {
-            PlaylistTable(state, actions, selection, compact, pointer, remove)
+            // 1.6.0: the columns there is room for beside the names, a line's handle and a phone's "⋯" (Müzik's O14)
+            FittedColumns(if (compact) PHONE_COLUMNS else WIDE_COLUMNS, rowRoom = dimens.minTarget.coerceAtLeast(28.dp) * if (compact) 2 else 1) { shown ->
+                PlaylistTable(state, actions, selection, compact, pointer, remove, shown)
+            }
         }
     }
 }
+
+/** What an open playlist's lines show. */
+private val PHONE_COLUMNS = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Duration)
+private val WIDE_COLUMNS = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Format, MusicColumn.Duration)
 
 /** The open playlist's lines: by its handle a line is dragged, by keys and its menu moved and taken out. */
 @Composable
@@ -696,6 +702,7 @@ private fun PlaylistTable(
     compact: Boolean,
     pointer: Boolean,
     remove: (Set<Any>) -> Unit,
+    shown: List<MusicColumn>,
 ) {
     val res = LocalContext.current.resources
     val modifiers = LocalClickModifiers.current
@@ -705,15 +712,9 @@ private fun PlaylistTable(
     val keys = remember(lines) { lines.map { it.key } }
     // 1.0.3: on a phone an opened list's first lines arrive in turn
     val appear = rememberListAppear(state.openId)
-    val musicColumns = rememberMusicColumns(
-        if (compact) listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Duration)
-        else listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Format, MusicColumn.Duration),
-    )
-    val columns = remember(musicColumns) {
-        musicColumns.map { column ->
-            TableColumn<PlaylistLine>(column.title, column.width, alignEnd = column.alignEnd, mono = column.mono, sortable = false) { line -> column.value(line.track) }
-        }
-    }
+    // 1.6.0 (Y13): on a phone, or with large text, the artist under the name
+    val musicColumns = rememberMusicColumns(shown, twoLines = twoLineRows())
+    val columns = remember(musicColumns) { musicColumns.map { column -> column.over<PlaylistLine>(sortable = false) { line -> line.track } } }
     val list = rememberLazyListState()
     val reorder = rememberReorderState(list) { from, to -> state.move(from, to) }
     val up = stringResource(R.string.nag_queue_move_up)

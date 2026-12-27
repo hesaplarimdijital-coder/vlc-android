@@ -81,6 +81,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -133,12 +134,15 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 // 1.1.1: the phone's Music page as the design draws it (Main.dc.html and its list view): its band of marbled paper under
-// the status bar, the brand's, the search's and the options' chips over the band, the masthead with the counts, the ways
-// in as tabs, the toolbar (Karıştır, the order, covers or rows), the letters in the ink with how many each has, the covers
-// two across with the playing one's ring, and the letters' wave down the list's end.
+// the status bar, the brand's, the search's and the options' chips over the band, the masthead, the ways in as
+// tabs, the toolbar (Karıştır, the order, covers or rows), the letters in the ink over a list's rows, the covers two across
+// with the playing one's ring, and the letters' wave down the list's end.
 
-/** The band's height under the status bar: 164 dp under a 28 dp one, as the design has it. */
-internal val PHONE_BAND = 136.dp
+/**
+ * The band's height under the status bar, on every phone page with the ebru top. 1.6.0 (Y6): the chips and a strip of the
+ * paper under them (136 dp until 1.5.0: the header had two fifths of the first screen).
+ */
+internal val PHONE_BAND = 88.dp
 
 /** The album page's band, shorter: the chips and a strip of the paper under them. */
 internal val PHONE_PAGE_BAND = 76.dp
@@ -147,8 +151,8 @@ internal val PHONE_PAGE_BAND = 76.dp
 private val CHIPS_TOP = 8.dp
 private val CHIP = 48.dp
 
-/** How far the list passes under the chips before their scrim is whole. */
-private val CHIPS_FADE = 40.dp
+/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than the band has under them, at rest. */
+private val CHIPS_FADE = 32.dp
 
 /** What the chips keep clear above the list's first rows under them: the status bar, then this. */
 internal val PHONE_CHIPS_ROOM = CHIPS_TOP + CHIP + 8.dp
@@ -501,14 +505,13 @@ private fun ChipButton(icon: ImageVector, label: String, onClick: () -> Unit, mo
 
 /**
  * The phone page's header, the first item of its list or grid, scrolling away with it: the band from the window's top
- * (under the status bar, [statusTop]), the masthead with [counts], the ways in as tabs, the toolbar ([shuffle] the shown
- * tracks), then what holds the list ([filtered], [onClearFilters]) and [below] (the converter's job).
+ * (under the status bar, [statusTop]), the masthead (1.6.0: without the counts), the ways in as tabs, the toolbar
+ * ([shuffle] the shown tracks), then what holds the list ([filtered], [onClearFilters]) and [below] (the converter's job).
  */
 @Composable
 internal fun PhoneMusicHeader(
     inks: EbruInks,
     statusTop: Dp,
-    counts: String?,
     state: MusicBrowserState,
     shuffle: (() -> Unit)?,
     filtered: String?,
@@ -518,31 +521,31 @@ internal fun PhoneMusicHeader(
 ) {
     Column(modifier.fillMaxWidth().testTag("music-header")) {
         EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand())
-        Masthead(counts)
-        Spacer(Modifier.height(8.dp))
+        Masthead(null)
+        Spacer(Modifier.height(2.dp))
         ViewTabs(state)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         PhoneToolbar(state, shuffle)
         if (filtered != null) FilteredLine(filtered, onClearFilters)
         below()
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(6.dp))
     }
 }
 
 /** The page's top while there is no list yet (loading, nothing found, no permission): the band and the masthead. */
 @Composable
-internal fun PhoneMusicTopOnly(inks: EbruInks, statusTop: Dp, counts: String?, modifier: Modifier = Modifier) {
+internal fun PhoneMusicTopOnly(inks: EbruInks, statusTop: Dp, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand())
-        Masthead(counts)
+        Masthead(null)
     }
 }
 
-/** "Müzikler" (1.1.3: another page's [title]) in Bodoni's italic, the counts under it. */
+/** "Müzikler" (1.1.3: another page's [title]) in Bodoni's italic, [counts] (another page's subtitle) under it. */
 @Composable
 internal fun Masthead(counts: String?, title: String? = null) {
     val colors = NagTheme.colors
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             title ?: stringResource(R.string.nag_music_masthead),
             style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em),
@@ -557,10 +560,10 @@ internal fun Masthead(counts: String?, title: String? = null) {
     }
 }
 
-/** The ways in on a phone, in the order the design has them; the recently played last, past the fade. */
+/** The ways in as tabs, on a phone and a wide window. 1.6.0 (O1): by use, the four most used ones in sight on a phone. */
 internal val PHONE_VIEWS = listOf(
-    MusicView.Tracks, MusicView.Artists, MusicView.Albums, MusicView.Genres, MusicView.Composers, MusicView.Years, MusicView.Folders,
-    MusicView.Recent,
+    MusicView.Albums, MusicView.Artists, MusicView.Tracks, MusicView.Recent,
+    MusicView.Genres, MusicView.Composers, MusicView.Years, MusicView.Folders,
 )
 
 /**
@@ -597,7 +600,7 @@ internal fun ViewTabs(
             Modifier
                 .height(47.dp)
                 .horizontalScroll(scroll)
-                .padding(start = start, end = if (fade) 44.dp else 0.dp)
+                .padding(start = start, end = if (fade) 28.dp else 0.dp)
                 .selectableGroup()
                 .testTag("music-views"),
         ) {
@@ -607,7 +610,7 @@ internal fun ViewTabs(
         if (fade && scroll.value < scroll.maxValue) Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .width(64.dp)
+                .width(32.dp)
                 .height(47.dp)
                 .drawBehind {
                     val clear = page.copy(alpha = 0f)
@@ -665,6 +668,8 @@ private fun ViewTab(label: String, selected: Boolean, onClick: () -> Unit) {
 /** Karıştır in the ink; the order; the covers or the rows. */
 @Composable
 private fun PhoneToolbar(state: MusicBrowserState, shuffle: (() -> Unit)?) {
+    // 1.6.0 (Y13): where large text leaves no room for its word beside the order's, Karıştır is its sign
+    val named = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= NAMED_SHUFFLE_FROM
     Row(
         Modifier
             .fillMaxWidth()
@@ -674,16 +679,19 @@ private fun PhoneToolbar(state: MusicBrowserState, shuffle: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ShufflePill(shuffle)
+        ShufflePill(shuffle, named = named)
         Spacer(Modifier.weight(1f))
         SortButton(state)
         if (state.view.grouped) LayoutSegment(state)
     }
 }
 
-/** "Karıştır": the shown tracks in a random order, an ink-filled pill. */
+/** The width of a phone's window, in dp of its text's size, from which the toolbar has room for Karıştır's word. */
+private const val NAMED_SHUFFLE_FROM = 300f
+
+/** "Karıştır": the shown tracks in a random order, an ink-filled pill; its sign alone when not [named]. */
 @Composable
-internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier, named: Boolean = true) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
@@ -699,13 +707,14 @@ internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) 
             .background(fill)
             .background(if (state.pressed) colors.onAccent.copy(alpha = 0.16f) else if (state.hovered) colors.onAccent.copy(alpha = 0.08f) else Color.Transparent)
             .nagClickable(interaction, { onClick?.invoke() }, enabled = enabled)
-            .padding(start = 13.dp, end = 17.dp)
+            .padding(start = if (named) 13.dp else 14.dp, end = if (named) 17.dp else 14.dp)
             .testTag("music-shuffle"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(NagIcons.Shuffle, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
-        Text(stringResource(R.string.nag_shuffle), style = designText(15f, 20f, SemiBoldPlus), color = colors.onAccent, maxLines = 1)
+        val label = stringResource(R.string.nag_shuffle)
+        Icon(NagIcons.Shuffle, contentDescription = label.takeIf { !named }, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+        if (named) Text(label, style = designText(15f, 20f, SemiBoldPlus), color = colors.onAccent, maxLines = 1)
     }
 }
 
@@ -739,12 +748,12 @@ internal fun PlayPill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     }
 }
 
-/** What an order is to the button: its short label ("A–Z"), its name ("Ada göre"), its words for TalkBack. */
+/** What an order is to the button: what it goes by ("Ad"), its name ("Ada göre"), its words for TalkBack. */
 private class SortWords(val label: String, val said: String, val name: String)
 
 /**
- * The order's button: "A–Z" and a chevron (a tablet's says the order's name: "Ada göre", [named]); its menu has the
- * orders and their two directions.
+ * The order's button: what the list goes by and a chevron ("Ad", "Sanatçı"; a tablet's says the order's name: "Ada göre",
+ * [named]); its menu has the orders and their two directions. 1.6.0 (O2): "A–Z" until then, whatever the words were.
  */
 @Composable
 internal fun SortButton(state: MusicBrowserState, named: Boolean = false, height: Dp = 48.dp) {
@@ -824,11 +833,16 @@ private fun directions(kind: SortKind): Pair<String, String> = when (kind) {
     SortKind.Length -> stringResource(R.string.nag_sort_dir_short) to stringResource(R.string.nag_sort_dir_long)
 }
 
-/** The button's label: "A–Z" or "Z–A" for an order by words, the column's name ("Yıl", "Eklenme", "Süre") for another. */
+/** What an order goes by, for the button: "Ad", "Sanatçı", "Albüm", "Yıl", "Eklenme", "Süre". */
 @Composable
-private fun sortLabel(kind: SortKind, ascending: Boolean, name: String): String = when (kind) {
-    SortKind.Words -> stringResource(if (ascending) R.string.nag_sort_az else R.string.nag_sort_za)
-    else -> name
+private fun sortLabel(column: MusicColumn): String =
+    stringResource(if (column == MusicColumn.Title) R.string.nag_sort_field_name else column.label)
+
+private fun columnOf(order: GroupOrder): MusicColumn = when (order) {
+    GroupOrder.Name -> MusicColumn.Title
+    GroupOrder.Artist -> MusicColumn.Artist
+    GroupOrder.Year -> MusicColumn.Year
+    GroupOrder.Added -> MusicColumn.Added
 }
 
 @Composable
@@ -837,9 +851,8 @@ private fun sortWords(state: MusicBrowserState): SortWords {
         val sort = state.groupSort ?: GroupSort.default(state.view)
         val kind = kindOf(sort.order)
         val (up, down) = directions(kind)
-        val short = stringResource(if (sort.order == GroupOrder.Year) R.string.nag_column_year else R.string.nag_column_added)
         return SortWords(
-            sortLabel(kind, sort.ascending, short),
+            sortLabel(columnOf(sort.order)),
             stringResource(R.string.nag_sort_described, orderName(sort.order).lowercase(currentLocaleOf()), if (sort.ascending) up.lowercase(currentLocaleOf()) else down.lowercase(currentLocaleOf())),
             orderName(sort.order),
         )
@@ -848,7 +861,7 @@ private fun sortWords(state: MusicBrowserState): SortWords {
     val kind = kindOf(sort.column)
     val (up, down) = directions(kind)
     return SortWords(
-        sortLabel(kind, sort.ascending, stringResource(sort.column.label)),
+        sortLabel(sort.column),
         stringResource(R.string.nag_sort_described, orderName(sort.column).lowercase(currentLocaleOf()), if (sort.ascending) up.lowercase(currentLocaleOf()) else down.lowercase(currentLocaleOf())),
         orderName(sort.column),
     )
@@ -930,7 +943,7 @@ private fun SegmentButton(icon: ImageVector, label: String, selected: Boolean, t
     }
 }
 
-/** What holds the list now ("Süzülen: Yarım kalanlar, 24 bit"), and the button that lets it all go. */
+/** What holds the list now ("Filtre: Yarım kalanlar, 24 bit"), and the button that lets it all go. */
 @Composable
 private fun FilteredLine(text: String, onClear: () -> Unit) {
     val colors = NagTheme.colors

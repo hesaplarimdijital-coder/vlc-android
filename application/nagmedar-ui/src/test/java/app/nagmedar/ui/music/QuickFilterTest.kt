@@ -5,7 +5,7 @@ import org.junit.Test
 import java.text.Collator
 import java.util.Locale
 
-/** 1.1.0 (Ebru): the quick filters over a way in's groups, and the letters the grid puts its groups under. */
+/** 1.1.0 (Ebru): the quick filters over a way in's groups, and the letters a list puts its groups under. */
 class QuickFilterTest {
 
     private val albums = MusicLibrary(MusicSamples.tracks, Locale.forLanguageTag("tr")).groups(MusicView.Albums)
@@ -74,17 +74,17 @@ class QuickFilterTest {
     /**
      * The headings over the groups as their order has them: a digit first under "#" at the top, those without the name
      * under their own words at the end; a letter that comes back later is a heading of its own, and no two headings
-     * share the grid's key (two with one key would end the grid).
+     * share the list's key (two with one key would end the list).
      */
     @Test
     fun theHeadingsAreTheRunsOfTheirLetters() {
         val groups = listOf(group("a", "10cc"), group("b", "Ada"), group("c", "Akın"), group("d", "Bora"), group("e", "Ali"), group("f", null), group("g", " "))
-        val entries = lettered(groups, { it.title }, Locale.forLanguageTag("tr"), "Bilinmeyen sanatçı")
-        val headings = entries.filterIsInstance<GridEntry.Letter>()
+        val entries = letteredItems(groups, { it.title }, { it.key }, Locale.forLanguageTag("tr"), "Bilinmeyen sanatçı")
+        val headings = entries.filterIsInstance<Lettered.Letter>()
         assertEquals(listOf("#", "A", "B", "A", "Bilinmeyen sanatçı"), headings.map { it.letter })
         assertEquals(listOf(1, 2, 1, 1, 2), headings.map { it.count })
         assertEquals(headings.size, headings.map { it.key }.toSet().size)
-        assertEquals(groups.size, entries.count { it is GridEntry.Group })
+        assertEquals(groups.size, entries.count { it is Lettered.Item })
     }
 
     @Test

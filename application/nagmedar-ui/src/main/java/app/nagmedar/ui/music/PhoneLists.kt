@@ -264,12 +264,12 @@ private fun PhoneGroupRow(
         Row(
             Modifier
                 .weight(1f)
-                .height(64.dp)
+                .heightIn(min = 64.dp)
                 .focusRing(state, shape)
                 .clip(shape)
                 .background(stateBackground(state))
                 .nagClickable(interaction, onOpen)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -287,7 +287,7 @@ private fun PhoneGroupRow(
                         group.title == null -> colors.textSecondary
                         else -> colors.text
                     },
-                    maxLines = 1,
+                    maxLines = if (largeText()) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(groupLine(group, view), style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -469,7 +469,7 @@ internal fun PhoneTrackItem(
 
 /**
  * A track's row: its cover (in the ink's ring while it plays), its title (in the ink while it plays) and [line]; "⋮" with
- * its menu. Selected, on the selection's colour. 1.6.0 (the design's artist page): on a group's page its [number], its
+ * its menu. Selected, on the selection's colour. 1.6.0 (Y13): with large text its title takes a second line. 1.6.0 (the design's artist page): on a group's page its [number], its
  * title on two lines when it is long, [line] only where it says something the page does not, its length at the end; the
  * playing one's bars in place of its number, on the selection's colour.
  */
@@ -502,7 +502,7 @@ private fun PhoneTrackRow(
                 .background(stateBackground(state, lit))
                 .semantics { if (selecting || chosen) selected = chosen }
                 .nagClickable(interaction, onClick)
-                .padding(horizontal = 8.dp, vertical = if (paged) 6.dp else 0.dp),
+                .padding(horizontal = 8.dp, vertical = if (paged || largeText()) 6.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -526,7 +526,7 @@ private fun PhoneTrackRow(
                         playing -> colors.accentText
                         else -> colors.text
                     },
-                    maxLines = if (paged) 2 else 1,
+                    maxLines = if (paged || largeText()) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (line != null) {
