@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.nagmedar.audio.DspMeter
@@ -101,6 +103,7 @@ import app.nagmedar.ui.player.equalizer.EqualizerPreset
 import app.nagmedar.ui.components.DropButton
 import app.nagmedar.ui.screens.PageHeader
 import app.nagmedar.ui.shell.LocalShellBottomPadding
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagTheme
 import kotlinx.coroutines.delay
 import org.videolan.tools.NAGMEDAR_DSP
@@ -298,13 +301,17 @@ internal fun EqCard(
                 Spacer(Modifier.width(dimens.gapS))
                 trailing()
             }
-            if (info != null) InfoButton(title, explained, { explained = !explained })
+            // 1.6.0: its sign in the column of the sections' arrows
+            if (info != null) InfoButton(title, explained, { explained = !explained }, Modifier.offset(x = dimens.infoToArrow))
         }
         if (info != null && explained) InfoText(info)
         if (hint != null) Text(hint, style = NagTheme.type.labelSmall, color = colors.textTertiary)
         content()
     }
 }
+
+/** How far a card's ⓘ, centred in its target, moves to stand over the arrow at the end of an [EqSection]'s line. */
+private val NagDimens.infoToArrow: Dp get() = (minTarget.coerceAtLeast(controlHeight) - icon) / 2
 
 /**
  * 1.6.0: a card that opens and closes in place: its switch (when it has one) works closed too, the rest of its line
@@ -643,7 +650,6 @@ private fun ParametricCard(state: EqualizerState, modifier: Modifier) {
 }
 
 /** One band of the parametric EQ: on or off, its filter, frequency, gain and Q. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (EqBand) -> Unit, onRemove: () -> Unit) {
     val context = LocalContext.current
@@ -677,7 +683,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
             Spacer(Modifier.weight(1f))
             NagIconButton(NagIcons.Delete, stringResource(R.string.nag_eq_remove_band), onRemove)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapL), verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
+        SliderGroup(listOf(220.dp, 180.dp, 160.dp)) { (frequency, gain, q) ->
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_frequency),
                 valueText = frequencyText(band.freq, locale, compact = false),
@@ -685,7 +691,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(freq = significant(20.0 * 1000.0.pow(f.toDouble())))) },
                 keyStep = 1f / 120,
                 enabled = enabled,
-                modifier = Modifier.width(220.dp),
+                modifier = frequency,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_gain),
@@ -694,7 +700,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(gainDb = halfStep(f * 30.0 - 15))) },
                 keyStep = 0.5f / 30,
                 enabled = enabled && !passes,
-                modifier = Modifier.width(180.dp),
+                modifier = gain,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_q),
@@ -703,7 +709,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(q = (0.1 * 100.0.pow(f.toDouble()) * 100).roundToInt() / 100.0)) },
                 keyStep = 1f / 100,
                 enabled = enabled,
-                modifier = Modifier.width(160.dp),
+                modifier = q,
             )
         }
     }
@@ -795,7 +801,6 @@ private fun ProfileCard(state: EqualizerState, modifier: Modifier) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
     val context = LocalContext.current
@@ -809,7 +814,7 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
         enabled = dsp.limiterEnabled,
         onEnabledChange = { on -> state.update { it.copy(limiterEnabled = on) } },
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapL), verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapXs)) {
+        SliderGroup(List(3) { 200.dp }) { (threshold, release, lookahead) ->
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_threshold),
                 valueText = decibels(dsp.limiterThresholdDb, locale) + "FS",
@@ -817,7 +822,7 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterThresholdDb = (f * 12.0 - 12).let { db -> Math.round(db * 10) / 10.0 }) } },
                 keyStep = 0.1f / 12,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = threshold,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_release),
@@ -826,7 +831,7 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterReleaseMs = significant(10.0 * 100.0.pow(f.toDouble()))) } },
                 keyStep = 1f / 80,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = release,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_lookahead),
@@ -835,13 +840,30 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterLookaheadMs = halfStep(1 + f * 9.0)) } },
                 keyStep = 0.5f / 9,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = lookahead,
             )
         }
     }
 }
 
 // ------------------------------------------------------------------ helpers
+
+/**
+ * Sliders that belong together: side by side, each of [widths] wide, where they all fit; 1.6.0: else one under the other,
+ * all as wide as the card. [content] gives each its modifier, in order.
+ */
+@Composable
+private fun SliderGroup(widths: List<Dp>, content: @Composable (List<Modifier>) -> Unit) {
+    val dimens = NagTheme.dimens
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val needed = widths.fold(dimens.gapL * (widths.size - 1)) { sum, width -> sum + width }
+        if (needed <= maxWidth) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapL)) { content(widths.map { Modifier.width(it) }) }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) { content(widths.map { Modifier.fillMaxWidth() }) }
+        }
+    }
+}
 
 /** A horizontal slider under its label, its value on the right. */
 @Composable
