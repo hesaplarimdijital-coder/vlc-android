@@ -57,6 +57,61 @@ internal object PodcastSamples {
         PodcastHit("https://nobet.example.org/rss", "Gece Nöbeti", null, episodeCount = 230, source = HitSource.ITunes),
     )
 
+    // ------------------------------------------------------------ 1.6.0: Keşfet, and a show not subscribed to
+
+    private val kus = hits[1]
+
+    /** The page of [hits]' second show, opened before "Abone ol": its feed read, or not yet ([episodes] null), or not at all ([failure]). */
+    fun preview(episodes: List<PodcastEpisode>? = previewEpisodes, failure: FeedFailure? = null, subscribing: SubscribeUi? = null, playing: PagePlaying? = null) = PodcastPage(
+        PodcastFeedSummary(
+            PodcastFeed(
+                id = -1, feedUrl = kus.feedUrl, title = kus.title, author = kus.author,
+                description = if (episodes == null) null else "Gece çalışanlarla, uykusuzlarla ve şehrin sabaha karşı hâlleriyle haftalık sohbetler. Yeni bölümler her pazartesi, konuklar mahallelerden.",
+                link = "https://gece2.example.org",
+            ),
+            118, 0,
+        ),
+        episodes, PreviewUi(kus, subscribing, failure), playing,
+    )
+
+    val previewEpisodes = listOf(
+        "118 · Fırıncının saati" to 54, "117 · Son vapuru kaçıranlar" to 62, "116 · Nöbetçi eczane defteri" to 47,
+        "115 · Gece bekçisiyle Balat" to 58, "114 · Taksi durağında çay" to 51, "113 · Köprüde sabah" to 44,
+    ).mapIndexed { index, (title, minutes) ->
+        PodcastEpisode(
+            id = -10L - index, feedId = -1, guid = "kus-${118 - index}", title = title, audioUrl = "https://cdn.example.org/kus/${118 - index}.mp3", mimeType = "audio/mpeg",
+            durationMs = minutes * 60_000L, publishedAt = NOW - (index * 7 + 2) * DAY,
+        )
+    }
+
+    /** A country's popular shows: the second is subscribed to, as are the names of [summaries] among them. */
+    val popular: List<ChartShow> = run {
+        val society = ChartGenre(ApplePodcasts.SOCIETY, "Society & Culture")
+        val education = ChartGenre(ApplePodcasts.EDUCATION, "Education")
+        val comedy = ChartGenre(ApplePodcasts.COMEDY, "Comedy")
+        val news = ChartGenre(ApplePodcasts.NEWS, "News")
+        listOf(
+            Triple(kus.feedUrl, "Gece Kuşları" to "Deniz Ak", society),
+            Triple("https://zihin.example.org/rss", "Zihin Haritası" to "Dr. Efe Tunç", education),
+            Triple("https://kiyi.example.org/rss", "Kıyıdan Köşeden" to "Selin Arı", society),
+            Triple(gece.feedUrl, "Gece Yayını" to "Gece Ekibi", comedy),
+            Triple("https://sahne.example.org/rss", "Sahne Arkası" to "Perde Yapım", comedy),
+            Triple("https://atolye.example.org/rss", "Tarih Atölyesiyle Yakın Çağın Unutulan Büyük Davaları" to "Tarih Atölyesi Yayınları", education),
+            Triple("https://mutfak.example.org/rss", "Mutfakta Bir Saat" to "Lale Öz", society),
+            Triple("https://borsa.example.org/rss", "Borsa Kahvesi" to "Kahve Medya", news),
+            Triple(kitap.feedUrl, "Kitap Kulübü" to "Mert Aksoy", education),
+            Triple("https://mac.example.org/rss", "Maç Sonu" to "Tribün FM", comedy),
+            Triple("https://uzay.example.org/rss", "Uzay Çayı" to "Gökyüzü Atölyesi", education),
+            Triple("https://atik.example.org/rss", "Sıfır Atık Günlüğü" to "Ece Yeşil", society),
+            Triple("https://dil.example.org/rss", "Dil Meselesi" to "Harf Kolektifi", education),
+            Triple("https://yokus.example.org/rss", "Yokuş Aşağı" to "Pedal Radyo", comedy),
+            Triple("https://plak.example.org/rss", "Eski Plaklar" to "Taş Plak Kulübü", society),
+            Triple("https://stand.example.org/rss", "Ayakta Kalanlar" to "Kulis", comedy),
+        ).map { (url, show, genre) -> ChartShow(PodcastHit(url, show.first, show.second, episodeCount = 40, source = HitSource.ITunes), listOf(genre)) }
+    }
+
+    fun discover(category: Int? = null, chart: ChartUi = ChartUi.Ready(popular), country: String = "tr") = DiscoverUi(country, "tr", chart, category)
+
     /** S-205: the newest episode's page: its notes and chapters, where it was left, its download, the player [listening] or not. */
     fun episodePage(listening: Listening? = null, download: DownloadUi = DownloadUi.None, positionMs: Long = 0) = EpisodeDetailUi(
         feed = gece,
@@ -98,5 +153,7 @@ internal object PodcastSamples {
         page: PodcastPage? = null,
         add: AddUi? = null,
         importing: ImportUi? = null,
-    ) = PodcastScreenModel(subscriptions, query, search, subscribing, page, add, importing)
+        tab: PodcastTab? = null,
+        discover: DiscoverUi = discover(),
+    ) = PodcastScreenModel(subscriptions, query, search, subscribing, page, add, importing, tab = tab, discover = discover)
 }

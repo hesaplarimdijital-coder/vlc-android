@@ -4,6 +4,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,8 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -41,42 +44,52 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nagmedar.data.PodcastFeedSummary
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.Around
+import app.nagmedar.ui.components.HorizontalRule
 import app.nagmedar.ui.components.IconMenuButton
 import app.nagmedar.ui.components.LoadingState
 import app.nagmedar.ui.components.MenuEntry
-import app.nagmedar.ui.components.NagButton
+import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
-import app.nagmedar.ui.components.toActionGroups
-import app.nagmedar.ui.components.MoreButton
-import app.nagmedar.ui.components.PullToRefresh
 import app.nagmedar.ui.components.NoResultsState
+import app.nagmedar.ui.components.PullToRefresh
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
@@ -84,36 +97,40 @@ import app.nagmedar.ui.components.ToneBadge
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.copyToClipboard
+import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.gridZoom
 import app.nagmedar.ui.components.listAppear
+import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.rememberGridStops
 import app.nagmedar.ui.components.rememberGridZoom
 import app.nagmedar.ui.components.rememberListAppear
-import app.nagmedar.ui.components.focusRing
-import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.components.tabMovesFocus
-import app.nagmedar.ui.components.toneColors
+import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.components.verticalScrollbar
 import app.nagmedar.ui.covers.CoverTile
 import app.nagmedar.ui.input.ContextMenuArea
-import app.nagmedar.ui.openLink
 import app.nagmedar.ui.music.EbruPage
+import app.nagmedar.ui.music.WIDE_MARGIN
+import app.nagmedar.ui.music.designText
+import app.nagmedar.ui.openLink
 import app.nagmedar.ui.shell.DetailTransition
-import app.nagmedar.ui.shell.OnReselect
-import app.nagmedar.ui.shell.detailSharedCard
-import app.nagmedar.ui.shell.detailSharedElement
 import app.nagmedar.ui.shell.ListDetailPanes
 import app.nagmedar.ui.shell.LocalDetailBeside
 import app.nagmedar.ui.shell.LocalNavKind
-import app.nagmedar.ui.shell.NavKind
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.LocalWindowRootInsets
+import app.nagmedar.ui.shell.NavKind
+import app.nagmedar.ui.shell.OnReselect
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
+import app.nagmedar.ui.shell.detailSharedCard
+import app.nagmedar.ui.shell.detailSharedElement
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
+import app.nagmedar.ui.theme.SemiBoldPlus
+import java.util.Locale
 import org.videolan.tools.AppScope
 
 /** The OPML file's media type, as the apps that write it name it. */
@@ -125,16 +142,23 @@ private const val OPML_FILE = "nagmedar-podcasts.opml"
 /** The widest the lists get on a big window: rows that long are hard to follow with the eyes. */
 private val ListWidth = 960.dp
 
+/** The widest the search field gets beside the tabs, and the least it is given there: with less it goes under them. */
+private val FieldWidth = 372.dp
+private val FieldMinWidth = 260.dp
+
 /**
- * S-1101, S-1102: Podcasts: the subscriptions as covers or as a list, the search of Podcast Index and
- * iTunes with a Subscribe button on each result, a podcast's page with its episodes, "add by RSS
- * address" and the OPML import and export in the menu. Ctrl+Shift+P puts the keyboard in the search field.
+ * S-1101, S-1102: Podcasts: the subscriptions as covers or as a list, the search of Podcast Index and iTunes, a
+ * podcast's page with its episodes, "add by RSS address" and the OPML import and export in the menu. 1.6.0: beside the
+ * subscriptions Keşfet, a country's popular shows ([DiscoverTab]); a result or a popular show opens on its page, and is
+ * subscribed to there, or by its "+". Ctrl+Shift+P puts the keyboard in the search field.
  */
 @Composable
 fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
+    // 1.6.0: the tab the page was left on, for as long as the app keeps the page's state
+    var lastTab by rememberSaveable { mutableStateOf<PodcastTab?>(null) }
     val controller = remember(context, scope, undo) {
         PodcastController(
             PodcastCenter.repository(app), PodcastCenter.search(), scope, app, undo,
@@ -150,9 +174,12 @@ fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
                 // at a time in the app
                 refreshAll = { PodcastCenter.refreshNow(app) },
                 refreshing = PodcastCenter.refreshing,
+                heard = { ListenedEpisodes(app).order() },
             ),
+            discovery = PodcastCenter.discovery(app), chartCountry = PodcastCenter.chartCountry(app), firstTab = lastTab,
         )
     }
+    LaunchedEffect(controller) { snapshotFlow { controller.shownTab }.collect { lastTab = it } }
     LaunchedEffect(controller) { controller.follow() }
     // a notification of new episodes was tapped: the show's page
     val requested by PodcastCenter.openRequest.collectAsState()
@@ -266,71 +293,66 @@ private class EpisodeHold {
 private fun PodcastList(model: PodcastScreenModel, actions: PodcastActions, focus: FocusRequester, onSearch: (() -> Unit)?) {
     val res = LocalContext.current.resources
     val subscriptions = model.subscriptions
-    val wide = currentWidthClass() >= WidthClass.Medium
-    val phone = LocalNavKind.current == NavKind.BottomBar
-    var grid by rememberSaveable { mutableStateOf(wide) }
-    val showingSubscriptions = model.search is SearchUi.Idle
-    val canToggleView = showingSubscriptions && !subscriptions.isNullOrEmpty()
+    val compact = currentWidthClass() == WidthClass.Compact
+    var grid by rememberSaveable { mutableStateOf(!compact) }
+    val tab = model.shownTab
+    val searching = model.search !is SearchUi.Idle
     val touch = NagTheme.inputMode == InputMode.Touch
-    val add: @Composable () -> Unit = {
-        if (wide) {
-            NagButton(stringResource(R.string.nag_pod_add), actions.onAdd, icon = NagIcons.Plus, modifier = Modifier.testTag("podcast-add"))
-        } else {
-            NagIconButton(NagIcons.Plus, stringResource(R.string.nag_pod_add), actions.onAdd, modifier = Modifier.testTag("podcast-add"))
-        }
-    }
-    // 1.0.1: on a phone the list's view is one more line of the menu, as the header is not there
-    val toggleView = { grid = !grid }
-    val more: @Composable () -> Unit = {
-        IconMenuButton(
-            NagIcons.MoreVertical,
-            stringResource(R.string.nag_pod_more),
-            entries = {
-                overflowMenu(res, subscriptions.orEmpty().isNotEmpty(), actions) +
-                    if (phone && canToggleView) viewMenu(res, grid, toggleView) else emptyList()
-            },
-            modifier = Modifier.testTag("podcast-more"),
-        )
+    // the page's side margin: a phone's, or the wide masthead's
+    val margin = if (compact) NagTheme.dimens.pagePadding else WIDE_MARGIN
+    val menu = {
+        val toggle = if (!searching && tab == PodcastTab.Subscriptions && !subscriptions.isNullOrEmpty()) viewMenu(res, grid) { grid = !grid } else emptyList()
+        overflowMenu(res, subscriptions.orEmpty().isNotEmpty(), actions) + toggle
     }
     val title = stringResource(R.string.nag_nav_podcasts)
-    val besideSearch: @Composable () -> Unit = {
-        add()
-        more()
-    }
-    // 1.1.3: the Music page's ebru top: the band in the inks of what plays and the masthead with the count fold away as
-    // the subscriptions scroll; the search stays, on a phone with the add and the menu beside it as before
+    val kept = rememberSaveableStateHolder()
+    // 1.1.3: the Music page's ebru top: the band in the inks of what plays and the masthead fold away as the lists scroll;
+    // 1.6.0: the tabs and the search stay; what was asked of the page besides (RSS, OPML, the view) is behind one "⋮",
+    // on a phone the band's
     EbruPage(
         title = title,
-        subtitle = subscriptions?.takeIf { it.isNotEmpty() }?.let { pluralStringResource(R.plurals.nag_pod_count, it.size, it.size) },
+        subtitle = null,
         section = title,
         onSearch = onSearch,
+        options = menu,
         // a show's page over the whole of a phone's
         covered = { model.page != null },
-        actions = {
-            if (canToggleView) {
-                NagIconButton(
-                    if (grid) NagIcons.ListView else NagIcons.Grid,
-                    stringResource(if (grid) R.string.nag_pod_view_list else R.string.nag_pod_view_grid),
-                    toggleView,
-                    modifier = Modifier.testTag("podcast-view-toggle"),
-                )
-            }
-            add()
-            more()
+        pinned = {
+            PageHead(
+                // the results are Keşfet's: what they stand in place of
+                tab = if (searching) PodcastTab.Discover else tab,
+                count = subscriptions?.size,
+                actions = actions,
+                margin = margin,
+                field = { SearchField(model.query, actions, focus) },
+                more = if (compact) {
+                    null
+                } else {
+                    { IconMenuButton(NagIcons.MoreVertical, stringResource(R.string.nag_pod_more), entries = menu, modifier = Modifier.testTag("podcast-more")) }
+                },
+            )
         },
-        pinned = { SearchRow(model.query, model.search, actions, focus, trailing = besideSearch.takeIf { phone }) },
     ) {
         when (val search = model.search) {
-            // 1.0.8 (Desktop Kit 2.8.0): a finger pulling the subscriptions down reads every one again (1.1.3: once the
-            // top over them shows whole)
-            SearchUi.Idle -> PullToRefresh(model.refreshing, actions.onRefresh, enabled = touch && !subscriptions.isNullOrEmpty()) {
-                Subscriptions(subscriptions, grid, actions, focus)
+            SearchUi.Idle -> when (tab) {
+                null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    LoadingState(stringResource(R.string.nag_pod_loading), Modifier.padding(top = NagTheme.dimens.gapL))
+                }
+                // each tab where it was scrolled to when it is come back to
+                PodcastTab.Discover -> kept.SaveableStateProvider(tab) { DiscoverTab(model, actions, margin) }
+                // 1.0.8 (Desktop Kit 2.8.0): a finger pulling the subscriptions down reads every one again (1.1.3: once the
+                // top over them shows whole)
+                PodcastTab.Subscriptions -> kept.SaveableStateProvider(tab) {
+                    PullToRefresh(model.refreshing, actions.onRefresh, enabled = touch && !subscriptions.isNullOrEmpty()) {
+                        Subscriptions(subscriptions, grid, actions, margin)
+                    }
+                }
             }
             SearchUi.Searching -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 LoadingState(stringResource(R.string.nag_pod_searching), Modifier.padding(top = NagTheme.dimens.gapL), posters = 0)
             }
-            is SearchUi.Found -> Results(search, model, actions)
-            is SearchUi.Failed -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            is SearchUi.Found -> Results(search, model, actions, margin)
+            is SearchUi.Failed -> PanelRoom {
                 StatePanel(
                     tone = if (search.reason == SearchFailure.Offline) StateTone.Neutral else StateTone.Warning,
                     icon = if (search.reason == SearchFailure.Offline) NagIcons.NetworkOff else NagIcons.Warning,
@@ -345,11 +367,12 @@ private fun PodcastList(model: PodcastScreenModel, actions: PodcastActions, focu
 }
 
 private fun overflowMenu(res: android.content.res.Resources, hasSubscriptions: Boolean, actions: PodcastActions): List<MenuEntry> = listOf(
+    MenuEntry.Item(res.getString(R.string.nag_pod_add), actions.onAdd, icon = NagIcons.Plus),
     MenuEntry.Item(res.getString(R.string.nag_pod_menu_import), actions.onImport, icon = NagIcons.Folder),
     MenuEntry.Item(res.getString(R.string.nag_pod_menu_export), actions.onExport, icon = NagIcons.Downloads, enabled = hasSubscriptions),
 )
 
-/** The subscriptions' view as a line of the menu (1.0.1: a phone's, where the header with its button is not shown). */
+/** The subscriptions' view as a line of the menu (1.0.1: a phone's; 1.6.0: every window's). */
 private fun viewMenu(res: android.content.res.Resources, grid: Boolean, onToggle: () -> Unit): List<MenuEntry> = listOf(
     MenuEntry.Separator,
     MenuEntry.Item(
@@ -359,34 +382,116 @@ private fun viewMenu(res: android.content.res.Resources, grid: Boolean, onToggle
     ),
 )
 
-/**
- * Whether "Ara" can be pressed (1.0.1): there is something to search for, and no search of it is
- * already under way.
- */
-internal fun searchEnabled(query: String, search: SearchUi): Boolean = query.isNotBlank() && search !is SearchUi.Searching
+// ---------------------------------------------------------------- the tabs and the search
 
-// ---------------------------------------------------------------- search
+/**
+ * 1.6.0: "Abonelikler · Keşfet" over a rule, the search field at their end with [more] ("⋮") after it; where there is no
+ * room for a field of [FieldMinWidth] beside the tabs (a phone, a list beside an open show) it is under them. The field
+ * is one and the same in both places: a window resized, a page opened beside the list leave the keyboard in it.
+ */
+@Composable
+private fun PageHead(
+    tab: PodcastTab?,
+    count: Int?,
+    actions: PodcastActions,
+    margin: Dp,
+    field: @Composable () -> Unit,
+    more: (@Composable () -> Unit)?,
+) {
+    val gap = NagTheme.dimens.gapM
+    Layout(
+        contents = listOf({ HorizontalRule() }, { PageTabs(tab, count, actions) }, field, more ?: {}),
+        modifier = Modifier.fillMaxWidth().padding(bottom = NagTheme.dimens.gapS),
+    ) { (rules, tabs, fields, menus), constraints ->
+        val loose = Constraints()
+        val side = margin.roundToPx()
+        val space = gap.roundToPx()
+        val width = constraints.maxWidth - 2 * side
+        val menu = menus.firstOrNull()?.measure(loose)
+        val menuRoom = menu?.let { it.width + space / 2 } ?: 0
+        // a tab's words start at the margin, its press reaches past it
+        val inset = TabInset.roundToPx()
+        val tabRoom = (width - menuRoom + inset).coerceAtLeast(0)
+        val tabsWidth = tabs.first().maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(tabRoom)
+        val strip = tabs.first().measure(Constraints(minWidth = tabsWidth, maxWidth = tabsWidth))
+        val beside = width - menuRoom - (tabsWidth - inset) - space
+        val inLine = beside >= FieldMinWidth.roundToPx()
+        val fieldWidth = if (inLine) minOf(beside, FieldWidth.roundToPx()) else width
+        val entry = fields.first().measure(Constraints.fixedWidth(fieldWidth.coerceAtLeast(0)))
+        val rule = rules.first().measure(Constraints.fixedWidth(width.coerceAtLeast(0)))
+        val line = maxOf(strip.height, menu?.height ?: 0, if (inLine) entry.height + space else 0) + rule.height
+        val height = if (inLine) line else line + space + entry.height
+        layout(constraints.maxWidth, height) {
+            // the chosen tab's mark lies on the rule, over it
+            rule.placeRelative(side, line - rule.height)
+            strip.placeRelative(side - inset, line - strip.height)
+            menu?.placeRelative(side + width - menu.width + MenuInset.roundToPx(), (line - rule.height - menu.height) / 2)
+            if (inLine) {
+                entry.placeRelative(side + width - menuRoom - fieldWidth, (line - rule.height - entry.height) / 2)
+            } else {
+                entry.placeRelative(side, line + space)
+            }
+        }
+    }
+}
+
+/** A tab's room before its words, and an icon button's around its icon: what stands on the margin is what is seen. */
+private val TabInset = 12.dp
+private val MenuInset = 8.dp
 
 @Composable
-private fun SearchRow(query: String, search: SearchUi, actions: PodcastActions, focus: FocusRequester, trailing: (@Composable () -> Unit)? = null) {
-    val dimens = NagTheme.dimens
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = dimens.pagePadding, vertical = dimens.gapS),
-        horizontalArrangement = Arrangement.spacedBy(dimens.gapS),
-        verticalAlignment = Alignment.CenterVertically,
+private fun PageTabs(chosen: PodcastTab?, count: Int?, actions: PodcastActions) {
+    Row(Modifier.horizontalScroll(rememberScrollState()).selectableGroup().testTag("podcast-tabs")) {
+        PodcastTab.entries.forEach { tab ->
+            val name = stringResource(if (tab == PodcastTab.Subscriptions) R.string.nag_pod_tab_subscriptions else R.string.nag_pod_tab_discover)
+            PageTab(name, count.takeIf { tab == PodcastTab.Subscriptions && it != 0 }, tab == chosen, { actions.onTab(tab) }, Modifier.testTag("podcast-tab-" + tab.name.lowercase(Locale.ROOT)))
+        }
+    }
+}
+
+/** A tab as the Music page's are: its words, how many there are of them ([count]), and under the chosen one's words the ink's line, on the rule. */
+@Composable
+private fun PageTab(name: String, count: Int?, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val colors = NagTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .focusRing(state, shape)
+            .background(stateBackground(state), shape)
+            .semantics { this.selected = selected }
+            .nagClickable(interaction, onClick, role = Role.Tab)
+            .padding(horizontal = TabInset)
+            .drawBehind {
+                if (!selected) return@drawBehind
+                // its top corners round, as the Music page's
+                val line = 3.dp.toPx()
+                val corner = CornerRadius(line)
+                drawPath(Path().apply { addRoundRect(RoundRect(0f, size.height - line, size.width, size.height, topLeftCornerRadius = corner, topRightCornerRadius = corner)) }, colors.accent)
+            },
+        contentAlignment = Alignment.Center,
     ) {
-        SearchField(query, actions, focus, Modifier.weight(1f).widthIn(max = ListWidth))
-        NagButton(
-            stringResource(R.string.nag_pod_search),
-            actions.onSearch,
-            primary = true,
-            enabled = searchEnabled(query, search),
-            modifier = Modifier.testTag("podcast-search-button"),
-        )
-        // a phone's: the page's "+" and "⋮", right beside it
-        if (trailing != null) Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapXs), verticalAlignment = Alignment.CenterVertically) { trailing() }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(name, style = designText(16f, 21f, if (selected) SemiBoldPlus else FontWeight.Medium), color = if (selected) colors.text else colors.textSecondary, maxLines = 1)
+            if (count != null) Text("$count", style = NagTheme.type.labelSmall, color = colors.textTertiary, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * A state in the middle of the room under the page's top ([StatePanel], [NoResultsState]). 1.6.0: it scrolls, and the top
+ * folds away over it: on a small phone its buttons lay under the player, with no way to them.
+ */
+@Composable
+internal fun PanelRoom(modifier: Modifier = Modifier, panel: @Composable () -> Unit) {
+    val bars = LocalShellBottomPadding.current
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val room = (maxHeight - bars.calculateBottomPadding()).coerceAtLeast(0.dp)
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = bars) {
+            item { Box(Modifier.fillMaxWidth().heightIn(min = room), contentAlignment = Alignment.Center) { panel() } }
+        }
     }
 }
 
@@ -408,7 +513,7 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
         Icon(NagIcons.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
                 value = query,
                 onValueChange = actions.onQueryChange,
@@ -447,150 +552,59 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
 }
 
 @Composable
-private fun Results(search: SearchUi.Found, model: PodcastScreenModel, actions: PodcastActions) {
-    val res = LocalContext.current.resources
+private fun Results(search: SearchUi.Found, model: PodcastScreenModel, actions: PodcastActions, margin: Dp) {
     if (search.hits.isEmpty()) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                NoResultsState(
-                    title = stringResource(R.string.nag_pod_no_results, search.term),
-                    detail = stringResource(R.string.nag_pod_no_results_detail),
-                    suggestions = listOf(
-                        StateAction(stringResource(R.string.nag_pod_clear_search), actions.onClearSearch),
-                        StateAction(stringResource(R.string.nag_pod_add), actions.onAdd),
-                    ),
-                )
-                search.notice?.let { NoticeLine(it.text(res), Modifier.padding(horizontal = NagTheme.dimens.gapL)) }
-            }
+        PanelRoom {
+            NoResultsState(
+                title = stringResource(R.string.nag_pod_no_results, search.term),
+                detail = stringResource(R.string.nag_pod_no_results_detail),
+                suggestions = listOf(
+                    StateAction(stringResource(R.string.nag_pod_clear_search), actions.onClearSearch),
+                    StateAction(stringResource(R.string.nag_pod_add), actions.onAdd),
+                ),
+            )
         }
         return
     }
+    // a row's own room before its cover is within the margin
+    val side = margin - 8.dp
     LazyColumn(
         Modifier.fillMaxSize().testTag("podcast-results"),
-        contentPadding = PaddingValues(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapS) + LocalShellBottomPadding.current,
+        contentPadding = PaddingValues(horizontal = side, vertical = NagTheme.dimens.gapS) + LocalShellBottomPadding.current,
         verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapXs),
     ) {
         item(key = "header") {
-            Column(Modifier.widthIn(max = ListWidth).padding(bottom = NagTheme.dimens.gapXs), verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapXs)) {
-                Text(
-                    pluralStringResource(R.plurals.nag_pod_results, search.hits.size, search.hits.size, search.term),
-                    style = NagTheme.type.label,
-                    color = NagTheme.colors.textSecondary,
-                )
-                search.notice?.let { NoticeLine(it.text(res)) }
-            }
-        }
-        items(search.hits, key = { FeedUrl.key(it.feedUrl) }) { hit ->
-            val key = FeedUrl.key(hit.feedUrl)
-            ResultRow(
-                hit = hit,
-                subscribed = key in model.subscribedKeys,
-                state = model.subscribing[key],
-                actions = actions,
-                modifier = Modifier.widthIn(max = ListWidth),
+            Text(
+                if (search.searching) stringResource(R.string.nag_pod_searching) else pluralStringResource(R.plurals.nag_pod_results, search.hits.size, search.hits.size, search.term),
+                style = NagTheme.type.label,
+                color = NagTheme.colors.textSecondary,
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = NagTheme.dimens.gapXs),
             )
         }
-    }
-}
-
-/** A small word of what the results are made of: Podcast Index's keys missing, or Podcast Index not answering. */
-@Composable
-private fun NoticeLine(text: String, modifier: Modifier = Modifier) {
-    Row(modifier.testTag("podcast-notice"), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(NagIcons.Info, contentDescription = null, tint = NagTheme.colors.textTertiary, modifier = Modifier.size(16.dp).padding(top = 1.dp))
-        Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary)
-    }
-}
-
-@Composable
-private fun ResultRow(hit: PodcastHit, subscribed: Boolean, state: SubscribeUi?, actions: PodcastActions, modifier: Modifier = Modifier) {
-    val res = LocalContext.current.resources
-    val colors = NagTheme.colors
-    val dimens = NagTheme.dimens
-    val interaction = remember { MutableInteractionSource() }
-    val focusState = interaction.collectState()
-    val shape = RoundedCornerShape(dimens.radiusControl)
-    val density = LocalDensity.current
-    val cover = rememberPodcastCover(hit.imageUrl, with(density) { COVER_ROW.roundToPx() })
-    val open = { if (subscribed) actions.onOpenSubscribed(hit) else actions.onSubscribe(hit) }
-    ContextMenuArea(
-        entries = {
-            listOf(
-                if (subscribed) {
-                    MenuEntry.Item(res.getString(R.string.nag_pod_open), { actions.onOpenSubscribed(hit) }, icon = NagIcons.Podcasts)
-                } else {
-                    MenuEntry.Item(res.getString(R.string.nag_pod_subscribe), { actions.onSubscribe(hit) }, icon = NagIcons.Plus)
-                },
-                MenuEntry.Item(res.getString(R.string.nag_pod_copy_address), { actions.onCopy(hit.feedUrl) }),
-            )
-        },
-        accessibilityLabel = res.getString(R.string.nag_pod_actions),
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = dimens.minTarget)
-                .focusRing(focusState, shape)
-                .background(stateBackground(focusState), shape)
-                .nagClickable(interaction, open, onClickLabel = if (subscribed) res.getString(R.string.nag_pod_open) else res.getString(R.string.nag_pod_subscribe))
-                .padding(horizontal = 8.dp, vertical = 6.dp)
-                .testTag("podcast-result"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            CoverTile(cover, COVER_ROW, placeholder = NagIcons.Podcasts)
-            Column(Modifier.weight(1f)) {
-                Text(hit.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(
-                    hit.author,
-                    hit.episodeCount?.let { res.getQuantityString(R.plurals.nag_pod_episodes, it, it) },
-                ).joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (state is SubscribeUi.Failed) {
-                    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(NagIcons.Warning, contentDescription = null, tint = toneColors(StateTone.Warning).icon, modifier = Modifier.size(14.dp).padding(top = 1.dp))
-                        Text(state.failure.describe(res), style = NagTheme.type.labelSmall, color = toneColors(StateTone.Warning).content, modifier = Modifier.testTag("podcast-result-warning"))
-                    }
-                }
-            }
-            SubscribeButton(subscribed, state, onSubscribe = { actions.onSubscribe(hit) }, onOpen = { actions.onOpenSubscribed(hit) })
-        }
-    }
-}
-
-/** "Abone ol", then "Ekleniyor…", then "Abone" with a tick: the button of a result. */
-@Composable
-private fun SubscribeButton(subscribed: Boolean, state: SubscribeUi?, onSubscribe: () -> Unit, onOpen: () -> Unit) {
-    when {
-        subscribed -> NagButton(stringResource(R.string.nag_pod_subscribed), onOpen, icon = NagIcons.Check, modifier = Modifier.testTag("podcast-subscribed"))
-        state == SubscribeUi.Working -> NagButton(stringResource(R.string.nag_pod_adding), {}, enabled = false, modifier = Modifier.testTag("podcast-subscribe-working"))
-        state is SubscribeUi.Failed -> NagButton(stringResource(R.string.nag_pod_retry), onSubscribe, primary = true, modifier = Modifier.testTag("podcast-subscribe"))
-        else -> NagButton(stringResource(R.string.nag_pod_subscribe), onSubscribe, primary = true, modifier = Modifier.testTag("podcast-subscribe"))
+        items(search.hits, key = { FeedUrl.key(it.feedUrl) }) { hit -> ShowRow(hit, model, actions, Modifier.widthIn(max = ListWidth)) }
     }
 }
 
 // ---------------------------------------------------------------- subscriptions
 
 @Composable
-private fun Subscriptions(subscriptions: List<PodcastFeedSummary>?, grid: Boolean, actions: PodcastActions, focus: FocusRequester) {
+private fun Subscriptions(subscriptions: List<PodcastFeedSummary>?, grid: Boolean, actions: PodcastActions, margin: Dp) {
     val res = LocalContext.current.resources
     when {
         subscriptions == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LoadingState(res.getString(R.string.nag_pod_loading), Modifier.padding(top = NagTheme.dimens.gapL))
         }
-        subscriptions.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        subscriptions.isEmpty() -> PanelRoom {
             StatePanel(
                 tone = StateTone.Neutral,
                 icon = NagIcons.Podcasts,
                 title = stringResource(R.string.nag_pod_empty_title),
-                description = stringResource(R.string.nag_pod_empty_desc),
-                primary = StateAction(stringResource(R.string.nag_pod_find)) { runCatching { focus.requestFocus() } },
+                primary = StateAction(stringResource(R.string.nag_pod_tab_discover)) { actions.onTab(PodcastTab.Discover) },
                 secondary = StateAction(stringResource(R.string.nag_pod_menu_import), actions.onImport),
             )
         }
-        grid -> SubscriptionGrid(subscriptions, actions)
-        else -> SubscriptionList(subscriptions, actions)
+        grid -> SubscriptionGrid(subscriptions, actions, margin)
+        else -> SubscriptionList(subscriptions, actions, margin)
     }
 }
 
@@ -602,7 +616,7 @@ private fun subscriptionMenu(res: android.content.res.Resources, summary: Podcas
 )
 
 @Composable
-private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions) {
+private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions, margin: Dp) {
     val dimens = NagTheme.dimens
     val appear = rememberListAppear()
     // 1.0.8 (Desktop Kit 2.8.0): one stop of the Tab key, a scrollbar for the mouse, and covers as large as the user makes
@@ -618,7 +632,7 @@ private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: P
             columns = GridCells.Adaptive(zoom.cellWidth),
             state = grid,
             modifier = Modifier.fillMaxSize().testTag("podcast-grid").then(stops.grid).verticalScrollbar(grid).gridZoom(zoom),
-            contentPadding = PaddingValues(horizontal = dimens.pagePadding, vertical = dimens.gapS) + LocalShellBottomPadding.current,
+            contentPadding = PaddingValues(horizontal = margin - TILE_PAD, vertical = dimens.gapS) + LocalShellBottomPadding.current,
             horizontalArrangement = Arrangement.spacedBy(dimens.gapM),
             verticalArrangement = Arrangement.spacedBy(dimens.gapM),
         ) {
@@ -645,19 +659,19 @@ private fun SubscriptionTile(summary: PodcastFeedSummary, actions: PodcastAction
         BoxWithConstraints(
             Modifier
                 // 1.0.3: on a phone the tile grows into the show's page header
-                .detailSharedCard(podcastCardKey(summary.feed.id), shape)
+                .detailSharedCard(podcastCardKey(summary.feed.feedUrl), shape)
                 .fillMaxWidth()
                 .focusRing(state, shape)
                 .background(stateBackground(state), shape)
                 .nagClickable(interaction, { actions.onOpen(summary.feed.id) }, onClickLabel = res.getString(R.string.nag_pod_open))
-                .padding(6.dp)
+                .padding(TILE_PAD)
                 .testTag("podcast-tile"),
         ) {
             val side = maxWidth
             val cover = rememberPodcastCover(summary.feed.imageUrl, with(LocalDensity.current) { side.roundToPx().coerceAtMost(COVER_MAX_PX) })
             Column {
                 Box {
-                    CoverTile(cover, side, Modifier.detailSharedElement(podcastCoverKey(summary.feed.id)), corner = dimens.radiusControl, placeholder = NagIcons.Podcasts)
+                    CoverTile(cover, side, Modifier.detailSharedElement(podcastCoverKey(summary.feed.feedUrl)), corner = dimens.radiusControl, placeholder = NagIcons.Podcasts)
                     if (summary.newCount > 0) {
                         ToneBadge(
                             pluralStringResource(R.plurals.nag_pod_new, summary.newCount, summary.newCount),
@@ -676,7 +690,7 @@ private fun SubscriptionTile(summary: PodcastFeedSummary, actions: PodcastAction
 }
 
 @Composable
-private fun SubscriptionList(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions) {
+private fun SubscriptionList(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions, margin: Dp) {
     val dimens = NagTheme.dimens
     val appear = rememberListAppear()
     // 1.0.8 (Desktop Kit 2.8.0): the Podcastler entry tapped again: to the top; a scrollbar for the mouse
@@ -686,7 +700,7 @@ private fun SubscriptionList(subscriptions: List<PodcastFeedSummary>, actions: P
     LazyColumn(
         Modifier.fillMaxSize().testTag("podcast-list").verticalScrollbar(list),
         state = list,
-        contentPadding = PaddingValues(horizontal = dimens.pagePadding, vertical = dimens.gapS) + LocalShellBottomPadding.current,
+        contentPadding = PaddingValues(horizontal = margin - 8.dp, vertical = dimens.gapS) + LocalShellBottomPadding.current,
         verticalArrangement = Arrangement.spacedBy(dimens.gapXs),
     ) {
         itemsIndexed(subscriptions, key = { _, summary -> summary.feed.id }) { index, summary ->
@@ -722,7 +736,7 @@ private fun SubscriptionRow(summary: PodcastFeedSummary, actions: PodcastActions
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             // 1.0.3: on a phone the cover flies to the show's page header
-            CoverTile(cover, COVER_ROW, Modifier.detailSharedElement(podcastCoverKey(summary.feed.id)), placeholder = NagIcons.Podcasts)
+            CoverTile(cover, COVER_ROW, Modifier.detailSharedElement(podcastCoverKey(summary.feed.feedUrl)), placeholder = NagIcons.Podcasts)
             Column(Modifier.weight(1f)) {
                 Text(summary.feed.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val meta = listOfNotNull(summary.feed.author, res.getQuantityString(R.plurals.nag_pod_episodes, summary.episodeCount, summary.episodeCount)).joinToString(" · ")
@@ -744,11 +758,11 @@ private fun SubscriptionRow(summary: PodcastFeedSummary, actions: PodcastActions
 /** The cover in a row, in dp. */
 internal val COVER_ROW: Dp = 56.dp
 
-/** 1.0.3: what a show's cover is called on both sides of its page's transition (its row or tile, the page's header). */
-internal fun podcastCoverKey(feedId: Long): String = "podcast-cover-" + feedId
+/** 1.0.3: what a show's cover is called on both sides of its page's transition (its row or tile, the page's header); 1.6.0: by its address, as a directory's show has no id. */
+internal fun podcastCoverKey(feedUrl: String): String = "podcast-cover-" + FeedUrl.key(feedUrl)
 
 /** 1.0.3: what a show's tile and its page's header are called in the transition: the tile grows into the header. */
-internal fun podcastCardKey(feedId: Long): String = "podcast-card-" + feedId
+internal fun podcastCardKey(feedUrl: String): String = "podcast-card-" + FeedUrl.key(feedUrl)
 
 /** Covers are decoded no larger than this, however wide the tile. */
-private const val COVER_MAX_PX = 480
+internal const val COVER_MAX_PX = 480

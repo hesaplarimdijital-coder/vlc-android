@@ -26,17 +26,13 @@ import app.nagmedar.ui.podcast.ChartGenre
 import app.nagmedar.ui.podcast.ChartShow
 import app.nagmedar.ui.podcast.DownloadFiles
 import app.nagmedar.ui.podcast.EpisodeMedia
-import app.nagmedar.ui.podcast.FeedFailure
-import app.nagmedar.ui.podcast.FeedFetch
-import app.nagmedar.ui.podcast.FeedUrl
-import app.nagmedar.ui.podcast.InvalidReason
 import app.nagmedar.ui.podcast.ListenedEpisodes
-import app.nagmedar.ui.podcast.OkHttpFeedSource
 import app.nagmedar.ui.podcast.ParsedFeed
 import app.nagmedar.ui.podcast.PodcastCenter
 import app.nagmedar.ui.podcast.PodcastHit
 import app.nagmedar.ui.podcast.SubscribeResult
 import app.nagmedar.ui.podcast.describe
+import app.nagmedar.ui.podcast.label
 import app.nagmedar.ui.radio.DirectoryCountry
 import app.nagmedar.ui.radio.DirectoryLanguage
 import app.nagmedar.ui.radio.DirectoryTag
@@ -392,10 +388,8 @@ class AppCarData(private val context: Context, private val scope: CoroutineScope
     private val listed = ConcurrentHashMap<StationQuery, Kept<List<Station>>>()
     private val seen = ConcurrentHashMap<String, Station>()
 
-    /** 1.0.3: Keşfet's charts by country, and the feeds of shows not followed by address, each kept a while. */
-    private val charts = ConcurrentHashMap<String, Kept<List<ChartShow>>>()
-    private val read = ConcurrentHashMap<String, Kept<ParsedFeed>>()
-    private val feedSource by lazy { OkHttpFeedSource(PodcastCenter.userAgent()) }
+    /** 1.0.3: Keşfet's charts by country, and the feeds of shows not followed; 1.6.0: the Podcasts page reads them here too. */
+    private val discovery get() = PodcastCenter.discovery(context)
 
     private class Kept<T>(val value: T, val at: Long)
 
@@ -507,40 +501,19 @@ class AppCarData(private val context: Context, private val scope: CoroutineScope
      * 1.0.3: the device's country, as the Podcasts page's search asks iTunes: the mobile network's, else the SIM's, else
      * the region of the language; the United States when none is a storefront Keşfet offers.
      */
-    override fun country(): String =
-        deviceCountries().firstNotNullOfOrNull { code -> ApplePodcasts.storefront(code)?.takeIf { it in ApplePodcasts.COUNTRIES } } ?: DEFAULT_COUNTRY
+    override fun country(): String = ApplePodcasts.deviceStorefront(deviceCountries(context))
 
     /** 1.0.3: the device's country for the radio directory: the first of [deviceCountries] that is a country's code. */
-    override fun homeCountry(): String? = radioCountry(deviceCountries())
+    override fun homeCountry(): String? = radioCountry(deviceCountries(context))
 
-    private fun deviceCountries(): List<String?> = deviceCountries(context)
-
-    /** 1.0.3: Apple's popular shows of [country], kept for [CHART_KEEP_MS]; through the app's one iTunes client and its pace. */
-    override suspend fun chart(country: String): List<ChartShow> {
-        charts[country]?.takeIf { System.currentTimeMillis() - it.at < CHART_KEEP_MS }?.let { return it.value }
-        return PodcastCenter.itunes().top(country).also {
-            if (charts.size >= MAX_CHARTS_KEPT) charts.clear()
-            charts[country] = Kept(it, System.currentTimeMillis())
-        }
-    }
+    /** 1.0.3: Apple's popular shows of [country], kept a while; through the app's one iTunes client and its pace. */
+    override suspend fun chart(country: String): List<ChartShow> = discovery.chart(country)
 
     /** 1.0.3: the shows the Podcasts page's search finds (Podcast Index when the build has its keys, iTunes). */
-    override suspend fun findShows(query: String): List<PodcastHit> = PodcastCenter.search().search(query).hits
+    override suspend fun findShows(query: String): List<PodcastHit> = PodcastCenter.search().search(query)
 
-    /**
-     * 1.0.3: the feed at [url] as a subscription reads it ([OkHttpFeedSource]: the app's User-Agent, its size cap), kept
-     * for [FEED_KEEP_MS] so that a list and the episode tapped in it are the same.
-     */
-    override suspend fun readFeed(url: String): ParsedFeed {
-        val key = FeedUrl.key(url)
-        read[key]?.takeIf { System.currentTimeMillis() - it.at < FEED_KEEP_MS }?.let { return it.value }
-        // asked with no validators, a server has no 304 to give; one that does gives nothing to read
-        val fetch = feedSource.fetch(url) as? FeedFetch.Fresh ?: throw FeedFailure.Invalid(InvalidReason.Empty)
-        return fetch.feed.also {
-            if (read.size >= MAX_FEEDS_KEPT) read.clear()
-            read[key] = Kept(it, System.currentTimeMillis())
-        }
-    }
+    /** 1.0.3: the feed at [url] as a subscription reads it, kept a while so that a list and the episode tapped in it are the same. */
+    override suspend fun readFeed(url: String): ParsedFeed = discovery.feed(url).fetch.feed
 
     override suspend fun fresh(): List<PodcastEpisode> = withContext(Dispatchers.IO) { podcasts.newEpisodeList(MAX_NEW) }
 
@@ -643,15 +616,6 @@ class AppCarData(private val context: Context, private val scope: CoroutineScope
         const val MAX_LISTED_KEPT = 40
         const val MAX_SEEN = 5_000
         const val MAX_NEW = 100
-
-        /** 1.0.3: how long a chart and a feed not followed are kept, and how many of each. */
-        const val CHART_KEEP_MS = 6 * 60 * 60_000L
-        const val MAX_CHARTS_KEPT = 8
-        const val FEED_KEEP_MS = 30 * 60_000L
-        const val MAX_FEEDS_KEPT = 20
-
-        /** 1.0.3: Keşfet's country when the device names none Apple offers. */
-        const val DEFAULT_COUNTRY = "us"
     }
 }
 
@@ -769,29 +733,7 @@ class AppCarLook(private val context: Context, private val media: (Track) -> Med
 
     override fun language(name: String, code: String?): String = RadioLabels.language(name, code, locale)
 
-    /** 1.0.3: Apple's top-level categories in the app's language; one Apple adds later keeps its English name. */
-    override fun category(genre: ChartGenre): String = when (genre.id) {
-        ApplePodcasts.ARTS -> R.string.nag_auto_genre_arts
-        ApplePodcasts.BUSINESS -> R.string.nag_auto_genre_business
-        ApplePodcasts.COMEDY -> R.string.nag_auto_genre_comedy
-        ApplePodcasts.EDUCATION -> R.string.nag_auto_genre_education
-        ApplePodcasts.FICTION -> R.string.nag_auto_genre_fiction
-        ApplePodcasts.GOVERNMENT -> R.string.nag_auto_genre_government
-        ApplePodcasts.HEALTH -> R.string.nag_auto_genre_health
-        ApplePodcasts.HISTORY -> R.string.nag_auto_genre_history
-        ApplePodcasts.KIDS -> R.string.nag_auto_genre_kids
-        ApplePodcasts.LEISURE -> R.string.nag_auto_genre_leisure
-        ApplePodcasts.MUSIC -> R.string.nag_auto_genre_music
-        ApplePodcasts.NEWS -> R.string.nag_auto_genre_news
-        ApplePodcasts.RELIGION -> R.string.nag_auto_genre_religion
-        ApplePodcasts.SCIENCE -> R.string.nag_auto_genre_science
-        ApplePodcasts.SOCIETY -> R.string.nag_auto_genre_society
-        ApplePodcasts.SPORTS -> R.string.nag_auto_genre_sports
-        ApplePodcasts.TECHNOLOGY -> R.string.nag_auto_genre_technology
-        ApplePodcasts.TRUE_CRIME -> R.string.nag_auto_genre_true_crime
-        ApplePodcasts.TV -> R.string.nag_auto_genre_tv
-        else -> null
-    }?.let { res.getString(it) } ?: genre.name
+    override fun category(genre: ChartGenre): String = genre.label(res)
 
     override fun cover(track: Track?): String =
         track?.let(media)?.let { ArtworkProvider.buildMediaUri(context, it).toString() } ?: icon(CarIcon.NoCover)

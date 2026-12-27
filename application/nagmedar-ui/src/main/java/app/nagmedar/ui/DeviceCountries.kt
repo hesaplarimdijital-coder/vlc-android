@@ -7,7 +7,7 @@ import java.util.Locale
 
 /**
  * The countries the device names, the likeliest first: its mobile network's, its SIM's, its language's region, the
- * default's. 1.0.3's, of Android Auto's lists; 1.6.0: the radio's Keşfet asks it too.
+ * default's. 1.0.3's, of Android Auto's lists; 1.6.0: the radio's Keşfet and the Podcasts page's ask it too.
  */
 internal fun deviceCountries(context: Context): List<String?> {
     val phone = runCatching { context.getSystemService(TelephonyManager::class.java) }.getOrNull()

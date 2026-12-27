@@ -141,7 +141,7 @@ Ayarlar › Scrobble'da Last.fm (kullanıcı adı ve parola; parola saklanmaz) y
 
 Podcastler ekranı abonelikleri, yeni bölümleri ve indirmeleri tutar. Hesap gerekmez.
 
-1. **Bulmak:** arama kutusuna yazın ({key:PodcastSearch}); sonuçlar Podcast Index'ten, yetmezse iTunes'tan gelir. “Abone ol” tek dokunuşla ekler (Geri al çubuğu vardır). Elinizde bir RSS adresi varsa üç noktalı menüden “RSS adresiyle ekle…”.
+1. **Bulmak:** arama kutusuna yazın ({key:PodcastSearch}); yazmaya ara verince arar, sonuçlar Podcast Index'ten, yetmezse iTunes'tan gelir. **Keşfet** sekmesinde ülkenizin popüler podcastleri vardır; kategoriyi ve ülkeyi siz seçersiniz. Bir podcast'e dokununca sayfası açılır: bölümlerini abone olmadan dinleyebilirsiniz; “Abone ol” onu Abonelikler'e ekler (Geri al çubuğu vardır). Elinizdeki RSS adresini arama kutusuna yapıştırın ya da üç noktalı menüden “RSS adresiyle ekle…”yi seçin.
 2. **Taşımak:** başka uygulamalardan “OPML içe aktar…”; AntennaPod, Pocket Casts, Podcast Addict ve Overcast aynı dosyayı okur. “OPML dışa aktar…” abonelik listenizi verir.
 3. **Dinlemek:** bölümün satırındaki Oynat düğmesine basın; satırın kendisine dokunmak bölüm sayfasını açar. Her bölüm kaldığı yerden (ya da girişten sonra) sürer, kapanışa ya da %95'e gelince dinlendi sayılır; “Kaldığınız yerden devam edilsin mi?” diye sorulmaz. Bölüm sayfasında kısımlar, döküm (yayın veriyorsa; oynatmayı izler, içinde aranır), notlar ve indirme vardır.
 4. **Kısımlar:** çalan bölümün kısımları alttaki çubukta, mini oynatıcıda, şimdi çalıyor bölmesinde, ve telefonun oynatıcısında işaretlidir; işaretin üstüne gelince kısmın adı yazar. “Önceki kısım” ve “Sonraki kısım” düğmeleri ve kısım listesi oradadır; {key:PodcastPreviousChapter} ve {key:PodcastNextChapter} de kısımlar arasında geçer.
@@ -267,7 +267,7 @@ Nağmedar'da hesap, reklam ve izleme yoktur. Taramalar cihazda yapılır, medyan
 
 - **Sözler:** dosyada ve yanında zamanlı söz yoksa parçanın adı, sanatçısı, albümü ve süresi lrclib.net'e gider (Ayarlar › Sözler'den kapatılır). Sözü LRCLIB'e yüklemek yalnızca siz isterseniz olur.
 - **Kapaklar:** dosyada ve klasörde kapak yoksa albümün adı ve sanatçısı MusicBrainz'e, kapak için Cover Art Archive'a gider (Ayarlar › Kapaklar'dan kapatılır).
-- **Podcastler ve radyo:** aradığınız sözcük Podcast Index'e, iTunes'a ya da Radio Browser'a gider; abone olduğunuz yayınlar kendi sunucularından okunur. Radio Browser'a her çalmada bir “tıklama” bildirilir, oy verirseniz oy gider.
+- **Podcastler ve radyo:** aradığınız sözcük, siz yazarken, Podcast Index'e, iTunes'a ya da Radio Browser'a gider; Keşfet'i açınca listesini istediğiniz ülkenin kodu Apple'ın podcast listelerine gider; abone olduğunuz ve sayfasını açtığınız yayınlar kendi sunucularından okunur. Radio Browser'a her çalmada bir “tıklama” bildirilir, oy verirseniz oy gider.
 - **Android Auto:** Podcast › Keşfet'i açınca listesini istediğiniz ülkenin kodu Apple'ın podcast listelerine gider; abone olmadığınız bir program açılınca yayını kendi sunucusundan okunur. Radyo'nun listelerini açınca seçtiğiniz ülke, dil ya da kategori Radio Browser'a gider.
 - **Scrobble:** yalnızca giriş yaparsanız, çaldığınız parçalar Last.fm ve ListenBrainz'e gider.
 - **Aynı ağ içinde:** yayınlama ve uzaktan erişim yalnızca bu ağdaki cihazlarla konuşur.

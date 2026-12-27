@@ -66,9 +66,45 @@ class PodcastControllerTest {
         }
     }
 
-    private fun directory(available: () -> Boolean, hits: () -> List<PodcastHit>) = object : PodcastDirectory {
+    private fun directory(available: () -> Boolean, hits: (String) -> List<PodcastHit>) = object : PodcastDirectory {
         override val available: Boolean get() = available()
-        override suspend fun search(term: String, limit: Int): List<PodcastHit> = hits()
+        override suspend fun search(term: String, limit: Int): List<PodcastHit> = hits(term)
+    }
+
+    /** What was searched for, in order. */
+    private val searched = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    // Keşfet
+    private var chart: (String) -> List<ChartShow> = { emptyList() }
+    private val country = object : ChartCountry {
+        var chosen: String? = null
+        override val home = "tr"
+        override fun read() = chosen ?: home
+        override fun write(country: String) {
+            chosen = country
+        }
+    }
+
+    // the player: what it has loaded, and where
+    private var heard = emptyList<Long>()
+    private val player = object : EpisodeControl {
+        @Volatile
+        var location: String? = null
+
+        @Volatile
+        var playing = false
+
+        @Volatile
+        var positionMs = 0L
+        override fun loaded() = location
+        override fun listening(episode: PodcastEpisode) = if (location != null && episode.playsFrom(location!!)) Listening(positionMs, 3_600_000, playing) else null
+        override fun togglePlay() {
+            playing = !playing
+        }
+
+        override fun seekTo(ms: Long) {
+            positionMs = ms
+        }
     }
 
     @Before
@@ -78,8 +114,18 @@ class PodcastControllerTest {
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         background = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         val repository = PodcastRepository(db.podcasts(), source, io = Dispatchers.Unconfined)
-        val search = PodcastSearch(directory({ primaryAvailable }) { primary() }, directory({ true }) { secondary() })
-        controller = PodcastController(repository, search, scope, context, undo, background, imports) { feed, episode -> played += "${feed.title}/${episode.title}" }
+        val search = PodcastSearch(directory({ primaryAvailable }) { term -> searched += term; primary() }, directory({ true }) { secondary() })
+        controller = PodcastController(
+            repository, search, scope, context, undo, background, imports,
+            services = EpisodeServices(control = player, heard = { heard }),
+            discovery = PodcastDiscovery(source, { country -> chart(country) }, io = Dispatchers.Unconfined),
+            chartCountry = country,
+            typingMs = 50,
+        ) { feed, episode ->
+            played += "${feed.title}/${episode.title}"
+            player.location = episode.audioUrl
+            player.playing = true
+        }
         follower = scope.launch { controller.follow() }
     }
 
@@ -103,7 +149,7 @@ class PodcastControllerTest {
     private fun episode(guid: String, at: Long) = ParsedEpisode(guid, "Bölüm $guid", "https://example.org/$guid.mp3", publishedAt = at)
 
     private fun serve(url: String, title: String = "Gece Yayını") {
-        feeds[url] = { FeedFetch.Fresh(ParsedFeed(title = title, episodes = listOf(episode("1", 10), episode("2", 20))), url, null, null, null) }
+        feeds[url] = { FeedFetch.Fresh(ParsedFeed(title = title, episodes = listOf(episode("2", 20), episode("1", 10))), url, null, null, null) }
     }
 
     private fun hit(url: String, title: String = "Gece Yayını") = PodcastHit(url, title, "Gece Ekibi", episodeCount = 2)
@@ -138,7 +184,7 @@ class PodcastControllerTest {
     }
 
     @Test
-    fun searchingTellsWhereTheResultsCameFrom() {
+    fun aSearchListsWhatWasFoundAndIsClearedAway() {
         primaryAvailable = false
         secondary = { listOf(hit("https://example.org/a"), hit("https://example.org/b", "Başka")) }
         controller.onQueryChange("gece")
@@ -146,11 +192,335 @@ class PodcastControllerTest {
         val found = controller.model.search as SearchUi.Found
         assertEquals("gece", found.term)
         assertEquals(2, found.hits.size)
-        assertEquals(SearchNotice.PodcastIndexMissing, found.notice)
 
         controller.clearSearch()
         assertEquals(SearchUi.Idle, controller.model.search)
         assertEquals("", controller.model.query)
+    }
+
+    // ------------------------------------------------------------ 1.6.0: searching as it is typed
+
+    @Test
+    fun whatIsTypedIsSearchedForOnceTheTypingPauses() {
+        primary = { List(8) { hit("https://example.org/$it", "Gece $it") } }
+        listOf("g", "ge", "gec", "gece").forEach(controller::onQueryChange)
+        eventually("found") { controller.model.search is SearchUi.Found }
+        // the pause's words alone, each letter's not
+        assertEquals(listOf("gece"), searched.toList())
+        // a space after them asks for nothing new
+        controller.onQueryChange("gece ")
+        Thread.sleep(150)
+        assertEquals(1, searched.size)
+        // the results stay on show until the next ones are there
+        controller.onQueryChange("gece k")
+        assertEquals("gece", (controller.model.search as SearchUi.Found).term)
+        eventually("found again") { (controller.model.search as? SearchUi.Found)?.term == "gece k" }
+    }
+
+    @Test
+    fun twoLettersAreSearchedForOnEnterAlone() {
+        primary = { List(8) { hit("https://example.org/$it", "Ev $it") } }
+        controller.onQueryChange("ev")
+        Thread.sleep(150)
+        assertEquals(SearchUi.Idle, controller.model.search)
+        controller.runSearch()
+        assertEquals("ev", (controller.model.search as SearchUi.Found).term)
+        // emptied before the pause is over, nothing is searched for
+        controller.onQueryChange("evren")
+        controller.onQueryChange("")
+        Thread.sleep(150)
+        assertEquals(listOf("ev"), searched.toList())
+        assertEquals(SearchUi.Idle, controller.model.search)
+    }
+
+    @Test
+    fun aPastedAddressOpensItsShowAndOneBeingTypedWaitsForEnter() {
+        serve("https://example.org/feed")
+        // letter by letter, half of it is an address too: no page, and no search for it either
+        "https://example.org/feed".fold("") { typed, c -> (typed + c).also(controller::onQueryChange) }
+        Thread.sleep(150)
+        assertNull(controller.model.page)
+        assertTrue(searched.isEmpty())
+        controller.onQueryChange("")
+        // pasted, without its scheme even
+        controller.onQueryChange("example.org/feed")
+        eventually("read") { controller.model.page?.episodes?.size == 2 }
+        assertEquals("Gece Yayını", controller.model.page!!.summary.feed.title)
+        assertNotNull(controller.model.page!!.preview)
+        // it is a page, no subscription, and the field is free again
+        assertTrue(db.podcasts().feedList().isEmpty())
+        assertEquals("", controller.model.query)
+    }
+
+    @Test
+    fun anAddressThatIsNoFeedSaysWhyAndStaysToBeMended() {
+        feeds["https://example.org/sayfa"] = { throw FeedFailure.Invalid(InvalidReason.NotFeed) }
+        controller.onQueryChange("https://example.org/sayfa")
+        eventually("refused") { controller.model.page?.preview?.failure != null }
+        assertEquals("example.org", controller.model.page!!.summary.feed.title)
+        controller.closePage()
+        assertNull(controller.model.page)
+        assertEquals("https://example.org/sayfa", controller.model.query)
+    }
+
+    // ------------------------------------------------------------ 1.6.0: a show's page before "Abone ol"
+
+    /** Every row of the podcasts' tables: a preview leaves none. */
+    private fun nothingIsWritten() {
+        assertTrue(db.podcasts().feedList().isEmpty())
+        assertTrue(db.podcasts().episodeTitles().isEmpty())
+    }
+
+    @Test
+    fun aShowOpensWithItsEpisodesAndIsNotSubscribedTo() {
+        serve("https://example.org/feed")
+        gate = CompletableDeferred()
+        controller.openShow(hit("https://example.org/feed").copy(imageUrl = "https://example.org/k.jpg"))
+        // at once: what the directory says of it, the episodes on their way
+        val opened = controller.model.page!!
+        assertEquals("Gece Yayını", opened.summary.feed.title)
+        assertEquals(2, opened.summary.episodeCount)
+        assertNull(opened.episodes)
+        assertNotNull(opened.preview)
+        gate!!.complete(Unit)
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+        val page = controller.model.page!!
+        assertEquals(listOf("Bölüm 1", "Bölüm 2"), page.episodes!!.map { it.title }.sorted())
+
+        // they play, from the start, and an episode's page opens with its notes; nothing is kept of it
+        controller.togglePlay(page.summary.feed, page.head!!)
+        assertEquals(listOf("Gece Yayını/${page.head!!.title}"), played)
+        controller.openEpisode(page.episodes!!.first().id)
+        eventually("the episode's page") { controller.model.episode?.chapters == ExtraUi.None }
+        assertTrue(controller.model.episode!!.preview)
+        controller.playAt(page.summary.feed, page.episodes!!.last(), 60_000)
+        eventually("followed") { controller.model.page?.playing != null }
+        nothingIsWritten()
+        controller.closePage()
+        assertNull(controller.model.page)
+        assertNull(controller.model.episode)
+        nothingIsWritten()
+    }
+
+    @Test
+    fun thePagesButtonPausesTheEpisodeThatPlaysAndGoesOnWithIt() {
+        serve("https://example.org/feed")
+        controller.openShow(hit("https://example.org/feed"))
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+        val page = controller.model.page!!
+        val newest = page.episodes!!.first()
+        assertEquals(newest.id, page.head!!.id)
+        assertNull(page.playing)
+        // another of its episodes is started by its row: the button is about that one
+        val other = page.episodes!!.last()
+        controller.play(page.summary.feed, other)
+        eventually("plays") { controller.model.page?.playing?.playing == true }
+        assertEquals(other.id, controller.model.page!!.head!!.id)
+        player.positionMs = 760_000
+        controller.togglePlay(page.summary.feed, controller.model.page!!.head!!)
+        eventually("paused, where it was") { controller.model.page?.playing == PagePlaying(other.id, false, 760_000, 3_600_000) }
+        controller.togglePlay(page.summary.feed, controller.model.page!!.head!!)
+        eventually("goes on") { controller.model.page?.playing?.playing == true }
+        // something else is loaded: the newest again
+        player.location = "file:///muzik/parca.flac"
+        eventually("let go") { controller.model.page?.playing == null }
+        assertEquals(newest.id, controller.model.page!!.head!!.id)
+    }
+
+    @Test
+    fun subscribingFromThePageKeepsItOpenAndAsksForNothingTwice() {
+        var reads = 0
+        serve("https://example.org/feed")
+        val answer = feeds.getValue("https://example.org/feed")
+        feeds["https://example.org/feed"] = { reads++; answer() }
+        val result = hit("https://example.org/feed")
+        controller.openShow(result)
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+        val before = controller.model.page!!
+        // one of them plays, twelve minutes in, its page open
+        controller.play(before.summary.feed, before.episodes!!.last())
+        player.positionMs = 760_000
+        controller.openEpisode(before.episodes!!.last().id)
+        eventually("the episode's page") { controller.model.episode != null }
+
+        controller.subscribe(before.preview!!.hit)
+        eventually("subscribed") { controller.model.page.let { it != null && it.preview == null } }
+        val after = controller.model.page!!
+        assertEquals(1, reads)
+        val feed = db.podcasts().feedList().single()
+        assertEquals(feed.id, after.summary.feed.id)
+        assertEquals(before.episodes!!.map { it.guid }, after.episodes!!.map { it.guid })
+        assertTrue(after.episodes!!.all { it.id > 0 })
+        assertTrue(controller.model.subscribing.isEmpty())
+        // the episode's page is the same episode's, now with its row; its place is kept
+        val open = controller.model.episode!!
+        assertFalse(open.preview)
+        assertEquals(before.episodes!!.last().guid, open.episode.guid)
+        assertEquals(open.episode.id, controller.model.episodeId)
+        eventually("the place") { db.podcasts().episode(open.episode.id)!!.positionMs == 760_000L }
+        assertEquals(1, undo.messages.size)
+    }
+
+    @Test
+    fun geriAlOnThePageGoesBackToThePageItWas() {
+        serve("https://example.org/feed")
+        controller.openShow(hit("https://example.org/feed"))
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+        val preview = controller.model.page!!.summary.feed.id
+        controller.subscribe(controller.model.page!!.preview!!.hit)
+        eventually("subscribed") { controller.model.page.let { it != null && it.preview == null } }
+        undo.messages.single().onUndo()
+        eventually("taken back") { controller.model.subscriptions?.isEmpty() == true }
+        val page = controller.model.page!!
+        assertNotNull(page.preview)
+        assertEquals(preview, page.summary.feed.id)
+        assertEquals(2, page.episodes!!.size)
+        nothingIsWritten()
+    }
+
+    @Test
+    fun aShowSubscribedToOpensAsItsSubscription() {
+        serve("https://example.org/feed")
+        val result = hit("https://example.org/feed")
+        controller.subscribe(result)
+        eventually("subscribed") { controller.model.subscriptions?.size == 1 }
+        controller.openShow(result)
+        assertNull(controller.model.page!!.preview)
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+
+        // listed under an address it has since left for the one subscribed to
+        controller.closePage()
+        feeds["https://moved.example.org/old"] = {
+            FeedFetch.Fresh(ParsedFeed(title = "Gece Yayını", episodes = listOf(episode("1", 10))), "https://example.org/feed", "https://example.org/feed", null, null)
+        }
+        controller.openShow(hit("https://moved.example.org/old"))
+        eventually("the subscription's page") { controller.model.page.let { it != null && it.preview == null } }
+        assertEquals(1, db.podcasts().feedList().size)
+    }
+
+    @Test
+    fun aFeedThatCannotBeReadSaysWhyAndIsTriedAgain() {
+        feeds["https://example.org/feed"] = { throw FeedFailure.Offline() }
+        controller.openShow(hit("https://example.org/feed"))
+        eventually("failed") { controller.model.page?.preview?.failure is FeedFailure.Offline }
+        // its name and cover stay on the page
+        assertEquals("Gece Yayını", controller.model.page!!.summary.feed.title)
+        serve("https://example.org/feed")
+        controller.refreshShow(controller.model.page!!.summary.feed.id)
+        eventually("read") { controller.model.page?.episodes?.size == 2 }
+        assertNull(controller.model.page!!.preview!!.failure)
+        // read once, a pull that fails leaves what is there
+        feeds["https://example.org/feed"] = { throw FeedFailure.Offline() }
+        controller.refreshShow(controller.model.page!!.summary.feed.id)
+        eventually("over") { controller.model.refreshingShow == null }
+        assertEquals(2, controller.model.page!!.episodes!!.size)
+        assertNull(controller.model.page!!.preview!!.failure)
+    }
+
+    // ------------------------------------------------------------ 1.6.0: Keşfet
+
+    private val popular = listOf(
+        ChartShow(hit("https://example.org/1", "Birinci"), listOf(ChartGenre(ApplePodcasts.COMEDY, "Comedy"))),
+        ChartShow(hit("https://example.org/2", "İkinci"), listOf(ChartGenre(ApplePodcasts.NEWS, "News"))),
+    )
+
+    private var clock = 0L
+
+    /** The charts the pages opened again asked for (the first controller, on Keşfet too, asks for its own). */
+    private val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    /** The page opened again: another controller over the same Room, left on [tab]. */
+    private fun opened(tab: PodcastTab? = null): PodcastController {
+        val again = PodcastController(
+            PodcastRepository(db.podcasts(), source, io = Dispatchers.Unconfined), PodcastSearch(directory({ true }) { emptyList() }, directory({ true }) { emptyList() }),
+            scope, context, undo, background, imports,
+            discovery = PodcastDiscovery(source, { country -> asked += country; chart(country) }, now = { clock }, io = Dispatchers.Unconfined),
+            chartCountry = country, firstTab = tab,
+        ) { _, _ -> }
+        scope.launch { again.follow() }
+        return again
+    }
+
+    @Test
+    fun withNothingSubscribedToThePageOpensOnThePopularShows() {
+        chart = { popular }
+        val page = opened()
+        eventually("the shows") { page.model.discover.chart is ChartUi.Ready }
+        assertEquals(PodcastTab.Discover, page.model.shownTab)
+        assertEquals("tr", page.model.discover.country)
+        assertEquals(popular, (page.model.discover.chart as ChartUi.Ready).shows)
+        assertEquals(listOf("tr"), asked.toList())
+
+        // a first subscription does not take the list away from under the finger
+        serve("https://example.org/1", "Birinci")
+        page.subscribe(popular[0].hit)
+        eventually("subscribed") { page.model.subscriptions?.size == 1 }
+        assertEquals(PodcastTab.Discover, page.model.shownTab)
+
+        // with one the page opens on it, and asks Apple for nothing until Keşfet is
+        asked.clear()
+        val next = opened()
+        eventually("subscriptions") { next.model.shownTab == PodcastTab.Subscriptions }
+        assertTrue(asked.isEmpty())
+        next.onTab(PodcastTab.Discover)
+        eventually("asked") { next.model.discover.chart is ChartUi.Ready }
+        // left on Keşfet, it is there again
+        assertEquals(PodcastTab.Discover, opened(PodcastTab.Discover).model.shownTab)
+    }
+
+    @Test
+    fun anotherCountryIsAnotherListAndIsRemembered() {
+        chart = { code -> if (code == "tr") popular else popular.take(1) }
+        val page = opened()
+        eventually("the shows") { page.model.discover.chart is ChartUi.Ready }
+        page.onCategory(ApplePodcasts.NEWS)
+        assertEquals(ApplePodcasts.NEWS, page.model.discover.category)
+        page.onCountry("de")
+        eventually("its list") { (page.model.discover.chart as? ChartUi.Ready)?.shows?.size == 1 }
+        assertEquals("de", page.model.discover.country)
+        assertEquals("tr", page.model.discover.home)
+        // the category was the other list's
+        assertNull(page.model.discover.category)
+        assertEquals("de", country.chosen)
+        val again = opened()
+        eventually("the shows") { again.model.discover.chart is ChartUi.Ready }
+        assertEquals("de", again.model.discover.country)
+    }
+
+    @Test
+    fun aListThatCannotBeReadSaysWhyAndIsAskedForAgain() {
+        chart = { throw DirectoryFailure.Offline() }
+        val page = opened()
+        eventually("failed") { page.model.discover.chart == ChartUi.Failed(SearchFailure.Offline) }
+        assertEquals("tr", page.model.discover.country)
+        // a country Apple gives an empty list for is no list either
+        chart = { emptyList() }
+        page.loadChart()
+        eventually("empty") { page.model.discover.chart == ChartUi.Failed(SearchFailure.Server) }
+        chart = { popular }
+        page.onCountry("nl")
+        eventually("read") { page.model.discover.chart is ChartUi.Ready }
+        // hours later it is asked for anew; what is on show stays when it cannot be read
+        clock += PodcastDiscovery.CHART_KEEP_MS
+        chart = { throw DirectoryFailure.Busy() }
+        val before = asked.size
+        page.onTab(PodcastTab.Discover)
+        eventually("asked") { asked.size == before + 1 }
+        Thread.sleep(50)
+        assertEquals(ChartUi.Ready(popular), page.model.discover.chart)
+    }
+
+    @Test
+    fun aTabChosenEndsTheSearch() {
+        primary = { List(8) { hit("https://example.org/$it", "Gece $it") } }
+        chart = { popular }
+        controller.onQueryChange("gece")
+        controller.runSearch()
+        assertTrue(controller.model.search is SearchUi.Found)
+        controller.onTab(PodcastTab.Subscriptions)
+        assertEquals(SearchUi.Idle, controller.model.search)
+        assertEquals("", controller.model.query)
+        assertEquals(PodcastTab.Subscriptions, controller.model.shownTab)
     }
 
     @Test
@@ -166,14 +536,16 @@ class PodcastControllerTest {
     }
 
     @Test
-    fun anAddressTypedInTheSearchIsAdded() {
+    fun anAddressTypedInTheSearchOpensItsShow() {
+        // 1.6.0: it was subscribed to at once
         serve("https://example.org/feed")
-        controller.onQueryChange("https://example.org/feed")
+        "https://example.org/feed".fold("") { typed, c -> (typed + c).also(controller::onQueryChange) }
         controller.runSearch()
-        eventually("opened") { controller.model.page != null }
+        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
         assertNull(controller.model.add)
         assertEquals("Gece Yayını", controller.model.page!!.summary.feed.title)
-        eventually("episodes") { controller.model.page?.episodes?.size == 2 }
+        assertNotNull(controller.model.page!!.preview)
+        assertTrue(db.podcasts().feedList().isEmpty())
     }
 
     @Test
@@ -397,8 +769,8 @@ class PodcastControllerTest {
         eventually("subscribed") { FeedUrl.key(result.feedUrl) in controller.model.subscribedKeys }
         assertEquals("https://new.example.org/rss", db.podcasts().feedList().single().feedUrl)
         // the row opens the page, and a second tap on "subscribe" says it is already there and opens it too
-        controller.openSubscribed(result)
-        assertNotNull(controller.model.page)
+        controller.openShow(result)
+        assertNull(controller.model.page!!.preview)
         controller.closePage()
         assertNull(controller.model.page)
         controller.subscribe(result)
@@ -420,6 +792,7 @@ class PodcastControllerTest {
         val again = PodcastController(
             repository, search, scope, context, undo, background, imports,
             services = EpisodeServices(refreshAll = { rounds++; null }, refreshing = running),
+            discovery = PodcastDiscovery(source, { emptyList() }), chartCountry = country,
         ) { _, _ -> }
         val following = scope.launch { again.follow() }
         assertTrue(again.model.refreshing)

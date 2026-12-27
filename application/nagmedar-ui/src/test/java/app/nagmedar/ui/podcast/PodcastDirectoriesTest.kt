@@ -3,7 +3,6 @@ package app.nagmedar.ui.podcast
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -134,8 +133,7 @@ class PodcastDirectoriesTest {
         val primary = FakeDirectory { many(10) }
         val secondary = FakeDirectory { many(10, "https://it.example.org/") }
         val outcome = PodcastSearch(primary, secondary).search("gece")
-        assertEquals(10, outcome.hits.size)
-        assertNull(outcome.notice)
+        assertEquals(10, outcome.size)
         assertEquals(0, secondary.asked)
         assertEquals("gece", primary.lastTerm)
     }
@@ -151,9 +149,8 @@ class PodcastDirectoriesTest {
             )
         }
         val outcome = PodcastSearch(primary, secondary).search("x")
-        assertNull(outcome.notice)
-        assertEquals(listOf("A", "B", "C"), outcome.hits.map { it.title })
-        val a = outcome.hits[0]
+        assertEquals(listOf("A", "B", "C"), outcome.map { it.title })
+        val a = outcome[0]
         // the first one stays, and takes what it lacked
         assertEquals("https://a.example.org/feed", a.feedUrl)
         assertEquals(HitSource.PodcastIndex, a.source)
@@ -164,14 +161,12 @@ class PodcastDirectoriesTest {
     }
 
     @Test
-    fun withoutKeysITunesAnswersAndTheSearchSaysSo() = runBlocking {
+    fun withoutKeysITunesAnswersAlone() = runBlocking {
         val primary = FakeDirectory(available = false) { error("must not be asked") }
         val secondary = FakeDirectory { many(3, "https://it.example.org/") }
         val search = PodcastSearch(primary, secondary)
-        assertFalse(search.primaryAvailable)
         val outcome = search.search("gece")
-        assertEquals(3, outcome.hits.size)
-        assertEquals(SearchNotice.PodcastIndexMissing, outcome.notice)
+        assertEquals(3, outcome.size)
         assertEquals(0, primary.asked)
     }
 
@@ -180,8 +175,7 @@ class PodcastDirectoriesTest {
         val primary = FakeDirectory { throw DirectoryFailure.Server(401) }
         val secondary = FakeDirectory { many(2, "https://it.example.org/") }
         val outcome = PodcastSearch(primary, secondary).search("gece")
-        assertEquals(2, outcome.hits.size)
-        assertEquals(SearchNotice.PodcastIndexFailed, outcome.notice)
+        assertEquals(2, outcome.size)
     }
 
     @Test
@@ -189,7 +183,7 @@ class PodcastDirectoriesTest {
         val primary = FakeDirectory { many(3) }
         val secondary = FakeDirectory { throw DirectoryFailure.Busy(5_000) }
         val outcome = PodcastSearch(primary, secondary).search("gece")
-        assertEquals(3, outcome.hits.size)
+        assertEquals(3, outcome.size)
     }
 
     @Test
@@ -209,13 +203,13 @@ class PodcastDirectoriesTest {
         // 1.0.1: the results' list keys a show by its feed address; Podcast Index lists one show under two ids
         val twice = many(9) + hit("https://pi.example.org/3.xml/", "Show 3 again", id = 77)
         val outcome = PodcastSearch(FakeDirectory { twice }, FakeDirectory { error("enough without iTunes") }).search("gece")
-        assertEquals(9, outcome.hits.size)
-        assertEquals(outcome.hits.size, outcome.hits.map { FeedUrl.key(it.feedUrl) }.toSet().size)
-        assertEquals(77L, outcome.hits[3].podcastIndexId)
+        assertEquals(9, outcome.size)
+        assertEquals(outcome.size, outcome.map { FeedUrl.key(it.feedUrl) }.toSet().size)
+        assertEquals(77L, outcome[3].podcastIndexId)
         // fewer than THIN once the doubles are gone: iTunes fills in, still each show once
         val thin = listOf(hit("https://a.example.org/feed", "A"), hit("https://A.example.org/feed/", "A again"))
         val filled = PodcastSearch(FakeDirectory { thin }, FakeDirectory { thin + many(1, "https://it.example.org/") }).search("x")
-        assertEquals(listOf("A", "Show 0"), filled.hits.map { it.title })
+        assertEquals(listOf("A", "Show 0"), filled.map { it.title })
     }
 
     @Test
@@ -223,7 +217,6 @@ class PodcastDirectoriesTest {
         val primary = FakeDirectory { emptyList() }
         val secondary = FakeDirectory { many(1, "https://it.example.org/") }
         val outcome = PodcastSearch(primary, secondary).search("gece")
-        assertEquals(1, outcome.hits.size)
-        assertNull(outcome.notice)
+        assertEquals(1, outcome.size)
     }
 }
