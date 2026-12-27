@@ -13,24 +13,23 @@ enum class NavSection(@StringRes val title: Int?) {
     Footer(null),
 }
 
-/** Top-level destinations of the navigation graph, in sidebar order. */
+/** Top-level destinations of the navigation graph, in sidebar order. 1.6.0: each has one name, [label], in every chrome and as its page's title. */
 enum class Destination(
     val route: String,
     @StringRes val label: Int,
     val section: NavSection,
-    @StringRes val description: Int? = null,
 ) {
     Music("music", R.string.nag_nav_music, NavSection.Library),
-    Podcasts("podcasts", R.string.nag_nav_podcasts, NavSection.Library, R.string.nag_podcasts_description),
+    Podcasts("podcasts", R.string.nag_nav_podcasts, NavSection.Library),
     Radio("radio", R.string.nag_nav_radio, NavSection.Library),
     Playlists("playlists", R.string.nag_nav_playlists, NavSection.Library),
-    Device("device", R.string.nag_nav_device, NavSection.Sources, R.string.nag_coming_device),
+    Device("device", R.string.nag_nav_device, NavSection.Sources),
     Network("network", R.string.nag_nav_network, NavSection.Sources),
-    Streams("streams", R.string.nag_nav_streams, NavSection.Sources, R.string.nag_coming_streams),
-    Downloads("downloads", R.string.nag_nav_downloads, NavSection.Tools, R.string.nag_coming_downloads),
+    Streams("streams", R.string.nag_nav_streams, NavSection.Sources),
+    Downloads("downloads", R.string.nag_nav_downloads, NavSection.Tools),
 
     /** 1.5.0: Walkman Sync's copy of new music onto a Walkman's card. */
-    Walkman("walkman", R.string.nag_nav_walkman, NavSection.Tools, R.string.nag_walkman_description),
+    Walkman("walkman", R.string.nag_nav_walkman, NavSection.Tools),
     Settings("settings", R.string.nag_nav_settings, NavSection.Footer),
     More("more", R.string.nag_nav_more, NavSection.Footer),
 
@@ -74,20 +73,21 @@ enum class Destination(
         }
 
     /**
-     * Shorter label for the bottom bar and the rail, where words are narrow; the same word as the
-     * sidebar's and the page's title, only shorter (S-1501).
+     * 1.6.0: the section the "Daha fazla" page lists it under: the sidebar's, but for the downloads, which are the
+     * library's there (the design's tiles), and Settings, which had no section and stands with the tools.
      */
-    @get:StringRes
-    val shortLabel: Int
+    val moreSection: NavSection
         get() = when (this) {
-            Podcasts -> R.string.nag_nav_podcasts_short
-            else -> label
+            Downloads -> NavSection.Library
+            Settings -> NavSection.Tools
+            else -> section
         }
 
     companion object {
-        /** The phone's bar (1.0): Müzik · Podcast · Radyo · ⋯, the rest in "Daha fazla". */
+        /** The phone's bar (1.0): Müzik · Podcastler · Radyo · ⋯, the rest in "Daha fazla". */
         val bottomBar = listOf(Music, Podcasts, Radio, More)
-        val rail = listOf(Music, Podcasts, Radio)
+        /** 1.6.0: with the playlists, as the sidebar: the rail has room for the whole library. */
+        val rail = listOf(Music, Podcasts, Radio, Playlists)
         val railFooter = listOf(More, Settings)
         /** Pages opened from others, never listed in the navigation. */
         val unlisted = setOf(Search, About, Equalizer, Guide, ShortcutCard, AllSettings)

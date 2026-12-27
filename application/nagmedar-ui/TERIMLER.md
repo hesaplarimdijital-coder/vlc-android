@@ -75,7 +75,9 @@ Sözlüğü testler denetler:
 | tuş | key | | | |
 | pencere | window | | | “Yeni pencerede aç” |
 | kenar çubuğu | sidebar | yan çubuk, yan menü | side bar | |
-| Daha fazla (sayfa) | More (page) | | | Telefonun alt çubuğundaki “⋯” sekmesi: alt çubukta olmayan sayfalar (Çalma listeleri, Bu cihaz, Ağ, Akışlar, İndirmeler, Ayarlar) ve “Oynatma”; açılan her sayfa bunun üstüne açılır |
+| Müzik, Podcastler, Radyo, Çalma listeleri | Music, Podcasts, Radio, Playlists | | | 1.6.0: her sayfanın her cihazda tek adı var: alt çubukta, rayda, kenar çubuğunda, Android Auto'da ve sayfanın başlığında aynı (“Podcast” ya da “Müzikler” diye kısalmaz, uzamaz). “Podcast” tek bir yayının türüdür |
+| Daha fazla (sayfa) | More (page) | | | Telefonun alt çubuğundaki “⋯” sekmesi (ve rayın girişi): çubukta olmayan sayfalar ve “Oynatma” (Sıradaki, Ekolayzer, Uyku zamanlayıcısı); 1.6.0'dan beri Kütüphane, Oynatma, Kaynaklar, Araçlar başlıkları altında iki sütunlu karolar, yalnızca adlarıyla; açılan her sayfa bunun üstüne açılır |
+| Ara (sayfa) | Search (page) | | | 1.6.0: dokunmatikte tek arama: Sanatçılar, Albümler, Parçalar, Podcastler (abone olunanlar), Radyo (favoriler); komutlar “Komutlar” çipinin, arama sözdizimi ⓘ düğmesinin arkasında. Klavye ve fareyle Ctrl+K komut paletini açar |
 | geri oku | back arrow | | | Bir sekmenin ilk sayfası olmayan her sayfada üst çubuğun solunda; Geri tuşuyla aynı şeyi yapar, sayfayı açan sayfaya döner. Ekran okuyucu “Geri” der |
 | menü çubuğu | menu bar | | | |
 | komut paleti | command palette | | | |

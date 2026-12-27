@@ -23,6 +23,9 @@ class NavRulesTest {
         // the rail has Settings at its foot; the sidebar every listed page
         assertTrue(NavRules.isTab(Destination.Settings, rail))
         assertTrue(NavRules.isTab(Destination.Playlists, desktop))
+        // 1.6.0: the playlists are the rail's too; on a phone a page of "Daha fazla"
+        assertTrue(NavRules.isTab(Destination.Playlists, rail))
+        assertFalse(NavRules.isTab(Destination.Playlists, phone))
         assertFalse(NavRules.isTab(Destination.More, desktop))
     }
 
@@ -42,6 +45,15 @@ class NavRulesTest {
         assertEquals(NavMove.Reselect, NavRules.moveFor(Destination.More, Destination.Network, networkFromMore, phone))
         assertEquals(NavMove.Tab, NavRules.moveFor(Destination.Music, Destination.Network, networkFromMore, phone))
         assertEquals(NavMove.Reselect, NavRules.moveFor(Destination.Music, Destination.Music, stack(Destination.Music), phone))
+    }
+
+    /** 1.6.0: a 1.5.0 rail's window saved on the playlists, which "Daha fazla" had opened: still there, its own tab lit now. */
+    @Test
+    fun aRailSavedOnThePlaylistsOpensOnTheirTab() {
+        val saved = stack(Destination.Music, Destination.More, Destination.Playlists)
+        assertEquals(Destination.Playlists, NavRules.highlighted(Destination.Playlists, saved, rail))
+        assertFalse(NavRules.showsBack(Destination.Playlists, rail))
+        assertTrue(NavRules.backToStart(Destination.Playlists, rail))
     }
 
     @Test
@@ -73,7 +85,8 @@ class NavRulesTest {
         assertTrue(NavRules.showsBack(Destination.Settings, phone))
         assertTrue(NavRules.showsBack(Destination.Equalizer, phone))
         assertTrue(NavRules.showsBack(Destination.Search, phone))
-        assertTrue(NavRules.showsBack(Destination.Playlists, rail))
+        assertTrue(NavRules.showsBack(Destination.Playlists, phone))
+        assertTrue(NavRules.showsBack(Destination.Downloads, rail))
         assertFalse(NavRules.showsBack(Destination.Settings, rail))
         // a desktop window's menu bar has no title to put an arrow beside
         assertFalse(NavRules.showsBack(Destination.About, desktop))

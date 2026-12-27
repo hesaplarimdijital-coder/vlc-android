@@ -24,7 +24,7 @@ Her adım “Atla” ile geçilir. Adımları yeniden görmek için Ayarlar › 
 - Uygulama **Müzik** sayfasıyla açılır: parçaları, sanatçıları, albümleri, türleri, besteci ve yıllara göre ve klasörler olarak gösterir.
 - Telefonda Müzik sayfasının üstündeki **Son çalınan müzik** rafı en son çaldığınız parçaları gösterir; geniş pencerede aynı parçalar araç çubuğundaki **Son çalınanlar** görünümündedir.
 - Kütüphane bir kez taranır: sonraki açılışlarda Müzik listesi hemen gelir, eklenen ve silinen dosyalar arka planda alınır. Bir parça eksik görünürse Ayarlar › Kütüphane › “Kütüphaneyi yeniden tara”.
-- Ara kutusu ya da {key:CommandPalette} kütüphaneyi, ekranları ve komutları tek yerden arar.
+- Ara kutusu ya da {key:CommandPalette} kütüphaneyi, ekranları ve komutları tek yerden arar. Dokunmatikte “Ara” sayfası sanatçıları, albümleri, parçaları, abone olduğunuz podcastleri ve favori radyoları bulur; komutlar “Komutlar” çipinin arkasındadır.
 
 ### Müziğin klasörleri
 Müzik yalnızca seçtiğiniz klasörleri gösterebilir; alt klasörler de dahildir. Klasör seçmezseniz kütüphanedeki bütün müziği gösterir. Nerede: Ayarlar › Kütüphane ya da Müzik'in boş sayfasındaki “Klasör ekle”.
@@ -34,7 +34,7 @@ Müzik yalnızca seçtiğiniz klasörleri gösterebilir; alt klasörler de dahil
 
 > Klasörler bu cihaza özgüdür; yedeğe girmez.
 
-> Telefonda alt çubukta Müzik, Podcast, Radyo ve ⋯ durur; ⋯ (Daha fazla) öteki ekranları listeler: çalma listeleri, bu cihaz, ağ, akışlar, indirmeler, ayarlar.
+> Telefonda alt çubukta Müzik, Podcastler, Radyo ve ⋯ durur; ⋯ (Daha fazla) öteki ekranları listeler: çalma listeleri, bu cihaz, ağ, akışlar, indirmeler, ayarlar.
 
 ## Ağ kaynakları {network}
 

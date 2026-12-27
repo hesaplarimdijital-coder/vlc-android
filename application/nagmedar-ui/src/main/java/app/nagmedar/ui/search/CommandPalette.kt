@@ -80,7 +80,6 @@ import app.nagmedar.ui.components.VerticalRule
 import app.nagmedar.ui.input.hardwareKeyboard
 import app.nagmedar.ui.input.keyHint
 import app.nagmedar.ui.library.currentLocale
-import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.components.animateStateColor
 import app.nagmedar.ui.components.ignoreSecondaryButtons
 import app.nagmedar.ui.components.verticalScrollbar
@@ -335,17 +334,6 @@ fun PaletteSurface(
                     if (chosen != null) Preview(chosen, Modifier.width(300.dp)) else Spacer(Modifier.width(300.dp))
                 }
             }
-            // keys to press: with a keyboard at hand, while it drives the palette (not touch)
-            if (NagTheme.inputMode != InputMode.Touch && keyboard) {
-                HorizontalRule()
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    Hint("↑↓", stringResource(R.string.nag_palette_hint_move))
-                    Hint("Enter", stringResource(R.string.nag_palette_hint_run))
-                    Hint("Tab", stringResource(R.string.nag_palette_hint_scope))
-                    if (onSearchAll != null) Hint("Shift+Enter", stringResource(R.string.nag_palette_hint_all))
-                }
-            }
         }
         // here, not beside the state: the field is composed when the box is measured
         LaunchedEffect(Unit) { field.requestFocus() }
@@ -516,7 +504,7 @@ private fun MoreRow(group: PaletteGroup, selected: Boolean, onClick: () -> Unit)
 
 /** The label with its matched characters in full colour and weight. */
 @Composable
-private fun highlighted(label: String, matched: IntArray): AnnotatedString {
+internal fun highlighted(label: String, matched: IntArray): AnnotatedString {
     val strong = NagTheme.colors.text
     return buildAnnotatedString {
         append(label)
@@ -575,13 +563,4 @@ private fun KeyCap(text: String) {
             .border(1.dp, colors.borderStrong, RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp, vertical = 1.dp),
     )
-}
-
-@Composable
-private fun Hint(keys: String, text: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        KeyCap(keys)
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
-    }
 }

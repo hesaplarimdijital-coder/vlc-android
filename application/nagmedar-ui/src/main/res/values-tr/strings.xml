@@ -10,7 +10,6 @@
     <string name="nag_section_playlists">Çalma listeleri</string>
     <string name="nag_nav_music">Müzik</string>
     <string name="nag_nav_podcasts">Podcastler</string>
-    <string name="nag_nav_podcasts_short">Podcast</string>
     <string name="nag_nav_radio">Radyo</string>
     <string name="nag_nav_device">Bu cihaz</string>
     <string name="nag_nav_network">Ağ</string>
@@ -288,14 +287,6 @@
         <item quantity="one">Dosyası olmayan %d kayıt listeden kaldırıldı</item>
         <item quantity="other">Dosyası olmayan %d kayıt listeden kaldırıldı</item>
     </plurals>
-
-    <!-- Yer tutucular -->
-    <string name="nag_coming_podcasts">Abonelikler, yeni bölümler ve indirmeler.</string>
-    <string name="nag_podcasts_description">Abonelikler ve yeni bölümler.</string>
-    <string name="nag_coming_radio">İnternet radyosu rehberi, favoriler ve kayıtlar.</string>
-    <string name="nag_coming_device">Bu cihazdaki ve harici disklerdeki klasörler.</string>
-    <string name="nag_coming_streams">Ağ akışları ve kayıtlı adresler.</string>
-    <string name="nag_coming_downloads">İndirdiğiniz podcast bölümleri.</string>
 
     <!-- Kütüphane -->
     <plurals name="nag_tracks_count">
@@ -736,10 +727,6 @@
     <string name="nag_palette_placeholder">Komut, ekran, ayar ya da medya ara</string>
     <string name="nag_palette_nothing">Eşleşen bir şey yok</string>
     <string name="nag_palette_recent">Son kullanılanlar</string>
-    <string name="nag_palette_hint_move">gezin</string>
-    <string name="nag_palette_hint_run">çalıştır</string>
-    <string name="nag_palette_hint_scope">kapsam</string>
-    <string name="nag_palette_hint_all">tüm sonuçlar</string>
     <string name="nag_palette_shortcut">Kısayol</string>
     <string name="nag_palette_setting">%1$s: %2$s</string>
     <string name="nag_palette_track">Parça</string>
@@ -751,15 +738,14 @@
         <item quantity="other">%d sonuç</item>
     </plurals>
     <!-- Arama sayfası (S-311) -->
-    <string name="nag_search_placeholder">Parça, sanatçı ya da albüm ara</string>
+    <string name="nag_search_placeholder">Müzik, podcast ya da radyo ara</string>
+    <string name="nag_search_placeholder_commands">Komut, ekran ya da ayar ara</string>
     <string name="nag_search_clear">Aramayı temizle</string>
     <string name="nag_field_clear">Metni temizle</string>
     <plurals name="nag_search_count">
         <item quantity="one">“%1$s” için %2$d sonuç</item>
         <item quantity="other">“%1$s” için %2$d sonuç</item>
     </plurals>
-    <string name="nag_search_where_library">kütüphane</string>
-    <string name="nag_search_millis">%d ms</string>
     <string name="nag_search_network">Ağdakiler de</string>
     <string name="nag_search_show_network">Ağdakileri de göster</string>
     <plurals name="nag_search_on_network">
@@ -1086,7 +1072,7 @@
     <string name="nag_music_quick_unheard">Hiç çalınmayanlar</string>
     <string name="nag_music_quick_new">Bu yıl eklenenler</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
-    <string name="nag_music_masthead">Müzikler</string>
+    <string name="nag_music_masthead">Müzik</string>
     <string name="nag_music_options">Seçenekler</string>
     <string name="nag_sort_az">A–Z</string>
     <string name="nag_sort_za">Z–A</string>
@@ -2791,7 +2777,6 @@
     <string name="nag_tag_checks_tags">Etiketler: %2$s dosyanın %1$s tanesi okundu</string>
     <!-- 1.5.0: Walkman Sync (sahibinin kendi uygulaması): yeni müzikler Walkman kartına kopyalanır, yalnızca eklenir -->
     <string name="nag_nav_walkman">Walkman\'e aktar</string>
-    <string name="nag_walkman_description">Yeni müzikleri Walkman kartına kopyalar.</string>
     <string name="nag_walkman_subtitle">Tabletin kartındaki yeni müzikler Walkman\'in kartına; hiçbir şeyin üzerine yazılmaz, hiçbir şey silinmez.</string>
     <string name="nag_walkman_action_clear_search">Aramayı temizle</string>
     <string name="nag_walkman_included">Aktarılacak</string>

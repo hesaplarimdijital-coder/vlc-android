@@ -662,7 +662,7 @@ class AppCarLook(private val context: Context, private val media: (Track) -> Med
     override fun text(text: CarText): String = res.getString(
         when (text) {
             CarText.Music -> R.string.nag_nav_music
-            CarText.Podcasts -> R.string.nag_nav_podcasts_short
+            CarText.Podcasts -> R.string.nag_nav_podcasts
             CarText.Radio -> R.string.nag_nav_radio
             CarText.Recent -> R.string.nag_music_view_recent
             CarText.Albums -> R.string.nag_music_view_albums

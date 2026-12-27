@@ -20,6 +20,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -222,10 +223,10 @@ fun BrandMark(modifier: Modifier = Modifier) {
 // ---------------------------------------------------------------- compact: bottom bar
 
 /**
- * The phone's bottom bar: Müzik · Podcast · Radyo · ⋯, a solid surface with a hairline over it
+ * The phone's bottom bar: Müzik · Podcastler · Radyo · ⋯, a solid surface with a hairline over it
  * (1.0.1: it never takes the colour of what passes beneath). [selected] is the tab lit: the one
  * whose pages are on screen, none on the search page. 1.0.3 (Desktop Kit 2.0): at least its height,
- * taller with large text so the labels keep their line (at 200 % a label too long ends in "…");
+ * taller with large text; 1.6.0: the labels grow only as far as they stay whole ([rememberNavLabelStyle]);
  * [onGlass]: it lies on the shell's bottom glass (the user's glass decision) and draws no surface.
  */
 @Composable
@@ -241,28 +242,36 @@ fun BottomNavBar(
     val label = stringResource(R.string.nag_main_navigation)
     Column(modifier.fillMaxWidth().then(if (onGlass) Modifier else Modifier.background(colors.chrome))) {
         HorizontalRule()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min)
-                .semantics { paneTitle = label }
-                .selectableGroup(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Destination.bottomBar.forEach { destination ->
-                BottomBarItem(
-                    destination,
-                    selected = destination == selected,
-                    badge = badgeOf(destination, iconBadges, Destination.bottomBar),
-                    onClick = { onSelect(destination) },
-                )
+        BoxWithConstraints {
+            val entries = Destination.bottomBar
+            val labelStyle = rememberNavLabelStyle(entries.map { stringResource(it.label) }, NagTheme.type.caption, maxWidth / entries.size - LABEL_GAP)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min)
+                    .semantics { paneTitle = label }
+                    .selectableGroup(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                entries.forEach { destination ->
+                    BottomBarItem(
+                        destination,
+                        selected = destination == selected,
+                        badge = badgeOf(destination, iconBadges, entries),
+                        labelStyle = labelStyle,
+                        onClick = { onSelect(destination) },
+                    )
+                }
             }
         }
     }
 }
 
+/** Between two labels of the bottom bar, at the least. */
+private val LABEL_GAP = 4.dp
+
 @Composable
-private fun RowScope.BottomBarItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, onClick: () -> Unit) {
+private fun RowScope.BottomBarItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
@@ -290,12 +299,12 @@ private fun RowScope.BottomBarItem(destination: Destination, selected: Boolean, 
             IconBadge(badge, dimens.icon, ring = colors.chrome)
         }
         Spacer(Modifier.height(4.dp))
-        val shortLabel = stringResource(destination.shortLabel)
+        val name = stringResource(destination.label)
         Text(
-            text = shortLabel,
-            modifier = Modifier.badgeSemantics(shortLabel, badge),
+            text = name,
+            modifier = Modifier.badgeSemantics(name, badge),
             // the selected tab's label a shade heavier (Desktop Kit 0.2.0); 1.1.1 (the design): 650 and 500
-            style = NagTheme.type.caption.copy(fontWeight = if (selected) SemiBoldPlus else FontWeight.Medium),
+            style = labelStyle.copy(fontWeight = if (selected) SemiBoldPlus else FontWeight.Medium),
             color = animateStateColor(if (selected) colors.text else colors.textSecondary, "navLabel"),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -367,6 +376,9 @@ fun NavRail(
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val label = stringResource(R.string.nag_main_navigation)
+    val entries = Destination.rail + Destination.railFooter
+    // 1.6.0: the labels stay whole at every text size; "Çalma listeleri" goes on a second line
+    val labelStyle = rememberNavLabelStyle(entries.map { stringResource(it.label) }, NagTheme.type.caption, dimens.railWidth - RAIL_LABEL_PADDING * 2, wraps = true)
     val belowChip = if (caption.showsAppChip()) caption?.height ?: 0.dp else 0.dp
     Row(modifier.fillMaxHeight()) {
         Column(
@@ -388,11 +400,11 @@ fun NavRail(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Destination.rail.forEach { destination ->
-                    RailItem(destination, destination == selected, badgeOf(destination, iconBadges, Destination.rail + Destination.railFooter)) { onSelect(destination) }
+                    RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
                 }
             }
             Destination.railFooter.forEach { destination ->
-                RailItem(destination, destination == selected, badgeOf(destination, iconBadges, Destination.rail + Destination.railFooter)) { onSelect(destination) }
+                RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
             }
         }
         VerticalRule(Modifier.fillMaxHeight())
@@ -400,7 +412,7 @@ fun NavRail(
 }
 
 @Composable
-private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, onClick: () -> Unit) {
+private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
@@ -426,20 +438,23 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
             IconBadge(badge, dimens.icon, ring = colors.chrome)
         }
         Spacer(Modifier.height(2.dp))
-        val shortLabel = stringResource(destination.shortLabel)
+        val name = stringResource(destination.label)
         Text(
-            text = shortLabel,
-            style = NagTheme.type.caption,
+            text = name,
+            style = labelStyle,
             color = animateStateColor(if (selected) colors.text else colors.textSecondary, "navLabel"),
             textAlign = TextAlign.Center,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 4.dp).badgeSemantics(shortLabel, badge),
+            modifier = Modifier.padding(horizontal = RAIL_LABEL_PADDING).badgeSemantics(name, badge),
         )
     }
 }
 
 // ---------------------------------------------------------------- large/extra-large: sidebar
+
+/** Beside a label of the rail. */
+private val RAIL_LABEL_PADDING = 4.dp
 
 /** Widths the sidebar can be dragged to (S-303). */
 val SidebarWidthRange = 200f..360f

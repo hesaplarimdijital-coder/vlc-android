@@ -116,7 +116,7 @@ class ShellScreenshotTest {
     @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
     fun compactLightEnglish() = capture("compact-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch)
 
-    /** 1.0.1: the phone's "⋯" tab is the "Daha fazla" page: the other pages by section, then "Oynatma". */
+    /** 1.0.1: the phone's "⋯" tab is the "Daha fazla" page: the other pages by section and "Oynatma"; 1.6.0: as tiles. */
     @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
     fun compactMorePageDark() = capture("compact-more-page-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
@@ -125,6 +125,14 @@ class ShellScreenshotTest {
 
     @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
     fun compactMorePageLightEnglish() = capture("compact-more-page-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
+
+    /** 1.6.0: the mockup's 360 dp, the owner's Galaxy S24's width: two columns, everything over the mini player. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun compactMorePageNarrow() = capture("compact-more-page-narrow-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
+
+    /** 1.6.0: the rail's "Daha fazla": without the playlists and Settings, which the rail has. */
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun expandedMorePageLight() = capture("expanded-more-page-light", WidthClass.Expanded, ThemeMode.Light, InputMode.Touch, taps = listOf(R.string.nag_nav_more))
 
     /** 1.0.1: Settings from "Daha fazla", a page of its own: the back arrow, no bottom bar, no mini player. */
     @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
@@ -154,9 +162,9 @@ class ShellScreenshotTest {
         MoreActionGroup(
             stringResource(R.string.nag_menu_playback),
             listOf(
-                MoreAction(stringResource(R.string.nag_eq_title), NagIcons.Equalizer, {}, opensPage = true),
-                MoreAction(stringResource(R.string.nag_sc_sleep_timer), NagIcons.Sleep, {}),
                 MoreAction(stringResource(R.string.nag_queue_title), NagIcons.Queue, {}),
+                MoreAction(stringResource(R.string.nag_eq_title), NagIcons.Equalizer, {}),
+                MoreAction(stringResource(R.string.nag_sleep_title), NagIcons.Sleep, {}),
             ),
         ),
     )
