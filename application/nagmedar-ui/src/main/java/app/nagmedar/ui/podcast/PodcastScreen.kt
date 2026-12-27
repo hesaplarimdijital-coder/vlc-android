@@ -75,6 +75,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -615,8 +616,7 @@ internal fun PodcastField(
                 decorationBox = { field ->
                     BoxWithConstraints(Modifier.heightIn(min = dimens.minTarget.coerceAtLeast(44.dp)), contentAlignment = Alignment.CenterStart) {
                         val style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize)
-                        val measurer = rememberTextMeasurer()
-                        val whole = remember(placeholder, style, constraints.maxWidth) { measurer.measure(placeholder, style, maxLines = 1, softWrap = false).size.width <= constraints.maxWidth }
+                        val whole = rememberFits(placeholder, style, constraints.maxWidth)
                         if (query.isEmpty()) Text(if (whole) placeholder else shortPlaceholder, style = style, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         field()
                     }
@@ -777,15 +777,30 @@ private fun SubscriptionTile(summary: PodcastFeedSummary, actions: PodcastAction
     }
 }
 
-/** 1.6.0: "Ayşe Demir · 148 bölüm": where there is no room for both, the name is the one cut short. */
+/** 1.6.0: "Ayşe Demir · 148 bölüm"; where both have no room on one line, one under the other: the count is never cut. */
 @Composable
 internal fun AuthorAndCount(author: String?, count: String?) {
+    if (author == null && count == null) return
     val style = NagTheme.type.labelSmall
     val color = NagTheme.colors.textSecondary
-    Row {
-        if (author != null) Text(author, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).testTag("podcast-author"))
-        if (count != null) Text(if (author == null) count else " · $count", style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-count"))
+    BoxWithConstraints {
+        val line = listOfNotNull(author, count).joinToString(" · ")
+        if (author == null || count == null || rememberFits(line, style, constraints.maxWidth)) {
+            Text(line, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else {
+            Column {
+                Text(author, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-author"))
+                Text(count, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-count"))
+            }
+        }
     }
+}
+
+/** Whether [text] is whole on one line [width] px wide. */
+@Composable
+private fun rememberFits(text: String, style: TextStyle, width: Int): Boolean {
+    val measurer = rememberTextMeasurer()
+    return remember(measurer, text, style, width) { measurer.measure(text, style, maxLines = 1, softWrap = false).size.width <= width }
 }
 
 @Composable

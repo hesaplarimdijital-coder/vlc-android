@@ -4,9 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,14 +24,13 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
@@ -42,7 +39,6 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -287,19 +283,42 @@ class PodcastScreenTest {
         assertTrue("on one", top("podcast-categories").bottom > top("podcast-country").top)
     }
 
+    /** Where the name leaves the count no room, the count is on a line of its own, whole; where both fit they share one. */
     @Test
     fun theEpisodesAreCountedWholeHoweverLongTheName() {
-        val long = PodcastSamples.summaries.map { it.copy(feed = it.feed.copy(author = "Bilim ve Teknoloji Yayıncıları Derneği"), episodeCount = 1480) }
-        model = PodcastSamples.model(subscriptions = long)
+        val shows = PodcastSamples.summaries
+        val long = shows[0].let { it.copy(feed = it.feed.copy(author = "Bilim ve Teknoloji Yayıncıları Derneği"), episodeCount = 1480) }
+        model = PodcastSamples.model(subscriptions = listOf(long, shows.first { it.feed.id == PodcastSamples.gece.id }))
         show()
-        fun Rect.within(other: Rect) = left >= other.left && right <= other.right
         val tile = compose.onAllNodesWithTag("podcast-tile")[0].fetchSemanticsNode().boundsInRoot
-        val counts = compose.onAllNodesWithTag("podcast-count", useUnmergedTree = true)
-        val laid = mutableListOf<TextLayoutResult>()
-        counts[0].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
-        assertFalse("cut", laid.single().hasVisualOverflow)
-        assertTrue(counts[0].fetchSemanticsNode().boundsInRoot.within(tile))
-        assertTrue("the name is there too", compose.onAllNodesWithTag("podcast-author", useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot.width > 0)
+        val author = compose.onNodeWithTag("podcast-author", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val count = compose.onNodeWithTag("podcast-count", useUnmergedTree = true).assertTextEquals("1480 bölüm").fetchSemanticsNode().boundsInRoot
+        assertTrue("under the name: $author, $count", count.top >= author.bottom)
+        assertTrue("with room to spare: $count in $tile", count.right < tile.right - 6)
+        compose.onNodeWithText("Gece Ekibi · 42 bölüm", useUnmergedTree = true).assertExists()
+    }
+
+    /** The owner's phone, in English: a subscription's row with "new" at its end, the search's hint, the page's buttons. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun nothingIsCutOnTheOwnersPhoneInEnglish() {
+        show(InputMode.Touch)
+        val whole = compose.onAllNodesWithText("Gece Ekibi · 42 episodes", useUnmergedTree = true).fetchSemanticsNodes().size
+        val under = compose.onAllNodes(hasTestTag("podcast-count") and hasText("42 episodes"), useUnmergedTree = true).fetchSemanticsNodes().size
+        assertEquals("on one line whole, or under the name", 1, whole + under)
+        compose.onNodeWithText("Search podcasts", useUnmergedTree = true).assertExists()
+        // with no room beside each other the main button is the first
+        model = PodcastSamples.model(page = PodcastSamples.page)
+        compose.waitForIdle()
+        fun place(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        assertTrue(place("podcast-page-play").bottom <= place("podcast-page-subscribed").top)
+    }
+
+    /** "14. bölüm" stays together where the line ends. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun anEpisodesNumberIsNotPartedFromItsWord() {
+        model = PodcastSamples.model(page = PodcastSamples.page).copy(episodeId = 10, episode = PodcastSamples.episodePage())
+        show(InputMode.Touch)
+        compose.onNode(hasTestTag("episode-meta") and hasText("14.\u00A0bölüm", substring = true), useUnmergedTree = true).assertExists()
     }
 
     /** The owner's phone with One UI's largest letters: the hint is the short one, whole; the field's name says it all. */

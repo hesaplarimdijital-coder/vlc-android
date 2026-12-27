@@ -118,7 +118,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun gridTablet() = capture("podcasts-grid-tablet-light", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Expanded, PodcastSamples.model()))
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
     fun listPhoneEnglish() = capture("podcasts-list-phone-light-en", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Compact, PodcastSamples.model()))
 
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
@@ -282,7 +282,7 @@ class PodcastScreenshotTest {
         shell(WidthClass.Compact, PodcastSamples.model(page = page(EpisodeView(query = "gece")))),
     )
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
     fun pageNoneDownloadedPhoneEnglish() = capture(
         "podcasts-page-none-downloaded-phone-light-en", ThemeMode.Light, InputMode.Touch,
         shell(WidthClass.Compact, PodcastSamples.model(page = PodcastSamples.page.copy(view = EpisodeView(EpisodeFilter.Downloaded), listing = EpisodeListing(EpisodeView(EpisodeFilter.Downloaded), emptyList())))),
