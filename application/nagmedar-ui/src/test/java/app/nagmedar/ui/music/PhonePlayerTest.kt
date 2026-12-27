@@ -89,6 +89,23 @@ class PhonePlayerTest {
         compose.waitForIdle()
     }
 
+    /** The review of 1.6.0's pictures: "+" is level with the title's first line, and the words end before it. */
+    @Test
+    fun theAddButtonIsLevelWithTheTitlesFirstLine() {
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
+                PhonePlayer(track.copy(title = "Sabaha Kadar (Canlı, Kadıköy Sahnesi 2019)", album = "Tuz ve Kül (10. Yıl Özel Baskısı, Yeniden Düzenlenmiş)"), { 0.4f }, null, actions, {}, onAddToPlaylist = {})
+            }
+        }
+        compose.waitForIdle()
+        val title = compose.onNodeWithTag("phone-title", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val add = compose.onNodeWithTag("phone-add-to-playlist").getUnclippedBoundsInRoot()
+        val words = compose.onNodeWithTag("now-playing-artist-album", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val firstLine = title.top + title.height / 4
+        assertEquals("two lines of title", firstLine.value, (add.top + add.height / 2).value, 2f)
+        assertTrue("$title, $words, $add", title.right <= add.left - 7.dp && words.right <= add.left - 7.dp)
+    }
+
     private val album = PlaySource(PlayFrom.Album, "Itrî'nin İzinde")
 
     @Test

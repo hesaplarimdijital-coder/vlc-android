@@ -231,7 +231,8 @@ class CompactTransportBarTest {
     fun aStationOnTheAirIsLiveWithoutASeekBar() {
         bar(info = samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = null, transport = PlayingTransport(PlayingKind.Station)))
         compose.onNodeWithTag("bar-live", useUnmergedTree = true).assertIsDisplayed()
-        // 1.6.0: said once, under the station's name
+        // 1.6.0: said once, under the station's name, by the dot
+        compose.onNodeWithTag("bar-live-words", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Canlı yayın", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("progress-timeline").assertDoesNotExist()
         // the live line in the waveform's place, as high: the card keeps its 84 dp

@@ -626,24 +626,30 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
 
 /**
  * The title with the artist and the album under it (links to their tracks), and the round "Listeye ekle…". 1.6.0: the
- * title on two lines where one does not hold it; still too long, it scrolls, and the line under it after it.
+ * title on two lines where one does not hold it; still too long, it scrolls, and the line under it after it. The button stands level with
+ * the title's first line, however many lines there are, and the words keep clear of it.
  */
 @Composable
 private fun TitleRow(parts: PlayerParts) {
     val colors = NagTheme.colors
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val title = if (parts.big) NagTheme.type.display.copy(fontSize = NagTheme.type.size(BIG_TITLE_SP), lineHeight = NagTheme.type.size(BIG_TITLE_SP * 1.25f)) else NagTheme.type.headline
+    val add = parts.onAddToPlaylist
+    val target = NagTheme.dimens.minTarget.coerceAtLeast(NagTheme.dimens.controlHeight)
+    // how much lower the button's middle is than the first line's (large letters: higher)
+    val lower = if (add == null) 0.dp else (target - with(LocalDensity.current) { title.lineHeight.toDp() }) / 2
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         // another track's words cross-fade in, as its artwork does
         Crossfade(
             Triple(parts.info.title, parts.info.artist, parts.info.album),
-            Modifier.weight(1f),
+            Modifier.weight(1f).padding(top = lower.coerceAtLeast(0.dp), end = if (add != null) NagTheme.dimens.gapS else 0.dp),
             animationSpec = NagTheme.motion.standard(NagMotion.MEDIUM),
             label = "title",
-        ) { (title, artist, album) ->
+        ) { (name, artist, album) ->
             val turns = rememberNameTurns()
             Column {
                 PlayingName(
-                    title,
-                    style = if (parts.big) NagTheme.type.display.copy(fontSize = NagTheme.type.size(BIG_TITLE_SP), lineHeight = NagTheme.type.size(BIG_TITLE_SP * 1.25f)) else NagTheme.type.headline,
+                    name,
+                    style = title,
                     color = colors.text,
                     playing = parts.info.playing,
                     // 1.0.3: on a phone it flies from the mini player's title as the player opens
@@ -656,11 +662,14 @@ private fun TitleRow(parts: PlayerParts) {
                 } else {
                     NagTheme.type.body
                 }
-                PlayingArtistAlbum(parts.info.copy(title = title, artist = artist, album = album), parts.links, words, turns)
+                PlayingArtistAlbum(parts.info.copy(title = name, artist = artist, album = album), parts.links, words, turns)
             }
         }
-        parts.onAddToPlaylist?.let { add ->
-            RoundIconButton(NagIcons.PlaylistAdd, stringResource(R.string.nag_pl_add), add, Modifier.testTag("phone-add-to-playlist"))
+        if (add != null) {
+            RoundIconButton(
+                NagIcons.PlaylistAdd, stringResource(R.string.nag_pl_add), add,
+                Modifier.padding(top = (-lower).coerceAtLeast(0.dp)).testTag("phone-add-to-playlist"),
+            )
         }
     }
 }
@@ -710,7 +719,7 @@ private fun BottomRow(
     val dimens = NagTheme.dimens
     val podcast = info.transport.kind == PlayingKind.Episode
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).padding(end = dimens.gapXs)) {
+        Box(Modifier.weight(1f).padding(end = dimens.gapS)) {
             if (info.format != null && !podcast) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format"))
         }
         if (!podcast) SleepTimerButton(onlyWhileRunning = true)

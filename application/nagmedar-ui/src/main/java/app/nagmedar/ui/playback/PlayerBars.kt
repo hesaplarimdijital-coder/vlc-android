@@ -656,7 +656,8 @@ fun MiniPlayer(
                 NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, selected = queueOpen, shortcut = ShortcutId.PlayQueue)
                 if (extras) NagIconButton(NagIcons.Close, stringResource(R.string.nag_stop), actions::stop, shortcut = ShortcutId.Stop)
             }
-            if (transparent) ProgressHairline(progress, info.lengthMs, info.playing, rate = info.rate)
+            // a station on the air has no progress to draw
+            if (transparent && !info.live) ProgressHairline(progress, info.lengthMs, info.playing, rate = info.rate)
         }
     }
 }
@@ -774,8 +775,8 @@ fun TransportBar(
         ) {
             NowPlayingWords(info, progress, actions, artwork, 48.dp, Modifier.weight(1f), withFormat = false, links = true)
             Spacer(Modifier.width(dimens.gapL))
-            // 1.6.0: by touch, some air over the buttons: the taller seek row pushed play against the bar's edge
-            val air = if (NagTheme.inputMode == InputMode.Touch) 4.dp else 0.dp
+            // 1.6.0: by touch the seek row leaves half its height free under its track: as much air over the buttons
+            val air = if (NagTheme.inputMode == InputMode.Touch) 12.dp else 0.dp
             Column(Modifier.widthIn(min = 360.dp, max = 640.dp).weight(1.4f).padding(top = air), horizontalAlignment = Alignment.CenterHorizontally) {
                 TransportControls(info.playing, info.shuffling, info.repeating, actions, repeatOne = info.repeatOne, horizontalArrangement = Arrangement.spacedBy(8.dp), transport = info.transport)
                 BarTimeline(info, progress, actions, Modifier.fillMaxWidth(), height = transportSeekHeight())
@@ -915,7 +916,7 @@ private fun PlayCircle(playing: Boolean, onClick: () -> Unit) {
 @Composable
 private fun BarWave(info: PlayerBarInfo, progress: () -> Float, modifier: Modifier) {
     if (info.live) {
-        LiveLine(info, modifier.padding(bottom = 6.dp), WAVE_ROW - 6.dp)
+        LiveLine(modifier.padding(bottom = 6.dp), WAVE_ROW - 6.dp)
         return
     }
     val colors = NagTheme.colors
@@ -1029,7 +1030,8 @@ private fun NowPlayingWords(
             )
             if (info.casting != null) {
                 CastingLine(info.casting)
-            } else {
+            } else if (!info.live || info.subtitle != stringResource(R.string.nag_radio_live)) {
+                // (a station that names no song: "Canlı yayın" is in the live line of both bars, once)
                 SubtitleLine(info, progress, withFormat = withFormat, hovered = openState.hovered, turns = turns, actions = actions.takeIf { links }, phone = phone)
             }
         }
@@ -1043,36 +1045,25 @@ private fun NowPlayingWords(
 @Composable
 private fun BarTimeline(info: PlayerBarInfo, progress: () -> Float, actions: PlayerBarActions, modifier: Modifier, height: Dp = SeekRowHeight) {
     if (info.live) {
-        LiveLine(info, modifier, height)
+        LiveLine(modifier, height, centred = true)
     } else {
         SeekRow(info, progress, actions::seekTo, modifier, marks = rememberChapterMarks(info.chapters, info.lengthMs), height = height)
     }
 }
 
 /**
- * 1.0.2: a station on the air has nothing to seek: "● Canlı yayın" where the time played would be, and the track
- * whole in the accent, as tall as the seek bar it stands for ([height]) so that the bar does not change its height.
- * 1.6.0: the words are left out where the second line says them already (a station that names no song).
+ * 1.0.2: a station on the air has nothing to seek: "● Canlı yayın" in the seek bar's place, as high as it ([height]) so
+ * that the bar does not change its height. 1.6.0: without a track beside it, which looked like a seek bar stuck at its start.
  */
 @Composable
-private fun LiveLine(info: PlayerBarInfo, modifier: Modifier, height: Dp) {
+private fun LiveLine(modifier: Modifier, height: Dp, centred: Boolean = false) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val accent = animatedAccent(colors.accent, "liveAccent")
-    val live = stringResource(R.string.nag_radio_live)
-    Row(modifier.height(height), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.height(height), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (centred) Arrangement.Center else Arrangement.Start) {
         Box(Modifier.size(8.dp).testTag("bar-live").drawBehind { drawCircle(accent.value) })
         Spacer(Modifier.width(dimens.gapS))
-        if (info.casting != null || info.subtitle != live) {
-            Text(live, style = NagTheme.type.caption, color = colors.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("bar-live-words"))
-            Spacer(Modifier.width(dimens.gapS))
-        }
-        Box(
-            Modifier
-                .weight(1f)
-                .height(3.dp)
-                .drawBehind { drawRoundRect(accent.value.copy(alpha = 0.45f), cornerRadius = CornerRadius(size.height / 2)) },
-        )
+        Text(stringResource(R.string.nag_radio_live), style = NagTheme.type.caption, color = colors.accentText, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("bar-live-words"))
     }
 }
 
