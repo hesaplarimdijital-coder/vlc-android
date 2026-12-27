@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screens.SettingsSectionsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:05:24.210Z" hostname="ip-10-0-141-185" time="0.003">
+  <properties/>
+  <testcase name="aTouchPhoneLeavesOutTheKeyboardsAndTheMousesSections" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.002"/>
+  <testcase name="theDeveloperToolsWaitBehindTheirRowAtTheEnd" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.001"/>
+  <testcase name="aKeyboardOrAMouseBringsThemBack" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <testcase name="whatTheUserChangedStaysInSight" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <testcase name="aLinkShowsTheSectionItAskedFor" classname="app.nagmedar.ui.screens.SettingsSectionsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 27, 2026 4:05:24 AM com.google.common.util.concurrent.AggregateFuture log
+SEVERE: Got more than one input Future failure. Logging failures after the first
+java.io.IOException: Server returned HTTP response code: 429 for URL: https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.pom
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:2059)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1644)
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getInputStream(HttpsURLConnectionImpl.java:224)
+	at org.robolectric.internal.dependency.MavenArtifactFetcher$FetchToFileTask.call(MavenArtifactFetcher.java:253)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleAsyncTask.runInterruptibly(TrustedListenableFutureTask.java:164)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask$TrustedFutureInterruptibleAsyncTask.runInterruptibly(TrustedListenableFutureTask.java:147)
+	at com.google.common.util.concurrent.InterruptibleTask.run(InterruptibleTask.java:74)
+	at com.google.common.util.concurrent.TrustedListenableFutureTask.run(TrustedListenableFutureTask.java:80)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+	at java.base/java.lang.Thread.run(Thread.java:840)
+
+]]></system-err>
+</testsuite>
