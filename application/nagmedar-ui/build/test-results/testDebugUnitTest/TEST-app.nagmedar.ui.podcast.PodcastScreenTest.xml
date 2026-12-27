@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastScreenTest" tests="32" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:08:43.845Z" hostname="runnervmee2he" time="1.661">
+  <properties/>
+  <testcase name="theCountryIsShownAndChosenFromAList" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.077"/>
+  <testcase name="theAddWindowShowsWhyAFeedWasRefused" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.054"/>
+  <testcase name="theAddWindowSubmitsOnEnter" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.045"/>
+  <testcase name="theSearchTakesTheKeyboardAndEscapeClosesIt" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.088"/>
+  <testcase name="thePopularShowsOpenAndSayWhichAreSubscribedTo" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.045"/>
+  <testcase name="aPreviewedEpisodesPageHasNoDownloadAndNoMark" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.058"/>
+  <testcase name="aRefusedFeedShowsItsReason" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.04"/>
+  <testcase name="theNewEpisodesAreFiveAndThenAll" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.052"/>
+  <testcase name="withNoSubscriptionThePopularShowsAreThere" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.043"/>
+  <testcase name="theMenuHasTheAddressTheFilesAndTheView" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.08"/>
+  <testcase name="aboneOffersTheWayOutAndTheMenuTheRest" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.087"/>
+  <testcase name="anEmptyShelfIsNotThere" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.048"/>
+  <testcase name="theRowThatPlaysPausesAndTheOneThatOpensWaits" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.077"/>
+  <testcase name="enterReleasedWhileTheFeedIsReadIsNoCancel" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.046"/>
+  <testcase name="aShowWhoseFeedCannotBeReadSaysWhyAndTriesAgain" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.036"/>
+  <testcase name="aShowNotSubscribedToHasItsEpisodesAndAboneOl" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.069"/>
+  <testcase name="aPodcastPlaysItsEpisodes" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.044"/>
+  <testcase name="aListThatCouldNotBeReadSaysWhy" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.028"/>
+  <testcase name="theAddWindowChecksTheAddress" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.043"/>
+  <testcase name="backClosesTheSearchThenThePage" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.05"/>
+  <testcase name="whatWasHalfHeardGoesOnAtOneTap" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.044"/>
+  <testcase name="theToolsStayOverTheEpisodes" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.073"/>
+  <testcase name="theSubscriptionsAreCoversWithTheirNewEpisodes" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.027"/>
+  <testcase name="theChipsAreTheCategoriesWithSomeShows" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.045"/>
+  <testcase name="aFilterWithNothingSaysSo" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.06"/>
+  <testcase name="aTabletsPageHasOneSearchField" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.035"/>
+  <testcase name="thePagesButtonPlaysTheNewestOrGoesOn" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.042"/>
+  <testcase name="theEpisodesAreFilteredAndTurnedRound" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.071"/>
+  <testcase name="aResultOpensItsShowAndItsPlusSubscribes" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.033"/>
+  <testcase name="aboneOlWaitsWhileItIsAddedAndSaysWhyNot" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.039"/>
+  <testcase name="aHalfHeardEpisodeSaysWhatIsLeftAndHasNoDot" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.037"/>
+  <testcase name="enterSearches" classname="app.nagmedar.ui.podcast.PodcastScreenTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

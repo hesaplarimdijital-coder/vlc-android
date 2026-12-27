@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.PhonePlayerTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:53.036Z" hostname="runnervmee2he" time="0.527">
+  <properties/>
+  <testcase name="theFormatIsNeverCut" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.056"/>
+  <testcase name="aPodcastHasItsOwnButtonsAndItsShow" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.083"/>
+  <testcase name="afterTheLastTrackASwipeSpringsBack" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.071"/>
+  <testcase name="aPodcastsArtworkSwipesNowhere" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.048"/>
+  <testcase name="theAddButtonIsLevelWithTheTitlesFirstLine" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.053"/>
+  <testcase name="theSourcesArtistIsAskedForFirst" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.024"/>
+  <testcase name="theLyricsAreAButtonAndSharingIsInTheMenu" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.062"/>
+  <testcase name="aSwipeOnTheArtworkChangesTheTrack" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.044"/>
+  <testcase name="theQueueNamesNothingToOpen" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.038"/>
+  <testcase name="whatItPlaysFromOpensIt" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

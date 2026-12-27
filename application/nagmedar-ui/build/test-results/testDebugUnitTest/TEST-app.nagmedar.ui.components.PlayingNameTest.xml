@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.PlayingNameTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:06.347Z" hostname="runnervmee2he" time="0.625">
+  <properties/>
+  <testcase name="aNameThatFitsNeverMoves" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.049"/>
+  <testcase name="itWaitsTwoSecondsGoesRoundThreeTimesAndRests" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.141"/>
+  <testcase name="withRemoveAnimationsItKeepsStill" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.047"/>
+  <testcase name="anotherItemStartsItAgain" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.108"/>
+  <testcase name="itWrapsBeforeItScrolls" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.032"/>
+  <testcase name="coveredItKeepsStill" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.031"/>
+  <testcase name="aScreenReaderHasTheWholeName" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.033"/>
+  <testcase name="aPointerStartsItAlsoWhilePausedAndLeavingBringsItBack" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.039"/>
+  <testcase name="tooLongForTwoLinesItScrollsOnOne" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.035"/>
+  <testcase name="pausedItIsAtItsStartAndGoesAgainWhenThePlayingGoesOn" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.045"/>
+  <testcase name="theLineUnderItWaitsForItsTurn" classname="app.nagmedar.ui.components.PlayingNameTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

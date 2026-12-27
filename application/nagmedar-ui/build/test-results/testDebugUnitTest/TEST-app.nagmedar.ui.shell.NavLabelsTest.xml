@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.NavLabelsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:10:13.243Z" hostname="runnervmee2he" time="0.329">
+  <properties/>
+  <testcase name="theBottomBarsLabelsAreWholeAtTheNormalSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.029"/>
+  <testcase name="aLabelGrowsToItsCapAndNoWiderThanItsRoom" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.015"/>
+  <testcase name="theRailsLabelsAreWholeAtTwiceTheSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.098"/>
+  <testcase name="theBottomBarsLabelsAreWholeInANarrowWindow" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.041"/>
+  <testcase name="theBottomBarsLabelsAreWholeAtTwiceTheSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.127"/>
+  <testcase name="theTilesAreTwoOnAPhoneAndMoreOnAWideWindow" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

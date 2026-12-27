@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.radio.record.RecordingsTabTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:08:51.050Z" hostname="runnervmee2he" time="0.161">
+  <properties/>
+  <testcase name="theEmptyTabSaysHowToBeginInOneSentence" classname="app.nagmedar.ui.radio.record.RecordingsTabTest" time="0.047"/>
+  <testcase name="theAlarmPermissionIsOneLineWithItsButton" classname="app.nagmedar.ui.radio.record.RecordingsTabTest" time="0.037"/>
+  <testcase name="aScheduleThatIsOffNeedsNoPermission" classname="app.nagmedar.ui.radio.record.RecordingsTabTest" time="0.02"/>
+  <testcase name="aLengthIsNotSplitOverTwoLines" classname="app.nagmedar.ui.radio.record.RecordingsTabTest" time="0.024"/>
+  <testcase name="aSchedulesSwitchHasNoWordBesideItAndTurnsItOff" classname="app.nagmedar.ui.radio.record.RecordingsTabTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

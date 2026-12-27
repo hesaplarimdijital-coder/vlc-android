@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.ShellScreenshotTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:09:53.996Z" hostname="runnervmee2he" time="2.176">
+  <properties/>
+  <testcase name="mediumDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.068"/>
+  <testcase name="compactMorePageNarrow" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.105"/>
+  <testcase name="compactMorePageDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.101"/>
+  <testcase name="compactMorePageLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.112"/>
+  <testcase name="compactDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.08"/>
+  <testcase name="expandedDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.078"/>
+  <testcase name="expandedMorePageLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.094"/>
+  <testcase name="extraLargeDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.139"/>
+  <testcase name="extraLargeOled" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.135"/>
+  <testcase name="compactNetworkPageDarkEnglish" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.101"/>
+  <testcase name="compactLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.08"/>
+  <testcase name="compactMorePageLightEnglish" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.086"/>
+  <testcase name="compactNetworkPageLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.095"/>
+  <testcase name="largeDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.095"/>
+  <testcase name="extraLargeLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.145"/>
+  <testcase name="mediumLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.079"/>
+  <testcase name="compactLightEnglish" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.086"/>
+  <testcase name="expandedLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.093"/>
+  <testcase name="largeDarkEnglish" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.091"/>
+  <testcase name="compactSettingsPageDark" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.101"/>
+  <testcase name="largeLight" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.1"/>
+  <testcase name="compactSettingsPageLightEnglish" classname="app.nagmedar.ui.screenshots.ShellScreenshotTest" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.EbruInksTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:34.874Z" hostname="runnervmee2he" time="0.256">
+  <properties/>
+  <testcase name="onlyAMusicChangeMakesTheBandBeforeTheEyes" classname="app.nagmedar.ui.music.EbruInksTest" time="0.033"/>
+  <testcase name="nothingPlayingIsTheBozkirsAtOnce" classname="app.nagmedar.ui.music.EbruInksTest" time="0.027"/>
+  <testcase name="aVideoLeavesTheBozkirs" classname="app.nagmedar.ui.music.EbruInksTest" time="0.035"/>
+  <testcase name="aPageShownAgainHasItsAlbumsInksFromItsFirstFrame" classname="app.nagmedar.ui.music.EbruInksTest" time="0.033"/>
+  <testcase name="aStationWithoutALogoHasABandOfItsOwn" classname="app.nagmedar.ui.music.EbruInksTest" time="0.031"/>
+  <testcase name="anEpisodesInksAreKeptUnderItsPicture" classname="app.nagmedar.ui.music.EbruInksTest" time="0.063"/>
+  <testcase name="anAlbumNotReadYetIsUnknownThenTheBozkirsWithoutACover" classname="app.nagmedar.ui.music.EbruInksTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

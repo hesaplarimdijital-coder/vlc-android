@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.PlayingEpisodeTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:08:02.287Z" hostname="runnervmee2he" time="0.167">
+  <properties/>
+  <testcase name="aStreamWithoutALengthAloneIsAStation" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.033"/>
+  <testcase name="anEpisodeOfAShowNotSubscribedToIsAnEpisodeFromItsFirstFrame" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.028"/>
+  <testcase name="aFileIsATrack" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.02"/>
+  <testcase name="theNotesAskForTheEpisodeToo" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.02"/>
+  <testcase name="theShowOfASubscriptionIsOpenedByItsRow" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.018"/>
+  <testcase name="aShowNotSubscribedToIsAskedForByItsFeedsAddress" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.02"/>
+  <testcase name="aDownloadedEpisodeLeftByAnEarlierRunIsAskedOfRoom" classname="app.nagmedar.ui.playback.PlayingEpisodeTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

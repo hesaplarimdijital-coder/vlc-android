@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.playback.PlayingKindTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:02:43.365Z" hostname="runnervmee2he" time="0.009">
+  <properties/>
+  <testcase name="pauseIsNeverDeadOnTheAir" classname="app.nagmedar.playback.PlayingKindTest" time="0.001"/>
+  <testcase name="aQueueKeepsTheMusicsButtons" classname="app.nagmedar.playback.PlayingKindTest" time="0.0"/>
+  <testcase name="aStationIsTheRadiosOrALiveStreamAlone" classname="app.nagmedar.playback.PlayingKindTest" time="0.0"/>
+  <testcase name="aStreamWithoutALengthIsLiveAndAFileIsNot" classname="app.nagmedar.playback.PlayingKindTest" time="0.008"/>
+  <testcase name="anEpisodeIsOneAnywhere" classname="app.nagmedar.playback.PlayingKindTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

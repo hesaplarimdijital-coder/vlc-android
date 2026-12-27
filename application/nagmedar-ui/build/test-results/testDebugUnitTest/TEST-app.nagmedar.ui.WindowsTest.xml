@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.WindowsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:06:45.116Z" hostname="runnervmee2he" time="0.202">
+  <properties/>
+  <testcase name="whatOneWindowChangesTheOthersFollow" classname="app.nagmedar.ui.WindowsTest" time="0.129"/>
+  <testcase name="aNewWindowIsATaskOfItsOwnOnTheSameScreen" classname="app.nagmedar.ui.WindowsTest" time="0.034"/>
+  <testcase name="theManifestSaysSo" classname="app.nagmedar.ui.WindowsTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

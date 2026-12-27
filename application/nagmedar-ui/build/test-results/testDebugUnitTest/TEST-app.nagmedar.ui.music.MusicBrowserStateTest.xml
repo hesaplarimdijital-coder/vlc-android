@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.MusicBrowserStateTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:49.733Z" hostname="runnervmee2he" time="0.062">
+  <properties/>
+  <testcase name="aWindowMadeAnewIsWhereItWas" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.033"/>
+  <testcase name="anOrderChosenGoesOverATablesColumn" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.002"/>
+  <testcase name="aLinkToTheArtistClosesTheAlbumOverThem" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.0"/>
+  <testcase name="theAlbumsColumnsAreKeptAsTheAlbums" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.024"/>
+  <testcase name="anotherGroupOrTabClosesTheAlbum" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.0"/>
+  <testcase name="theTabTappedAgain" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.001"/>
+  <testcase name="aLevelBackAtATime" classname="app.nagmedar.ui.music.MusicBrowserStateTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

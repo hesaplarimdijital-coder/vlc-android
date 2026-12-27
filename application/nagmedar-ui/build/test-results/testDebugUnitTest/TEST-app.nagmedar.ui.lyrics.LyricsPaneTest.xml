@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.lyrics.LyricsPaneTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:18.293Z" hostname="runnervmee2he" time="0.272">
+  <properties/>
+  <testcase name="plainLyricsAndNone" classname="app.nagmedar.ui.lyrics.LyricsPaneTest" time="0.05"/>
+  <testcase name="theLineSungIsLitAsTheSongGoes" classname="app.nagmedar.ui.lyrics.LyricsPaneTest" time="0.064"/>
+  <testcase name="theDelayInTenths" classname="app.nagmedar.ui.lyrics.LyricsPaneTest" time="0.073"/>
+  <testcase name="aWiderPanelHasTheDelayInOneLine" classname="app.nagmedar.ui.lyrics.LyricsPaneTest" time="0.037"/>
+  <testcase name="aNarrowPanelHasRoomForTheDelaysButtons" classname="app.nagmedar.ui.lyrics.LyricsPaneTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

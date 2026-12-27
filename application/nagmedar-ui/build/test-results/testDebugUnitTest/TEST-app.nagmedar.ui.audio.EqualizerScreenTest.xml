@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.audio.EqualizerScreenTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:06:46.149Z" hostname="runnervmee2he" time="1.509">
+  <properties/>
+  <testcase name="aGraphicBandMoves" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.308"/>
+  <testcase name="theExplanationIsBehindTheInfoButton" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.121"/>
+  <testcase name="aSectionOpensAndCloses" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.169"/>
+  <testcase name="aBandIsAddedAndRemoved" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.176"/>
+  <testcase name="thePresetAndTheGraphicEqualiserComeFirst" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.117"/>
+  <testcase name="aProfileIsPasted" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.204"/>
+  <testcase name="vlcsPresetsAndTheBypass" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.295"/>
+  <testcase name="anEmptySectionTurnedOnOpens" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.114"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

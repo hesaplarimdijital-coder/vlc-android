@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.network.DatabaseServerStoreTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:07:56.996Z" hostname="runnervmee2he" time="0.375">
+  <properties/>
+  <testcase name="aKeyStoreThatDoesNotAnswerLosesNothing" classname="app.nagmedar.ui.network.DatabaseServerStoreTest" time="0.1"/>
+  <testcase name="aSignInThatCannotBeOpenedIsForgotten" classname="app.nagmedar.ui.network.DatabaseServerStoreTest" time="0.036"/>
+  <testcase name="changesKeepWhatWasNotChanged" classname="app.nagmedar.ui.network.DatabaseServerStoreTest" time="0.108"/>
+  <testcase name="aSignInIsSealedInItsRow" classname="app.nagmedar.ui.network.DatabaseServerStoreTest" time="0.076"/>
+  <testcase name="aRequestNamingASavedServerFindsItsSignIn" classname="app.nagmedar.ui.network.DatabaseServerStoreTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

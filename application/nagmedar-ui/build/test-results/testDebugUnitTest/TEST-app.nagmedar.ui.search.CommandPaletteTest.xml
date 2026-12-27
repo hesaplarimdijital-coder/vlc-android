@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.search.CommandPaletteTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:10:01.064Z" hostname="runnervmee2he" time="1.124">
+  <properties/>
+  <testcase name="withoutAQueryTheRecentComeFirst" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.039"/>
+  <testcase name="theArrowsAndEnterRunAHit" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.049"/>
+  <testcase name="enterHeldOnTheLineRunsNothing" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.096"/>
+  <testcase name="theSelectedRowIsWholeAllTheWayDownAndAround" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.295"/>
+  <testcase name="aRestingPointerLeavesTheSelectionToTheArrows" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.187"/>
+  <testcase name="inEnglishTheTitlesAreEnglishCapitals" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.057"/>
+  <testcase name="aClickRunsAHitAndEscapeCloses" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.049"/>
+  <testcase name="theArrowsStopAtTheLineAndEnterShowsThemAll" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.089"/>
+  <testcase name="aKindThatShowsItsBestLeadsToTheRest" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.066"/>
+  <testcase name="prefixesAndTabNarrowTheSearch" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.083"/>
+  <testcase name="whileTheLibraryIsReadItSaysSo" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.059"/>
+  <testcase name="typingFindsTurkishWordsFuzzily" classname="app.nagmedar.ui.search.CommandPaletteTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[System.logW: A resource failed to call close. 
+System.logW: A resource failed to call close. 
+]]></system-err>
+</testsuite>

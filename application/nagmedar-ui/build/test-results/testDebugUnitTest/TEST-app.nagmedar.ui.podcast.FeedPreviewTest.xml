@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.FeedPreviewTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:08:07.293Z" hostname="runnervmee2he" time="0.004">
+  <properties/>
+  <testcase name="aFeedReadAgainKeepsTheIdsOfItsEpisodes" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.002"/>
+  <testcase name="everyPreviewedEpisodeHasAnIdOfItsOwnAndRoomHasNone" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.001"/>
+  <testcase name="anAddressTypedStandsForTheShowUntilItsFeedIsRead" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.0"/>
+  <testcase name="withNoneInTheMiddleItIsTheNewest" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.0"/>
+  <testcase name="theButtonGoesOnWithTheEpisodeLastListenedTo" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.0"/>
+  <testcase name="beforeItsFeedThePageSaysWhatTheDirectoryDoes" classname="app.nagmedar.ui.podcast.FeedPreviewTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.tags.TagEditorScreenTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:10:18.164Z" hostname="runnervmee2he" time="0.48">
+  <properties/>
+  <testcase name="aValueTypedIntoAFieldOfSeveralIsOneOfThem" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.09"/>
+  <testcase name="cancelLeavesTheEditorWithChangesOrWithout" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.051"/>
+  <testcase name="aTagIsAddedByItsName" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.067"/>
+  <testcase name="aSongsDetailsFoundAreChosenThenSavedWithTheRest" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.069"/>
+  <testcase name="aFieldTypedIsSavedAndTheFootSaysHowManyChangesWait" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.046"/>
+  <testcase name="theMusicBrainzRecordCanBeLeftOut" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.082"/>
+  <testcase name="nothingSelectedIsSaid" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.019"/>
+  <testcase name="severalFilesTakeWhatIsSetForAll" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.053"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
