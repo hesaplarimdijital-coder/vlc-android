@@ -1,0 +1,1342 @@
+{
+ "verdict": "passed",
+ "steps": [
+  {
+   "n": 1,
+   "pass": "features",
+   "title": "Launch (the walk's media pushed)",
+   "status": "ok",
+   "shot": "shots/001-features-launch-the-walk-s-media-pushed.png",
+   "dump": "dumps/001-features-launch-the-walk-s-media-pushed.xml",
+   "changed": true,
+   "seconds": 7.3,
+   "note": ""
+  },
+  {
+   "n": 2,
+   "pass": "features",
+   "title": "First run with the media step 1 (Continue)",
+   "status": "ok",
+   "shot": "shots/002-features-first-run-with-the-media-step-1-continue.png",
+   "dump": "dumps/002-features-first-run-with-the-media-step-1-continue.xml",
+   "changed": true,
+   "seconds": 8.0,
+   "note": ""
+  },
+  {
+   "n": 3,
+   "pass": "features",
+   "title": "First run with the media step 2 (Continue \u00b7 2 sources)",
+   "status": "ok",
+   "shot": "shots/003-features-first-run-with-the-media-step-2-continue-2-sourc.png",
+   "dump": "dumps/003-features-first-run-with-the-media-step-2-continue-2-sourc.xml",
+   "changed": true,
+   "seconds": 7.4,
+   "note": ""
+  },
+  {
+   "n": 4,
+   "pass": "features",
+   "title": "First run with the media step 3 (Continue)",
+   "status": "ok",
+   "shot": "shots/004-features-first-run-with-the-media-step-3-continue.png",
+   "dump": "dumps/004-features-first-run-with-the-media-step-3-continue.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 5,
+   "pass": "features",
+   "title": "First run with the media step 4 (Start)",
+   "status": "ok",
+   "shot": "shots/005-features-first-run-with-the-media-step-4-start.png",
+   "dump": "dumps/005-features-first-run-with-the-media-step-4-start.xml",
+   "changed": true,
+   "seconds": 7.0,
+   "note": ""
+  },
+  {
+   "n": 6,
+   "pass": "features",
+   "title": "After the scan",
+   "status": "ok",
+   "shot": "shots/006-features-after-the-scan.png",
+   "dump": "dumps/006-features-after-the-scan.xml",
+   "changed": false,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 7,
+   "pass": "features",
+   "title": "Podcasts (nothing followed)",
+   "status": "ok",
+   "shot": "shots/007-features-podcasts-nothing-followed.png",
+   "dump": "dumps/007-features-podcasts-nothing-followed.xml",
+   "changed": true,
+   "seconds": 6.8,
+   "note": ""
+  },
+  {
+   "n": 8,
+   "pass": "features",
+   "title": "The popular podcasts: loaded",
+   "status": "ok",
+   "shot": "shots/008-features-the-popular-podcasts-loaded.png",
+   "dump": "dumps/008-features-the-popular-podcasts-loaded.xml",
+   "changed": false,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 9,
+   "pass": "features",
+   "title": "A popular show opened",
+   "status": "ok",
+   "shot": "shots/009-features-a-popular-show-opened.png",
+   "dump": "dumps/009-features-a-popular-show-opened.xml",
+   "changed": true,
+   "seconds": 6.4,
+   "note": ""
+  },
+  {
+   "n": 10,
+   "pass": "features",
+   "title": "The popular show's page: loaded",
+   "status": "ok",
+   "shot": "shots/010-features-the-popular-show-s-page-loaded.png",
+   "dump": "dumps/010-features-the-popular-show-s-page-loaded.xml",
+   "changed": false,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 11,
+   "pass": "features",
+   "title": "Back from the popular show",
+   "status": "ok",
+   "shot": "shots/011-features-back-from-the-popular-show.png",
+   "dump": "dumps/011-features-back-from-the-popular-show.xml",
+   "changed": true,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 12,
+   "pass": "features",
+   "title": "The feed's page, opened by its address",
+   "status": "ok",
+   "shot": "shots/012-features-the-feed-s-page-opened-by-its-address.png",
+   "dump": "dumps/012-features-the-feed-s-page-opened-by-its-address.xml",
+   "changed": true,
+   "seconds": 6.0,
+   "note": ""
+  },
+  {
+   "n": 13,
+   "pass": "features",
+   "title": "The latest episode played without following",
+   "status": "ok",
+   "shot": "shots/013-features-the-latest-episode-played-without-following.png",
+   "dump": "dumps/013-features-the-latest-episode-played-without-following.xml",
+   "changed": true,
+   "seconds": 15.8,
+   "note": ""
+  },
+  {
+   "n": 14,
+   "pass": "features",
+   "title": "Subscribe on the show's page",
+   "status": "ok",
+   "shot": "shots/014-features-subscribe-on-the-show-s-page.png",
+   "dump": "dumps/014-features-subscribe-on-the-show-s-page.xml",
+   "changed": true,
+   "seconds": 15.3,
+   "note": ""
+  },
+  {
+   "n": 15,
+   "pass": "features",
+   "title": "Back from the followed show",
+   "status": "ok",
+   "shot": "shots/015-features-back-from-the-followed-show.png",
+   "dump": "dumps/015-features-back-from-the-followed-show.xml",
+   "changed": true,
+   "seconds": 6.3,
+   "note": ""
+  },
+  {
+   "n": 16,
+   "pass": "features",
+   "title": "Podcasts: Subscriptions",
+   "status": "ok",
+   "shot": "shots/016-features-podcasts-subscriptions.png",
+   "dump": "dumps/016-features-podcasts-subscriptions.xml",
+   "changed": true,
+   "seconds": 6.4,
+   "note": ""
+  },
+  {
+   "n": 17,
+   "pass": "features",
+   "title": "Radio (no favourites)",
+   "status": "ok",
+   "shot": "shots/017-features-radio-no-favourites.png",
+   "dump": "dumps/017-features-radio-no-favourites.xml",
+   "changed": true,
+   "seconds": 7.1,
+   "note": ""
+  },
+  {
+   "n": 18,
+   "pass": "features",
+   "title": "The radio directory: loaded",
+   "status": "ok",
+   "shot": "shots/018-features-the-radio-directory-loaded.png",
+   "dump": "dumps/018-features-the-radio-directory-loaded.xml",
+   "changed": false,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 19,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/019-features-music.png",
+   "dump": "dumps/019-features-music.xml",
+   "changed": true,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 20,
+   "pass": "features",
+   "title": "Music: Artists",
+   "status": "ok",
+   "shot": "shots/020-features-music-artists.png",
+   "dump": "dumps/020-features-music-artists.xml",
+   "changed": true,
+   "seconds": 6.9,
+   "note": ""
+  },
+  {
+   "n": 21,
+   "pass": "features",
+   "title": "The artist opened",
+   "status": "ok",
+   "shot": "shots/021-features-the-artist-opened.png",
+   "dump": "dumps/021-features-the-artist-opened.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  },
+  {
+   "n": 22,
+   "pass": "features",
+   "title": "The album opened from the artist's page",
+   "status": "ok",
+   "shot": "shots/022-features-the-album-opened-from-the-artist-s-page.png",
+   "dump": "dumps/022-features-the-album-opened-from-the-artist-s-page.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 23,
+   "pass": "features",
+   "title": "Back from the album",
+   "status": "ok",
+   "shot": "shots/023-features-back-from-the-album.png",
+   "dump": "dumps/023-features-back-from-the-album.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 24,
+   "pass": "features",
+   "title": "The artist played",
+   "status": "ok",
+   "shot": "shots/024-features-the-artist-played.png",
+   "dump": "dumps/024-features-the-artist-played.xml",
+   "changed": true,
+   "seconds": 16.0,
+   "note": ""
+  },
+  {
+   "n": 25,
+   "pass": "features",
+   "title": "Back from the artist",
+   "status": "ok",
+   "shot": "shots/025-features-back-from-the-artist.png",
+   "dump": "dumps/025-features-back-from-the-artist.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  },
+  {
+   "n": 26,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/026-features-music.png",
+   "dump": "dumps/026-features-music.xml",
+   "changed": false,
+   "seconds": 6.3,
+   "note": ""
+  },
+  {
+   "n": 27,
+   "pass": "features",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/027-features-music-tracks.png",
+   "dump": "dumps/027-features-music-tracks.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  },
+  {
+   "n": 28,
+   "pass": "features",
+   "title": "Search: track%s2.5",
+   "status": "ok",
+   "shot": "shots/028-features-search-track-s2-5.png",
+   "dump": "dumps/028-features-search-track-s2-5.xml",
+   "changed": true,
+   "seconds": 6.3,
+   "note": ""
+  },
+  {
+   "n": 29,
+   "pass": "features",
+   "title": "The found track tapped",
+   "status": "ok",
+   "shot": "shots/029-features-the-found-track-tapped.png",
+   "dump": "dumps/029-features-the-found-track-tapped.xml",
+   "changed": true,
+   "seconds": 16.0,
+   "note": ""
+  },
+  {
+   "n": 30,
+   "pass": "features",
+   "title": "Back from the search",
+   "status": "ok",
+   "shot": "shots/030-features-back-from-the-search.png",
+   "dump": "dumps/030-features-back-from-the-search.xml",
+   "changed": true,
+   "seconds": 6.3,
+   "note": ""
+  },
+  {
+   "n": 31,
+   "pass": "features",
+   "title": "Podcasts",
+   "status": "ok",
+   "shot": "shots/031-features-podcasts.png",
+   "dump": "dumps/031-features-podcasts.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 32,
+   "pass": "features",
+   "title": "The podcast's page",
+   "status": "ok",
+   "shot": "shots/032-features-the-podcast-s-page.png",
+   "dump": "dumps/032-features-the-podcast-s-page.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 33,
+   "pass": "features",
+   "title": "An episode played (then playing)",
+   "status": "ok",
+   "shot": "shots/033-features-an-episode-played-then-playing.png",
+   "dump": "dumps/033-features-an-episode-played-then-playing.xml",
+   "changed": true,
+   "seconds": 15.7,
+   "note": ""
+  },
+  {
+   "n": 34,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/034-features-music.png",
+   "dump": "dumps/034-features-music.xml",
+   "changed": true,
+   "seconds": 14.8,
+   "note": ""
+  },
+  {
+   "n": 35,
+   "pass": "features",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/035-features-music-tracks.png",
+   "dump": "dumps/035-features-music-tracks.xml",
+   "changed": true,
+   "seconds": 15.3,
+   "note": ""
+  },
+  {
+   "n": 36,
+   "pass": "features",
+   "title": "Profile track 1.2 tapped, an episode playing",
+   "status": "ok",
+   "shot": "shots/036-features-profile-track-1-2-tapped-an-episode-playing.png",
+   "dump": "dumps/036-features-profile-track-1-2-tapped-an-episode-playing.xml",
+   "changed": true,
+   "seconds": 8.6,
+   "note": ""
+  },
+  {
+   "n": 37,
+   "pass": "features",
+   "title": "Podcasts",
+   "status": "ok",
+   "shot": "shots/037-features-podcasts.png",
+   "dump": "dumps/037-features-podcasts.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 38,
+   "pass": "features",
+   "title": "The podcast's page",
+   "status": "ok",
+   "shot": "shots/038-features-the-podcast-s-page.png",
+   "dump": "dumps/038-features-the-podcast-s-page.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 39,
+   "pass": "features",
+   "title": "An episode played (then paused)",
+   "status": "ok",
+   "shot": "shots/039-features-an-episode-played-then-paused.png",
+   "dump": "dumps/039-features-an-episode-played-then-paused.xml",
+   "changed": true,
+   "seconds": 15.8,
+   "note": ""
+  },
+  {
+   "n": 40,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/040-features-music.png",
+   "dump": "dumps/040-features-music.xml",
+   "changed": true,
+   "seconds": 6.3,
+   "note": ""
+  },
+  {
+   "n": 41,
+   "pass": "features",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/041-features-music-tracks.png",
+   "dump": "dumps/041-features-music-tracks.xml",
+   "changed": false,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 42,
+   "pass": "features",
+   "title": "Profile track 1.3 tapped, an episode paused",
+   "status": "ok",
+   "shot": "shots/042-features-profile-track-1-3-tapped-an-episode-paused.png",
+   "dump": "dumps/042-features-profile-track-1-3-tapped-an-episode-paused.xml",
+   "changed": true,
+   "seconds": 17.0,
+   "note": ""
+  },
+  {
+   "n": 43,
+   "pass": "features",
+   "title": "Playlists, upright",
+   "status": "ok",
+   "shot": "shots/043-features-playlists-upright.png",
+   "dump": "dumps/043-features-playlists-upright.xml",
+   "changed": true,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 44,
+   "pass": "features",
+   "title": "Playlists, the phone turned sideways",
+   "status": "ok",
+   "shot": "shots/044-features-playlists-the-phone-turned-sideways.png",
+   "dump": "dumps/044-features-playlists-the-phone-turned-sideways.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  },
+  {
+   "n": 45,
+   "pass": "features",
+   "title": "The rail's Music",
+   "status": "ok",
+   "shot": "shots/045-features-the-rail-s-music.png",
+   "dump": "dumps/045-features-the-rail-s-music.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 46,
+   "pass": "features",
+   "title": "The rail's More",
+   "status": "ok",
+   "shot": "shots/046-features-the-rail-s-more.png",
+   "dump": "dumps/046-features-the-rail-s-more.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 47,
+   "pass": "features",
+   "title": "Upright again",
+   "status": "ok",
+   "shot": "shots/047-features-upright-again.png",
+   "dump": "dumps/047-features-upright-again.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  },
+  {
+   "n": 48,
+   "pass": "features",
+   "title": "More, with something in the player",
+   "status": "ok",
+   "shot": "shots/048-features-more-with-something-in-the-player.png",
+   "dump": "dumps/048-features-more-with-something-in-the-player.xml",
+   "changed": false,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 49,
+   "pass": "features",
+   "title": "Settings (for an explanation)",
+   "status": "ok",
+   "shot": "shots/049-features-settings-for-an-explanation.png",
+   "dump": "dumps/049-features-settings-for-an-explanation.xml",
+   "changed": true,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 50,
+   "pass": "features",
+   "title": "The \u24d8 tapped",
+   "status": "ok",
+   "shot": "shots/050-features-the-tapped.png",
+   "dump": "dumps/050-features-the-tapped.xml",
+   "changed": true,
+   "seconds": 6.0,
+   "note": ""
+  },
+  {
+   "n": 51,
+   "pass": "features",
+   "title": "The \u24d8 tapped again",
+   "status": "ok",
+   "shot": "shots/051-features-the-tapped-again.png",
+   "dump": "dumps/051-features-the-tapped-again.xml",
+   "changed": true,
+   "seconds": 6.0,
+   "note": ""
+  },
+  {
+   "n": 52,
+   "pass": "features",
+   "title": "A file with a long title opened",
+   "status": "ok",
+   "shot": "shots/052-features-a-file-with-a-long-title-opened.png",
+   "dump": "dumps/052-features-a-file-with-a-long-title-opened.xml",
+   "changed": true,
+   "seconds": 18.6,
+   "note": "Starting: Intent { act=android.intent.action.VIEW dat=file:///... typ=audio/mpeg pkg=app.nagmedar.debug }"
+  },
+  {
+   "n": 53,
+   "pass": "features",
+   "title": "The long title in the card (the animations off)",
+   "status": "ok",
+   "shot": "shots/053-features-the-long-title-in-the-card-the-animations-off.png",
+   "dump": "dumps/053-features-the-long-title-in-the-card-the-animations-off.xml",
+   "changed": true,
+   "seconds": 14.4,
+   "note": ""
+  },
+  {
+   "n": 54,
+   "pass": "features",
+   "title": "The card's button (pause)",
+   "status": "ok",
+   "shot": "shots/054-features-the-card-s-button-pause.png",
+   "dump": "dumps/054-features-the-card-s-button-pause.xml",
+   "changed": true,
+   "seconds": 6.0,
+   "note": ""
+  },
+  {
+   "n": 55,
+   "pass": "features",
+   "title": "The full player with the long title",
+   "status": "ok",
+   "shot": "shots/055-features-the-full-player-with-the-long-title.png",
+   "dump": "dumps/055-features-the-full-player-with-the-long-title.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 56,
+   "pass": "features",
+   "title": "Back from the full player (the long title)",
+   "status": "ok",
+   "shot": "shots/056-features-back-from-the-full-player-the-long-title.png",
+   "dump": "dumps/056-features-back-from-the-full-player-the-long-title.xml",
+   "changed": true,
+   "seconds": 5.9,
+   "note": ""
+  },
+  {
+   "n": 57,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/057-features-music.png",
+   "dump": "dumps/057-features-music.xml",
+   "changed": true,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 58,
+   "pass": "features",
+   "title": "Music: Artists (tablet)",
+   "status": "ok",
+   "shot": "shots/058-features-music-artists-tablet.png",
+   "dump": "dumps/058-features-music-artists-tablet.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 59,
+   "pass": "features",
+   "title": "The artist opened (tablet)",
+   "status": "ok",
+   "shot": "shots/059-features-the-artist-opened-tablet.png",
+   "dump": "dumps/059-features-the-artist-opened-tablet.xml",
+   "changed": true,
+   "seconds": 6.5,
+   "note": ""
+  },
+  {
+   "n": 60,
+   "pass": "features",
+   "title": "The album opened from the artist's page (tablet)",
+   "status": "ok",
+   "shot": "shots/060-features-the-album-opened-from-the-artist-s-page-tablet.png",
+   "dump": "dumps/060-features-the-album-opened-from-the-artist-s-page-tablet.xml",
+   "changed": true,
+   "seconds": 6.5,
+   "note": ""
+  },
+  {
+   "n": 61,
+   "pass": "features",
+   "title": "Back from the album (tablet)",
+   "status": "ok",
+   "shot": "shots/061-features-back-from-the-album-tablet.png",
+   "dump": "dumps/061-features-back-from-the-album-tablet.xml",
+   "changed": true,
+   "seconds": 6.5,
+   "note": ""
+  },
+  {
+   "n": 62,
+   "pass": "features",
+   "title": "The artist played (tablet)",
+   "status": "ok",
+   "shot": "shots/062-features-the-artist-played-tablet.png",
+   "dump": "dumps/062-features-the-artist-played-tablet.xml",
+   "changed": true,
+   "seconds": 7.5,
+   "note": ""
+  },
+  {
+   "n": 63,
+   "pass": "features",
+   "title": "Back from the artist (tablet)",
+   "status": "ok",
+   "shot": "shots/063-features-back-from-the-artist-tablet.png",
+   "dump": "dumps/063-features-back-from-the-artist-tablet.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  },
+  {
+   "n": 64,
+   "pass": "features",
+   "title": "The long title opened on the tablet",
+   "status": "ok",
+   "shot": "shots/064-features-the-long-title-opened-on-the-tablet.png",
+   "dump": "dumps/064-features-the-long-title-opened-on-the-tablet.xml",
+   "changed": true,
+   "seconds": 10.5,
+   "note": "Starting: Intent { act=android.intent.action.VIEW dat=file:///... typ=audio/mpeg pkg=app.nagmedar.debug }"
+  },
+  {
+   "n": 65,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/065-features-music.png",
+   "dump": "dumps/065-features-music.xml",
+   "changed": false,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 66,
+   "pass": "features",
+   "title": "The tablet's panel with the long title",
+   "status": "ok",
+   "shot": "shots/066-features-the-tablet-s-panel-with-the-long-title.png",
+   "dump": "dumps/066-features-the-tablet-s-panel-with-the-long-title.xml",
+   "changed": false,
+   "seconds": 6.2,
+   "note": ""
+  },
+  {
+   "n": 67,
+   "pass": "features",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/067-features-music.png",
+   "dump": "dumps/067-features-music.xml",
+   "changed": true,
+   "seconds": 6.1,
+   "note": ""
+  },
+  {
+   "n": 68,
+   "pass": "features",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/068-features-music-tracks.png",
+   "dump": "dumps/068-features-music-tracks.xml",
+   "changed": true,
+   "seconds": 6.5,
+   "note": ""
+  },
+  {
+   "n": 69,
+   "pass": "features",
+   "title": "A track played on the tablet",
+   "status": "ok",
+   "shot": "shots/069-features-a-track-played-on-the-tablet.png",
+   "dump": "dumps/069-features-a-track-played-on-the-tablet.xml",
+   "changed": true,
+   "seconds": 7.5,
+   "note": ""
+  },
+  {
+   "n": 70,
+   "pass": "features",
+   "title": "The sidebar's Search",
+   "status": "ok",
+   "shot": "shots/070-features-the-sidebar-s-search.png",
+   "dump": "dumps/070-features-the-sidebar-s-search.xml",
+   "changed": true,
+   "seconds": 15.2,
+   "note": ""
+  },
+  {
+   "n": 71,
+   "pass": "features",
+   "title": "The podcast looked for",
+   "status": "ok",
+   "shot": "shots/071-features-the-podcast-looked-for.png",
+   "dump": "dumps/071-features-the-podcast-looked-for.xml",
+   "changed": true,
+   "seconds": 14.8,
+   "note": ""
+  },
+  {
+   "n": 72,
+   "pass": "features",
+   "title": "The found podcast opened",
+   "status": "ok",
+   "shot": "shots/072-features-the-found-podcast-opened.png",
+   "dump": "dumps/072-features-the-found-podcast-opened.xml",
+   "changed": true,
+   "seconds": 15.5,
+   "note": ""
+  },
+  {
+   "n": 73,
+   "pass": "features",
+   "title": "The bar's open button, from a podcast found",
+   "status": "ok",
+   "shot": "shots/073-features-the-bar-s-open-button-from-a-podcast-found.png",
+   "dump": "dumps/073-features-the-bar-s-open-button-from-a-podcast-found.xml",
+   "changed": true,
+   "seconds": 7.0,
+   "note": ""
+  }
+ ],
+ "crashes": [],
+ "errors": [],
+ "warnings": [],
+ "strictmode": 0,
+ "checks": [
+  {
+   "pass": "features",
+   "name": "with nothing followed the Podcasts open on Discover",
+   "ok": true,
+   "detail": "the tab: True",
+   "step": 7
+  },
+  {
+   "pass": "features",
+   "name": "The popular podcasts: read, or said that it could not be",
+   "ok": true,
+   "detail": "loaded after 8 s",
+   "step": 8
+  },
+  {
+   "pass": "features",
+   "name": "Discover lists shows",
+   "ok": true,
+   "detail": "6 in sight",
+   "step": 8
+  },
+  {
+   "pass": "features",
+   "name": "The popular show's page: read, or said that it could not be",
+   "ok": true,
+   "detail": "loaded after 10 s",
+   "step": 10
+  },
+  {
+   "pass": "features",
+   "name": "the popular show's page is open, not followed",
+   "ok": true,
+   "detail": "",
+   "step": 10
+  },
+  {
+   "pass": "features",
+   "name": "the page offers to subscribe",
+   "ok": true,
+   "detail": "",
+   "step": 10
+  },
+  {
+   "pass": "features",
+   "name": "the Podcasts' search field",
+   "ok": true,
+   "detail": "",
+   "step": 11
+  },
+  {
+   "pass": "features",
+   "name": "a show opens by its address with its episodes, not followed",
+   "ok": true,
+   "detail": "3 episodes; Subscribe: True",
+   "step": 12
+  },
+  {
+   "pass": "features",
+   "name": "the unfollowed show's play button",
+   "ok": true,
+   "detail": "",
+   "step": 12
+  },
+  {
+   "pass": "features",
+   "name": "an episode plays without a subscription",
+   "ok": true,
+   "detail": "the bar: Episode 3 / Nagmedar profile feed",
+   "step": 13
+  },
+  {
+   "pass": "features",
+   "name": "the show is followed from its page, which stays open",
+   "ok": true,
+   "detail": "",
+   "step": 14
+  },
+  {
+   "pass": "features",
+   "name": "the followed show is under Subscriptions",
+   "ok": true,
+   "detail": "",
+   "step": 16
+  },
+  {
+   "pass": "features",
+   "name": "without favourites the Radio opens on Discover",
+   "ok": true,
+   "detail": "",
+   "step": 17
+  },
+  {
+   "pass": "features",
+   "name": "The radio directory: read, or said that it could not be",
+   "ok": true,
+   "detail": "loaded after 8 s",
+   "step": 18
+  },
+  {
+   "pass": "features",
+   "name": "the Music's Artists tab",
+   "ok": true,
+   "detail": "",
+   "step": 19
+  },
+  {
+   "pass": "features",
+   "name": "Nagmedar Artist 2 among the artists",
+   "ok": true,
+   "detail": "",
+   "step": 20
+  },
+  {
+   "pass": "features",
+   "name": "the artist's page lists the artist's albums",
+   "ok": true,
+   "detail": "the artist's page: True",
+   "step": 21
+  },
+  {
+   "pass": "features",
+   "name": "the album opens over the artist, with its own tracks",
+   "ok": true,
+   "detail": "Profile track 3.1, Profile track 3.2, Profile track 3.3, Profile track 3.4",
+   "step": 22
+  },
+  {
+   "pass": "features",
+   "name": "Back from the album shows the artist again",
+   "ok": true,
+   "detail": "",
+   "step": 23
+  },
+  {
+   "pass": "features",
+   "name": "the artist's page has its Play",
+   "ok": true,
+   "detail": "",
+   "step": 23
+  },
+  {
+   "pass": "features",
+   "name": "the artist's Play plays",
+   "ok": true,
+   "detail": "",
+   "step": 24
+  },
+  {
+   "pass": "features",
+   "name": "Back from the artist shows the artists",
+   "ok": true,
+   "detail": "",
+   "step": 25
+  },
+  {
+   "pass": "features",
+   "name": "the search by touch finds a track",
+   "ok": true,
+   "detail": "",
+   "step": 28
+  },
+  {
+   "pass": "features",
+   "name": "the found track plays",
+   "ok": true,
+   "detail": "the bar: Profile track 2.5 / Nagmedar Artist 1 \u00b7 Profile album 2",
+   "step": 29
+  },
+  {
+   "pass": "features",
+   "name": "the Podcasts open",
+   "ok": true,
+   "detail": "",
+   "step": 31
+  },
+  {
+   "pass": "features",
+   "name": "a followed podcast",
+   "ok": true,
+   "detail": "",
+   "step": 31
+  },
+  {
+   "pass": "features",
+   "name": "the followed show's episodes to play (playing)",
+   "ok": true,
+   "detail": "",
+   "step": 32
+  },
+  {
+   "pass": "features",
+   "name": "the episode is in the player (playing)",
+   "ok": true,
+   "detail": "the bar: Episode 1 / Nagmedar profile feed",
+   "step": 33
+  },
+  {
+   "pass": "features",
+   "name": "Profile track 1.2 in the Music's tracks",
+   "ok": true,
+   "detail": "",
+   "step": 35
+  },
+  {
+   "pass": "features",
+   "name": "the song tapped over an episode playing is the one that plays, and stays",
+   "ok": true,
+   "detail": "the bar: Profile track 1.2 / Nagmedar Artist 1 \u00b7 Profile album 1; plays: True",
+   "step": 36
+  },
+  {
+   "pass": "features",
+   "name": "the Podcasts open",
+   "ok": true,
+   "detail": "",
+   "step": 37
+  },
+  {
+   "pass": "features",
+   "name": "a followed podcast",
+   "ok": true,
+   "detail": "",
+   "step": 37
+  },
+  {
+   "pass": "features",
+   "name": "the followed show's episodes to play (paused)",
+   "ok": true,
+   "detail": "",
+   "step": 38
+  },
+  {
+   "pass": "features",
+   "name": "the episode is in the player (paused)",
+   "ok": true,
+   "detail": "the bar: Episode 2 / Nagmedar profile feed",
+   "step": 39
+  },
+  {
+   "pass": "features",
+   "name": "Profile track 1.3 in the Music's tracks",
+   "ok": true,
+   "detail": "",
+   "step": 41
+  },
+  {
+   "pass": "features",
+   "name": "the song tapped over an episode paused is the one that plays, and stays",
+   "ok": true,
+   "detail": "the bar: Profile track 1.3 / Nagmedar Artist 1 \u00b7 Profile album 1; plays: True",
+   "step": 42
+  },
+  {
+   "pass": "features",
+   "name": "Playlists is found on More",
+   "ok": true,
+   "detail": "",
+   "step": 42
+  },
+  {
+   "pass": "features",
+   "name": "turned sideways, Playlists is still open",
+   "ok": true,
+   "detail": "",
+   "step": 44
+  },
+  {
+   "pass": "features",
+   "name": "the rail has Music",
+   "ok": true,
+   "detail": "",
+   "step": 44
+  },
+  {
+   "pass": "features",
+   "name": "turned sideways, the rail's Music opens",
+   "ok": true,
+   "detail": "",
+   "step": 45
+  },
+  {
+   "pass": "features",
+   "name": "the rail has More",
+   "ok": true,
+   "detail": "",
+   "step": 45
+  },
+  {
+   "pass": "features",
+   "name": "turned sideways, the rail's More opens",
+   "ok": true,
+   "detail": "",
+   "step": 46
+  },
+  {
+   "pass": "features",
+   "name": "upright again, Music opens",
+   "ok": true,
+   "detail": "",
+   "step": 47
+  },
+  {
+   "pass": "features",
+   "name": "upright again, More opens",
+   "ok": true,
+   "detail": "",
+   "step": 47
+  },
+  {
+   "pass": "features",
+   "name": "More has Settings in its head, with something in the player",
+   "ok": true,
+   "detail": "the gear: True, the player: True",
+   "step": 48
+  },
+  {
+   "pass": "features",
+   "name": "Settings opened from More",
+   "ok": true,
+   "detail": "",
+   "step": 49
+  },
+  {
+   "pass": "features",
+   "name": "a setting with an \u24d8",
+   "ok": true,
+   "detail": "",
+   "step": 49
+  },
+  {
+   "pass": "features",
+   "name": "the explanation is closed at first",
+   "ok": true,
+   "detail": "",
+   "step": 49
+  },
+  {
+   "pass": "features",
+   "name": "the \u24d8 opens the explanation",
+   "ok": true,
+   "detail": "",
+   "step": 50
+  },
+  {
+   "pass": "features",
+   "name": "the \u24d8 closes the explanation",
+   "ok": true,
+   "detail": "",
+   "step": 51
+  },
+  {
+   "pass": "features",
+   "name": "the walk's file with a long title",
+   "ok": true,
+   "detail": "/home/runner/work/_temp/media/long-title.mp3",
+   "step": 51
+  },
+  {
+   "pass": "features",
+   "name": "the card names the long title",
+   "ok": true,
+   "detail": "the bar: A title much longer than the player's card is wide, so that it has to move to be read to its end / Nagmedar QA \u00b7 Smoke",
+   "step": 52
+  },
+  {
+   "pass": "features",
+   "name": "a title longer than the card scrolls while it plays",
+   "ok": true,
+   "detail": "of the title's place changed between pictures: 30.5 %, 30.4 %, 32.0 %, 32.1 %, 31.3 %, 30.7 %, 30.5 %",
+   "step": 52
+  },
+  {
+   "pass": "features",
+   "name": "the card with a long title keeps its play button",
+   "ok": true,
+   "detail": "",
+   "step": 53
+  },
+  {
+   "pass": "features",
+   "name": "the card's button pauses the long title",
+   "ok": true,
+   "detail": "",
+   "step": 54
+  },
+  {
+   "pass": "features",
+   "name": "the full player shows the long title",
+   "ok": true,
+   "detail": "",
+   "step": 55
+  },
+  {
+   "pass": "features",
+   "name": "the Music's Artists tab (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 57
+  },
+  {
+   "pass": "features",
+   "name": "Nagmedar Artist 2 among the artists (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 58
+  },
+  {
+   "pass": "features",
+   "name": "the artist's page lists the artist's albums (tablet)",
+   "ok": true,
+   "detail": "the artist's page: True",
+   "step": 59
+  },
+  {
+   "pass": "features",
+   "name": "the album opens over the artist, with its own tracks (tablet)",
+   "ok": true,
+   "detail": "Profile track 3.1, Profile track 3.2, Profile track 3.3, Profile track 3.4",
+   "step": 60
+  },
+  {
+   "pass": "features",
+   "name": "Back from the album shows the artist again (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 61
+  },
+  {
+   "pass": "features",
+   "name": "the artist's page has its Play (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 61
+  },
+  {
+   "pass": "features",
+   "name": "the artist's Play plays (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 62
+  },
+  {
+   "pass": "features",
+   "name": "Back from the artist shows the artists (tablet)",
+   "ok": true,
+   "detail": "",
+   "step": 63
+  },
+  {
+   "pass": "features",
+   "name": "the tablet's panel names the long title",
+   "ok": true,
+   "detail": "",
+   "step": 65
+  },
+  {
+   "pass": "features",
+   "name": "the panel's player keeps its buttons beside a long title",
+   "ok": true,
+   "detail": "missing: none",
+   "step": 65
+  },
+  {
+   "pass": "features",
+   "name": "a track to play on the tablet",
+   "ok": true,
+   "detail": "",
+   "step": 68
+  },
+  {
+   "pass": "features",
+   "name": "the sidebar's Search",
+   "ok": true,
+   "detail": "",
+   "step": 69
+  },
+  {
+   "pass": "features",
+   "name": "the search page finds the followed podcast",
+   "ok": true,
+   "detail": "",
+   "step": 71
+  },
+  {
+   "pass": "features",
+   "name": "the found podcast's page opens",
+   "ok": true,
+   "detail": "",
+   "step": 72
+  },
+  {
+   "pass": "features",
+   "name": "the player bar on the podcast's page",
+   "ok": true,
+   "detail": "",
+   "step": 72
+  },
+  {
+   "pass": "features",
+   "name": "the player bar opens the panel, not the search page again",
+   "ok": true,
+   "detail": "the panel: True, the search page: False",
+   "step": 73
+  },
+  {
+   "pass": "all",
+   "name": "no film, series, video, Home, TV Lab or Whisper words on the app's screens",
+   "ok": true,
+   "detail": "",
+   "step": 73
+  },
+  {
+   "pass": "all",
+   "name": "no StrictMode violation of the app (debug build)",
+   "ok": true,
+   "detail": "0 in the log, 0 in the dropbox",
+   "step": 73
+  }
+ ],
+ "frames": [],
+ "seconds": 979,
+ "passes": "features",
+ "source": "1a00a03a29168b5439d1a091661343e140a59736 (128/merge, debug build, API 35, features), run 52090253434",
+ "system": [],
+ "sheet_trials": [],
+ "back_presses": [],
+ "page_openings": [],
+ "notice_swipes": [],
+ "searches": []
+}
