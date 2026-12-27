@@ -379,6 +379,9 @@ class ScreenCommands {
     /** Desktop Kit 1.0: the music view's inspector shown or hidden (Ctrl+I), while the view has one. */
     internal var inspectorHandler: (() -> Boolean)? = null
 
+    /** 1.6.0: the music view's panel turned to its queue and back (Ctrl+L), while the panel is on screen. */
+    internal var queueHandler: (() -> Boolean)? = null
+
     fun selectAll(): Boolean = !covered && selectAllHandler?.invoke() == true
 
     fun escape(): Boolean = !covered && escapeHandler?.invoke() == true
@@ -388,6 +391,9 @@ class ScreenCommands {
     fun refresh(): Boolean = !covered && refreshHandler?.invoke() == true
 
     fun toggleInspector(): Boolean = !covered && inspectorHandler?.invoke() == true
+
+    /** 1.6.0: true when the screen shows the queue itself. */
+    fun toggleQueue(): Boolean = !covered && queueHandler?.invoke() == true
 }
 
 val LocalScreenCommands = staticCompositionLocalOf { ScreenCommands() }
@@ -564,5 +570,20 @@ fun SelectionBar(text: String, onClear: () -> Unit, clearLabel: String, modifier
                 content = actions,
             )
         }
+    }
+}
+
+/** 1.6.0: while composed, the window's "Sıradaki" shortcut (Ctrl+L) does [onToggle] instead of opening its own panel. */
+@Composable
+fun QueueCommand(onToggle: () -> Unit) {
+    val commands = LocalScreenCommands.current
+    val toggle by rememberUpdatedState(onToggle)
+    DisposableEffect(commands) {
+        val handler = {
+            toggle()
+            true
+        }
+        commands.queueHandler = handler
+        onDispose { if (commands.queueHandler === handler) commands.queueHandler = null }
     }
 }

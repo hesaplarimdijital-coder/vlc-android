@@ -287,6 +287,11 @@
         <item quantity="one">%d parça</item>
         <item quantity="other">%d parça</item>
     </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d çalınma</item>
+        <item quantity="other">%d çalınma</item>
+    </plurals>
     <string name="nag_library_loading">Kütüphane yükleniyor…</string>
     <string name="nag_unknown_artist">Bilinmeyen sanatçı</string>
     <string name="nag_column_title">Ad</string>
@@ -379,6 +384,15 @@
     <string name="nag_player_from_artist">Sanatçıdan çalınıyor</string>
     <string name="nag_player_from_playlist">Çalma listesinden çalınıyor</string>
     <string name="nag_player_from_queue">Sıradan çalınıyor</string>
+    <!-- 1.6.0: podcast bölümü çalarken; altında programın adı -->
+    <string name="nag_player_from_podcast">Podcastten çalınıyor</string>
+    <string name="nag_player_open_show">Programın sayfasını aç</string>
+    <string name="nag_player_notes">Bölüm notları</string>
+    <string name="nag_player_open_list">Çalma listesini aç</string>
+    <string name="nag_player_skip_back">%d saniye geri</string>
+    <string name="nag_player_skip_forward">%d saniye ileri</string>
+    <string name="nag_player_speed">Hız: %1$s</string>
+    <string name="nag_player_queue_all">Tümü</string>
     <string name="nag_nothing_playing">Çalan bir şey yok</string>
     <string name="nag_play">Oynat</string>
     <string name="nag_pause">Duraklat</string>
@@ -1056,15 +1070,14 @@
     <string name="nag_music_view_recent">Son çalınanlar</string>
     <string name="nag_music_layout_grid">Izgara görünümü</string>
     <string name="nag_music_layout_list">Liste görünümü</string>
-    <string name="nag_music_quick_all">Tümü</string>
     <string name="nag_music_quick_unfinished">Yarım kalanlar</string>
     <string name="nag_music_quick_unheard">Hiç çalınmayanlar</string>
     <string name="nag_music_quick_new">Bu yıl eklenenler</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
     <string name="nag_music_masthead">Müzik</string>
     <string name="nag_music_options">Seçenekler</string>
-    <string name="nag_sort_az">A–Z</string>
-    <string name="nag_sort_za">Z–A</string>
+    <!-- 1.6.0: what a list goes by, on the order button: "Ad"; the other fields as the columns are called -->
+    <string name="nag_sort_field_name">Ad</string>
     <!-- "Sırala: ada göre, A'dan Z'ye" -->
     <string name="nag_sort_described">Sırala: %1$s, %2$s</string>
     <string name="nag_sort_name">Ada göre</string>
@@ -1087,27 +1100,12 @@
     <!-- what filters the list now: "Filtre: Yarım kalanlar, 24 bit" -->
     <string name="nag_music_filtered">Filtre: %1$s</string>
     <!-- 1.1.2 (tasarımın tablet sayfası) -->
-    <string name="nag_music_search">Müzikte ara</string>
-    <string name="nag_music_search_hint">Albüm, sanatçı ya da parça</string>
-    <plurals name="nag_music_length_days">
-        <item quantity="one">%d gün</item>
-        <item quantity="other">%d gün</item>
-    </plurals>
-    <plurals name="nag_music_length_hours">
-        <item quantity="one">%d saat</item>
-        <item quantity="other">%d saat</item>
-    </plurals>
-    <plurals name="nag_music_length_minutes">
-        <item quantity="one">%d dakika</item>
-        <item quantity="other">%d dakika</item>
-    </plurals>
     <string name="nag_music_forgotten">Bir yıldır açmadıkların</string>
     <string name="nag_list_two">%1$s ve %2$s</string>
     <string name="nag_list_three">%1$s, %2$s ve %3$s</string>
     <string name="nag_music_trace">Çalınan parça: %1$d / %2$d</string>
     <string name="nag_music_recent_shelf">Son çalınan müzik</string>
     <string name="nag_music_recent_none_title">Henüz parça çalınmadı</string>
-    <string name="nag_music_recent_none_desc">Dinlediğiniz parçalar burada görünür, en yenisi başta.</string>
     <!-- 1.0: Android Auto's tabs and lists (Music, Podcast, Radio, Recently played), its search's headings -->
     <string name="nag_auto_continue">Devam eden bölümler</string>
     <string name="nag_auto_subscriptions">Programlarım</string>
@@ -1186,6 +1184,14 @@
         <item quantity="one">%d besteci</item>
         <item quantity="other">%d besteci</item>
     </plurals>
+    <plurals name="nag_music_years_count">
+        <item quantity="one">%d yıl</item>
+        <item quantity="other">%d yıl</item>
+    </plurals>
+    <plurals name="nag_music_folders_count">
+        <item quantity="one">%d klasör</item>
+        <item quantity="other">%d klasör</item>
+    </plurals>
     <string name="nag_music_lossy">Kayıplı</string>
     <string name="nag_music_rate_and_up">%1$s ve üstü</string>
     <plurals name="nag_music_probing">
@@ -1194,8 +1200,11 @@
     </plurals>
     <string name="nag_music_no_match">Filtrelere uyan parça yok</string>
     <string name="nag_music_columns">Sütunlar</string>
+    <!-- 1.6.0: a column chosen that the table has no room for now, in the column chooser -->
+    <string name="nag_music_column_no_room">%1$s (sığmıyor)</string>
     <string name="nag_music_filter">Filtrele</string>
     <string name="nag_music_filter_on">Filtre açık</string>
+    <string name="nag_music_filter_quick">Hızlı filtreler</string>
     <string name="nag_music_filter_depth">Bit derinliği</string>
     <string name="nag_music_filter_rate">Örnekleme hızı</string>
     <string name="nag_music_back">Listeye dön</string>
@@ -1685,8 +1694,13 @@
     <string name="nag_pod_country">Ülke: %s</string>
     <string name="nag_pod_discover_failed">Popüler podcastler alınamadı</string>
     <string name="nag_pod_discover_loading">Popüler podcastler okunuyor…</string>
+    <string name="nag_pod_downloaded_none">İndirilen bölüm yok</string>
     <string name="nag_pod_empty_title">Henüz podcast yok</string>
+    <string name="nag_pod_episode_no_match">“%s” için bölüm bulunamadı</string>
+    <string name="nag_pod_episode_search">Bölümlerde ara</string>
+    <string name="nag_pod_episode_search_close">Aramayı kapat</string>
     <string name="nag_pod_episodes_loading">Bölümler okunuyor…</string>
+    <string name="nag_pod_episodes_title">Bölümler</string>
     <string name="nag_pod_export_failed">Liste kaydedilemedi</string>
     <string name="nag_pod_fail_address">Bu bir web adresine benzemiyor.</string>
     <string name="nag_pod_fail_empty">Adres boş yanıt verdi.</string>
@@ -1697,6 +1711,9 @@
     <string name="nag_pod_fail_offline">Sunucuya ulaşılamadı. Bağlantınızı denetleyin.</string>
     <string name="nag_pod_fail_redirects">Adres çok fazla yönlendiriyor.</string>
     <string name="nag_pod_fail_server">Sunucu hata verdi (%d).</string>
+    <string name="nag_pod_filter_all">Tümü</string>
+    <string name="nag_pod_filter_downloaded">İndirilen</string>
+    <string name="nag_pod_filter_unplayed">Dinlenmemiş</string>
     <string name="nag_pod_import_offline">Ağa ulaşılamıyor gibi. Bağlandığınızda dosyayı yeniden içe aktarın; eklenenler listede kalır.</string>
     <string name="nag_pod_import_progress">Podcastler ekleniyor · %1$s / %2$s</string>
     <string name="nag_pod_import_reading">Dosya okunuyor…</string>
@@ -1715,11 +1732,15 @@
     <string name="nag_pod_no_results_detail">Yazımı denetleyin, başka bir ad deneyin ya da RSS adresiyle ekleyin.</string>
     <string name="nag_pod_ok">Tamam</string>
     <string name="nag_pod_open">Aç</string>
+    <string name="nag_pod_open_show">Podcast\'i aç</string>
     <string name="nag_pod_opml_no_feeds">Bu OPML dosyasında podcast yok.</string>
     <string name="nag_pod_opml_not_opml">Bu dosya bir OPML podcast listesi değil.</string>
     <string name="nag_pod_opml_too_large">Bu dosya bir podcast listesi olamayacak kadar büyük.</string>
     <string name="nag_pod_opml_title">Nağmedar podcastleri</string>
     <string name="nag_pod_opml_unreadable">Dosya okunamadı.</string>
+    <string name="nag_pod_order">Sıralama: %s</string>
+    <string name="nag_pod_order_newest">En yeni</string>
+    <string name="nag_pod_order_oldest">En eski</string>
     <string name="nag_pod_page_failed">Bölümler okunamadı</string>
     <string name="nag_pod_play">Oynat</string>
     <string name="nag_pod_play_latest">Son bölümü oynat</string>
@@ -1736,6 +1757,11 @@
     <string name="nag_pod_search_offline_title">Çevrimdışısınız</string>
     <string name="nag_pod_search_placeholder">Podcast ara ya da RSS adresi yapıştır</string>
     <string name="nag_pod_searching">Aranıyor…</string>
+    <string name="nag_pod_shelf_all">Tümü</string>
+    <string name="nag_pod_shelf_back">Öncekiler</string>
+    <string name="nag_pod_shelf_continue">Devam et</string>
+    <string name="nag_pod_shelf_forward">Sonrakiler</string>
+    <string name="nag_pod_shelf_new">Yeni bölümler</string>
     <string name="nag_pod_subscribe">Abone ol</string>
     <string name="nag_pod_subscribe_to">Abone ol: %s</string>
     <string name="nag_pod_subscribed">Abone</string>
@@ -1743,7 +1769,7 @@
     <string name="nag_pod_support">Destek ol</string>
     <string name="nag_pod_tab_discover">Keşfet</string>
     <string name="nag_pod_tab_subscriptions">Abonelikler</string>
-    <string name="nag_pod_unplayed">Dinlenmedi</string>
+    <string name="nag_pod_unplayed_none">Dinlenmemiş bölüm yok</string>
     <string name="nag_pod_unsubscribe">Abonelikten çık</string>
     <string name="nag_pod_unsubscribed">%s aboneliği kaldırıldı</string>
     <string name="nag_pod_view_grid">Kapaklarla göster</string>
@@ -1831,14 +1857,10 @@
     <string name="nag_pod_chapter_last">Bu son kısım</string>
     <string name="nag_pod_chapter_none">Bu bölümün kısımları yok</string>
     <string name="nag_pod_chapters_loading">Kısımlar okunuyor…</string>
-    <string name="nag_pod_chapters_none_title">Kısım yok</string>
-    <string name="nag_pod_chapters_none_text">Program bu bölüm için ne yayınında ne dosyasında kısım veriyor.</string>
     <string name="nag_pod_chapters_offline">Kısımlar bağlandığınızda gelir.</string>
     <string name="nag_pod_tab_notes">Notlar</string>
     <string name="nag_pod_tab_chapters">Kısımlar</string>
     <string name="nag_pod_tab_transcript">Döküm</string>
-    <string name="nag_pod_notes_none_title">Not yok</string>
-    <string name="nag_pod_notes_none_text">Program bu bölüm için bir şey yazmamış.</string>
     <string name="nag_pod_notes_show_pictures">Resimleri göster</string>
     <string name="nag_pod_notes_hide_pictures">Resimleri gizle</string>
     <string name="nag_pod_notes_picture">Resim</string>
@@ -1846,26 +1868,21 @@
     <string name="nag_pod_notes_links">Bağlantılar</string>
     <string name="nag_pod_notes_open_link">Tarayıcıda aç</string>
     <string name="nag_pod_transcript_loading">Döküm okunuyor…</string>
-    <string name="nag_pod_transcript_none_title">Döküm yok</string>
-    <string name="nag_pod_transcript_none_text">Program bu bölümün dökümünü vermiyor.</string>
     <string name="nag_pod_transcript_offline">Döküm bağlandığınızda gelir.</string>
     <string name="nag_pod_transcript_search">Dökümde ara</string>
     <string name="nag_pod_transcript_matches">Bulunan: %d</string>
     <string name="nag_pod_transcript_no_match">“%s” bulunamadı</string>
     <string name="nag_pod_transcript_untimed">Bu dökümde zamanlar yok: oynatmayı izlemez.</string>
     <string name="nag_pod_set_speed">Hız</string>
-    <string name="nag_pod_set_speed_hint">Bu programın bölümleri bu hızla oynatılır; oynatırken yaptığınız değişiklik burada kalır.</string>
     <string name="nag_pod_set_intro">Girişi atla</string>
-    <string name="nag_pod_set_intro_hint">Her bölümün başında atlanan saniyeler.</string>
     <string name="nag_pod_set_outro">Kapanışı atla</string>
     <string name="nag_pod_set_outro_hint">Sondan önce atlanan saniyeler: sıradaki bölüm oynatılır ya da oynatma durur.</string>
     <string name="nag_pod_set_boost">Ses yükseltme</string>
-    <string name="nag_pod_set_boost_hint">Bu programın bölümleri ses düzeyinizden daha yüksek çalar: hafif yaklaşık üçte bir, güçlü yaklaşık üçte iki kadar. Kısık kayıtlar içindir; yüksek bölümlerde ses bozulabilir. Diğer medya her zamanki gibi çalar.</string>
+    <string name="nag_pod_set_boost_hint">Kısık kayıtlar için; yüksek seste bozulabilir.</string>
     <string name="nag_pod_boost_off">Kapalı</string>
     <string name="nag_pod_boost_light">Hafif</string>
     <string name="nag_pod_boost_strong">Güçlü</string>
     <string name="nag_pod_set_notify">Yeni bölümleri bildir</string>
-    <string name="nag_pod_set_notify_hint">Yenileme bu programın yeni bölümlerini bulunca bir bildirim.</string>
     <string name="nag_pod_set_on">Açık</string>
     <string name="nag_pod_set_off">Kapalı</string>
     <string name="nag_pod_set_auto">Otomatik indir</string>
@@ -2050,7 +2067,7 @@
     <string name="nag_cast_notice_tracker">Bu parça bir tracker modülü: yalnızca bu cihazda çalar. Ondan sonraki parçalar yayınlanır.</string>
     <string name="nag_cast_notice_dsd">DSD, PCM\'e çevrilerek gönderilir.</string>
     <string name="nag_cast_notice_engine">DSP zinciri, ReplayGain ve çapraz geçiş uygulanmaz.</string>
-    <string name="nag_cast_notice_dsd_engine">PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd_engine">DSD, PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
     <string name="nag_cast_casting_to">%s cihazına yayınlanıyor</string>
     <string name="nag_cast_stop">Yayını durdur</string>
     <string name="nag_cast_menu_cast">%s cihazına yayınla</string>
@@ -2070,7 +2087,7 @@
     <string name="nag_ra_files">Dosya gezgini</string>
     <string name="nag_ra_files_hint">Tarayıcı klasörleri gezebilir</string>
     <string name="nag_ra_network">Ağ gezgini</string>
-    <string name="nag_ra_network_hint">Tarayıcı ağ paylaşımlarını gezebilir</string>
+    <string name="nag_ra_network_hint">Değiştirmek sunucuyu yeniden başlatır</string>
     <string name="nag_ra_history">Geçmiş</string>
     <string name="nag_ra_history_hint">Tarayıcı oynatılanları görebilir</string>
     <string name="nag_ra_playback">Oynatma denetimi</string>

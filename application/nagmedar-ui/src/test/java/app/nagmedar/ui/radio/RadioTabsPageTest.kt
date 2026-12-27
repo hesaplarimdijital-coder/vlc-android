@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -126,6 +127,16 @@ class RadioTabsPageTest {
         compose.onNodeWithTag("radio-search-field").assertIsFocused()
         assertEquals(0, elsewhere)
         // on Keşfet the box is there: no second way to it
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
+    }
+
+    /** 1.6.0: one search field on a tablet's page: Keşfet's own, none of the app's over the band. */
+    @Test @Config(qualifiers = "tr-w1280dp-h900dp-mdpi")
+    fun aTabletsPageHasOneSearchField() {
+        show(input = InputMode.Touch, onSearch = {})
+        compose.onNodeWithTag("radio-search-field").assertExists()
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
+        tab("favourites")
         compose.onNodeWithTag("music-search").assertDoesNotExist()
     }
 
@@ -276,5 +287,37 @@ class RadioTabsPageTest {
         onAir.value = null
         compose.waitForIdle()
         compose.onNodeWithTag("radio-now").assertDoesNotExist()
+    }
+
+    private fun bounds(tag: String) = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+
+    /** 1.6.0: the page's "⋮" belongs to its header: over the rows' "⋯", in the middle of the title's line; the strip ends where the box does. */
+    @Test
+    fun onAWideWindowTheHeadersEndIsTheRowsEnd() {
+        directory.onSearch = { listOf(RadioSamples.classical) }
+        val controller = show()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = true)
+        compose.waitForIdle()
+        val options = bounds("radio-options")
+        val more = compose.onNodeWithContentDescription("${RadioSamples.classical.name} için diğer işlemler").getUnclippedBoundsInRoot()
+        assertEquals(more.right.value, options.right.value, 1f)
+        val title = compose.onNodeWithText("Radyo").getUnclippedBoundsInRoot()
+        assertEquals(((title.top + title.bottom) / 2).value, ((options.top + options.bottom) / 2).value, 1f)
+        // the box's words stand 12 dp inside it, the strip's content 8 dp inside the strip
+        val end = bounds("radio-search-field").right.value + 12
+        assertEquals(end, bounds("radio-now").right.value + 8, 1f)
+        controller.import(javaClass.getResourceAsStream("/radio/stations.m3u8")!!.use { it.readBytes() }, "stations.m3u8")
+        controller.select(RadioTab.Imported)
+        compose.waitForIdle()
+        assertEquals(end, bounds("radio-import").right.value, 1f)
+    }
+
+    /** A window narrower than the column: the header ends where the rows do there too. */
+    @Test @Config(qualifiers = "tr-w800dp-h900dp-mdpi")
+    fun inANarrowerWindowTheHeadersEndIsTheRowsEndToo() {
+        directory.onSearch = { listOf(RadioSamples.classical) }
+        show(WidthClass.Medium, InputMode.Touch)
+        val more = compose.onNodeWithContentDescription("${RadioSamples.classical.name} için diğer işlemler").getUnclippedBoundsInRoot()
+        assertEquals(more.right.value, bounds("radio-options").right.value, 1f)
     }
 }

@@ -90,14 +90,13 @@ internal fun LibrarySourcesSection(scopes: LibraryScopes, sources: SourceActions
         }
         Spacer(Modifier.height(NagTheme.dimens.gapS))
         HorizontalRule()
-        SettingRow(stringResource(R.string.nag_lib_rescan)) {
-            NagButton(
-                stringResource(R.string.nag_lib_rescan),
-                onRescan,
-                icon = NagIcons.Repeat,
-                modifier = Modifier.testTag("library-rescan"),
-            )
-        }
+        // 1.6.0: the button says it all; a title over it said the same words
+        NagButton(
+            stringResource(R.string.nag_lib_rescan),
+            onRescan,
+            icon = NagIcons.Repeat,
+            modifier = Modifier.padding(vertical = NagTheme.dimens.gapS).testTag("library-rescan"),
+        )
     }
 }
 

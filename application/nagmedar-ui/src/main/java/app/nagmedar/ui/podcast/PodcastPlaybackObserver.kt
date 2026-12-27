@@ -75,13 +75,16 @@ class PodcastPlaybackObserver : PlaybackObserver {
                     // it plays already, at the speed the listener gave it: that one stays
                     if (unowned) context = context?.copy(speed = service.rate)
                     if (!unowned || context != null) publish(app, context)
-                    // 1.0.3: Android Auto's "Devam eden bölümler" lists the episodes in the order they were last listened to
-                    context?.let { episode ->
-                        if (withContext(Dispatchers.IO) { ListenedEpisodes(app).heard(episode.episodeId) }) service.notifyChildrenChanged(CarIds.CONTINUE)
-                    }
+                    context?.let { heard(app, service, it) }
                 } else if (context != null && location != null && ++looks % REFRESH_LOOKS == 0) {
                     // the show's settings may have changed meanwhile (its boost, its skips): they apply to this episode too
+                    val before = context.episodeId
                     context = withContext(Dispatchers.IO) { contextOf(dao, location) }
+                    // 1.6.0: unsubscribed from and brought back meanwhile, it has another row
+                    context?.takeIf { it.episodeId != before }?.let {
+                        publish(app, it)
+                        heard(app, service, it)
+                    }
                 }
                 val time = service.getTime()
                 val length = service.length
@@ -109,9 +112,14 @@ class PodcastPlaybackObserver : PlaybackObserver {
         val saves = tracker.end().filterIsInstance<TrackerCommand.SavePosition>()
         val dao = dao
         if (dao != null && saves.isNotEmpty()) {
-            AppScope.launch(Dispatchers.IO) { saves.forEach { dao.savePosition(it.episodeId, it.positionMs, it.played) } }
+            AppScope.launch(Dispatchers.IO) { saves.forEach(dao::save) }
         }
         PodcastCenter.setPlaying(null)
+    }
+
+    /** 1.0.3: Android Auto's "Devam eden bölümler" lists the episodes in the order they were last listened to. */
+    private suspend fun heard(app: Context, service: PlaybackService, episode: EpisodeContext) {
+        if (withContext(Dispatchers.IO) { ListenedEpisodes(app).heard(episode.episodeId) }) service.notifyChildrenChanged(CarIds.CONTINUE)
     }
 
     private suspend fun publish(app: Context, context: EpisodeContext?) {
@@ -130,7 +138,7 @@ class PodcastPlaybackObserver : PlaybackObserver {
             when (command) {
                 is TrackerCommand.SetRate -> service.setRate(command.rate, false)
                 is TrackerCommand.SeekTo -> service.seek(command.ms)
-                is TrackerCommand.SavePosition -> withContext(Dispatchers.IO) { dao.savePosition(command.episodeId, command.positionMs, command.played) }
+                is TrackerCommand.SavePosition -> withContext(Dispatchers.IO) { dao.save(command) }
                 is TrackerCommand.SaveSpeed -> withContext(Dispatchers.IO) { dao.setSpeed(command.feedId, command.speed) }
                 TrackerCommand.Finish -> if (service.hasNext()) service.next() else service.stop()
             }

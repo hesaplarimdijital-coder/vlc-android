@@ -4,7 +4,9 @@ import android.content.Context
 import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalContext
 import app.nagmedar.audio.FileTags
@@ -15,6 +17,7 @@ import app.nagmedar.tags.EmbeddedPicture
 import app.nagmedar.tags.TagBackupStore
 import app.nagmedar.tags.TagField
 import app.nagmedar.tags.TagMap
+import app.nagmedar.tags.TagReadResult
 import app.nagmedar.tags.TagReader
 import app.nagmedar.tags.TagWriteResult
 import app.nagmedar.tags.TagWriter
@@ -30,6 +33,7 @@ import app.nagmedar.tags.save.SaveTagChangesUseCase
 import app.nagmedar.tags.taglib.TagLibTagFiles
 import app.nagmedar.ui.covers.CoverCenter
 import app.nagmedar.ui.covers.CoverTrack
+import app.nagmedar.ui.music.Track
 import app.nagmedar.ui.quality.LibraryChecks
 import java.io.File
 import java.io.FileNotFoundException
@@ -89,6 +93,35 @@ object TagCenter {
         count.value++
     }
 
+    /** 1.6.0: by their URIs, the tags written in the files a moment ago ([asWritten]) and when. */
+    private val fresh = mutableStateMapOf<String, Pair<TagMap, Long>>()
+
+    /** 1.6.0: [ref]'s file has [tags] now: written (or put back) here, the library not having read them yet. */
+    internal fun wrote(ref: ContentRef, tags: TagMap) {
+        val now = SystemClock.elapsedRealtime()
+        synchronized(fresh) {
+            fresh.entries.filter { now - it.value.second > FRESH_MS }.map { it.key }.forEach { fresh.remove(it) }
+            fresh[ref.uri] = tags to now
+        }
+    }
+
+    /**
+     * 1.6.0: [track] filed by the tags just written in its file, as the library will have it once its scan has read them (some
+     * seconds); itself when nothing was. What deletes a whole album asks this: a track taken out of the album is out of it
+     * from the moment it is saved. (On a compilation without an album artist's tag the library names one itself: for that
+     * minute the track counts as out of it, and is left.)
+     */
+    internal fun asWritten(track: Track): Track {
+        val (tags, at) = fresh[track.uri] ?: return track
+        return if (SystemClock.elapsedRealtime() - at > FRESH_MS) track else track.filedBy(tags)
+    }
+
+    /** The tests' files go with their fakes. */
+    internal fun forgetWritten() = fresh.clear()
+
+    /** How long the library may take to read a written file again: its folder's scan, then its list. */
+    private const val FRESH_MS = 60_000L
+
     fun files(context: Context): TagFiles = files ?: synchronized(this) {
         files ?: build(context.applicationContext).also { files = it }
     }
@@ -107,7 +140,7 @@ object TagCenter {
             reader = taglib,
             writer = GuardedTagWriter(context, taglib),
             backups = FileTagBackupStore({ backupFolder(context) }),
-            indexer = LibraryIndexer(context),
+            indexer = LibraryIndexer(context, taglib),
             scope = AppScope,
             covers = { refs, before, after -> refreshCovers(context, refs, before, after) },
             lossless = { ref -> LibraryChecks.lossless(context)(ref) },
@@ -132,6 +165,23 @@ object TagCenter {
         ref.uri,
         tags.first(TagField.Album.key)?.takeIf { it.isNotBlank() },
         tags.first(TagField.AlbumArtist.key)?.takeIf { it.isNotBlank() } ?: tags.first(TagField.Artist.key)?.takeIf { it.isNotBlank() },
+    )
+}
+
+/** 1.6.0: this track by [tags]: what puts it in an album, an artist's music, a genre, a year, a composer's works. */
+internal fun Track.filedBy(tags: TagMap): Track {
+    fun name(field: TagField, known: String?): String? {
+        val values = tags[field.key].map { it.trim() }.filter { it.isNotEmpty() }
+        // of several values the library shows one, or all in its own way: it stands while it is of these
+        return known?.takeIf { k -> values.size > 1 && values.any { k.contains(it, ignoreCase = true) } } ?: values.firstOrNull()
+    }
+    return copy(
+        artist = name(TagField.Artist, artist),
+        albumArtist = name(TagField.AlbumArtist, albumArtist),
+        album = name(TagField.Album, album),
+        genre = name(TagField.Genre, genre),
+        year = tags.first(TagField.Date.key)?.trim()?.take(4)?.toIntOrNull(),
+        tech = tech?.copy(composer = name(TagField.Composer, tech.composer)),
     )
 }
 
@@ -194,13 +244,15 @@ class GuardedTagWriter(context: Context, private val taglib: TagLibTagFiles) : T
  * read again: its new title, artist, album), the system's index reads the files for the other apps, and the views read
  * their tags again ([TagCenter.written]).
  */
-class LibraryIndexer(context: Context, private val quietMs: Long = QUIET_MS) : MediaIndexer {
+class LibraryIndexer(context: Context, private val reader: TagReader? = null, private val quietMs: Long = QUIET_MS) : MediaIndexer {
     private val context = context.applicationContext
     private val lock = Any()
     private val pending = LinkedHashSet<File>()
     private var flush: Job? = null
 
     override suspend fun rescan(refs: List<ContentRef>) {
+        // 1.6.0: known here from now on, whenever the medialibrary comes to them
+        refs.forEach { ref -> (reader?.read(ref, includePictures = false) as? TagReadResult.Success)?.let { TagCenter.wrote(ref, it.snapshot.tags) } }
         val files = refs.mapNotNull { ref -> Uri.parse(ref.uri).takeIf { it.scheme == null || it.scheme == "file" }?.path?.let(::File) }
         synchronized(lock) {
             pending += files

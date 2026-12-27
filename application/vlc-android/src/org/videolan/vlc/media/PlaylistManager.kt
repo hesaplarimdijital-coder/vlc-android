@@ -133,6 +133,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         fun hasMedia() = mediaList.size() != 0
         val repeating = MutableStateFlow(PlaybackStateCompat.REPEAT_MODE_NONE)
         val shuffling = MutableStateFlow(false)
+
+        /** Nağmedar 1.6.0: whether something follows what plays: the players' "next" is there to be pressed. */
+        val nextAvailable = MutableStateFlow(true)
     }
 
     private val medialibrary by lazy(LazyThreadSafetyMode.NONE) { Medialibrary.getInstance() }
@@ -182,6 +185,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      * playback stops after this item.
      */
     private fun syncEngineNext() {
+        nextAvailable.value = nextIndex != -1
         if (engine !== musicEngine) return
         val next = when {
             stopAfter == currentIndex -> null
@@ -260,6 +264,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      */
     val expandedFrom: String?
         get() = expansion?.takeIf { getCurrentMedia()?.uri?.toString() in it.children }?.from
+
+    /** Nağmedar 1.6.0: the queue is the last expansion's entries and nothing else (a station whose playlist names several addresses). */
+    fun holdsExpansionAlone(): Boolean = expansion?.let { from -> mediaList.copy.all { it.uri?.toString() in from.children } } == true
     val abRepeat by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<ABRepeat>().apply { value = ABRepeat() } }
     val abRepeatOn by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Boolean>().apply { value = false } }
     val waitForConfirmationAudio by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<WaitConfirmation?>().apply { value = null } }
@@ -461,7 +468,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
             setDropoutState(PlaybackStateCompat.STATE_PAUSED)
             return
         }
-        if (engine.pause()) {
+        if (engines.pause()) {
             savePosition()
             launch {
                 //needed to save the current media in audio mode when it's a video played as audio
@@ -782,6 +789,8 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         NetworkMediaHook.options?.let { hook -> withContext(Dispatchers.IO) { runCatching { hook.optionsFor(uri) }.getOrDefault(emptyList()) } }
             ?.forEach { media.addOption(it) }
         media.setEventListener(this@PlaylistManager)
+        // 1.6.0: another item took the music engine while this one was made ready: libVLC does not play under it
+        if (engine !== player) return media.release()
         player.startPlayback(media, mediaplayerEventListener, start)
         player.setSlaves(media, mw)
         if (browserAudioActive) player.setVolume(0)
@@ -815,6 +824,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     fun hasPrevious() = prevIndex != -1
 
     fun hasNext() = nextIndex != -1
+
+    /** Nağmedar 1.6.0: what follows is what plays, again (a queue of one that repeats). */
+    fun nextIsCurrent() = nextIndex != -1 && nextIndex == currentIndex
 
     @MainThread
     override fun onItemAdded(index: Int, mrl: String) {

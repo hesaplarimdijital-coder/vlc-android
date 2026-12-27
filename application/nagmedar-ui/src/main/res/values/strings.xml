@@ -287,6 +287,11 @@
         <item quantity="one">%d track</item>
         <item quantity="other">%d tracks</item>
     </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
     <string name="nag_library_loading">Loading the library…</string>
     <string name="nag_unknown_artist">Unknown artist</string>
     <string name="nag_column_title">Title</string>
@@ -379,6 +384,15 @@
     <string name="nag_player_from_artist">Playing from artist</string>
     <string name="nag_player_from_playlist">Playing from playlist</string>
     <string name="nag_player_from_queue">Playing from the queue</string>
+    <!-- 1.6.0: while a podcast episode plays; the show\'s name under it -->
+    <string name="nag_player_from_podcast">Playing from podcast</string>
+    <string name="nag_player_open_show">Open the show\'s page</string>
+    <string name="nag_player_notes">Episode notes</string>
+    <string name="nag_player_open_list">Open the playlist</string>
+    <string name="nag_player_skip_back">%d seconds back</string>
+    <string name="nag_player_skip_forward">%d seconds forward</string>
+    <string name="nag_player_speed">Speed: %1$s</string>
+    <string name="nag_player_queue_all">All</string>
     <string name="nag_nothing_playing">Nothing is playing</string>
     <string name="nag_play">Play</string>
     <string name="nag_pause">Pause</string>
@@ -1062,15 +1076,14 @@
     <string name="nag_music_view_recent">Recently played</string>
     <string name="nag_music_layout_grid">Grid view</string>
     <string name="nag_music_layout_list">List view</string>
-    <string name="nag_music_quick_all">All</string>
     <string name="nag_music_quick_unfinished">Partly played</string>
     <string name="nag_music_quick_unheard">Never played</string>
     <string name="nag_music_quick_new">Added this year</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
     <string name="nag_music_masthead">Music</string>
     <string name="nag_music_options">Options</string>
-    <string name="nag_sort_az">A–Z</string>
-    <string name="nag_sort_za">Z–A</string>
+    <!-- 1.6.0: what a list goes by, on the order button: "Name"; the other fields as the columns are called -->
+    <string name="nag_sort_field_name">Name</string>
     <!-- "Sort: by name, A to Z" -->
     <string name="nag_sort_described">Sort: %1$s, %2$s</string>
     <string name="nag_sort_name">By name</string>
@@ -1093,27 +1106,12 @@
     <!-- what filters the list now: "Filter: Partly played, 24 bit" -->
     <string name="nag_music_filtered">Filter: %1$s</string>
     <!-- 1.1.2 (the design's tablet page) -->
-    <string name="nag_music_search">Search music</string>
-    <string name="nag_music_search_hint">Album, artist or track</string>
-    <plurals name="nag_music_length_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="nag_music_length_hours">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
-    </plurals>
-    <plurals name="nag_music_length_minutes">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
     <string name="nag_music_forgotten">Not opened for a year</string>
     <string name="nag_list_two">%1$s and %2$s</string>
     <string name="nag_list_three">%1$s, %2$s and %3$s</string>
     <string name="nag_music_trace">Tracks played: %1$d of %2$d</string>
     <string name="nag_music_recent_shelf">Recently played music</string>
     <string name="nag_music_recent_none_title">No track played yet</string>
-    <string name="nag_music_recent_none_desc">The tracks you listen to come here, the latest first.</string>
     <!-- 1.0: Android Auto's tabs and lists (Music, Podcast, Radio, Recently played), its search's headings -->
     <string name="nag_auto_continue">Continue listening</string>
     <string name="nag_auto_subscriptions">My shows</string>
@@ -1192,6 +1190,14 @@
         <item quantity="one">%d composer</item>
         <item quantity="other">%d composers</item>
     </plurals>
+    <plurals name="nag_music_years_count">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="nag_music_folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
     <string name="nag_music_lossy">Lossy</string>
     <string name="nag_music_rate_and_up">%1$s and up</string>
     <plurals name="nag_music_probing">
@@ -1200,8 +1206,11 @@
     </plurals>
     <string name="nag_music_no_match">No track fits the filters</string>
     <string name="nag_music_columns">Columns</string>
+    <!-- 1.6.0: a column chosen that the table has no room for now, in the column chooser -->
+    <string name="nag_music_column_no_room">%1$s (no room)</string>
     <string name="nag_music_filter">Filter</string>
     <string name="nag_music_filter_on">Filters on</string>
+    <string name="nag_music_filter_quick">Quick filters</string>
     <string name="nag_music_filter_depth">Bit depth</string>
     <string name="nag_music_filter_rate">Sample rate</string>
     <string name="nag_music_back">Back to the list</string>
@@ -1257,7 +1266,7 @@
     <string name="nag_pl_sort_name">Name</string>
     <string name="nag_pl_sort_recent">Last played</string>
     <string name="nag_pl_sort_created">Created</string>
-    <string name="nag_pl_last_played">Last played: %s</string>
+    <string name="nag_pl_last_played">Played %s</string>
     <string name="nag_pl_never_played">Never played</string>
     <string name="nag_pl_smart_badge">Smart</string>
     <string name="nag_pl_no_match">No playlist matches “%s”</string>
@@ -1691,8 +1700,13 @@
     <string name="nag_pod_country">Country: %s</string>
     <string name="nag_pod_discover_failed">The popular podcasts could not be fetched</string>
     <string name="nag_pod_discover_loading">Reading the popular podcasts…</string>
+    <string name="nag_pod_downloaded_none">No downloaded episodes</string>
     <string name="nag_pod_empty_title">No podcasts yet</string>
+    <string name="nag_pod_episode_no_match">No episode found for “%s”</string>
+    <string name="nag_pod_episode_search">Search episodes</string>
+    <string name="nag_pod_episode_search_close">Close search</string>
     <string name="nag_pod_episodes_loading">Reading the episodes…</string>
+    <string name="nag_pod_episodes_title">Episodes</string>
     <string name="nag_pod_export_failed">The list could not be saved</string>
     <string name="nag_pod_fail_address">This does not look like a web address.</string>
     <string name="nag_pod_fail_empty">The address returned nothing.</string>
@@ -1703,6 +1717,9 @@
     <string name="nag_pod_fail_offline">The server could not be reached. Check your connection.</string>
     <string name="nag_pod_fail_redirects">The address redirects too many times.</string>
     <string name="nag_pod_fail_server">The server answered with an error (%d).</string>
+    <string name="nag_pod_filter_all">All</string>
+    <string name="nag_pod_filter_downloaded">Downloaded</string>
+    <string name="nag_pod_filter_unplayed">Unplayed</string>
     <string name="nag_pod_import_offline">The network seems to be out of reach. Import the file again when you are connected; the shows already added stay.</string>
     <string name="nag_pod_import_progress">Adding shows · %1$s of %2$s</string>
     <string name="nag_pod_import_reading">Reading the file…</string>
@@ -1721,11 +1738,15 @@
     <string name="nag_pod_no_results_detail">Check the spelling, try another name, or add the show by its RSS address.</string>
     <string name="nag_pod_ok">OK</string>
     <string name="nag_pod_open">Open</string>
+    <string name="nag_pod_open_show">Open podcast</string>
     <string name="nag_pod_opml_no_feeds">This OPML file lists no podcasts.</string>
     <string name="nag_pod_opml_not_opml">This file is not an OPML list of podcasts.</string>
     <string name="nag_pod_opml_too_large">This file is too large to be a list of podcasts.</string>
     <string name="nag_pod_opml_title">Nağmedar podcasts</string>
     <string name="nag_pod_opml_unreadable">The file could not be read.</string>
+    <string name="nag_pod_order">Order: %s</string>
+    <string name="nag_pod_order_newest">Newest</string>
+    <string name="nag_pod_order_oldest">Oldest</string>
     <string name="nag_pod_page_failed">The episodes could not be read</string>
     <string name="nag_pod_play">Play</string>
     <string name="nag_pod_play_latest">Play the latest episode</string>
@@ -1742,6 +1763,11 @@
     <string name="nag_pod_search_offline_title">You are offline</string>
     <string name="nag_pod_search_placeholder">Search podcasts or paste an RSS address</string>
     <string name="nag_pod_searching">Searching…</string>
+    <string name="nag_pod_shelf_all">Show all</string>
+    <string name="nag_pod_shelf_back">Earlier ones</string>
+    <string name="nag_pod_shelf_continue">Continue listening</string>
+    <string name="nag_pod_shelf_forward">Later ones</string>
+    <string name="nag_pod_shelf_new">New episodes</string>
     <string name="nag_pod_subscribe">Subscribe</string>
     <string name="nag_pod_subscribe_to">Subscribe: %s</string>
     <string name="nag_pod_subscribed">Subscribed</string>
@@ -1749,7 +1775,7 @@
     <string name="nag_pod_support">Support the show</string>
     <string name="nag_pod_tab_discover">Discover</string>
     <string name="nag_pod_tab_subscriptions">Subscriptions</string>
-    <string name="nag_pod_unplayed">Not played</string>
+    <string name="nag_pod_unplayed_none">No unplayed episodes</string>
     <string name="nag_pod_unsubscribe">Unsubscribe</string>
     <string name="nag_pod_unsubscribed">Unsubscribed from %s</string>
     <string name="nag_pod_view_grid">Show as covers</string>
@@ -1757,7 +1783,7 @@
     <string name="nag_pod_web_page">Web page</string>
     <plurals name="nag_pod_count">
         <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcast</item>
+        <item quantity="other">%d podcasts</item>
     </plurals>
     <plurals name="nag_pod_episodes">
         <item quantity="one">%d episode</item>
@@ -1837,14 +1863,10 @@
     <string name="nag_pod_chapter_last">This is the last chapter</string>
     <string name="nag_pod_chapter_none">This episode has no chapters</string>
     <string name="nag_pod_chapters_loading">Reading the chapters…</string>
-    <string name="nag_pod_chapters_none_title">No chapters</string>
-    <string name="nag_pod_chapters_none_text">The show gives no chapters for this episode, neither in its feed nor in the file.</string>
     <string name="nag_pod_chapters_offline">The chapters come when you are connected.</string>
     <string name="nag_pod_tab_notes">Notes</string>
     <string name="nag_pod_tab_chapters">Chapters</string>
     <string name="nag_pod_tab_transcript">Transcript</string>
-    <string name="nag_pod_notes_none_title">No notes</string>
-    <string name="nag_pod_notes_none_text">The show wrote nothing about this episode.</string>
     <string name="nag_pod_notes_show_pictures">Show the pictures</string>
     <string name="nag_pod_notes_hide_pictures">Hide the pictures</string>
     <string name="nag_pod_notes_picture">Picture</string>
@@ -1852,26 +1874,21 @@
     <string name="nag_pod_notes_links">Links</string>
     <string name="nag_pod_notes_open_link">Open in the browser</string>
     <string name="nag_pod_transcript_loading">Reading the transcript…</string>
-    <string name="nag_pod_transcript_none_title">No transcript</string>
-    <string name="nag_pod_transcript_none_text">The show gives no transcript for this episode.</string>
     <string name="nag_pod_transcript_offline">The transcript comes when you are connected.</string>
     <string name="nag_pod_transcript_search">Search the transcript</string>
     <string name="nag_pod_transcript_matches">Found: %d</string>
     <string name="nag_pod_transcript_no_match">Nothing found for “%s”</string>
     <string name="nag_pod_transcript_untimed">This transcript has no times: it does not follow the playback.</string>
     <string name="nag_pod_set_speed">Speed</string>
-    <string name="nag_pod_set_speed_hint">This show\'s episodes play at this speed; a change while playing is kept here.</string>
     <string name="nag_pod_set_intro">Skip the intro</string>
-    <string name="nag_pod_set_intro_hint">Seconds skipped at the start of each episode.</string>
     <string name="nag_pod_set_outro">Skip the outro</string>
     <string name="nag_pod_set_outro_hint">Seconds left out before the end: the next episode plays, or playback stops.</string>
     <string name="nag_pod_set_boost">Volume boost</string>
-    <string name="nag_pod_set_boost_hint">Plays this show\'s episodes louder than your volume: light adds about a third, strong about two thirds. For quiet recordings; loud passages may distort. Other media play as usual.</string>
+    <string name="nag_pod_set_boost_hint">For quiet recordings; may distort at high volume.</string>
     <string name="nag_pod_boost_off">Off</string>
     <string name="nag_pod_boost_light">Light</string>
     <string name="nag_pod_boost_strong">Strong</string>
     <string name="nag_pod_set_notify">Notify of new episodes</string>
-    <string name="nag_pod_set_notify_hint">A notification when the refresh finds new episodes of this show.</string>
     <string name="nag_pod_set_on">On</string>
     <string name="nag_pod_set_off">Off</string>
     <string name="nag_pod_set_auto">Download automatically</string>
@@ -2056,7 +2073,7 @@
     <string name="nag_cast_notice_tracker">This track is a tracker module: it plays on this device alone. The tracks after it are cast.</string>
     <string name="nag_cast_notice_dsd">DSD is sent as PCM.</string>
     <string name="nag_cast_notice_engine">The DSP chain, ReplayGain and crossfade do not apply.</string>
-    <string name="nag_cast_notice_dsd_engine">Sent as PCM; DSP and ReplayGain do not apply.</string>
+    <string name="nag_cast_notice_dsd_engine">DSD is sent as PCM; DSP and ReplayGain do not apply.</string>
     <string name="nag_cast_casting_to">Casting to %s</string>
     <string name="nag_cast_stop">Stop casting</string>
     <string name="nag_cast_menu_cast">Cast to %s</string>
@@ -2076,7 +2093,7 @@
     <string name="nag_ra_files">File browser</string>
     <string name="nag_ra_files_hint">The browser can browse folders</string>
     <string name="nag_ra_network">Network browser</string>
-    <string name="nag_ra_network_hint">The browser can browse network shares</string>
+    <string name="nag_ra_network_hint">Changing it restarts the server</string>
     <string name="nag_ra_history">History</string>
     <string name="nag_ra_history_hint">The browser can see what was played</string>
     <string name="nag_ra_playback">Playback control</string>

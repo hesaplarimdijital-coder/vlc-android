@@ -66,6 +66,15 @@ interface DropoutGuard {
     fun playRequested() {}
 }
 
+/**
+ * 1.6.0: what Nağmedar's Radio pages started: the address of their last station's stream. The service asks it whether what
+ * plays is a station, as the app's players do ([PlaybackService.playingKind]).
+ */
+object RadioHook {
+    @Volatile
+    var station: String? = null
+}
+
 object ResumeHook {
     @Volatile
     var owner: ResumeOwner? = null

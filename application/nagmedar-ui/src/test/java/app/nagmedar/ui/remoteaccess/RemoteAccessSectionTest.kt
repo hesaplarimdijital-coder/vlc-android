@@ -117,6 +117,7 @@ class RemoteAccessSectionTest {
         assertTrue(settings.files && settings.history && settings.logs)
         assertFalse(settings.playback)
         // the network browser is the one that restarts the server
+        compose.onNodeWithText("Değiştirmek sunucuyu yeniden başlatır").assertExists()
         compose.onNodeWithTag("ra-network").performClick()
         assertTrue(settings.network)
         assertEquals(listOf("restart"), control.calls)

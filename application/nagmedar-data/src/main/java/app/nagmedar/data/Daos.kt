@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 data class PodcastFeedSummary(
     @Embedded val feed: PodcastFeed,
     @ColumnInfo(name = "episode_count") val episodeCount: Int,
-    /** Unplayed episodes a refresh added after the subscription. */
+    /** Unplayed episodes a refresh added after the subscription; 1.6.0: none heard to its end ([leftAtItsEnd]). */
     @ColumnInfo(name = "new_count") val newCount: Int,
 )
 
@@ -33,6 +33,24 @@ data class PodcastEpisodeTitle(
     val title: String,
     @ColumnInfo(name = "published_at") val publishedAt: Long,
 )
+
+/** From this percent of its length an episode counts as played. */
+const val PLAYED_PERCENT = 95
+
+/**
+ * 1.6.0: whether the place kept of an episode is where one counts as played: one heard to its end by a version before,
+ * which took the mark away again. A press starts it from its beginning, so it is not one left in the middle, nor new, nor
+ * unplayed. [AT_ITS_END] is the same in SQL. What deletes downloads goes by [PodcastEpisode.played] alone.
+ */
+val PodcastEpisode.leftAtItsEnd: Boolean get() = durationMs > 0 && positionMs * 100 >= durationMs * PLAYED_PERCENT
+
+/** [leftAtItsEnd] of a row of podcast_episode. */
+private const val AT_ITS_END = "(duration_ms > 0 AND position_ms * 100 >= duration_ms * $PLAYED_PERCENT)"
+
+/** The episodes left in the middle, and the new ones: one query each for Android Auto's lists and the Podcasts page's shelves. */
+private const val EPISODES_IN_PROGRESS = "SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0"
+private const val EPISODES_NEW = "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
+    "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
 
 @Dao
 abstract class PodcastDao {
@@ -52,7 +70,7 @@ abstract class PodcastDao {
     @Query(
         "SELECT f.*, " +
             "(SELECT COUNT(*) FROM podcast_episode e WHERE e.feed_id = f.id) AS episode_count, " +
-            "(SELECT COUNT(*) FROM podcast_episode e WHERE e.feed_id = f.id AND e.played = 0 AND e.added_at > f.subscribed_at) AS new_count " +
+            "(SELECT COUNT(*) FROM podcast_episode e WHERE e.feed_id = f.id AND e.played = 0 AND NOT $AT_ITS_END AND e.added_at > f.subscribed_at) AS new_count " +
             "FROM podcast_feed f ORDER BY f.title COLLATE NOCASE",
     )
     abstract fun summaries(): Flow<List<PodcastFeedSummary>>
@@ -106,8 +124,10 @@ abstract class PodcastDao {
     @Query("UPDATE podcast_episode SET position_ms = :positionMs WHERE id = :episodeId")
     abstract fun savePositionOnly(episodeId: Long, positionMs: Long)
 
+    /** The listener's own mark; 1.6.0: taken away from an episode at its end, its place goes too: it is to be heard from its beginning. */
     @Query(
         "UPDATE podcast_episode SET played = :played, " +
+            "position_ms = CASE WHEN :played = 0 AND $AT_ITS_END THEN 0 ELSE position_ms END, " +
             "played_at = CASE WHEN :played = 0 THEN 0 WHEN played_at = 0 THEN CAST(strftime('%s','now') AS INTEGER) * 1000 ELSE played_at END " +
             "WHERE id = :episodeId",
     )
@@ -124,15 +144,20 @@ abstract class PodcastDao {
     abstract fun episodeAt(location: String): PodcastEpisode?
 
     /** 1.0: the episodes left in the middle, not played and with a place kept (Android Auto's "Devam eden bölümler"). */
-    @Query("SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0")
+    @Query(EPISODES_IN_PROGRESS)
     abstract fun inProgress(): List<PodcastEpisode>
 
+    /** 1.6.0: [inProgress], followed: the Podcasts page's "Devam et". */
+    @Query(EPISODES_IN_PROGRESS)
+    abstract fun observeInProgress(): Flow<List<PodcastEpisode>>
+
     /** 1.0: the new episodes, unplayed and added by a refresh after the subscription, the newest first (Android Auto's "Yeni bölümler"). */
-    @Query(
-        "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
-            "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit",
-    )
+    @Query(EPISODES_NEW)
     abstract fun newEpisodeList(limit: Int): List<PodcastEpisode>
+
+    /** 1.6.0: [newEpisodeList], followed: the Podcasts page's "Yeni bölümler". */
+    @Query(EPISODES_NEW)
+    abstract fun observeNewEpisodes(limit: Int): Flow<List<PodcastEpisode>>
 
     /** 1.0: every episode's title, the newest first: what Android Auto's search and voice requests compare. */
     @Query("SELECT id, feed_id, title, published_at FROM podcast_episode ORDER BY published_at DESC")

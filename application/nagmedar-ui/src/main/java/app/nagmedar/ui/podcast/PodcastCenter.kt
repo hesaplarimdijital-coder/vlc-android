@@ -10,6 +10,7 @@ import app.nagmedar.ui.BuildConfig as UiBuildConfig
 import app.nagmedar.ui.deviceCountries
 import app.nagmedar.ui.playback.PlaybackActions
 import app.nagmedar.ui.playback.PlaybackRules
+import app.nagmedar.ui.playback.PlayingShows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -372,6 +373,8 @@ object EpisodeMedia {
         if (start > 0) media.time = start
         // 1.0.4: what plays from this address is an episode, from its first frame in the bars (never a station on the air)
         EpisodeAddresses.started(media.location, episode.durationMs)
+        // 1.6.0: and whose it is: the players' name of the show opens its page
+        PlayingShows.started(media.location, feed)
         return media
     }
 

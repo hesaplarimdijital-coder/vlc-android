@@ -1,5 +1,13 @@
 package app.nagmedar.ui.music
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -72,12 +80,18 @@ import app.nagmedar.ui.lyrics.PlayingLyrics
 import app.nagmedar.ui.playback.Artwork
 import app.nagmedar.ui.playback.ChapterStrip
 import app.nagmedar.ui.playback.PlaybackActions
+import app.nagmedar.ui.playback.PlayerLinks
+import app.nagmedar.ui.playback.PlayingKind
+import app.nagmedar.ui.playback.PlayingTransport
 import app.nagmedar.ui.playback.ProgressTimeline
 import app.nagmedar.ui.playback.QueueEntry
 import app.nagmedar.ui.playback.ServicePlayerBarActions
 import app.nagmedar.ui.playback.playbackPositionMs
 import app.nagmedar.ui.playback.playbackRate
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingItem
+import app.nagmedar.ui.playback.rememberPlayingTransport
+import app.nagmedar.ui.playback.rememberUserVolume
 import app.nagmedar.ui.playback.rememberChapterMarks
 import app.nagmedar.ui.playback.rememberNowPlaying
 import app.nagmedar.ui.playback.rememberPlayQueue
@@ -93,6 +107,7 @@ import app.nagmedar.ui.visual.PlayingVisualizer
 import kotlin.math.min
 import android.support.v4.media.session.PlaybackStateCompat
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.media.PlaylistManager
 
 /** What the now playing panel shows (S-1001): from the playback service, or made up in tests. */
@@ -113,6 +128,8 @@ data class NowPlayingInfo(
     val rate: Float = 1f,
     /** 1.6.0: it reaches the output untouched: a small word beside the format. */
     val bitPerfect: Boolean = false,
+    /** 1.6.0: the buttons it has: music's, a podcast's. */
+    val transport: PlayingTransport = PlayingTransport(),
 )
 
 /**
@@ -164,6 +181,8 @@ fun NowPlayingPanel(
     transport: PanelTransport? = null,
     upNextFrom: Int = 0,
     inks: EbruInks = EbruInks.Default,
+    /** 1.6.0: the whole queue, from the heading of the next tracks. */
+    onQueue: (() -> Unit)? = null,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
@@ -177,6 +196,7 @@ fun NowPlayingPanel(
             }
             DesignedPlaying(
                 info, progress, waveform, upNext, upNextFrom, transport, onSeek, onPlayUpNext, artwork, inks, links,
+                onQueue = onQueue,
                 below = {
                     Column(Modifier.padding(top = 26.dp), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
                         // S-611: what plays, drawn, while it is on (the panel's menu)
@@ -259,7 +279,7 @@ internal fun PlayingArtistAlbum(info: NowPlayingInfo, links: Links, style: TextS
         modifier.testTag("now-playing-artist-album"),
         onArtist = links.artist,
         onAlbum = links.album,
-        artistLabel = stringResource(R.string.nag_music_open_artist),
+        artistLabel = stringResource(if (info.transport.kind == PlayingKind.Episode) R.string.nag_player_open_show else R.string.nag_music_open_artist),
         albumLabel = stringResource(R.string.nag_music_open_album),
         stacked = true,
         item = info.title,
@@ -290,29 +310,60 @@ internal fun FormatMark(format: String, bitPerfect: Boolean, onOpen: (() -> Unit
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusSmall)
     val label = stringResource(R.string.nag_sp_title)
-    Row(
+    Box(
         modifier
             .heightIn(min = dimens.minTarget)
             .then(if (onOpen != null) Modifier.nagClickable(interaction, onOpen, onClickLabel = label) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.gapS),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Text(
-            format,
-            style = NagTheme.type.mono,
-            color = colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .focusRing(state, shape)
-                .background(if (onOpen != null) stateBackground(state) else Color.Transparent, shape)
-                .border(1.dp, colors.borderStrong, shape)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+        Layout(
+            measurePolicy = FormatFirst,
+            content = {
+                Text(
+                    format,
+                    style = NagTheme.type.mono,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .focusRing(state, shape)
+                        .background(if (onOpen != null) stateBackground(state) else Color.Transparent, shape)
+                        .border(1.dp, colors.borderStrong, shape)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+                if (bitPerfect) {
+                    Text(
+                        stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success, maxLines = 1, softWrap = false,
+                        modifier = Modifier.padding(start = dimens.gapS).testTag("format-bit-perfect"),
+                    )
+                }
+            },
         )
-        if (bitPerfect) Text(stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success, maxLines = 1)
         if (onOpen != null) HoverTooltip(state.hovered && !state.pressed, label, focused = state.focused && !state.pressed)
     }
+}
+
+/**
+ * 1.6.0: the format, and "Bit-perfect" after it only where both are whole: the format is never cut for it (on a 360 dp
+ * phone it read "FLAC 24/…"). The least width it asks for is the format's own.
+ */
+private object FormatFirst : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val format = measurables[0].measure(loose)
+        val extra = measurables.getOrNull(1)?.takeIf { format.width + it.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth }?.measure(loose)
+        val height = maxOf(format.height, extra?.height ?: 0)
+        return layout((format.width + (extra?.width ?: 0)).coerceIn(constraints.minWidth, constraints.maxWidth), height.coerceAtLeast(constraints.minHeight)) {
+            format.placeRelative(0, (height - format.height) / 2)
+            extra?.placeRelative(format.width, (height - extra.height) / 2)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables[0].maxIntrinsicWidth(height)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.sumOf { it.maxIntrinsicWidth(height) }
 }
 
 /**
@@ -453,8 +504,9 @@ fun MusicNowPlaying(
     below: (@Composable () -> Unit)? = null,
     /** 1.1.2: the panel as the design draws it, with its transport and the next four tracks ([DesignedPlaying]). */
     designed: Boolean = false,
-    /** 1.6.0: the format opens "Sinyal yolu" (the inspector's view of it). */
+    /** 1.6.0: the format opens "Sinyal yolu" (the inspector's view of it), the next tracks' heading "Sıra". */
     onSignalPath: (() -> Unit)? = null,
+    onQueue: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val prefs = rememberNagmedarPreferences()
@@ -463,27 +515,17 @@ fun MusicNowPlaying(
     // S-808: its stars
     val stats by TrackStatsIndex.stats.collectAsState()
     LaunchedEffect(Unit) { TrackStatsIndex.follow(context) }
-    val key = media?.let(::statsKey)
     val progress by rememberPlaybackProgress(nowPlaying)
     val waveform = rememberWaveform(media?.uri?.toString())
     val queue = rememberPlayQueue()
     val path = rememberSignalPath()
     val upNext = if ((withQueue || designed) && queue.current >= 0) queue.entries.drop(queue.current + 1) else emptyList()
     // 1.1.2: the design's transport, on the playback service
-    val shuffling by PlaylistManager.shuffling.collectAsState()
-    val repeating by PlaylistManager.repeating.collectAsState()
-    val context2 = LocalContext.current
-    val barActions = remember(context2) { ServicePlayerBarActions(context2) }
-    val transport = if (!designed) null else PanelTransport(
-        shuffling = shuffling,
-        repeating = repeating != PlaybackStateCompat.REPEAT_MODE_NONE,
-        repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
-        onTogglePlay = barActions::togglePlayPause,
-        onPrevious = barActions::previous,
-        onNext = barActions::next,
-        onShuffle = barActions::shuffle,
-        onRepeat = barActions::cycleRepeat,
-    )
+    val transport = if (designed) rememberPanelTransport() else null
+    // 1.6.0: what plays decides its buttons; an episode has no stars, and its show's name leads to the show
+    val what = rememberPlayingTransport(media)
+    val podcast = what.kind == PlayingKind.Episode
+    val key = media?.takeIf { !podcast }?.let(::statsKey)
     val inks = rememberEbruInks(media)
     // S-1004: the lyrics in place of the artwork and the queue, until turned off
     var lyricsShown by rememberSaveable { mutableStateOf(false) }
@@ -492,11 +534,12 @@ fun MusicNowPlaying(
     val chapters = rememberPlayingChapters()
     // 1.0.3: the player's length for a file the library has none for
     val length = rememberPlayingLength(media, nowPlaying.playing)
-    val info = media?.let {
+    // 1.6.0: its words as the service reports them, while it plays
+    val info = rememberPlayingItem(media)?.let {
         NowPlayingInfo(
             title = it.nowPlaying ?: it.title ?: "",
-            artist = it.artistName,
-            album = it.albumName,
+            artist = it.artist,
+            album = if (podcast) null else it.album,
             format = path?.let { p -> formatLine(p) },
             lengthMs = length,
             playing = nowPlaying.playing,
@@ -504,6 +547,7 @@ fun MusicNowPlaying(
             chapters = chapters,
             rate = playbackRate(),
             bitPerfect = path?.bitPerfect == true,
+            transport = what,
         )
     }
     // 1.6.0: the rating's window, opened by the stars
@@ -537,17 +581,42 @@ fun MusicNowPlaying(
         onStepChapter = { forward -> ChapterSteps.step(forward) },
         onSeekToMs = PlaybackActions::seekToMs,
         // the music view beside the pane opens the artist's or the album's tracks; the pane stays
-        onOpenArtist = artistLink?.let { link -> { MusicLinks.open(link) } },
-        onOpenAlbum = albumLink?.let { link -> { MusicLinks.open(link) } },
+        onOpenArtist = if (podcast) PlayerLinks::openShow else artistLink?.let { link -> { MusicLinks.open(link) } },
+        onOpenAlbum = albumLink?.takeIf { !podcast }?.let { link -> { MusicLinks.open(link) } },
         below = below,
         transport = transport,
         upNextFrom = queue.current + 1,
         inks = inks,
+        onQueue = onQueue,
     )
     if (rating && media != null && key != null) {
         val track = remember(media) { media.toTrack(null) }
         RatingDialog(listOf(track), stats, onRate = { stars -> TrackStatsIndex.rate(context, key, stars) }, onDismiss = { rating = false })
     }
+}
+
+/** The panel's buttons on the playback service: its transport's, and (1.6.0) its strip's. */
+@Composable
+internal fun rememberPanelTransport(): PanelTransport {
+    val shuffling by PlaylistManager.shuffling.collectAsState()
+    val repeating by PlaylistManager.repeating.collectAsState()
+    val context = LocalContext.current
+    val bar = remember(context) { ServicePlayerBarActions(context) }
+    return PanelTransport(
+        shuffling = shuffling,
+        repeating = repeating != PlaybackStateCompat.REPEAT_MODE_NONE,
+        repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
+        onTogglePlay = bar::togglePlayPause,
+        onPrevious = bar::previous,
+        onNext = bar::next,
+        onShuffle = bar::shuffle,
+        onRepeat = bar::cycleRepeat,
+        onSkip = bar::skip,
+        onSpeed = bar::setSpeed,
+        // a renderer's volume is the device's own (S-1302), as in the bar
+        volume = if (rememberCastDevice() == null) rememberUserVolume() else null,
+        onVolume = bar::setVolume,
+    )
 }
 
 /** "FLAC 24/96": the source as the engine reads it. 1.6.0: without the output, which "Sinyal yolu" shows. */

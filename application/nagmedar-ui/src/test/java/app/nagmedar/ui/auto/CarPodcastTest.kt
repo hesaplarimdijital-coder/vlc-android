@@ -236,6 +236,14 @@ class CarPodcastTest {
         assertEquals(listOf(CarIds.episode(12), CarIds.episode(11), CarIds.episode(10), CarIds.episode(13)), ids(children(data, CarIds.CONTINUE)))
     }
 
+    /** 1.6.0: one stopped in its last minutes was heard; a version before took its mark away again. */
+    @Test
+    fun anEpisodeHeardToItsEndIsNotLeftInTheMiddle() {
+        val episodes = listOf(episode(10, 1, "Bitti", positionMs = 3_450_000), episode(11, 1, "Yarım", positionMs = 3_400_000))
+        val data = FakeCarData(feeds = listOf(feed(1, "Fularsız Entellik")), episodes = episodes, heard = listOf(10, 11))
+        assertEquals(listOf(CarIds.episode(11)), ids(children(data, CarIds.CONTINUE)))
+    }
+
     @Test
     fun theIdsOfDiscoverComeBack() {
         val url = "https://feeds.example.org/a b?x=1&y=2"

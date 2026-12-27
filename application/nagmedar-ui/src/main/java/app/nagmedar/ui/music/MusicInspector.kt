@@ -1,6 +1,7 @@
 package app.nagmedar.ui.music
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -59,9 +61,11 @@ import app.nagmedar.ui.rememberNagmedarPreferences
 import app.nagmedar.ui.components.HorizontalRule
 import app.nagmedar.ui.components.InspectorPane
 import app.nagmedar.ui.components.InspectorState
+import app.nagmedar.ui.components.InspectorStatus
 import app.nagmedar.ui.components.InspectorTab
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.QueueCommand
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.covers.CoverMenuButton
 import app.nagmedar.ui.covers.CoverTrack
@@ -73,6 +77,10 @@ import app.nagmedar.ui.playback.rememberNowPlaying
 import app.nagmedar.ui.playback.rememberPlayQueue
 import app.nagmedar.ui.playback.softLevels
 import app.nagmedar.ui.shell.LocalShellBottomPadding
+import app.nagmedar.ui.sleep.Sleep
+import app.nagmedar.ui.sleep.SleepTimer
+import app.nagmedar.ui.sleep.SleepTimerDialog
+import app.nagmedar.ui.sleep.rememberSleepLeft
 import app.nagmedar.ui.stats.TrackStats
 import app.nagmedar.ui.stats.TrackStatsIndex
 import app.nagmedar.ui.tags.TagEditorPane
@@ -147,6 +155,11 @@ class MusicInspectorContent(
     val queue: @Composable () -> Unit,
     /** 1.1.2 (the design's tablet page): more in the panel's "⋯" after its views (the visualiser, casting). */
     val menu: @Composable () -> List<MenuEntry> = { emptyList() },
+    /**
+     * 1.6.0 (Y10): what plays, pinned under every view but "Şimdi çalıyor", which it leads back to (its argument); null
+     * when the panel has none (the tests' samples). It shows nothing while no music plays.
+     */
+    val strip: (@Composable (onOpen: () -> Unit) -> Unit)? = null,
     /** 1.2.0 "Düzenle": the tag editor on the selected tracks, else on what plays; 1.3.0: its "Vazgeç" leaves it ([onClose]). */
     val edit: @Composable (subject: InspectorSubject, onClose: () -> Unit) -> Unit = { _, _ -> },
 )
@@ -154,16 +167,19 @@ class MusicInspectorContent(
 /**
  * The inspector of the music view: its four views over [content], about [subject]. 1.1.2 (the design's tablet page):
  * the panel of what plays ("Şimdi çalıyor"; a selected track's tags under "Seçili parça"), the others behind its "⋯"
- * with [MusicInspectorContent.menu]'s and the panel's hiding.
+ * with [MusicInspectorContent.menu]'s and the panel's hiding. 1.6.0: "Sözler" and "Sıra" have their own buttons beside
+ * it, and Ctrl+L turns the panel to "Sıra" and back; under every view but "Şimdi çalıyor" (a selected track's tags too)
+ * what plays stays in a strip with its buttons ([MusicInspectorContent.strip]); the sleep timer is in the "⋯", what is
+ * left of it under the header's name while it runs.
  */
 @Composable
-internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorContent, subject: InspectorSubject) {
+internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorContent, subject: InspectorSubject, timer: SleepTimer = Sleep.timer) {
     val playing = rememberPlayingUri()
     val tabs = listOf(
         InspectorTab(InspectorTabs.TAGS, stringResource(if (subject.notPlaying(playing)) R.string.nag_inspector_selected else R.string.nag_now_playing)),
         InspectorTab(InspectorTabs.SIGNAL, stringResource(R.string.nag_sp_title)),
-        InspectorTab(InspectorTabs.LYRICS, stringResource(R.string.nag_lyrics_title)),
-        InspectorTab(InspectorTabs.QUEUE, stringResource(R.string.nag_inspector_queue)),
+        InspectorTab(InspectorTabs.LYRICS, stringResource(R.string.nag_lyrics_title), NagIcons.Lyrics),
+        InspectorTab(InspectorTabs.QUEUE, stringResource(R.string.nag_inspector_queue), NagIcons.Queue),
         InspectorTab(InspectorTabs.EDIT, stringResource(R.string.nag_tag_tab)),
     )
     // the last lines rest clear of a floating player bar
@@ -173,30 +189,55 @@ internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorCo
     LaunchedEffect(state.selectedTab) { if (state.selectedTab != MUSIC_EDIT_TAB) beforeEdit = state.selectedTab }
     val ids = tabs.map { it.id }
     val openView = remember(state, ids) { { id: String -> state.selectedTab = ids.indexOf(id).coerceAtLeast(0) } }
-    InspectorPane(tabs, state.selectedTab, { state.selectedTab = it }, onCollapse = state::toggle, menu = content.menu) { tab ->
+    val queueTab = ids.indexOf(InspectorTabs.QUEUE)
+    QueueCommand { state.selectedTab = if (state.selectedTab == queueTab) 0 else queueTab }
+    // O7: the sleep timer, from the menu and from what is left of it in the header
+    var sleepOpen by rememberSaveable { mutableStateOf(false) }
+    val sleepLabel = stringResource(R.string.nag_sc_sleep_timer)
+    val sleepTitle = stringResource(R.string.nag_sleep_title)
+    val menu: @Composable () -> List<MenuEntry> = { content.menu() + MenuEntry.Item(sleepLabel, { sleepOpen = true }, icon = NagIcons.Sleep) }
+    val left = rememberSleepLeft(timer)
+    val running by timer.state.collectAsState()
+    val status = when {
+        left != null -> InspectorStatus(NagIcons.Sleep, left, sleepTitle) { sleepOpen = true }
+        running != null -> InspectorStatus(NagIcons.Sleep, stringResource(R.string.nag_sleep_track_end), sleepTitle) { sleepOpen = true }
+        else -> null
+    }
+    if (sleepOpen) SleepTimerDialog(timer) { sleepOpen = false }
+    // back on what plays: a selected track is let go of by the page, which has the selection
+    val openPlaying = {
+        state.selectedTab = 0
+        if (subject.notPlaying(playing)) MusicPanelRequest.ask()
+    }
+    InspectorPane(tabs, state.selectedTab, { state.selectedTab = it }, onCollapse = state::toggle, menu = menu, status = status) { tab ->
+        val strip = content.strip.takeIf { playing != null && (tab.id != InspectorTabs.TAGS || subject.notPlaying(playing)) }
         CompositionLocalProvider(LocalMusicPanelView provides openView) {
-            Box(Modifier.fillMaxSize().padding(bottom)) {
-                when (tab.id) {
-                    InspectorTabs.TAGS -> content.tags(subject)
-                    InspectorTabs.SIGNAL -> content.signal(subject)
-                    InspectorTabs.LYRICS -> content.lyrics(subject)
-                    InspectorTabs.EDIT -> content.edit(subject) { state.selectedTab = beforeEdit.takeIf { it != MUSIC_EDIT_TAB } ?: 0 }
-                    else -> content.queue()
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxWidth().then(if (strip == null) Modifier.padding(bottom) else Modifier)) {
+                    when (tab.id) {
+                        InspectorTabs.TAGS -> content.tags(subject)
+                        InspectorTabs.SIGNAL -> content.signal(subject)
+                        InspectorTabs.LYRICS -> content.lyrics(subject)
+                        InspectorTabs.EDIT -> content.edit(subject) { state.selectedTab = beforeEdit.takeIf { it != MUSIC_EDIT_TAB } ?: 0 }
+                        else -> content.queue()
+                    }
                 }
+                // its ground goes on under the system's buttons
+                if (strip != null) Box(Modifier.background(NagTheme.colors.surfaceRaised).padding(bottom)) { strip(openPlaying) }
             }
         }
     }
 }
 
-/** A tab's line on whose it is: "Seçili parça", or a word that the selection is not what plays. */
+/** A tab's line on whose it is: one of several selected tracks, or a word that the selection is not what plays. */
 @Composable
 fun InspectorNote(text: String, modifier: Modifier = Modifier) {
     Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary, modifier = modifier.testTag("inspector-note"))
 }
 
 /**
- * The tags tab for a track selected in the table that is not what plays: whose it is ([selected]
- * of them selected), its cover, title, artist and album, its stars ([onRate] opens the rating's window), its
+ * The tags tab for a track selected in the table that is not what plays: of how many when more are [selected] (1.6.0: the
+ * panel's own heading says "Seçili parça"), its cover, title, artist and album, its stars ([onRate] opens the rating's window), its
  * technical line and [waveform], then every tag the library and the engine's probe know.
  */
 @Composable
@@ -218,9 +259,7 @@ fun TrackInspector(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dimens.gapL).testTag("track-inspector"),
         verticalArrangement = Arrangement.spacedBy(dimens.gapS),
     ) {
-        InspectorNote(
-            if (selected > 1) pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected) else stringResource(R.string.nag_inspector_selected),
-        )
+        if (selected > 1) InspectorNote(pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
             cover(72.dp)
             Column(Modifier.weight(1f)) {
@@ -347,6 +386,7 @@ fun rememberMusicInspector(onFullScreenLyrics: () -> Unit, onFullScreenVisualize
             queue = { QueueTab(undo) },
             menu = { panelMenu { visualizer() } },
             edit = { subject, onClose -> EditTab(subject, onClose) },
+            strip = { onOpen -> MusicPanelStrip(onOpen) },
         )
     }
 }
@@ -399,6 +439,7 @@ private fun TagsTab(subject: InspectorSubject, onFullScreenVisualizer: () -> Uni
             below = { PlayingTags(stats) },
             designed = true,
             onSignalPath = openView?.let { open -> { open(InspectorTabs.SIGNAL) } },
+            onQueue = openView?.let { open -> { open(InspectorTabs.QUEUE) } },
         )
         return
     }

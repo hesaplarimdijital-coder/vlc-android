@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 
 /**
  * 1.1.2 (the design's tablet page, TabletListe.dc.html): a wide window's groups as rows beside the open group's tracks:
- * under their letters while they are in order by a name ([words]), each a 56 dp row with its cover (in the ink's ring
+ * under their letters while they are in order by a name ([words]), each a 56 dp row (1.6.0: taller with large text) with its cover (in the ink's ring
  * while it plays), its name, its line and an album's trace, the open one ([openKey]) on the raised colour; the letters'
  * thin wave beside them.
  */
@@ -158,14 +158,14 @@ private fun WideGroupRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .focusRing(state, shape)
             .clip(shape)
             .background(if (selected) colors.surfaceRaised else Color.Transparent)
             .background(stateBackground(state))
             .semantics { this.selected = selected }
             .nagClickable(interaction, onOpen)
-            .padding(horizontal = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -185,10 +185,10 @@ private fun WideGroupRow(
                     group.title == null -> colors.textSecondary
                     else -> colors.text
                 },
-                maxLines = 1,
+                maxLines = if (largeText()) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(groupLine(group, view), style = designText(12f, 17f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ArtistFirstLine(groupLine(group, view, brief = true), group.artist, designText(12f, 17f), colors.textSecondary)
             if (view == MusicView.Albums) {
                 ListeningTrace(group.tracks, stats, playing, Modifier.padding(top = 4.dp).fillMaxWidth(), tick = 5.dp, gap = 2.dp, height = 3.dp, low = 3.dp)
             }

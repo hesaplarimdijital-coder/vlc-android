@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -94,7 +95,10 @@ internal fun OnAgain(tops: SharedFlow<Unit>?, enabled: Boolean = true, action: s
  * page's own button.
  */
 internal fun pageMenu(res: Resources, view: MusicView, group: MusicGroup, tracks: List<Track>, actions: MusicActions, cover: List<MenuEntry>): List<MenuEntry> =
-    tracksMenu(res, tracks, actions, play = false, more = artistEntry(res, view, group) + (if (cover.isEmpty()) cover else listOf(MenuEntry.Separator) + cover))
+    tracksMenu(
+        res, tracks, actions, play = false, more = artistEntry(res, view, group) + (if (cover.isEmpty()) cover else listOf(MenuEntry.Separator) + cover),
+        delete = actions.deleting(view, group),
+    )
 
 /** 1.6.0: "Sanatçıya git" of an album's menu; nothing for another group, or an album without an artist. */
 internal fun artistEntry(res: Resources, view: MusicView, group: MusicGroup): List<MenuEntry> {
@@ -126,7 +130,7 @@ internal fun pageLine(group: MusicGroup, view: MusicView): String {
 @Composable
 internal fun ArtistArt(group: MusicGroup, letter: Float, modifier: Modifier = Modifier, read: Dp = 96.dp) {
     val colors = NagTheme.colors
-    val track = remember(group.key, group.tracks.size) { group.tracks.maxByOrNull { it.year ?: 0 }?.let(CoverTrack::of) }
+    val track = remember(group.key, group.tracks) { group.tracks.maxByOrNull { it.year ?: 0 }?.let(CoverTrack::of) }
     val image = rememberCover(track, with(LocalDensity.current) { read.roundToPx() })
     Box(modifier.clip(CircleShape).background(colors.selection), contentAlignment = Alignment.Center) {
         if (image != null) {
@@ -274,14 +278,31 @@ internal fun PageLine(group: MusicGroup, view: MusicView, onArtist: (() -> Unit)
     val style = designText(size, line)
     val rest = pageLine(group, view)
     val artist = group.artist?.takeIf { view == MusicView.Albums && it.isNotBlank() }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        if (artist != null) {
-            LinkText(
-                artist, onArtist, style, colors.textSecondary, Modifier.weight(1f, fill = false),
-                clickLabel = stringResource(R.string.nag_music_go_artist),
-            )
+    if (artist == null) {
+        Text(rest, style = style, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        return
+    }
+    val link: @Composable (Int) -> Unit = { lines ->
+        LinkText(artist, onArtist, style, colors.textSecondary, clickLabel = stringResource(R.string.nag_music_go_artist), maxLines = lines)
+    }
+    // the artist's name whole: where the two do not share a line, the rest stands under it ("Kadri Erde… · 1999" on a phone)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints {
+        val room = constraints.maxWidth
+        val together = remember(artist, rest, style, room) { measurer.measure("$artist · $rest", style, maxLines = 1, softWrap = false).size.width <= room }
+        if (together) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                link(1)
+                Text(" · $rest", style = style, color = colors.textSecondary, maxLines = 1, softWrap = false)
+            }
+        } else {
+            // the link is a finger's height: the line under it comes up to the name, not to the target's foot
+            val air = if (onArtist == null) 0.dp else ((NagTheme.dimens.minTarget - line.dp) / 2 - 2.dp).coerceAtLeast(0.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(-air)) {
+                link(2)
+                Text(rest, style = style, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
-        Text(if (artist != null) " · $rest" else rest, style = style, color = colors.textSecondary, maxLines = if (artist != null) 1 else 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

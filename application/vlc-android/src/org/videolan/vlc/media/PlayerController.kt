@@ -1,7 +1,10 @@
 package org.videolan.vlc.media
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
+import android.util.Log
 import android.widget.Toast
 import app.nagmedar.audio.latency.AudioDelayMix
 import app.nagmedar.playback.EngineId
@@ -29,8 +32,11 @@ import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
 import kotlin.math.absoluteValue
 
-/** The libVLC player; Nağmedar's PlaybackEngine contract (S-501) is the transport subset PlaylistManager uses. */
-class PlayerController(val context: Context) : MediaPlayer.EventListener, CoroutineScope, PlaybackEngine {
+/**
+ * The libVLC player; Nağmedar's PlaybackEngine contract (S-501) is the transport subset PlaylistManager uses.
+ * 1.6.0: a test gives its own player ([createPlayer]), libVLC being native.
+ */
+class PlayerController(val context: Context, private val createPlayer: (() -> MediaPlayer)? = null) : MediaPlayer.EventListener, CoroutineScope, PlaybackEngine {
     override val coroutineContext = Dispatchers.Main.immediate + SupervisorJob()
 
     //    private val exceptionHandler by lazy(LazyThreadSafetyMode.NONE) { CoroutineExceptionHandler { _, _ -> onPlayerError() } }
@@ -58,6 +64,8 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
 
     override fun play() {
         if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.play()
+        // 1.6.0: pressed on what sounds already: libVLC has nothing to do and nothing to say
+        checkState()
     }
 
     override fun pause(): Boolean {
@@ -70,6 +78,9 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
 
     override fun stop() {
         if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.stop()
+        // 1.6.0: the other engine plays now. What libVLC still had to say (a pause, this stop, which it says as an end)
+        // is not about that engine's item, and a start still under way gives up ([startPlayback])
+        mediaplayerEventListener = null
         setPlaybackStopped()
     }
 
@@ -78,8 +89,22 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
         it.release()
     }
 
-    private var mediaplayerEventListener: MediaPlayerEventListener? = null
-    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+    /** Who hears of the item libVLC plays; null while it has none of the app's to play. */
+    @Volatile private var mediaplayerEventListener: MediaPlayerEventListener? = null
+
+    /** 1.6.0: the starts under way: libVLC's state is not put right meanwhile, the end of the start looks at it. */
+    private var starts = 0
+
+    suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+        starts++
+        try {
+            start(media, listener, time)
+        } finally {
+            starts--
+        }
+    }
+
+    private suspend fun start(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
         mediaplayerEventListener = listener
         resetPlaybackState(time, media.duration)
         mediaplayer.setEventListener(null)
@@ -90,12 +115,46 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
                 val repository = EqualizerRepository.getInstance(context)
                 mediaplayer.setEqualizer(repository.getCurrentEqualizer(context).getEqualizer())
             }
+            // 1.6.0: stopped for the other engine meanwhile
+            if (mediaplayerEventListener == null) return
             mediaplayer.play()
             // S-613: libVLC starts every media at no delay; the output's own goes back under it
             audioDelay.mediaStarted()
             audioDelay.casting = hasRenderer
             if (audioDelay.outputLatencyUs != 0L) applyAudioDelay()
+            // 1.6.0: a player that was only paused starts the media given to it by itself, before play(): it can have
+            // said so already, to nobody
+            checkState()
         }
+    }
+
+    /**
+     * 1.6.0: libVLC plays and the app says that it does not: put right, as if libVLC had said it now.
+     *
+     * libVLC 4 says Playing once, when its own state changes. Lost (the listener is off while [startPlayback] gives it
+     * the media), it was never said again, not for the items after it either: one that replaces a playing one changes
+     * nothing for libVLC. Every button, the notification and the session said "paused" over music that no pause could
+     * stop. Looked at after a start ([checkState]); and, whatever else loses it, as long as the time runs and when play
+     * is pressed.
+     */
+    private fun correctState() {
+        if (starts > 0 || playbackState == PlaybackStateCompat.STATE_PLAYING || !sounds) return
+        Log.w(TAG, "libVLC plays, the app's state was $playbackState: put right")
+        playbackState = PlaybackStateCompat.STATE_PLAYING
+        // its length went the same way
+        val length = mediaplayer.length
+        if (length > 0L) onEvent(EngineEvent(MediaPlayer.Event.LengthChanged, length))
+        onEvent(EngineEvent(MediaPlayer.Event.Playing, 0L))
+    }
+
+    private val mainThread = Handler(Looper.getMainLooper())
+
+    /**
+     * [correctState] once the caller is done, and behind what libVLC has said meanwhile: its events come through the
+     * main thread's queue and then [eventActor]'s, and so does the look: a Playing not heard by then was lost.
+     */
+    private fun checkState() {
+        mainThread.post { if (sounds) mainThread.post { onEvent(EngineEvent(LOOK, 0L)) } }
     }
 
     private fun resetPlaybackState(time: Long, duration: Long) {
@@ -121,9 +180,14 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
         if (seekable && mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.setTime(time, fast)
     }
 
-    override fun isPlaying() = playbackState == PlaybackStateCompat.STATE_PLAYING
+    /** 1.6.0: libVLC's own word, whatever its events left in [playbackState]: it plays the app's item now. */
+    override val sounds: Boolean
+        get() = mediaplayerEventListener != null && !mediaplayer.isReleased && mediaplayer.hasMedia() && mediaplayer.playerState == LIBVLC_PLAYING
 
-    override fun isPaused() = playbackState == PlaybackStateCompat.STATE_PAUSED
+    // 1.6.0: what sounds is playing, so that a pause, a button, a call or the headphones pulled out always act on it
+    override fun isPlaying() = playbackState == PlaybackStateCompat.STATE_PLAYING || sounds
+
+    override fun isPaused() = playbackState == PlaybackStateCompat.STATE_PAUSED && !sounds
 
     fun getAudioTracksCount() = if (!mediaplayer.isReleased && mediaplayer.hasMedia()) mediaplayer.getAudioTracksCount() else 0
 
@@ -177,7 +241,11 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
         if (!mediaplayer.isReleased && mediaplayer.hasMedia()) mediaplayer.setAudioDelay(delay)
     }
 
-    override fun release() = release(mediaplayer)
+    override fun release() {
+        // 1.6.0: released on a worker thread: nothing is asked of it from now on
+        mediaplayerEventListener = null
+        release(mediaplayer)
+    }
 
     fun release(player: MediaPlayer = mediaplayer) {
         player.setEventListener(null)
@@ -207,6 +275,7 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
     }
 
     private fun newMediaPlayer() : MediaPlayer {
+        createPlayer?.let { return it() }
         return MediaPlayer(VLCInstance.getInstance(context)).apply {
             setAudioDigitalOutputEnabled(VLCOptions.isAudioDigitalOutputEnabled(settings))
             VLCOptions.getAout(settings)?.let { setAudioOutput(it) }
@@ -299,6 +368,11 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
     @OptIn(ObsoleteCoroutinesApi::class)
     private val eventActor = actor<MediaPlayer.Event>(capacity = Channel.UNLIMITED, start = CoroutineStart.UNDISPATCHED) {
         for (event in channel) {
+            val listener = mediaplayerEventListener ?: continue
+            if (event.type == LOOK) {
+                correctState()
+                continue
+            }
             when (event.type) {
                 MediaPlayer.Event.Playing -> {
                     playbackState = PlaybackStateCompat.STATE_PLAYING
@@ -321,13 +395,14 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
                         updateProgress(newTime = time)
                         lastTime = time
                     }
+                    if (playbackState != PlaybackStateCompat.STATE_PLAYING) checkState()
                 }
                 MediaPlayer.Event.PositionChanged -> {
                     lastPosition = event.positionChanged
 
                 }
             }
-            mediaplayerEventListener?.onEvent(event)
+            listener.onEvent(event)
         }
     }
 
@@ -353,6 +428,14 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
 //        }
 //    }
     companion object {
+        private const val TAG = "VLC/PlayerController"
+
+        /** libvlc_state_t's libvlc_Playing, as MediaPlayer.getPlayerState gives it. */
+        private const val LIBVLC_PLAYING = 3
+
+        /** Not an event of libVLC's: [checkState]'s turn in the events' queue. */
+        private const val LOOK = -1
+
         /** The state of the engine playing: libVLC's, or the music engine's (S-901), which sets it too. */
         @Volatile var playbackState = PlaybackStateCompat.STATE_NONE
             internal set
@@ -362,8 +445,14 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
 const val NO_LENGTH_PROGRESS_MAX = 1000
 class Progress(var time: Long = 0L, var length: Long = 0L)
 
-internal interface MediaPlayerEventListener {
+interface MediaPlayerEventListener {
     suspend fun onEvent(event: MediaPlayer.Event)
+}
+
+/** A libVLC player event as the app raises it: the music engine's, and one libVLC said to nobody; the constructors are the parent's. */
+internal class EngineEvent : MediaPlayer.Event {
+    constructor(type: Int, arg1: Long) : super(type, arg1)
+    constructor(type: Int, argf: Float) : super(type, argf)
 }
 
 private fun Array<IMedia.Slave>?.contains(item: IMedia.Slave) : Boolean {

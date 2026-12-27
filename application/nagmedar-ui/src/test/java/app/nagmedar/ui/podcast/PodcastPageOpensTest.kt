@@ -77,6 +77,10 @@ class PodcastPageOpensTest {
             calls += "open-episode"
             model = model.copy(episodeId = id, episode = PodcastSamples.episodePage())
         },
+        onEpisodeQuery = { query ->
+            calls += "find:$query"
+            model = model.copy(page = model.page!!.let { it.copy(view = it.view.copy(query = query)) })
+        },
         onCloseEpisode = {
             calls += "close-episode"
             model = model.copy(episodeId = null, episode = null)
@@ -237,6 +241,20 @@ class PodcastPageOpensTest {
         tapRow(0)
         assertThePageIsInItsPlace("opened again")
         assertEquals("a page opened starts with the bottom bar shown", shown, drawn(BOTTOM_GLASS_TAG).top, 1f)
+    }
+
+    /** 1.6.0: Back closes the search of the show's episodes first, and then the page; over an episode it is the episode's. */
+    @Test
+    fun backLeavesTheEpisodeThenTheSearchThenThePage() {
+        phone()
+        tapRow(0)
+        compose.onNodeWithTag("podcast-episode-search-open").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("podcast-episode")[0].performClick()
+        compose.waitForIdle()
+        repeat(3) { back() }
+        assertEquals(listOf("open", "find:", "open-episode", "close-episode", "find:null", "close-page"), calls)
+        assertTrue("the list is there again", rowsReadOut() > 0)
     }
 
     @Test

@@ -6,8 +6,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 
-/** Where what plays comes from, as the phone's player says it above the artwork. */
-enum class PlayFrom { Album, Artist, Playlist, Queue }
+/** Where what plays comes from, as the phone's player says it above the artwork; 1.6.0: a podcast's show, for its episode. */
+enum class PlayFrom { Album, Artist, Playlist, Queue, Podcast }
 
 /** An album, an artist or a playlist a list was played from, by [name]; [PlayFrom.Queue]'s name is empty. */
 @Immutable

@@ -26,7 +26,6 @@ import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
-import app.nagmedar.ui.components.TableColumn
 import app.nagmedar.ui.components.rememberClickPlays
 import app.nagmedar.ui.components.rememberListAppear
 import app.nagmedar.ui.shell.LocalShellBottomPadding
@@ -156,7 +155,7 @@ internal fun SmartPane(
             onBack = onBack,
             actions = { stacked ->
                 NagButton(stringResource(R.string.nag_play), { actions.play(playable, 0) }, icon = NagIcons.Play, primary = true, enabled = playable.isNotEmpty())
-                NagButton(stringResource(R.string.nag_shuffle), { actions.play(playable.shuffled(), 0) }, icon = NagIcons.Shuffle, enabled = playable.size > 1)
+                NagButton(stringResource(R.string.nag_shuffle), { actions.play(playable.shuffled(), 0) }, icon = NagIcons.Shuffle.takeIf { !compact || !largeText() }, enabled = playable.size > 1)
                 // beside the name there is room for the rules' button; under it they are in the menu
                 if (!stacked) NagButton(stringResource(R.string.nag_smart_edit), onEdit, icon = NagIcons.SmartList)
                 ActionMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(list.name), menu, sheetTitle = list.name)
@@ -182,34 +181,38 @@ internal fun SmartPane(
                 } else {
                     listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Format, MusicColumn.Duration, MusicColumn.Rating, MusicColumn.Plays)
                 }
-                val tableColumns = rememberMusicColumns(columns, stats, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null)
-                // the list's own order: the header does not sort it
-                val fixed = remember(tableColumns) {
-                    tableColumns.map { column -> TableColumn(column.title, column.width, column.alignEnd, column.mono, sortable = false, content = column.content, value = column.value) }
+                // 1.6.0: the columns there is room for beside the names, and a phone's "⋯" (Müzik's O14); on a phone, or with
+                // large text, the artist under the name (Y13)
+                FittedColumns(columns, rowRoom = if (compact) NagTheme.dimens.minTarget else 0.dp) { shown ->
+                    val tableColumns = rememberMusicColumns(shown, stats, twoLines = twoLineRows(), lengthUnder = MusicColumn.Duration !in shown, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null)
+                    // the list's own order: the header does not sort it
+                    val fixed = remember(tableColumns) {
+                        tableColumns.map { column -> column.over<Track>(sortable = false) { it } }
+                    }
+                    DenseTable(
+                        columns = fixed,
+                        rows = tracks,
+                        key = { it.statsKey },
+                        selectedKey = selected,
+                        // 1.1.5: a click plays as a tap does (1.0.3-1.1.4: a mouse's click only lit the row, a double click
+                        // played); a double click's next click starts nothing, Enter plays the focused row
+                        onRowClick = { track, index ->
+                            selected = track.statsKey
+                            if (plays.fresh(track.statsKey)) actions.play(tracks, index)
+                        },
+                        onRowDoubleClick = if (pointer) ({ track, index -> if (plays.fresh(track.statsKey)) actions.play(tracks, index) }) else null,
+                        rowMenu = { track, index -> actions.menu(track, play = { actions.play(tracks, index) }, select = null) },
+                        rowMenuLabel = stringResource(R.string.nag_more_actions),
+                        rowMenuAsSheet = true,
+                        // 1.0.8 (Desktop Kit 2.8.0): no selection frame here: a mouse drags a row at once
+                        rowModifier = { track -> actions.rowModifier(track, atOnce = { true }) { listOf(track) } },
+                        contentPadding = PaddingValues(bottom = 8.dp) + LocalShellBottomPadding.current,
+                        // a phone's rows end with "⋯": the same menu as the long press, as a sheet
+                        rowMoreButton = currentWidthClass() == WidthClass.Compact,
+                        rowMoreTitle = { it.title },
+                        rowAppear = appear,
+                    )
                 }
-                DenseTable(
-                    columns = fixed,
-                    rows = tracks,
-                    key = { it.statsKey },
-                    selectedKey = selected,
-                    // 1.1.5: a click plays as a tap does (1.0.3-1.1.4: a mouse's click only lit the row, a double click
-                    // played); a double click's next click starts nothing, Enter plays the focused row
-                    onRowClick = { track, index ->
-                        selected = track.statsKey
-                        if (plays.fresh(track.statsKey)) actions.play(tracks, index)
-                    },
-                    onRowDoubleClick = if (pointer) ({ track, index -> if (plays.fresh(track.statsKey)) actions.play(tracks, index) }) else null,
-                    rowMenu = { track, index -> actions.menu(track, play = { actions.play(tracks, index) }, select = null) },
-                    rowMenuLabel = stringResource(R.string.nag_more_actions),
-                    rowMenuAsSheet = true,
-                    // 1.0.8 (Desktop Kit 2.8.0): no selection frame here: a mouse drags a row at once
-                    rowModifier = { track -> actions.rowModifier(track, atOnce = { true }) { listOf(track) } },
-                    contentPadding = PaddingValues(bottom = 8.dp) + LocalShellBottomPadding.current,
-                    // a phone's rows end with "⋯": the same menu as the long press, as a sheet
-                    rowMoreButton = currentWidthClass() == WidthClass.Compact,
-                    rowMoreTitle = { it.title },
-                    rowAppear = appear,
-                )
             }
         }
     }

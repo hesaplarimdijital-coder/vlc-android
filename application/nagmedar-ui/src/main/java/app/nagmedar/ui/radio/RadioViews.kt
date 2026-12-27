@@ -11,6 +11,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -112,7 +114,7 @@ private val ContentWidth = RadioContentWidth
  *
  * 1.6.0: it opens on the favourites when there is one, else on Keşfet; the imported stations and the import are in the
  * page's menu; the station on the air is marked in the lists, and a tap on it pauses it ([onTogglePlay]). On a phone the
- * chip at the top searches the radios (Keşfet's box); [onSearch], the app's search, is the band's on wider windows.
+ * chip at the top searches the radios (Keşfet's box); [onSearch], the app's search, is a button in a short, wider window.
  */
 @Composable
 fun RadioPage(
@@ -194,6 +196,8 @@ fun RadioPage(
         onSearch = if (compact) ({ searchAsked = true }).takeIf { tab != RadioTab.Discover } else onSearch,
         searchLabel = stringResource(R.string.nag_radio_search_stations),
         options = options,
+        // as far as the rows go: the page's "⋮" over their "⋯"
+        column = Modifier.padding(end = NagTheme.dimens.pagePadding - 8.dp).widthIn(max = NagTheme.dimens.pagePadding - 8.dp + ContentWidth),
         actions = {
             MoreButton(
                 groups = { options().toActionGroups() },
@@ -290,7 +294,7 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
     Row(
         Modifier
             .fillMaxWidth()
-            .fadingEdges(scroll, 16.dp, NagTheme.colors.background)
+            .fadingEdges(scroll, TABS_FADE, NagTheme.colors.background)
             .horizontalScroll(scroll)
             .padding(horizontal = NagTheme.dimens.pagePadding - 8.dp, vertical = 2.dp)
             .testTag("radio-tabs"),
@@ -302,9 +306,9 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
                 val sight = remember { BringIntoViewRequester() }
                 var size by remember { mutableStateOf(IntSize.Zero) }
                 if (tab == selected) {
-                    val margin = with(LocalDensity.current) { NagTheme.dimens.pagePadding.toPx() }
+                    val margin = with(LocalDensity.current) { TABS_FADE.toPx() }
                     LaunchedEffect(Unit) {
-                        // once the strip is laid out and wider than the window; with room beside it, not at the very edge
+                        // once the strip is laid out and wider than the window; clear of the fade beside it
                         snapshotFlow { scroll.maxValue }.first { it > 0 }
                         sight.bringIntoView(Rect(-margin, 0f, size.width + margin, size.height.toFloat()))
                     }
@@ -316,6 +320,9 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
         }
     }
 }
+
+/** How far the tabs fade where the strip goes on: far enough to show it (1.6.0), as Music's on a phone. */
+private val TABS_FADE = 40.dp
 
 /** The station on the air: its logo, the title its stream sends (the station's name when it sends none), who sings it, and play or pause. */
 @Composable
@@ -330,7 +337,8 @@ private fun NowStrip(now: RadioNow, onToggle: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(horizontal = dimens.pagePadding, vertical = dimens.gapXs)) {
         Row(
             Modifier
-                .widthIn(max = ContentWidth)
+                // 1.6.0: its end on the search box's and the rows' words' (the rows run 8 dp past the page's margins)
+                .widthIn(max = ContentWidth - 16.dp)
                 .fillMaxWidth()
                 .background(colors.surface, shape)
                 .border(1.dp, colors.border, shape)
@@ -377,7 +385,7 @@ private fun SavedTab(
     Column(Modifier.fillMaxSize()) {
         if (tab == RadioTab.Imported) ImportedBar(controller::closeImported, onImport.takeIf { stations.isNotEmpty() })
         if (stations.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyList(tab, controller::select, onImport) }
+            ListState { EmptyList(tab, controller::select, onImport) }
         } else {
             StationList(stations, tab, controller, rows, modifier = Modifier.weight(1f))
         }
@@ -392,9 +400,9 @@ private fun SavedTab(
 private fun ImportedBar(onBack: () -> Unit, onImport: (() -> Unit)?) {
     Row(
         Modifier
-            .widthIn(max = ContentWidth)
-            .fillMaxWidth()
-            .padding(start = NagTheme.dimens.pagePadding - 8.dp, end = NagTheme.dimens.pagePadding, top = NagTheme.dimens.gapXs, bottom = NagTheme.dimens.gapXs),
+            .padding(start = NagTheme.dimens.pagePadding - 8.dp, end = NagTheme.dimens.pagePadding, top = NagTheme.dimens.gapXs, bottom = NagTheme.dimens.gapXs)
+            .widthIn(max = ContentWidth - 8.dp)
+            .fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NagIconButton(NagIcons.ChevronLeft, stringResource(R.string.nag_nav_back), onBack, modifier = Modifier.testTag("radio-imported-back"))
@@ -413,6 +421,20 @@ private fun ImportedBar(onBack: () -> Unit, onImport: (() -> Unit)?) {
             }
         }
     }
+}
+
+/**
+ * 1.6.0: what stands in a list's place, in the middle of what the phone's bars leave free of it: its buttons are never
+ * under the mini player. Scrolled where that is too low for it (a small phone, large text).
+ */
+@Composable
+internal fun ListState(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(LocalShellBottomPadding.current),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        content = content,
+    )
 }
 
 /** A list with nothing in it yet: what it is for, and the one thing to do. */

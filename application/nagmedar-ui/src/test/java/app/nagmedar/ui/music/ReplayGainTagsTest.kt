@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertCountEquals
@@ -183,5 +186,22 @@ class ReplayGainTagsTest {
         compose.onNodeWithText("−6.6 dB").assertExists()
         compose.onNodeWithText("Album peak").assertExists()
         compose.onNodeWithText("0.999 · 0 dBFS").assertExists()
+    }
+
+    /** 1.6.0: the panel's heading says "Seçili parça"; the tab under it only how many are selected with it. */
+    @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
+    fun theSelectedTrackIsNamedOnceByThePanel() {
+        var selected by mutableStateOf(1)
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                TrackInspector(track = yagmur, selected = selected, waveform = null, rating = 0, onRate = null)
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("inspector-note").assertDoesNotExist()
+        compose.onAllNodesWithText("Seçili parça").assertCountEquals(0)
+        selected = 3
+        compose.waitForIdle()
+        compose.onNodeWithTag("inspector-note").assertExists()
     }
 }

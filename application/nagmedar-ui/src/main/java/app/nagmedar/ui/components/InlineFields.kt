@@ -141,7 +141,7 @@ fun EditableTitle(
                 .padding(horizontal = 6.dp, vertical = 2.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Text(text, style = style, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            Text(text, style = style, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
         }
         return
     }

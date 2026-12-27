@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -57,7 +56,7 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
     DialogCard(stringResource(R.string.nag_pod_show_settings), Modifier.testTag("podcast-show-settings"), cardWidth = 480.dp) {
         Text(feed.title, style = NagTheme.type.label, color = colors.textSecondary, maxLines = 2)
         Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
-            SettingRow(stringResource(R.string.nag_pod_set_speed), subtitle = stringResource(R.string.nag_pod_set_speed_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_speed)) {
                 MenuButton(
                     speedLabel(feed.speed, locale),
                     entries = {
@@ -72,10 +71,10 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
                     modifier = Modifier.testTag("podcast-set-speed"),
                 )
             }
-            SettingRow(stringResource(R.string.nag_pod_set_intro), subtitle = stringResource(R.string.nag_pod_set_intro_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_intro)) {
                 SecondsMenu(feed.skipIntroSeconds, "podcast-set-intro") { actions.onSetPlayback(feed.id, feed.speed, it, feed.skipOutroSeconds) }
             }
-            SettingRow(stringResource(R.string.nag_pod_set_outro), subtitle = stringResource(R.string.nag_pod_set_outro_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_outro), info = stringResource(R.string.nag_pod_set_outro_hint)) {
                 SecondsMenu(feed.skipOutroSeconds, "podcast-set-outro") { actions.onSetPlayback(feed.id, feed.speed, feed.skipIntroSeconds, it) }
             }
             SettingRow(stringResource(R.string.nag_pod_set_boost), subtitle = stringResource(R.string.nag_pod_set_boost_hint)) {
@@ -89,7 +88,7 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
                     modifier = Modifier.testTag("podcast-set-boost"),
                 )
             }
-            SettingRow(stringResource(R.string.nag_pod_set_notify), subtitle = stringResource(R.string.nag_pod_set_notify_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_notify)) {
                 NagSwitch(
                     checked = feed.notify,
                     onCheckedChange = { actions.onSetNotify(feed.id, it) },
@@ -97,28 +96,29 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
                     modifier = Modifier.testTag("podcast-set-notify"),
                 )
             }
-            SettingRow(stringResource(R.string.nag_pod_set_auto), subtitle = stringResource(R.string.nag_pod_set_auto_hint)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (feed.autoDownload) {
-                        MenuButton(
-                            pluralStringResource(R.plurals.nag_pod_set_auto_latest, feed.autoDownloadCount, feed.autoDownloadCount),
-                            entries = {
-                                AUTO_COUNTS.map { count ->
-                                    MenuEntry.Item(
-                                        res.getQuantityString(R.plurals.nag_pod_set_auto_latest, count, count),
-                                        { actions.onSetAutoDownload(feed.id, true, count) },
-                                        checked = count == feed.autoDownloadCount,
-                                    )
-                                }
-                            },
-                            modifier = Modifier.testTag("podcast-set-auto-count"),
-                        )
-                    }
-                    NagSwitch(
-                        checked = feed.autoDownload,
-                        onCheckedChange = { actions.onSetAutoDownload(feed.id, it, feed.autoDownloadCount) },
-                        label = stringResource(if (feed.autoDownload) R.string.nag_pod_set_on else R.string.nag_pod_set_off),
-                        modifier = Modifier.testTag("podcast-set-auto"),
+            // 1.6.0: the switch at the line's end as the others', on a phone too; how many, once it is on, under it
+            SettingRow(stringResource(R.string.nag_pod_set_auto), subtitle = stringResource(R.string.nag_pod_set_auto_hint), labelMin = 120.dp) {
+                NagSwitch(
+                    checked = feed.autoDownload,
+                    onCheckedChange = { actions.onSetAutoDownload(feed.id, it, feed.autoDownloadCount) },
+                    label = stringResource(if (feed.autoDownload) R.string.nag_pod_set_on else R.string.nag_pod_set_off),
+                    modifier = Modifier.testTag("podcast-set-auto"),
+                )
+            }
+            if (feed.autoDownload) {
+                Row(Modifier.fillMaxWidth().padding(bottom = NagTheme.dimens.gapS), horizontalArrangement = Arrangement.End) {
+                    MenuButton(
+                        pluralStringResource(R.plurals.nag_pod_set_auto_latest, feed.autoDownloadCount, feed.autoDownloadCount),
+                        entries = {
+                            AUTO_COUNTS.map { count ->
+                                MenuEntry.Item(
+                                    res.getQuantityString(R.plurals.nag_pod_set_auto_latest, count, count),
+                                    { actions.onSetAutoDownload(feed.id, true, count) },
+                                    checked = count == feed.autoDownloadCount,
+                                )
+                            }
+                        },
+                        modifier = Modifier.testTag("podcast-set-auto-count"),
                     )
                 }
             }

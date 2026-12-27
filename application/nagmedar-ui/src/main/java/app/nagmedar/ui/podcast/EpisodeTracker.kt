@@ -1,5 +1,6 @@
 package app.nagmedar.ui.podcast
 
+import app.nagmedar.data.PodcastDao
 import app.nagmedar.ui.playback.PlaybackRules
 
 /** S-1104: what the show of the playing episode asks of its playback. */
@@ -22,8 +23,11 @@ sealed interface TrackerCommand {
 
     data class SeekTo(val ms: Long) : TrackerCommand
 
-    /** The place reached; [played] marks the episode played too. */
-    data class SavePosition(val episodeId: Long, val positionMs: Long, val played: Boolean) : TrackerCommand
+    /**
+     * The place reached. [played]: true marks the episode played too, false takes the mark away; 1.6.0: null leaves it as
+     * it is, which every save does that has nothing new to say of it ([save] writes it).
+     */
+    data class SavePosition(val episodeId: Long, val positionMs: Long, val played: Boolean? = null) : TrackerCommand
 
     /** The speed the listener chose: the show's from now on. */
     data class SaveSpeed(val feedId: Long, val speed: Float) : TrackerCommand
@@ -32,11 +36,19 @@ sealed interface TrackerCommand {
     data object Finish : TrackerCommand
 }
 
+/** 1.6.0: [command] in Room: the place, and the played mark only when the command has a word on it. Off the main thread. */
+internal fun PodcastDao.save(command: TrackerCommand.SavePosition) {
+    val played = command.played
+    if (played == null) savePositionOnly(command.episodeId, command.positionMs) else savePosition(command.episodeId, command.positionMs, played)
+}
+
 /**
  * S-1104: follows the media the playback service plays, a look at a time, and says what a podcast episode
  * needs: its show's speed once it has started, the intro skipped (or the place it was left found) when it was
  * not started at the right place, the place saved every few seconds and whenever it pauses, stops or changes,
- * the episode marked played in its last 5 % or its outro, and the next one started when the outro begins. A
+ * the episode marked played in its last 5 % or its outro, and the next one started when the outro begins. 1.6.0: the
+ * mark is made once and stays: only a played episode started again from its beginning loses it (a repeat of it by the
+ * player is no such start), and what the listener marks meanwhile is left alone. A
  * speed the listener sets while it plays becomes the show's. It holds no clock and no service: the caller gives
  * the facts of each look and does what comes back, so every rule is tested.
  */
@@ -53,6 +65,9 @@ class EpisodeTracker {
     private var lastLength = 0L
     private var wasPlaying = false
     private var markedPlayed = false
+
+    /** 1.6.0: a played episode was started again: the next save takes its mark away. */
+    private var startedAgain = false
     private var finished = false
     private var reopening = false
 
@@ -75,10 +90,18 @@ class EpisodeTracker {
             lastLength = 0
             wasPlaying = false
             markedPlayed = false
+            startedAgain = false
             finished = false
             reopening = false
         }
-        if (this.context == null) this.context = context
+        val held = this.context
+        if (held == null) {
+            this.context = context
+        } else if (context != null && context.episodeId != held.episodeId) {
+            // 1.6.0: its show was unsubscribed from and is back (or subscribed to again): its rows are new ones
+            this.context = context
+            markedPlayed = false
+        }
         val episode = this.context ?: return out
         if (reopening) return reopenedLook(timeMs, lengthMs, playing, rate, nowMs, out)
         // nothing is decided before it plays at a time: a media being opened says 0 a moment (the one before it
@@ -97,6 +120,7 @@ class EpisodeTracker {
             // started from the beginning by something that knew nothing of the show: the intro skipped, the place found
             val start = PlaybackRules.startMs(episode.positionMs, episode.played, lengthMs, episode.introSeconds, episode.outroSeconds)
             if (timeMs < PlaybackRules.RESUME_MIN_MS && start - timeMs > PlaybackRules.RESUME_MIN_MS) out += TrackerCommand.SeekTo(start)
+            if (episode.played && atTheBeginning(episode, timeMs, lengthMs)) startAgain()
             wasPlaying = playing
             lastTime = timeMs
             lastLength = lengthMs
@@ -107,6 +131,9 @@ class EpisodeTracker {
             wasPlaying = false
             return out
         }
+        // gone back to its beginning; from its very end (or its outro) it is the player that repeats it
+        val repeated = finished || lastLength - lastTime <= REPEAT_MS
+        if (playing && (markedPlayed || context?.played == true) && !repeated && !atTheBeginning(episode, lastTime, lengthMs) && atTheBeginning(episode, timeMs, lengthMs)) startAgain()
         lastTime = timeMs
         lastLength = lengthMs
         followRate(episode, rate, nowMs, out)
@@ -114,23 +141,43 @@ class EpisodeTracker {
             val outro = PlaybackRules.outroStartMs(lengthMs, episode.outroSeconds)
             if (outro != null && timeMs >= outro) {
                 finished = true
-                markedPlayed = true
-                out += TrackerCommand.SavePosition(episode.episodeId, timeMs, played = true)
+                out += save(episode, timeMs, played = true)
                 out += TrackerCommand.Finish
                 wasPlaying = playing
                 return out
             }
         }
         val played = !markedPlayed && PlaybackRules.isPlayed(timeMs, lengthMs, episode.outroSeconds)
-        if (played) markedPlayed = true
         val due = playing && nowMs - lastSavedAt >= SAVE_EVERY_MS
         val paused = wasPlaying && !playing
         if (played || due || paused) {
-            out += TrackerCommand.SavePosition(episode.episodeId, timeMs, played)
+            out += save(episode, timeMs, played)
             lastSavedAt = nowMs
         }
         wasPlaying = playing
         return out
+    }
+
+    /**
+     * 1.6.0: whether an episode at [timeMs] has just been started from its beginning (after the show's intro): the first
+     * look at it may come some seconds late, more of them at a high speed.
+     */
+    private fun atTheBeginning(episode: EpisodeContext, timeMs: Long, lengthMs: Long): Boolean {
+        val begin = PlaybackRules.startMs(0, played = true, lengthMs, episode.introSeconds, episode.outroSeconds)
+        return timeMs < begin + BEGINNING_MS && !PlaybackRules.isPlayed(timeMs, lengthMs, episode.outroSeconds)
+    }
+
+    private fun startAgain() {
+        startedAgain = true
+        markedPlayed = false
+    }
+
+    /** The save of [timeMs]: the mark is given once ([played], reached now) or taken away once ([startedAgain]), else left alone. */
+    private fun save(episode: EpisodeContext, timeMs: Long, played: Boolean): TrackerCommand.SavePosition {
+        val mark = if (played && !markedPlayed) true else if (startedAgain) false else null
+        if (played) markedPlayed = true
+        startedAgain = false
+        return TrackerCommand.SavePosition(episode.episodeId, timeMs, mark)
     }
 
     /**
@@ -185,8 +232,7 @@ class EpisodeTracker {
     private fun leave(out: MutableList<TrackerCommand>) {
         val episode = context ?: return
         if (!applied || lastLength <= 0) return
-        val played = !markedPlayed && PlaybackRules.isPlayed(lastTime, lastLength, episode.outroSeconds)
-        out += TrackerCommand.SavePosition(episode.episodeId, lastTime, played)
+        out += save(episode, lastTime, PlaybackRules.isPlayed(lastTime, lastLength, episode.outroSeconds))
     }
 
     companion object {
@@ -196,5 +242,11 @@ class EpisodeTracker {
         /** For this long after an episode starts, a speed reset to normal is the player's, not the listener's. */
         const val GRACE_MS = 8_000L
         private const val MAX_REAPPLY = 3
+
+        /** 1.6.0: so near its beginning a played episode was started again: the slowest look (4 s) at the highest speed, and some. */
+        const val BEGINNING_MS = 15_000L
+
+        /** 1.6.0: so near its end the last look before an episode ends may be, a second at the highest speed, and some. */
+        const val REPEAT_MS = 10_000L
     }
 }

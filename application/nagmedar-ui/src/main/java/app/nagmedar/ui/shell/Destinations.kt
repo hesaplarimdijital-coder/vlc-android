@@ -73,12 +73,11 @@ enum class Destination(
         }
 
     /**
-     * 1.6.0: the section the "Daha fazla" page lists it under: the sidebar's, but for the downloads, which are the
-     * library's there (the design's tiles), and Settings, which had no section and stands with the tools.
+     * 1.6.0: the section the "Daha fazla" page lists it under: the sidebar's, but for Settings, which has none there and
+     * stands with the tools.
      */
     val moreSection: NavSection
         get() = when (this) {
-            Downloads -> NavSection.Library
             Settings -> NavSection.Tools
             else -> section
         }

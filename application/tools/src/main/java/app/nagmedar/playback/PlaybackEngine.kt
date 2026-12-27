@@ -41,6 +41,9 @@ interface PlaybackEngine {
 
     fun isPaused(): Boolean
 
+    /** 1.6.0: the engine itself plays now, whatever the app's state says. */
+    val sounds: Boolean get() = isPlaying()
+
     fun setTime(time: Long, fast: Boolean = false)
 
     fun getCurrentTime(): Long
@@ -62,7 +65,7 @@ interface PlaybackEngine {
  * Chooses the engine for an item: the first engine that accepts it, [default] (the last one,
  * libVLC, which accepts everything) otherwise.
  */
-class EngineRouter(private val engines: List<PlaybackEngine>, val default: PlaybackEngine = engines.last()) {
+class EngineRouter(internal val engines: List<PlaybackEngine>, val default: PlaybackEngine = engines.last()) {
 
     init {
         require(engines.isNotEmpty()) { "at least one engine" }
@@ -96,6 +99,13 @@ class EngineHost(private val router: EngineRouter, private val onEngineChanged: 
         }
         return current
     }
+
+    /** 1.6.0: a pause pauses what sounds: the current engine, and any other that plays though it should not. */
+    fun pause(): Boolean {
+        val paused = current.pause()
+        router.engines.forEach { if (it !== current && it.sounds) it.pause() }
+        return paused
+    }
 }
 
 /**
@@ -114,5 +124,37 @@ object PreviousRule {
         if (force || !seekable) return true
         if (sinceRestartMs != null && sinceRestartMs in 0 until WINDOW_MS) return true
         return timeMs in 0 until WINDOW_MS
+    }
+}
+
+/** What a press of Next comes to ([NextRule]). */
+enum class NextPress {
+    /** To the next item of the queue. */
+    Goes,
+
+    /** Forward in the podcast episode that plays, as its own button: [SessionButtons.EPISODE_FORWARD_S]. */
+    Forward,
+
+    /** Nothing: what plays goes on. */
+    Stays,
+}
+
+/**
+ * 1.6.0 (the owner's finding Y1): what Next does, the same for every surface that has it (the bars, the keys, a headset,
+ * the notification, the media session, Android Auto, the widget, remote access). It never stops what plays: with nothing
+ * after it, music goes on as it was, a station always does, and a podcast episode goes
+ * [SessionButtons.EPISODE_FORWARD_S] on, as the button in Next's place does, but never past its end ([SkipRule]).
+ */
+object NextRule {
+    /**
+     * [kind]: what plays, by the players' own rule. [hasNext]: something follows, itself again when the queue of one
+     * repeats ([itself]): an episode would lose its place by that and a stream (not [seekable]) its sound for a moment,
+     * so neither starts over.
+     */
+    fun of(kind: PlayingKind, hasNext: Boolean, itself: Boolean, seekable: Boolean, timeMs: Long, lengthMs: Long): NextPress = when {
+        kind == PlayingKind.Station -> NextPress.Stays
+        hasNext && !(itself && (kind == PlayingKind.Episode || !seekable)) -> NextPress.Goes
+        kind == PlayingKind.Episode && seekable && SkipRule.target(timeMs, SessionButtons.EPISODE_FORWARD_S * 1_000L, lengthMs) != null -> NextPress.Forward
+        else -> NextPress.Stays
     }
 }

@@ -79,9 +79,6 @@ internal data class FeedPreview(
     /** The addresses it goes by, by [FeedUrl.key]. */
     val keys: Set<String> = read?.keys.orEmpty() + FeedUrl.key(hit.feedUrl)
 
-    /** Whether [feed], a subscription, is this show. */
-    fun isOf(feed: PodcastFeed): Boolean = feed.addressKeys().any { it in keys }
-
     val summary: PodcastFeedSummary get() = PodcastFeedSummary(feed, episodes?.size ?: hit.episodeCount ?: 0, 0)
 
     /** With its feed as it came: an episode listed already (the feed read again) keeps its id. */

@@ -78,7 +78,6 @@ import app.nagmedar.ui.components.SelectionCommands
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
-import app.nagmedar.ui.components.TableColumn
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
@@ -94,6 +93,7 @@ import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.library.MediaRepository
 import app.nagmedar.ui.playback.PlayFrom
 import app.nagmedar.ui.playback.PlaySource
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.screens.PageHeader
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.PLAYLISTS_PANE
@@ -288,6 +288,27 @@ fun PlaylistsBrowser(
     val open = state.open
     val openKey = shownSmart?.let { "s:${it.id}" } ?: open?.let { "p:${it.id}" }
     LaunchedEffect(openKey) { renaming = false }
+    // 1.6.0: a player's "Çalma listesinden çalınıyor" tapped: that list, by its name; the overview when it is gone
+    val asked = PlayerLinks.playlist
+    val smartRead = smart == null || smart.lists != null
+    LaunchedEffect(asked, playlists == null, smartRead) {
+        if (asked == null || playlists == null || !smartRead) return@LaunchedEffect
+        PlayerLinks.playlistTaken(asked)
+        val playlist = playlists.firstOrNull { it.name == asked }
+        val smartList = smartLists.firstOrNull { it.name == asked }
+        when {
+            playlist != null -> {
+                openSmart = null
+                state.openList(playlist.id)
+                detail = true
+            }
+            smartList != null -> {
+                openSmart = smartList.id
+                detail = true
+            }
+            else -> detail = false
+        }
+    }
     val cards = remember(playlists, state.glances, smartLists, smartTracks, stats) {
         PlaylistCards.build(playlists.orEmpty(), state.glances, smartLists, smartTracks, stats)
     }
@@ -460,7 +481,8 @@ fun PlaylistsBrowser(
                     }
                 }
             },
-        ) { openList { detail = false } }
+            // 1.6.0: the way back is the title bar's arrow alone (this page is no tab's first), which closes the list first
+        ) { openList(null) }
     } else {
         Column(modifier.fillMaxSize()) {
             if (!showDetail) header()
@@ -656,7 +678,7 @@ private fun PlaylistPane(
             onBack = onBack,
             actions = {
                 NagButton(stringResource(R.string.nag_play), { actions.play(tracks, 0) }, icon = NagIcons.Play, primary = true, enabled = tracks.isNotEmpty())
-                NagButton(stringResource(R.string.nag_shuffle), { actions.play(tracks.shuffled(), 0) }, icon = NagIcons.Shuffle, enabled = tracks.size > 1)
+                NagButton(stringResource(R.string.nag_shuffle), { actions.play(tracks.shuffled(), 0) }, icon = NagIcons.Shuffle.takeIf { !compact || !largeText() }, enabled = tracks.size > 1)
                 ActionMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(open.name), menu, sheetTitle = open.name)
             },
         )
@@ -686,10 +708,17 @@ private fun PlaylistPane(
                 )
             }
         } else {
-            PlaylistTable(state, actions, selection, compact, pointer, remove)
+            // 1.6.0: the columns there is room for beside the names, a line's handle and a phone's "⋯" (Müzik's O14)
+            FittedColumns(if (compact) PHONE_COLUMNS else WIDE_COLUMNS, rowRoom = dimens.minTarget.coerceAtLeast(28.dp) * if (compact) 2 else 1) { shown ->
+                PlaylistTable(state, actions, selection, compact, pointer, remove, shown)
+            }
         }
     }
 }
+
+/** What an open playlist's lines show. */
+private val PHONE_COLUMNS = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Duration)
+private val WIDE_COLUMNS = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Format, MusicColumn.Duration)
 
 /** The open playlist's lines: by its handle a line is dragged, by keys and its menu moved and taken out. */
 @Composable
@@ -700,6 +729,7 @@ private fun PlaylistTable(
     compact: Boolean,
     pointer: Boolean,
     remove: (Set<Any>) -> Unit,
+    shown: List<MusicColumn>,
 ) {
     val res = LocalContext.current.resources
     val modifiers = LocalClickModifiers.current
@@ -709,15 +739,9 @@ private fun PlaylistTable(
     val keys = remember(lines) { lines.map { it.key } }
     // 1.0.3: on a phone an opened list's first lines arrive in turn
     val appear = rememberListAppear(state.openId)
-    val musicColumns = rememberMusicColumns(
-        if (compact) listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Duration)
-        else listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Format, MusicColumn.Duration),
-    )
-    val columns = remember(musicColumns) {
-        musicColumns.map { column ->
-            TableColumn<PlaylistLine>(column.title, column.width, alignEnd = column.alignEnd, mono = column.mono, sortable = false) { line -> column.value(line.track) }
-        }
-    }
+    // 1.6.0 (Y13): on a phone, or with large text, the artist under the name
+    val musicColumns = rememberMusicColumns(shown, twoLines = twoLineRows(), lengthUnder = MusicColumn.Duration !in shown)
+    val columns = remember(musicColumns) { musicColumns.map { column -> column.over<PlaylistLine>(sortable = false) { line -> line.track } } }
     val list = rememberLazyListState()
     val reorder = rememberReorderState(list) { from, to -> state.move(from, to) }
     val up = stringResource(R.string.nag_queue_move_up)

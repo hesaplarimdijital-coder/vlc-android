@@ -43,6 +43,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaDescriptionCompat
 import android.support.v4.media.MediaMetadataCompat
@@ -143,6 +144,11 @@ import org.videolan.tools.NAGMEDAR_MEDIA3_SESSION
 import org.videolan.tools.NAGMEDAR_VOLUME
 import org.videolan.tools.putSingle
 import app.nagmedar.playback.SessionButton
+import app.nagmedar.playback.NextPress
+import app.nagmedar.playback.NextRule
+import app.nagmedar.playback.PlayingKind
+import app.nagmedar.playback.SkipChain
+import app.nagmedar.playback.SkipRule
 import app.nagmedar.playback.SessionButtons
 import app.nagmedar.session.Media3SessionHost
 import app.nagmedar.session.SessionAction
@@ -185,6 +191,7 @@ import org.videolan.vlc.media.streamDisplay
 import org.videolan.vlc.media.NO_LENGTH_PROGRESS_MAX
 import org.videolan.vlc.media.PlayerController
 import org.videolan.vlc.media.PlaylistManager
+import org.videolan.vlc.media.RadioHook
 import org.videolan.vlc.media.ResumeHook
 import org.videolan.vlc.util.AccessControl
 import org.videolan.vlc.util.LifecycleAwareScheduler
@@ -409,6 +416,35 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     val isEpisodePlaying: Boolean
         @MainThread
         get() = isPodcastPlaying || (::episodes.isInitialized && episodes.isEpisode(currentMediaLocation))
+
+    /** Nağmedar 1.6.0: whether what plays is the station the Radio pages started ([RadioHook]), or an entry of its playlist. */
+    val isRadioPlaying: Boolean
+        @MainThread
+        get() {
+            val station = RadioHook.station ?: return false
+            return playlistManager.getCurrentMedia()?.uri?.toString() == station || playlistManager.expandedFrom == station
+        }
+
+    /** Nağmedar 1.6.0: whether the queue holds other items beside what plays; the entries of the station's own playlist are none. */
+    val queueHasOthers: Boolean
+        @MainThread
+        get() = playlistManager.hasPlaylist() && !(isRadioPlaying && playlistManager.holdsExpansionAlone())
+
+    /**
+     * Nağmedar 1.6.0: what plays, by the rule the app's players have their buttons from ([PlayingKind]): what [skipToNext]
+     * goes by. An episode is one of Nağmedar's shows' alone here: [isEpisodePlaying] takes any long recording for one.
+     */
+    val playingKind: PlayingKind
+        @MainThread
+        get() {
+            val media = playlistManager.getCurrentMedia() ?: return PlayingKind.Track
+            return PlayingKind.of(
+                episode = ::episodes.isInitialized && episodes.isEpisode(media.location),
+                live = PlayingKind.live(media.length.takeIf { it > 0L } ?: length, media.uri?.scheme),
+                radio = isRadioPlaying,
+                others = queueHasOthers,
+            )
+        }
 
     val speed: Float
         @MainThread
@@ -807,10 +843,10 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                 } else loadLastAudioPlaylist()
             }
             ACTION_REMOTE_BACKWARD -> previous(false)
-            ACTION_REMOTE_FORWARD -> next()
+            ACTION_REMOTE_FORWARD -> widgetNext()
             ACTION_REMOTE_STOP -> stop()
-            ACTION_REMOTE_SEEK_FORWARD -> seek(getTime() + intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
-            ACTION_REMOTE_SEEK_BACKWARD -> seek(getTime() - intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
+            ACTION_REMOTE_SEEK_FORWARD -> skip(intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
+            ACTION_REMOTE_SEEK_BACKWARD -> skip(-intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
             ACTION_PLAY_FROM_SEARCH -> {
                 if (!this::mediaSession.isInitialized) initMediaSession()
                 intent.getBundleExtra(EXTRA_SEARCH_BUNDLE)?.let {
@@ -919,6 +955,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     fun setTime(time: Long, fast: Boolean = false) {
+        skips.clear()
         playlistManager.engine.setTime(time, fast)
         publishState(time)
     }
@@ -1338,10 +1375,60 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     @MainThread
-    fun next(force: Boolean = true) = playlistManager.next(force)
+    fun next(force: Boolean = true) {
+        // Nağmedar 1.6.0: asked for from outside the queue's own end, "next" with nothing after it never stops what plays
+        if (hasNext()) playlistManager.next(force)
+    }
+
+    /**
+     * Nağmedar 1.6.0: "next" pressed, on any surface (the bars, the keys, a headset, the notification, Android Auto, the
+     * widget, remote access): [NextRule] says what comes of it. It never stops what plays.
+     */
+    @MainThread
+    fun skipToNext() {
+        if (!playlistManager.hasCurrentMedia()) return
+        when (NextRule.of(playingKind, hasNext(), playlistManager.nextIsCurrent(), isSeekable, getTime(), length)) {
+            NextPress.Goes -> next()
+            NextPress.Forward -> skip(SessionButtons.EPISODE_FORWARD_S * 1_000L)
+            NextPress.Stays -> Unit
+        }
+    }
+
+    /**
+     * Nağmedar 1.6.0: the widget's "next". The press put the service in the foreground ([onStartCommand]); what stays
+     * paused leaves it again with its notification, as a pause does.
+     */
+    @MainThread
+    private fun widgetNext() {
+        skipToNext()
+        if (isPaused) showNotification()
+    }
+
+    private val skips = SkipChain()
+
+    /**
+     * Nağmedar 1.6.0: what plays goes [byMs] on, back when negative ([SkipRule]): never to its end, not before its length
+     * is known; quick presses add up ([SkipChain]). False when the press did nothing.
+     */
+    @MainThread
+    fun skip(byMs: Long): Boolean {
+        val location = currentMediaLocation ?: return false
+        if (!isSeekable) return false
+        val now = SystemClock.elapsedRealtime()
+        val time = getTime()
+        val target = SkipRule.target(skips.from(location, time, now, if (isPlaying) rate else 0f), byMs, length) ?: return false
+        seek(target, fromUser = true)
+        skips.went(location, time, target, now)
+        // libVLC's progress moves with its next event only, after the seek
+        playlistManager.player.updateProgress(target)
+        return true
+    }
 
     @MainThread
-    fun previous(force: Boolean) = playlistManager.previous(force)
+    fun previous(force: Boolean) {
+        skips.clear()
+        playlistManager.previous(force)
+    }
 
     @MainThread
     fun shuffle() {
@@ -1722,6 +1809,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     fun setUserVolume(volume: Int) {
         val level = volume.coerceIn(0, 200)
         applyUserVolume(level)
+        userVolumeSet.value = level
         volumeSave?.cancel()
         volumeSave = lifecycleScope.launch {
             delay(400L)
@@ -1942,6 +2030,9 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         val serviceFlow = MutableStateFlow<PlaybackService?>(null)
         val instance: PlaybackService?
             get() = serviceFlow.value
+
+        /** Nağmedar 1.6.0: the volume the user set last in this process ([setUserVolume]), for the sliders to follow; null before. */
+        val userVolumeSet = MutableStateFlow<Int?>(null)
 
         val renderer = RendererLiveData()
         val restartPlayer = LiveEvent<Boolean>()
