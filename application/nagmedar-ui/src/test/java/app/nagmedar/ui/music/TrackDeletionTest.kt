@@ -79,6 +79,7 @@ class TrackDeletionTest {
     fun nothingAsked() {
         TagCenter.forgetWritten()
         Notices.shown.value.forEach { Notices.dismiss(it.id) }
+        Notices.hostStopped(this)
         TrackDeleteRequest.answered()
     }
 
@@ -137,6 +138,9 @@ class TrackDeletionTest {
     /** All of it moved away: the question goes, and says why; asked after, there is none. */
     @Test
     fun nothingLeftIsNotAskedAbout() {
+        // a window that shows the notices
+        Notices.hostStarted(this)
+        fun said() = Notices.shown.value.count { it.text == "Burada silinecek parça yok" }.also { Notices.shown.value.forEach { n -> Notices.dismiss(n.id) } }
         askForGece()
         compose.setContent { NagmedarTheme { TrackDeleteHost(delete = { files -> deleted += files.map { it.uri.toString() } }) } }
         compose.onNodeWithTag("delete-confirm").assertExists()
@@ -144,12 +148,13 @@ class TrackDeletionTest {
         compose.waitForIdle()
         compose.onNodeWithTag("delete-confirm").assertDoesNotExist()
         assertNull(TrackDeleteRequest.pending)
+        assertEquals(1, said())
         library = MusicLibrary(gece)
         // each just written, as the library may name an untagged compilation's artist itself
         gece.forEach { TagCenter.wrote(ContentRef(it.uri), TagMap.of("ARTIST" to listOf("Ece"), "ALBUM" to listOf("Gece"))) }
         askForGece()
         assertNull(TrackDeleteRequest.pending)
-        assertEquals(2, Notices.shown.value.count { it.text == "Burada silinecek parça yok" })
+        assertEquals(1, said())
         assertEquals(emptyList<List<String>>(), deleted)
     }
 }
