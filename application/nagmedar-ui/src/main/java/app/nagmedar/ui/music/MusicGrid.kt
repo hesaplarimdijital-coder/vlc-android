@@ -524,7 +524,7 @@ internal fun GroupCard(
         val align = if (round) TextAlign.Center else TextAlign.Start
         Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = align, modifier = words)
-        Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = words)
+        Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = words)
         if (trace) {
             Spacer(Modifier.height(8.dp))
             ListeningTrace(group.tracks, stats, playing, Modifier.fillMaxWidth())

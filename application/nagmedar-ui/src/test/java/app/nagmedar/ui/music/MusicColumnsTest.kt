@@ -73,6 +73,14 @@ class MusicColumnsTest {
         assertEquals(listOf(Duration, Artist, Title), fit(listOf(Duration, Year, Artist, Format, Title), 400))
     }
 
+    /** A playlist's line on a 360 dp phone, its handle and "⋯" taken off: the length stays, and goes with large text. */
+    @Test
+    fun aPhonesLineKeepsItsLength() {
+        val line = listOf(Title, Duration)
+        assertEquals(line, MusicColumns.fitting(line, 248.dp, name = MusicColumns.PHONE_NAME_LEAST))
+        assertEquals(listOf(Title), MusicColumns.fitting(line, 248.dp, scale = 1.3f, name = MusicColumns.PHONE_NAME_LEAST))
+    }
+
     @Test
     fun theColumnSortedByGoesLast() {
         assertEquals(listOf(Title, Artist, Year), fit(MusicColumn.DEFAULT, 400, keep = Year))
@@ -81,8 +89,8 @@ class MusicColumnsTest {
 
     @Test
     fun largeTextNeedsMoreRoom() {
-        assertEquals(MusicColumn.ALBUM_DEFAULT, fit(MusicColumn.ALBUM_DEFAULT, 480))
-        assertEquals(listOf(Number, Title, Duration), fit(MusicColumn.ALBUM_DEFAULT, 480, scale = 1.5f))
+        assertEquals(MusicColumn.ALBUM_DEFAULT, fit(MusicColumn.ALBUM_DEFAULT, 500))
+        assertEquals(listOf(Number, Title, Duration), fit(MusicColumn.ALBUM_DEFAULT, 500, scale = 1.5f))
     }
 
     @Test

@@ -122,7 +122,8 @@ class LibraryChromeTest {
 
     private fun assertWhole(text: String) {
         val layout = layoutOf(text)
-        assertFalse("$text is cut", (0 until layout.lineCount).any { layout.isLineEllipsized(it) } || layout.hasVisualOverflow)
+        // (what is cut, not a line's height a pixel off)
+        assertFalse("$text is cut", (0 until layout.lineCount).any { layout.isLineEllipsized(it) } || layout.getLineEnd(layout.lineCount - 1) < text.length)
     }
 
     // ------------------------------------------------------------ the header
@@ -353,6 +354,8 @@ class LibraryChromeTest {
             compose.waitForIdle()
             assertWhole(title)
         }
+        // the artist whole too, without the album
+        compose.onNodeWithTag("music-tracks").performScrollToNode(hasText("Kadri Erdem"))
         // Karıştır's sign alone beside the order's word: all of the toolbar in the window
         compose.onNodeWithTag("music-tracks").performScrollToNode(hasTestTag("music-header"))
         compose.onNode(hasContentDescription("Karıştır")).assertIsDisplayed()

@@ -576,7 +576,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     // 1.1.0 (Ebru): the band over it, in the inks of what plays (the bozkır's while nothing does); across the page's top on
     // a wide window
     val inks = rememberEbruInks(rememberNowPlaying().media)
-    // 1.1.1 (the design's phone page): the recently played are the phone's last tab too
+    // 1.1.1 (the design's phone page): the recently played are a tab of the phone's too
     val recentKeys = recent.value.orEmpty().let { list -> remember(list) { list.mapNotNull { it.uri?.toString() } } }
     val tech by TrackTechIndex.tech.collectAsState()
     val probing by TrackTechIndex.remaining.collectAsState()
@@ -1231,10 +1231,10 @@ fun MusicBrowser(
     val latestShuffle = rememberUpdatedState(shuffleAll.takeIf { canShuffle })
     val header: (@Composable () -> Unit)? = phoneHeader?.let { h -> remember(h) { @Composable { h(latestShuffle.value) } } }
     val phoneShelf = if (width != WidthClass.Compact) null else header ?: shelf
-    // 1.1.2 (the design's tablet page): a wide window's tabs and toolbar over the groups, the quick filters in it
+    // 1.1.2 (the design's tablet page): a wide window's tabs and toolbar over the groups
     val wideTop = width != WidthClass.Compact
     val grouped = state.view.grouped
-    // the recently played are the shelf on a phone, not a view (1.1.1: with the design's header, its last tab)
+    // the recently played are the shelf on a phone, not a view (1.1.1: with the design's header, a tab of its own)
     LaunchedEffect(width, state.view, phone) {
         if (width == WidthClass.Compact && !phone && state.view == MusicView.Recent) state.open(MusicView.Tracks)
     }

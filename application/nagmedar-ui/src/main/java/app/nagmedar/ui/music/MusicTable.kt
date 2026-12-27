@@ -150,29 +150,32 @@ object MusicColumns {
     )
 
     /**
-     * 1.6.0 (O14, O18): of [columns] those that fit in [width] (the cells' room) with the name at least [NAME_LEAST] wide, the
+     * 1.6.0 (O14, O18): of [columns] those that fit in [width] (the cells' room) with the name at least [name] wide, the
      * other names wide enough to be told apart; the least important ones go first, [keep] (the one the table is sorted by)
      * after all the others. The user's choice stays as it is: they come back with the room. [scale]: the text's size.
      */
-    fun fitting(columns: List<MusicColumn>, width: Dp, scale: Float = 1f, keep: MusicColumn? = null): List<MusicColumn> {
+    fun fitting(columns: List<MusicColumn>, width: Dp, scale: Float = 1f, keep: MusicColumn? = null, name: Dp = NAME_LEAST): List<MusicColumn> {
         val shown = columns.toMutableList()
         val going = HIDDEN_FIRST.filter { it in columns && it != keep } + listOfNotNull(keep.takeIf { it in HIDDEN_FIRST && it in columns })
         for (column in going) {
-            if (shown.sumOf { it.least(scale).value.toDouble() } <= width.value) break
+            if (shown.sumOf { it.least(scale, name).value.toDouble() } <= width.value) break
             shown -= column
         }
         return shown
     }
 
     /** The least a column has its values in. */
-    private fun MusicColumn.least(scale: Float): Dp = when (val w = scaled(scale)) {
+    private fun MusicColumn.least(scale: Float, name: Dp): Dp = when (val w = scaled(scale)) {
         is ColumnWidth.Fixed -> w.width
-        is ColumnWidth.Weight -> (if (this == MusicColumn.Title) NAME_LEAST else WORDS_LEAST * w.weight) * scale.coerceAtLeast(1f)
+        is ColumnWidth.Weight -> (if (this == MusicColumn.Title) name else WORDS_LEAST * w.weight) * scale.coerceAtLeast(1f)
     }
 
     /** The width the name's column has at least before another column is hidden for it, and the other names' (at a share of 1). */
-    private val NAME_LEAST = 180.dp
-    private val WORDS_LEAST = 112.dp
+    private val NAME_LEAST = 196.dp
+    private val WORDS_LEAST = 108.dp
+
+    /** The name's on a phone, whose artist is under it. */
+    internal val PHONE_NAME_LEAST = 150.dp
 }
 
 /** 1.6.0: the column's width with the text [scale] times as large: a number, a date or a format is read whole. */
@@ -201,13 +204,14 @@ internal fun twoLineRows(): Boolean = largeText() || currentWidthClass() == Widt
 internal fun FittedColumns(columns: List<MusicColumn>, modifier: Modifier = Modifier, keep: MusicColumn? = null, rowRoom: Dp = 0.dp, content: @Composable (List<MusicColumn>) -> Unit) {
     val scale = LocalDensity.current.fontScale
     val folded = twoLineRows()
+    val phone = currentWidthClass() == WidthClass.Compact
     // a row's own padding at both sides (DenseTable's)
     val sides = (NagTheme.dimens.pagePadding - 8.dp) * 2
     BoxWithConstraints(modifier, propagateMinConstraints = true) {
         val room = maxWidth - sides - rowRoom
-        val shown = remember(columns, room, scale, folded, keep) {
+        val shown = remember(columns, room, scale, folded, phone, keep) {
             val beside = if (folded) columns - MusicColumn.Artist else columns
-            val fit = MusicColumns.fitting(beside, room, scale, keep)
+            val fit = if (phone) MusicColumns.fitting(beside, room, scale, keep, MusicColumns.PHONE_NAME_LEAST) else MusicColumns.fitting(beside, room, scale, keep)
             columns.filter { it in fit || it !in beside }
         }
         content(shown)

@@ -37,8 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -55,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -79,7 +78,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -102,6 +103,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -528,7 +530,7 @@ internal fun PhoneMusicHeader(
         PhoneToolbar(state, shuffle)
         if (filtered != null) FilteredLine(filtered, onClearFilters)
         below()
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
@@ -548,7 +550,8 @@ internal fun Masthead(counts: String?, title: String? = null) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             title ?: stringResource(R.string.nag_music_masthead),
-            style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em),
+            // 1.6.0 (Y6): on its line's height, without the room Bodoni asks over and under it
+            style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
             color = colors.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -587,6 +590,24 @@ internal fun ViewTabs(
     val rule = colors.border
     val page = colors.background
     val scroll = rememberScrollState()
+    // the chosen tab whole in sight, clear of the fade (Klasörler past the window's edge, kept from the last start or chosen
+    // from elsewhere). 1.6.0: once the tabs are laid out: at the page's opening it was left where it was
+    val spans = remember { mutableStateMapOf<MusicView, IntRange>() }
+    var room by remember { mutableIntStateOf(0) }
+    val chosen = spans[state.view]
+    val instant = NagTheme.motion.reduced
+    val past = with(LocalDensity.current) { TABS_FADE.roundToPx() }
+    val settled = remember { booleanArrayOf(false) }
+    LaunchedEffect(chosen, room) {
+        if (chosen == null || room <= 0) return@LaunchedEffect
+        val target = when {
+            chosen.first - past < scroll.value -> chosen.first - past
+            chosen.last + past > scroll.value + room -> chosen.last + past - room
+            else -> scroll.value
+        }.coerceIn(0, scroll.maxValue)
+        if (target != scroll.value) { if (instant || !settled[0]) scroll.scrollTo(target) else scroll.animateScrollTo(target) }
+        settled[0] = true
+    }
     Box(
         modifier
             .fillMaxWidth()
@@ -599,18 +620,28 @@ internal fun ViewTabs(
         Row(
             Modifier
                 .height(47.dp)
+                .onSizeChanged { room = it.width }
                 .horizontalScroll(scroll)
-                .padding(start = start, end = if (fade) 28.dp else 0.dp)
+                .padding(start = start, end = if (fade) TABS_FADE else 0.dp)
                 .selectableGroup()
                 .testTag("music-views"),
         ) {
-            PHONE_VIEWS.forEach { view -> ViewTab(stringResource(viewLabel(view)), view == state.view) { if (view == state.view) onAgain() else state.open(view) } }
+            PHONE_VIEWS.forEach { view ->
+                val place = Modifier.onPlaced { placed ->
+                    val at = placed.positionInParent().x.roundToInt()
+                    // from the strip's start, whichever way it reads
+                    val from = if (rtl) (placed.parentLayoutCoordinates?.size?.width ?: 0) - at - placed.size.width else at
+                    val span = from..(from + placed.size.width)
+                    if (spans[view] != span) spans[view] = span
+                }
+                ViewTab(stringResource(viewLabel(view)), view == state.view, place) { if (view == state.view) onAgain() else state.open(view) }
+            }
         }
         // more tabs past the end: the page's colour comes over them
         if (fade && scroll.value < scroll.maxValue) Box(
             Modifier
                 .align(Alignment.TopEnd)
-                .width(32.dp)
+                .width(TABS_FADE)
                 .height(47.dp)
                 .drawBehind {
                     val clear = page.copy(alpha = 0f)
@@ -620,20 +651,19 @@ internal fun ViewTabs(
     }
 }
 
+/** How wide the page's colour comes over the tabs past the strip's end. */
+private val TABS_FADE = 28.dp
+
 @Composable
-private fun ViewTab(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun ViewTab(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
     val ink = colors.accent
     val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
-    val requester = remember { BringIntoViewRequester() }
-    // the chosen tab in sight (Klasörler past the fade, chosen from elsewhere)
-    LaunchedEffect(selected) { if (selected) runCatching { requester.bringIntoView() } }
     Box(
-        Modifier
+        modifier
             .fillMaxHeight()
-            .bringIntoViewRequester(requester)
             .focusRing(state, shape)
             .background(stateBackground(state), shape)
             .semantics { this.selected = selected }
