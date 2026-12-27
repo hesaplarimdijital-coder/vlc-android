@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.OwnersPhoneTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:36:41.002Z" hostname="runnervmee2he" time="12.841">
+  <properties/>
+  <testcase name="theLossyWarningIsSeenWithoutScrollingInEnglish" classname="app.nagmedar.ui.OwnersPhoneTest" time="7.894"/>
+  <testcase name="theEditorsButtonsAreSeenInAShortWindow" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.859"/>
+  <testcase name="aRunningJobsLineIsAsHighForEveryTitle" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.129"/>
+  <testcase name="aChangedCommandsNameTakesTwoLinesAtMost" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.748"/>
+  <testcase name="allFiveProtocolsAreWhole" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.22"/>
+  <testcase name="theVisualizersKindsAreOneRowInEnglish" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.118"/>
+  <testcase name="whatAWaitingJobWaitsForIsWhole" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.057"/>
+  <testcase name="thePalettesPlaceholderIsWhole" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.145"/>
+  <testcase name="aCommandsNameTakesTwoLinesAtMost" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.351"/>
+  <testcase name="aServersThreeButtonsAreWhole" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.166"/>
+  <testcase name="theEditorsButtonsAreSeenWithLargeText" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.206"/>
+  <testcase name="theFieldTypedInIsWholeOverTheKeyboard" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.455"/>
+  <testcase name="bothWaysOutOfALostFolderAreThere" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.168"/>
+  <testcase name="theLossyWarningIsSeenWithoutScrolling" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.082"/>
+  <testcase name="aSmartListsCountIsOneLine" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.105"/>
+  <testcase name="theEditorsButtonsAreSeen" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.176"/>
+  <testcase name="thePalettesPlaceholderIsWholeInEnglish" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.083"/>
+  <testcase name="aRecordedTracksNameHasItsRow" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.245"/>
+  <testcase name="theSignInsButtonsRestClearOfTheMiniPlayer" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.097"/>
+  <testcase name="aCommandsNameTakesTwoLinesAtMostInEnglish" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.258"/>
+  <testcase name="theVisualizersKindsAreOneRow" classname="app.nagmedar.ui.OwnersPhoneTest" time="0.069"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.DenseTableRequestsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:37:10.901Z" hostname="runnervmee2he" time="0.254">
+  <properties/>
+  <testcase name="anotherOrderStartsTheRowsAtTheTop" classname="app.nagmedar.ui.components.DenseTableRequestsTest" time="0.07"/>
+  <testcase name="theSelectModeHasCheckBoxes" classname="app.nagmedar.ui.components.DenseTableRequestsTest" time="0.056"/>
+  <testcase name="theSortedColumnSaysWhichWayAndTheTitlesAreHeadings" classname="app.nagmedar.ui.components.DenseTableRequestsTest" time="0.043"/>
+  <testcase name="aCellButtonDoesNotOpenTheRow" classname="app.nagmedar.ui.components.DenseTableRequestsTest" time="0.04"/>
+  <testcase name="anEmptyTableSaysWhy" classname="app.nagmedar.ui.components.DenseTableRequestsTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

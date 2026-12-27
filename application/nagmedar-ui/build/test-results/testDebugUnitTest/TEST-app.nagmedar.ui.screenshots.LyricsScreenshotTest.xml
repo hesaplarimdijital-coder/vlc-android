@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.LyricsScreenshotTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:39:26.443Z" hostname="runnervmee2he" time="0.402">
+  <properties/>
+  <testcase name="fullScreenDex" classname="app.nagmedar.ui.screenshots.LyricsScreenshotTest" time="0.089"/>
+  <testcase name="settingsDex" classname="app.nagmedar.ui.screenshots.LyricsScreenshotTest" time="0.067"/>
+  <testcase name="plainPhone" classname="app.nagmedar.ui.screenshots.LyricsScreenshotTest" time="0.087"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.LyricsScreenshotTest" time="0.098"/>
+  <testcase name="settingsPhoneEnglish" classname="app.nagmedar.ui.screenshots.LyricsScreenshotTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

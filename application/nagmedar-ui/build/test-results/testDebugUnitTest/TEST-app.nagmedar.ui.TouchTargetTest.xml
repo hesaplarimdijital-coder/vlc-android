@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.TouchTargetTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:36:53.849Z" hostname="runnervmee2he" time="1.382">
+  <properties/>
+  <testcase name="phoneShell" classname="app.nagmedar.ui.TouchTargetTest" time="0.326"/>
+  <testcase name="upNext" classname="app.nagmedar.ui.TouchTargetTest" time="0.108"/>
+  <testcase name="podcastShelves" classname="app.nagmedar.ui.TouchTargetTest" time="0.464"/>
+  <testcase name="shortcutEditor" classname="app.nagmedar.ui.TouchTargetTest" time="0.148"/>
+  <testcase name="tabletShell" classname="app.nagmedar.ui.TouchTargetTest" time="0.153"/>
+  <testcase name="settings" classname="app.nagmedar.ui.TouchTargetTest" time="0.178"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.NavIconBadgeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:40:16.135Z" hostname="runnervmee2he" time="0.143">
+  <properties/>
+  <testcase name="aCollapsedSidebarShowsTheMarks" classname="app.nagmedar.ui.shell.NavIconBadgeTest" time="0.032"/>
+  <testcase name="anOpenSidebarHasTheCountOnAPill" classname="app.nagmedar.ui.shell.NavIconBadgeTest" time="0.028"/>
+  <testcase name="pastNinetyNineIsNinetyNinePlus" classname="app.nagmedar.ui.shell.NavIconBadgeTest" time="0.027"/>
+  <testcase name="theRailShowsThemToo" classname="app.nagmedar.ui.shell.NavIconBadgeTest" time="0.028"/>
+  <testcase name="thePhonesBarShowsTheCountAndADotOnMore" classname="app.nagmedar.ui.shell.NavIconBadgeTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

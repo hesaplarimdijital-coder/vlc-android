@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.PlaybackServiceSkipTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:38:17.709Z" hostname="runnervmee2he" time="0.244">
+  <properties/>
+  <testcase name="aPlaceChosenOnTheBarEndsTheChain" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.093"/>
+  <testcase name="whatFollowsIsSaidToThePlayers" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.01"/>
+  <testcase name="theServiceKnowsAStationAsThePlayersDo" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.01"/>
+  <testcase name="quickPressesOnAStreamedEpisodeAddUp" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.019"/>
+  <testcase name="nothingIsSoughtWhileAnEpisodeOpens" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.033"/>
+  <testcase name="forwardInTheLastSecondsPlaysOn" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.019"/>
+  <testcase name="aHeadsetsNextOnALoneEpisodeGoesThirtySecondsOn" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.018"/>
+  <testcase name="theWidgetsNextOnAPausedLastTrackLetsTheServiceGo" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.01"/>
+  <testcase name="nextOnALoneEpisodeDoesNotStartItOver" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.019"/>
+  <testcase name="aLongRecordingIsNoEpisode" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

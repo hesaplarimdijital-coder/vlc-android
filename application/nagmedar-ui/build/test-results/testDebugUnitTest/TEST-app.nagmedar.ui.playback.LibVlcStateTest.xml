@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.LibVlcStateTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:38:17.436Z" hostname="runnervmee2he" time="0.242">
+  <properties/>
+  <testcase name="theItemsAfterItAreSaidToPlayToo" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.055"/>
+  <testcase name="aPlayingThatWaitsForThePlaylistIsNotSaidTwice" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.018"/>
+  <testcase name="aPausedItemStaysPausedWhateverComesLate" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.015"/>
+  <testcase name="playOnWhatSoundsPutsTheStateRight" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.02"/>
+  <testcase name="anItemThatStartsLaterIsSaidByLibVlcItself" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.018"/>
+  <testcase name="whatLibVlcStillHadToSayIsNotAboutTheOtherEnginesTrack" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.012"/>
+  <testcase name="aPauseStopsWhatSoundsThoughTheAppWasNeverToldThatItPlays" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.02"/>
+  <testcase name="aPausedItemReplacedByOneThatStartsAtOnceIsSaidToPlay" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.018"/>
+  <testcase name="theStateIsPutRightWhileItSounds" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.012"/>
+  <testcase name="theStateIsPutRightOnlyOnceTheStartIsDone" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.016"/>
+  <testcase name="aStartOvertakenByAStopDoesNotSound" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.016"/>
+  <testcase name="aPlayingOnItsWayIsNotSaidTwice" classname="app.nagmedar.ui.playback.LibVlcStateTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

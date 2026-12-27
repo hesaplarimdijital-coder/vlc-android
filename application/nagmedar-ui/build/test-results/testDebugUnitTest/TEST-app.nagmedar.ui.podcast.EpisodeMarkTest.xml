@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.EpisodeMarkTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:38:21.284Z" hostname="runnervmee2he" time="0.553">
+  <properties/>
+  <testcase name="oneStoppedInItsLastMinuteStaysPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.052"/>
+  <testcase name="oneThatReachedItsOutroStaysPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.033"/>
+  <testcase name="oneMarkedUnplayedWhilePausedAtItsEndIsUnplayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.051"/>
+  <testcase name="aPlayedOneStartedAgainFromItsBeginningIsBegun" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.042"/>
+  <testcase name="oneMarkedUnplayedIsUnplayedAndNewAgain" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.03"/>
+  <testcase name="aLookAtTheEndDoesNotMakeItPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.034"/>
+  <testcase name="oneMarkedUnplayedWhileItEndsIsLeftSo" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.036"/>
+  <testcase name="repeatedByThePlayerItStaysPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.05"/>
+  <testcase name="norDoesOneWhileItIsPaused" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.022"/>
+  <testcase name="oneFinishedInAVersionBeforeIsNeitherUnplayedNorNew" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.037"/>
+  <testcase name="oneMarkedPlayedWhileItPlaysIsLeftSo" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.027"/>
+  <testcase name="aPartOfAPlayedOneHeardAgainLeavesItPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.028"/>
+  <testcase name="goneBackToItsBeginningItIsBegunAgain" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.03"/>
+  <testcase name="anEpisodeHeardToItsEndStaysPlayed" classname="app.nagmedar.ui.podcast.EpisodeMarkTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.NavLabelsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:40:16.282Z" hostname="runnervmee2he" time="0.512">
+  <properties/>
+  <testcase name="theBottomBarsLabelsAreWholeAtTheNormalSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.027"/>
+  <testcase name="theSidebarInLargeTextShowsThatItScrolls" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.172"/>
+  <testcase name="aColumnsFootFadesOnlyWhileThereIsMoreBelow" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.02"/>
+  <testcase name="aLabelGrowsToItsCapAndNoWiderThanItsRoom" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.019"/>
+  <testcase name="theRailsLabelsAreWholeAtTwiceTheSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.086"/>
+  <testcase name="theBottomBarsLabelsAreWholeInANarrowWindow" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.03"/>
+  <testcase name="theBottomBarsLabelsAreWholeAtTwiceTheSize" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.136"/>
+  <testcase name="theTilesAreTwoOnAPhoneAndMoreOnAWideWindow" classname="app.nagmedar.ui.shell.NavLabelsTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

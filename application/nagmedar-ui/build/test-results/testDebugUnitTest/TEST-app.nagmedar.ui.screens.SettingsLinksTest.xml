@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screens.SettingsLinksTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:38:43.300Z" hostname="runnervmee2he" time="0.029">
+  <properties/>
+  <testcase name="everyLinkReachesTheSectionWithItsKey" classname="app.nagmedar.ui.screens.SettingsLinksTest" time="0.012"/>
+  <testcase name="theEqualiserAndAboutArePagesOfTheirOwn" classname="app.nagmedar.ui.screens.SettingsLinksTest" time="0.008"/>
+  <testcase name="eachSectionHasItsOwnKeyAndPlace" classname="app.nagmedar.ui.screens.SettingsLinksTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

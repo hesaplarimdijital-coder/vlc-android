@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.tags.TagToolsModelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:40:23.040Z" hostname="runnervmee2he" time="0.124">
+  <properties/>
+  <testcase name="aCoverIsLookedForAsTheFilesWillBe" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.018"/>
+  <testcase name="anAlbumFoundFillsItsFieldsAndNumbersTheSongsOnIt" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.018"/>
+  <testcase name="tagsAreReadFromTheFilesNames" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.012"/>
+  <testcase name="eachFilesGarbledTextIsPutRightItsOwnWay" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.011"/>
+  <testcase name="aSongsDetailsFoundBecomeChangesNotWrites" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.01"/>
+  <testcase name="whatAddsToTheFileIsCheckedAtFirstWhatTakesFromItIsNot" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.008"/>
+  <testcase name="theDiscsOfOneReleaseAreMadeOneAlbum" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.033"/>
+  <testcase name="theTracksAreNumberedInTheirOrder" classname="app.nagmedar.ui.tags.TagToolsModelTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

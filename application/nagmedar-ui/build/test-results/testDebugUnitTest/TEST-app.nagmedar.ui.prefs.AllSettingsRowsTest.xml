@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.prefs.AllSettingsRowsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:38:35.892Z" hostname="runnervmee2he" time="0.246">
+  <properties/>
+  <testcase name="theSearchFindsWhatIsBehindTheButton" classname="app.nagmedar.ui.prefs.AllSettingsRowsTest" time="0.108"/>
+  <testcase name="aShortSummaryIsAStateAndALongOneAnExplanation" classname="app.nagmedar.ui.prefs.AllSettingsRowsTest" time="0.021"/>
+  <testcase name="anExplanationOpenedOnOnePageIsNotOpenOnAnother" classname="app.nagmedar.ui.prefs.AllSettingsRowsTest" time="0.069"/>
+  <testcase name="theDefaultSleepTimerShowsWhatItIsSetTo" classname="app.nagmedar.ui.prefs.AllSettingsRowsTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

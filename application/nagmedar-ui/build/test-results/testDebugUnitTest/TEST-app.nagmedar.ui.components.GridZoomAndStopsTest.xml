@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.GridZoomAndStopsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T07:37:11.629Z" hostname="runnervmee2he" time="0.6">
+  <properties/>
+  <testcase name="ctrlAndTheWheelMakeTheCoversLargerAndSmaller" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.145"/>
+  <testcase name="ctrlPlusMinusAndZeroOnTheKeyboardByTheCharacterTyped" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.116"/>
+  <testcase name="whatStandsOverTheCoversIsGoneThroughFirst" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.087"/>
+  <testcase name="aChosenSizeOutlivesANewDefault" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.051"/>
+  <testcase name="theChosenSizeIsKept" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.067"/>
+  <testcase name="theGridIsOneTabStop" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.063"/>
+  <testcase name="twoFingersSpreadTheCovers" classname="app.nagmedar.ui.components.GridZoomAndStopsTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
