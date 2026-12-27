@@ -1,0 +1,2 @@
+::warning title=Emulator: the system's ANR (phone-en, step 1)::com.google.android.gms.persistent Reason: executing service com.google.android.gms/.chimera.PersistentInternalBoundBrokerService, waited 21382ms
+::notice title=Emulator Ekran görüntüleri ve rapor::passed: 158 steps, 0 crash/ANR, 0 StrictMode, 0/88 checks failed, 1 system ANR/crash, 4 warnings, 31 min. Evidence: branch ci/emulator-api37.0-personal-phone, report.md
