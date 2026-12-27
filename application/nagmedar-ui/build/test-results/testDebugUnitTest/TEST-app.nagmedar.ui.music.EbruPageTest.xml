@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.EbruPageTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:53.471Z" hostname="runnervmee2he" time="0.561">
+  <properties/>
+  <testcase name="aPhonesChipNamesTheTabOnceTheBandHasGone" classname="app.nagmedar.ui.music.EbruPageTest" time="0.166"/>
+  <testcase name="aTabletsBandAndMastheadFoldAwayAndTheTabsStay" classname="app.nagmedar.ui.music.EbruPageTest" time="0.108"/>
+  <testcase name="choosingTheTabAgainBringsTheTopDown" classname="app.nagmedar.ui.music.EbruPageTest" time="0.111"/>
+  <testcase name="aShortWindowHasTheSearchButtonInTheBandsPlace" classname="app.nagmedar.ui.music.EbruPageTest" time="0.024"/>
+  <testcase name="theListKeepsItsPlaceAcrossWidths" classname="app.nagmedar.ui.music.EbruPageTest" time="0.082"/>
+  <testcase name="whatHasFadedUnderTheChipsTakesNoTouch" classname="app.nagmedar.ui.music.EbruPageTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

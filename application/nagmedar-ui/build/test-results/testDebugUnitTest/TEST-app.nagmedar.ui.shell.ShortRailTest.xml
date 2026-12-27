@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.ShortRailTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:34:55.773Z" hostname="runnervmee2he" time="0.554">
+  <properties/>
+  <testcase name="onAPhoneOnItsSideThePlaylistsAreInMore" classname="app.nagmedar.ui.shell.ShortRailTest" time="0.252"/>
+  <testcase name="aTabletsRailHasThemAll" classname="app.nagmedar.ui.shell.ShortRailTest" time="0.035"/>
+  <testcase name="aTabletUprightHasTheSearchOnItsRail" classname="app.nagmedar.ui.shell.ShortRailTest" time="0.075"/>
+  <testcase name="aPageOpenWhileThePhoneTurnsLeadsBack" classname="app.nagmedar.ui.shell.ShortRailTest" time="0.072"/>
+  <testcase name="aScreensActionCostsTheRailNoEntry" classname="app.nagmedar.ui.shell.ShortRailTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

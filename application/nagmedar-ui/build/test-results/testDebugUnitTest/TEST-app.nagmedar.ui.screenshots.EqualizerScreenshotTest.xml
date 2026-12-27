@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:34:12.546Z" hostname="runnervmee2he" time="1.005">
+  <properties/>
+  <testcase name="tabletBypassed" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.234"/>
+  <testcase name="blindTestResults" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.081"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.154"/>
+  <testcase name="phone" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.14"/>
+  <testcase name="dexOpen" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.176"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.EqualizerScreenshotTest" time="0.217"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

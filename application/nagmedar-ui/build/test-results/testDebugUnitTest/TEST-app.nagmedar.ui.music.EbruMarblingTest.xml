@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.EbruMarblingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:47.477Z" hostname="runnervmee2he" time="5.99">
+  <properties/>
+  <testcase name="makingTheDropsChangesNothingOfTheBand" classname="app.nagmedar.ui.music.EbruMarblingTest" time="0.171"/>
+  <testcase name="startsOnTheOldBandAndEndsOnTheNew" classname="app.nagmedar.ui.music.EbruMarblingTest" time="5.795"/>
+  <testcase name="theBandsStepsAreTheShadersSteps" classname="app.nagmedar.ui.music.EbruMarblingTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

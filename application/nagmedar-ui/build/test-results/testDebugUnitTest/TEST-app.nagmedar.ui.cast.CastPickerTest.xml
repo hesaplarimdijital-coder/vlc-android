@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.cast.CastPickerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:19.150Z" hostname="runnervmee2he" time="0.325">
+  <properties/>
+  <testcase name="onceAndroidNoLongerAsksTheSettingsOpen" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.046"/>
+  <testcase name="withoutTheLocalNetworkPermissionItSaysWhyAndAsks" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.032"/>
+  <testcase name="theDevicesComeFirstAndOneLineUnderThem" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.032"/>
+  <testcase name="theDeviceCastToIsMarked" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.03"/>
+  <testcase name="whatCannotBeCastIsSaid" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.028"/>
+  <testcase name="nothingFoundSaysWhatToCheck" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.045"/>
+  <testcase name="theKeyboardChoosesWithEnter" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.036"/>
+  <testcase name="aDeviceIsChosenAndThisDeviceTakesItBack" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.041"/>
+  <testcase name="searching" classname="app.nagmedar.ui.cast.CastPickerTest" time="0.032"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

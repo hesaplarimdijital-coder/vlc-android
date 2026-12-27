@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.PlayingTransportTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:33:02.422Z" hostname="runnervmee2he" time="0.418">
+  <properties/>
+  <testcase name="theTransportBarHasPlayAloneForAStation" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.047"/>
+  <testcase name="thePhonesCardGoesOnByTheEpisodesSeconds" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.1"/>
+  <testcase name="theTransportBarsNextRestsAfterTheLastTrack" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.047"/>
+  <testcase name="theTransportBarHasThePodcastsFive" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.046"/>
+  <testcase name="theMoonOpensTheSleepTimer" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.041"/>
+  <testcase name="aNarrowRailsBarSkipsByTouch" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.02"/>
+  <testcase name="thePhonesCardHasPlayAloneForAStation" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.016"/>
+  <testcase name="nextIsThereButNotToBePressedAfterTheLastTrack" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.014"/>
+  <testcase name="theSpeedIsChosenFromTheShowsSpeeds" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.03"/>
+  <testcase name="whatPlaysDecides" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.012"/>
+  <testcase name="aWideRailsBarHasThemAll" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.016"/>
+  <testcase name="theRailsBarHasPlayAloneForAStation" classname="app.nagmedar.ui.playback.PlayingTransportTest" time="0.015"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

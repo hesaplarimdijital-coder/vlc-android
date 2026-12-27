@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.search.SearchScreenTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:34:45.572Z" hostname="runnervmee2he" time="0.524">
+  <properties/>
+  <testcase name="artistsAndAlbumsAreFoundAndOpen" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.088"/>
+  <testcase name="nothingFoundSaysSo" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.028"/>
+  <testcase name="theSearchIsHandedToItsDispatcherAndMadeOnlyWhenSomethingChanged" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.044"/>
+  <testcase name="theSyntaxIsBehindItsButton" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.032"/>
+  <testcase name="aLongKindLeavesRoomForTheNext" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.08"/>
+  <testcase name="thePalettesMediaAreMadeOnceOfAReadInALanguage" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.015"/>
+  <testcase name="thePodcastsFollowedAndTheFavouriteStationsAreFound" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.043"/>
+  <testcase name="aLibraryReadAgainIsTheOneKeptUntilItChanges" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.012"/>
+  <testcase name="tracksAreFoundTheTurkishWay" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.025"/>
+  <testcase name="theCommandsAreBehindTheirChip" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.049"/>
+  <testcase name="thePageComesBackAsItWasLeft" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.058"/>
+  <testcase name="networkSharesOnlyWhenAsked" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.025"/>
+  <testcase name="inEnglishTheSyntaxAndTheTitlesAreEnglish" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

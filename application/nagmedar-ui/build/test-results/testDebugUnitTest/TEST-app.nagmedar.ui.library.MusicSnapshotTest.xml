@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.library.MusicSnapshotTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:34.878Z" hostname="runnervmee2he" time="0.083">
+  <properties/>
+  <testcase name="aListKeptForOtherFoldersIsNotShown" classname="app.nagmedar.ui.library.MusicSnapshotTest" time="0.021"/>
+  <testcase name="theKeptListReadsBackAsWritten" classname="app.nagmedar.ui.library.MusicSnapshotTest" time="0.018"/>
+  <testcase name="aKnownListStaysOnScreenWhileTheLibraryIsScanned" classname="app.nagmedar.ui.library.MusicSnapshotTest" time="0.025"/>
+  <testcase name="aRetaggedTrackIsAChange" classname="app.nagmedar.ui.library.MusicSnapshotTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

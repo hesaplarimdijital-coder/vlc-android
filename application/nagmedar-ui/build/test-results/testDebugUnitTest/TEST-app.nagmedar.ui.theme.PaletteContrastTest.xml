@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.theme.PaletteContrastTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:34:59.454Z" hostname="runnervmee2he" time="0.134">
+  <properties/>
+  <testcase name="everyFixedAccentKeepsItsContrast" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.001"/>
+  <testcase name="aPressShowsPastTheHover" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.0"/>
+  <testcase name="theDangerReadsWhereItIsDrawn" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.002"/>
+  <testcase name="inputsCanBeFoundByTheirEdge" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.0"/>
+  <testcase name="theWallpaperHueIsKept" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.052"/>
+  <testcase name="systemModeFollowsTheSystem" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.0"/>
+  <testcase name="theWallpaperAccentKeepsContrastForAnyWallpaper" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.078"/>
+  <testcase name="theRulesCatchAPoorPalette" classname="app.nagmedar.ui.theme.PaletteContrastTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

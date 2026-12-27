@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.ArtistPaneTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:45.286Z" hostname="runnervmee2he" time="1.919">
+  <properties/>
+  <testcase name="aWideAlbumPlaysItself" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.151"/>
+  <testcase name="besideTheArtistsTheAlbumOpensInThePane" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.197"/>
+  <testcase name="aWideWindowsTopFoldsOverAnOpenGroupAndComesBack" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.108"/>
+  <testcase name="theTracksOrderIsThePagesAndOynatsAndIsKept" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.17"/>
+  <testcase name="aWindowCrossingAWidthKeepsTheAlbumOverTheArtist" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.145"/>
+  <testcase name="theChosenTabTakesTheListToItsTop" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.044"/>
+  <testcase name="theWayBackNamesThePageOnceItsHeaderHasGone" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.072"/>
+  <testcase name="aWideArtistsAlbumOpensOverTheirPage" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.191"/>
+  <testcase name="aPhonesOpenGroupHasItsOwnMenu" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.107"/>
+  <testcase name="aTabletsTargetsAreAFingers" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.056"/>
+  <testcase name="theMenusLinksStayOnTheArtistsPage" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.111"/>
+  <testcase name="theWayBackFromAnAlbumIsTheArtist" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.112"/>
+  <testcase name="theChosenTabClosesTheOpenGroup" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.111"/>
+  <testcase name="anAlbumOpensOverTheArtistAndBackReturnsToThem" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.083"/>
+  <testcase name="theAlbumsTurnOldestFirst" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.049"/>
+  <testcase name="aGuestHasAPageToGoTo" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.06"/>
+  <testcase name="aPhonesArtistShowsTheAlbumsThenTheTracksUnderThem" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.069"/>
+  <testcase name="aPhonesTargetsAreAFingers" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.079"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

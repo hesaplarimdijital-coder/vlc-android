@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.SidebarLabelsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:34:56.352Z" hostname="runnervmee2he" time="0.103">
+  <properties/>
+  <testcase name="aLongNameTakesASecondLineInLargeText" classname="app.nagmedar.ui.shell.SidebarLabelsTest" time="0.074"/>
+  <testcase name="atTheNormalSizeEachIsOnOneLine" classname="app.nagmedar.ui.shell.SidebarLabelsTest" time="0.028"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

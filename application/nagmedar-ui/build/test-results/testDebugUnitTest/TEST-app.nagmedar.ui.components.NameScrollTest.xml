@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.NameScrollTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T06:32:23.508Z" hostname="runnervmee2he" time="0.003">
+  <properties/>
+  <testcase name="threeRunsWhilePlayingNonePausedAndAllUnderThePointer" classname="app.nagmedar.ui.components.NameScrollTest" time="0.0"/>
+  <testcase name="theArtistAndTheAlbumShareTheLine" classname="app.nagmedar.ui.components.NameScrollTest" time="0.002"/>
+  <testcase name="aNameThatFitsStaysAndOneThatDoesNotScrolls" classname="app.nagmedar.ui.components.NameScrollTest" time="0.0"/>
+  <testcase name="theStartFadesOnlyOnItsWay" classname="app.nagmedar.ui.components.NameScrollTest" time="0.0"/>
+  <testcase name="withoutAnimationsNothingScrolls" classname="app.nagmedar.ui.components.NameScrollTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
