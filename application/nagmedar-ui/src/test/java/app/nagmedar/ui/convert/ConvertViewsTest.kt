@@ -80,7 +80,9 @@ class ConvertViewsTest {
         window(listOf(flac, mp3), start = ConvertOptions(folder = "content://tree"), onStart = { started = it })
         compose.onNodeWithText("2 parça").assertExists()
         // Opus: always 48 kHz, its rate not offered
-        compose.onNodeWithText("Opus her zaman 48 kHz'dir.").assertExists()
+        compose.onNode(hasText("48 kHz") and hasAnyAncestor(hasTestTag("convert-rate"))).assertIsSelected().assertIsNotEnabled()
+        // 1.6.0: nothing is explained under the choices
+        listOf("Aynı kalitede en küçük", "Opus her zaman", "Kaynağın kanal düzeni", "Asıl dosyalara").forEach { compose.onNodeWithText(it, substring = true).assertDoesNotExist() }
         compose.onNodeWithText("Örnek: Şebnem Ağaoğlu/Gece Yolcusu/03 Çığlık.opus").assertExists()
         // MP3: its qualities, the rate offered
         compose.onNodeWithText("MP3").performClick()
@@ -90,7 +92,6 @@ class ConvertViewsTest {
         compose.onNode(hasText("Kaynaktaki gibi") and hasAnyAncestor(hasTestTag("convert-rate"))).assertIsEnabled()
         // MP3 is always stereo: the channels are not offered
         compose.onNode(hasText("Stereoya indir") and hasAnyAncestor(hasTestTag("convert-channels"))).assertIsSelected().assertIsNotEnabled()
-        compose.onNodeWithText("MP3 her zaman stereodur: ikiden çok kanal stereoya indirilir.").assertExists()
         compose.onNodeWithText("Tek klasör").performScrollTo().performClick()
         compose.onNodeWithText("Örnek: Şebnem Ağaoğlu - Çığlık.mp3").assertExists()
         compose.onNodeWithTag("convert-skip").performScrollTo().performClick()

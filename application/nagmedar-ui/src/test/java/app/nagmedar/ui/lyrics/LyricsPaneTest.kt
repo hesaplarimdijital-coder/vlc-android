@@ -96,8 +96,9 @@ class LyricsPaneTest {
     fun plainLyricsAndNone() {
         load = LyricsLoad.Found(LyricsSamples.track, LyricsSamples.plain)
         render()
-        compose.onNodeWithText("Düz söz: satırlar zamanlanmamış").assertExists()
-        compose.onNodeWithText("Dosyanın etiketlerinden").assertExists()
+        // 1.6.0: neither that they are plain nor that they are the file's own is written
+        compose.onNodeWithText("Düz söz", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("etiketlerinden", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("lyrics-later").assertDoesNotExist()
         load = LyricsLoad.Missing(LyricsSamples.track)
         compose.onNodeWithTag("lyrics-missing").assertExists()

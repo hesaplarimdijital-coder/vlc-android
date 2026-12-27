@@ -9,9 +9,11 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -28,6 +30,7 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -128,5 +131,40 @@ class PlaylistsBrowserTest {
         compose.waitForIdle()
         assertEquals(listOf("Yeni liste"), store.kept.values.map { it.first })
         compose.onNodeWithText("Bu liste boş").assertExists()
+    }
+
+    /** 1.6.0: the empty screen offers the import once, and does not explain its two buttons. */
+    @Test
+    fun theEmptyScreenSaysImportOnce() {
+        show(FakePlaylistStore())
+        compose.onAllNodesWithText("İçe aktar…").assertCountEquals(1)
+        compose.onNodeWithText("M3U8", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withPlaylistsTheHeaderHasTheImport() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1, 2)))
+        compose.onAllNodesWithText("İçe aktar…").assertCountEquals(1)
+    }
+
+    /** 1.6.0: "Listeye ekle": a new playlist is the first row, by mouse and by keyboard. */
+    @Test
+    fun aNewPlaylistIsTheFirstRow() {
+        val made = mutableListOf<String>()
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                inputModes = LocalInputModeManager.current
+                AddToPlaylistSurface(3, listOf(PlaylistSummary(1, "Akşam", 5, 1_401_000), PlaylistSummary(2, "Yeni liste", 4, 970_000)), {}, { made += it }, {})
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { inputModes.requestInputMode(ComposeInputMode.Keyboard) }
+        val new = compose.onNodeWithTag("playlist-add-new")
+        assertTrue(new.fetchSemanticsNode().boundsInRoot.bottom <= row("Akşam").fetchSemanticsNode().boundsInRoot.top)
+        new.requestFocus()
+        new.performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("playlist-name-save").performClick()
+        assertEquals(listOf("Yeni liste 2"), made)
     }
 }

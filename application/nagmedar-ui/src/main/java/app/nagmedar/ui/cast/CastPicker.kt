@@ -50,6 +50,8 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -75,7 +77,6 @@ import app.nagmedar.ui.components.dialogShape
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.stateBackground
-import app.nagmedar.ui.components.toneColors
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.input.hasPrecisePointer
 import app.nagmedar.ui.music.rememberAlbumSeed
@@ -96,7 +97,8 @@ import org.videolan.vlc.RendererDelegate
 /**
  * S-1302: the device picker, over the window: "This device" first, then the devices found as they
  * answer (Chromecasts, DLNA renderers), each with its kind; what cannot be cast as it is, said
- * above them; while nothing is found, a search under way, then what to check. The devices are
+ * under them (1.6.0; above them before); while nothing is found, a search under way, then the way
+ * to look again, with what to check behind "Neden görünmüyor?". The devices are
  * looked for only while it is open (and while casting). [request] says what for: what plays now,
  * or what a menu chose to play.
  */
@@ -257,8 +259,7 @@ fun CastPickerSurface(
                 }
                 NagIconButton(NagIcons.Close, stringResource(R.string.nag_cast_close), onClose)
             }
-            notices.forEach { NoticeLine(it) }
-            PickerBody(view, active, onChoose, onThisDevice, onTurnOn, onWifiSettings, onSearchAgain, access, onAllowLocalNetwork)
+            PickerBody(view, active, notices, onChoose, onThisDevice, onTurnOn, onWifiSettings, onSearchAgain, access, onAllowLocalNetwork)
         }
     }
 }
@@ -272,6 +273,7 @@ private val CARD_WIDTH = 420.dp
 private fun ColumnScope.PickerBody(
     view: CastPickerView,
     active: CastDevice?,
+    notices: List<CastNotice>,
     onChoose: (CastDevice) -> Unit,
     onThisDevice: () -> Unit,
     onTurnOn: () -> Unit,
@@ -280,7 +282,6 @@ private fun ColumnScope.PickerBody(
     access: LocalNetworkState,
     onAllowLocalNetwork: () -> Unit,
 ) {
-    val colors = NagTheme.colors
     val first = remember { FocusRequester() }
     val keyboard = NagTheme.inputMode == InputMode.Pointer
     // the keyboard starts on the device cast to, or on this device
@@ -327,21 +328,16 @@ private fun ColumnScope.PickerBody(
             )
         }
         CastPickerView.Searching -> Searching()
-        CastPickerView.Empty -> StatePanel(
-            StateTone.Neutral,
-            NagIcons.SearchOff,
-            stringResource(R.string.nag_cast_empty_title),
-            Modifier.align(Alignment.CenterHorizontally),
-            description = stringResource(R.string.nag_cast_empty_desc),
-            primary = StateAction(stringResource(R.string.nag_cast_search_again), onSearchAgain),
-            dense = true,
-        ) {
-            listOf(R.string.nag_cast_tip_wifi, R.string.nag_cast_tip_multicast, R.string.nag_cast_tip_tv, R.string.nag_cast_tip_vpn).forEach { tip ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text(BULLET, style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.width(14.dp))
-                    Text(stringResource(tip), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                }
-            }
+        CastPickerView.Empty -> {
+            StatePanel(
+                StateTone.Neutral,
+                NagIcons.SearchOff,
+                stringResource(R.string.nag_cast_empty_title),
+                Modifier.align(Alignment.CenterHorizontally),
+                primary = StateAction(stringResource(R.string.nag_cast_search_again), onSearchAgain),
+                dense = true,
+            )
+            WhyNotFound()
         }
         is CastPickerView.Devices -> {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -364,16 +360,50 @@ private fun ColumnScope.PickerBody(
                     )
                 }
             }
-            if (view.searching) {
-                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val text = stringResource(R.string.nag_cast_still_searching)
-                    Text(text, style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.weight(1f))
-                    NagProgressBar(null, label = text, modifier = Modifier.width(64.dp))
-                }
-            }
+            // 1.6.0: under the devices only the bar moves while it looks, and one line says what is not cast as it is
+            if (view.searching) NagProgressBar(null, label = stringResource(R.string.nag_cast_still_searching), modifier = Modifier.padding(top = 4.dp), thickness = 2.dp)
+            CastNote(notices)
         }
     }
     if (keyboard) LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+}
+
+/** 1.6.0: what a missing device may need, closed until it is asked for; read as collapsed or expanded. */
+@Composable
+private fun WhyNotFound() {
+    val colors = NagTheme.colors
+    val dimens = NagTheme.dimens
+    var open by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(dimens.radiusControl)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = dimens.minTarget)
+            .focusRing(state, shape)
+            .background(stateBackground(state), shape)
+            .semantics {
+                if (open) collapse { open = false; true } else expand { open = true; true }
+            }
+            .nagClickable(interaction, { open = !open })
+            .padding(horizontal = dimens.gapS)
+            .testTag("cast-why"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.nag_cast_why), style = NagTheme.type.label, color = colors.text, modifier = Modifier.weight(1f))
+        Icon(if (open) NagIcons.ChevronUp else NagIcons.ChevronDown, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
+    }
+    if (!open) return
+    Column(Modifier.fillMaxWidth().padding(horizontal = dimens.gapS), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.nag_cast_empty_desc), style = NagTheme.type.labelSmall, color = colors.textSecondary)
+        listOf(R.string.nag_cast_tip_wifi, R.string.nag_cast_tip_multicast, R.string.nag_cast_tip_tv, R.string.nag_cast_tip_vpn).forEach { tip ->
+            Row(Modifier.fillMaxWidth()) {
+                Text(BULLET, style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.width(14.dp))
+                Text(stringResource(tip), style = NagTheme.type.labelSmall, color = colors.textSecondary)
+            }
+        }
+    }
 }
 
 /** Looking, nothing found yet: the search under way, said once. */
@@ -432,32 +462,29 @@ private fun DeviceRow(
     }
 }
 
-/** What cannot be cast as it is, in a line of its tone. */
+/**
+ * What is not cast as it is, in one line under the devices (1.6.0; a band for each above them before). That the item
+ * does not go to the device at all keeps its warning.
+ */
 @Composable
-private fun NoticeLine(notice: CastNotice) {
-    val tone = if (notice == CastNotice.TrackerHere) StateTone.Warning else StateTone.Info
-    val c = toneColors(tone)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(c.container, RoundedCornerShape(NagTheme.dimens.radiusControl))
-            .padding(horizontal = 10.dp, vertical = 8.dp)
-            .testTag("cast-notice"),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Icon(if (tone == StateTone.Warning) NagIcons.Warning else NagIcons.Info, contentDescription = null, tint = c.content, modifier = Modifier.size(NagTheme.dimens.icon))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            stringResource(
-                when (notice) {
-                    CastNotice.TrackerHere -> R.string.nag_cast_notice_tracker
-                    CastNotice.DsdAsPcm -> R.string.nag_cast_notice_dsd
-                    CastNotice.EngineSettings -> R.string.nag_cast_notice_engine
-                },
-            ),
-            style = NagTheme.type.labelSmall,
-            color = c.content,
-        )
+private fun CastNote(notices: List<CastNotice>) {
+    if (notices.isEmpty()) return
+    val warning = CastNotice.TrackerHere in notices
+    val text = stringResource(
+        when {
+            warning -> R.string.nag_cast_notice_tracker
+            CastNotice.DsdAsPcm !in notices -> R.string.nag_cast_notice_engine
+            CastNotice.EngineSettings !in notices -> R.string.nag_cast_notice_dsd
+            else -> R.string.nag_cast_notice_dsd_engine
+        },
+    )
+    Row(Modifier.fillMaxWidth().padding(horizontal = NagTheme.dimens.gapS, vertical = 4.dp).testTag("cast-notice"), verticalAlignment = Alignment.CenterVertically) {
+        val color = if (warning) NagTheme.colors.warning else NagTheme.colors.textSecondary
+        if (warning) {
+            Icon(NagIcons.Warning, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text, style = NagTheme.type.labelSmall, color = color)
     }
 }
 

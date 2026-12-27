@@ -48,14 +48,15 @@ import app.nagmedar.walkman.model.VolumeStatus
 
 /**
  * The cards: the tablet's card the music is read from (only read) and the Walkman's card it goes to, each with its
- * state, its identity, its folder and what to do; the cards put in. While a scan or a copy runs they cannot be changed.
+ * state, its name, its folder and what to do; the cards put in. While a scan or a copy runs they cannot be changed.
+ * 1.6.0: no identifiers, connection or file system: what they are for (which card, room for what is checked) is said
+ * in words here and by the list's bar.
  */
 @Composable
 internal fun WalkmanCards(viewModel: WalkmanViewModel, onPickFolder: (Intent) -> Unit) {
     val state by viewModel.state.collectAsState()
     val snapshot by viewModel.volumes.collectAsState()
     val mounted by viewModel.mountedVolumes.collectAsState()
-    val targetInfo by viewModel.targetInfo.collectAsState()
     val res = LocalContext.current.resources
     val dimens = NagTheme.dimens
     val current = state
@@ -90,10 +91,10 @@ internal fun WalkmanCards(viewModel: WalkmanViewModel, onPickFolder: (Intent) ->
         if (busy) WalkmanNote(StateTone.Info, stringResource(R.string.nag_walkman_cards_locked))
         val pick = { role: VolumeRole, hint: VolumeId?, expected: VolumeId? -> onPickFolder(viewModel.createPickerIntent(role, hint, expected)) }
         val source: @Composable (Modifier) -> Unit = { modifier ->
-            VolumeCard(VolumeRole.SOURCE, snapshot.source, mounted, null, busy, { hint, expected -> pick(VolumeRole.SOURCE, hint, expected) }, { viewModel.unbind(VolumeRole.SOURCE) }, modifier)
+            VolumeCard(VolumeRole.SOURCE, snapshot.source, mounted, busy, { hint, expected -> pick(VolumeRole.SOURCE, hint, expected) }, { viewModel.unbind(VolumeRole.SOURCE) }, modifier)
         }
         val target: @Composable (Modifier) -> Unit = { modifier ->
-            VolumeCard(VolumeRole.TARGET, snapshot.target, mounted, targetInfo, busy, { hint, expected -> pick(VolumeRole.TARGET, hint, expected) }, { viewModel.unbind(VolumeRole.TARGET) }, modifier)
+            VolumeCard(VolumeRole.TARGET, snapshot.target, mounted, busy, { hint, expected -> pick(VolumeRole.TARGET, hint, expected) }, { viewModel.unbind(VolumeRole.TARGET) }, modifier)
         }
         if (wide) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(dimens.gapL)) {
@@ -139,7 +140,6 @@ private fun VolumeCard(
     role: VolumeRole,
     status: VolumeStatus,
     mounted: List<RemovableVolume>,
-    targetInfo: TargetInfo?,
     busy: Boolean,
     onPick: (hint: VolumeId?, expected: VolumeId?) -> Unit,
     onUnbind: () -> Unit,
@@ -156,54 +156,21 @@ private fun VolumeCard(
             Spacer(Modifier.width(NagTheme.dimens.gapM))
             Column(Modifier.weight(1f)) {
                 Text(res.roleName(role), style = NagTheme.type.title, color = colors.text, maxLines = 1)
-                Text(
-                    stringResource(if (isTarget) R.string.nag_walkman_role_target_hint else R.string.nag_walkman_role_source_hint),
-                    style = NagTheme.type.labelSmall,
-                    color = colors.textTertiary,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // the one promise that matters: what the Walkman's card has stays as it is
+                if (isTarget) Text(stringResource(R.string.nag_walkman_role_target_hint), style = NagTheme.type.labelSmall, color = colors.textTertiary)
             }
             Spacer(Modifier.width(NagTheme.dimens.gapS))
             ToneBadge(stringResource(status.label()), status.tone())
         }
         if (binding != null) {
-            val info = targetInfo?.takeIf { isTarget && it.volume == binding.volume }
             Column {
                 WalkmanFact(stringResource(R.string.nag_walkman_card_name), volume?.label ?: binding.label)
-                WalkmanFact(stringResource(R.string.nag_walkman_card_uuid), binding.volume.toString(), mono = true)
-                WalkmanFact(stringResource(R.string.nag_walkman_card_folder), binding.treeDocId, mono = true)
-                if (volume != null) {
-                    WalkmanFact(
-                        stringResource(R.string.nag_walkman_card_reader),
-                        stringResource(
-                            when (volume.kind) {
-                                VolumeKind.SD_CARD -> R.string.nag_walkman_kind_sd
-                                VolumeKind.USB -> R.string.nag_walkman_kind_usb
-                                VolumeKind.UNKNOWN -> R.string.nag_walkman_kind_unknown
-                            },
-                        ),
-                    )
-                    if (isTarget) {
-                        WalkmanFact(
-                            stringResource(R.string.nag_walkman_card_access),
-                            stringResource(if (volume.isWritable) R.string.nag_walkman_access_rw else R.string.nag_walkman_access_ro),
-                            valueColor = if (volume.isWritable) null else colors.danger,
-                        )
-                    }
-                }
-                if (isTarget) {
-                    WalkmanFact(stringResource(R.string.nag_walkman_card_filesystem), info?.let { res.fileSystemLabel(it.fileSystem) } ?: DASH)
-                    WalkmanFact(stringResource(R.string.nag_walkman_card_free), info?.freeBytes?.let { formatBytes(it) } ?: DASH)
-                }
-            }
-            if (isTarget && info == null) {
-                Text(stringResource(R.string.nag_walkman_card_fs_after_scan), style = NagTheme.type.labelSmall, color = colors.textTertiary)
+                WalkmanFact(stringResource(R.string.nag_walkman_card_folder), folderOf(binding.treeDocId) ?: stringResource(R.string.nag_walkman_card_root), maxLines = 3)
             }
         }
         when (status) {
             VolumeStatus.Unbound -> WalkmanNote(StateTone.Info, stringResource(R.string.nag_walkman_hint_unbound))
-            is VolumeStatus.NotMounted -> WalkmanNote(StateTone.Warning, stringResource(R.string.nag_walkman_hint_not_mounted, status.binding.volume.toString()))
+            is VolumeStatus.NotMounted -> WalkmanNote(StateTone.Warning, stringResource(R.string.nag_walkman_hint_not_mounted, volume?.label ?: status.binding.label))
             is VolumeStatus.PermissionMissing -> WalkmanNote(StateTone.Warning, stringResource(R.string.nag_walkman_hint_permission_missing))
             is VolumeStatus.Conflict -> WalkmanNote(StateTone.Error, stringResource(R.string.nag_walkman_hint_conflict))
             is VolumeStatus.ReadOnly -> WalkmanNote(StateTone.Error, stringResource(R.string.nag_walkman_hint_read_only))
@@ -235,7 +202,10 @@ private fun VolumeCard(
     }
 }
 
-/** The cards put in now, which of them is which. */
+/** The folder of a chosen tree ("1A2B-3C4D:MUSIC/Yeni" is "MUSIC/Yeni"); null for the card's root. */
+internal fun folderOf(treeDocId: String): String? = treeDocId.substringAfter(':', treeDocId).trim('/').ifEmpty { null }
+
+/** The cards put in now, which of them is which; their identifiers only where two have one name (1.6.0). */
 @Composable
 private fun DetectedVolumes(mounted: List<RemovableVolume>, statuses: List<VolumeStatus>) {
     val colors = NagTheme.colors
@@ -253,7 +223,7 @@ private fun DetectedVolumes(mounted: List<RemovableVolume>, statuses: List<Volum
                 Spacer(Modifier.width(NagTheme.dimens.gapM))
                 Column(Modifier.weight(1f)) {
                     Text(volume.label, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(volume.id.toString(), style = NagTheme.type.mono, color = colors.textTertiary, maxLines = 1)
+                    if (mounted.count { it.label == volume.label } > 1) Text(volume.id.toString(), style = NagTheme.type.mono, color = colors.textTertiary, maxLines = 1)
                 }
                 if (role != null) Text(res.roleName(role), style = NagTheme.type.labelSmall, color = colors.accentText, maxLines = 1)
             }

@@ -486,7 +486,7 @@
     <string name="nag_selection_clear">Clear the selection</string>
     <!-- Drag and drop (S-406) -->
     <string name="nag_drop_here">Drop to play</string>
-    <string name="nag_drop_hint">Tracks and playlists play (a video is heard, sound alone); what is dropped on the player bar joins the queue.</string>
+    <string name="nag_drop_hint">Dropped on the player bar, it joins the queue.</string>
     <plurals name="nag_drop_playing">
         <item quantity="one">Playing %d file</item>
         <item quantity="other">Playing %d files</item>
@@ -910,6 +910,7 @@
     <string name="nag_eq_open">Open the equaliser</string>
     <string name="nag_eq_title">Equaliser</string>
     <string name="nag_eq_subtitle">The music engine\'s DSP chain</string>
+    <string name="nag_eq_info">About %1$s</string>
     <string name="nag_eq_bypass">Bypass the chain</string>
     <string name="nag_eq_bypass_on">The chain is bypassed: its settings stay, the music plays as it is.</string>
     <string name="nag_eq_preset">Preset</string>
@@ -919,7 +920,8 @@
     <string name="nag_eq_response_hint">The whole chain at 48 kHz, preamps included; the limiter acts on the level, not on a frequency.</string>
     <string name="nag_eq_preamp">Preamp</string>
     <string name="nag_eq_auto_preamp">Automatic preamp</string>
-    <string name="nag_eq_auto_preamp_hint">Takes the chain\'s largest boost back, so a boost cannot clip: now %1$s.</string>
+    <string name="nag_eq_auto_preamp_hint">The automatic preamp takes the chain\'s largest boost back, so a boost cannot clip.</string>
+    <string name="nag_eq_auto_preamp_now">Now %1$s</string>
     <string name="nag_eq_graphic">Graphic equaliser</string>
     <string name="nag_eq_graphic_hint">Twenty half-octave bands, ±12 dB. Click or tap a band twice to put it back to 0 dB.</string>
     <string name="nag_eq_band">%1$s band</string>
@@ -939,7 +941,6 @@
     <string name="nag_eq_gain">Gain</string>
     <string name="nag_eq_q">Q</string>
     <string name="nag_eq_profile">Headphone profile</string>
-    <string name="nag_eq_profile_hint">A correction for your headphones in AutoEq\'s ParametricEQ.txt form, with its own bands and preamp.</string>
     <string name="nag_eq_profile_open">Open a file…</string>
     <string name="nag_eq_profile_paste">Paste</string>
     <string name="nag_eq_profile_none">No profile yet: open an AutoEq ParametricEQ.txt file, or copy its text and paste it.</string>
@@ -951,7 +952,6 @@
         <item quantity="other">%1$d bands, preamp %2$s</item>
     </plurals>
     <string name="nag_eq_limiter">Limiter</string>
-    <string name="nag_eq_limiter_hint">Keeps the peaks under the threshold. Its lookahead is the chain\'s delay.</string>
     <string name="nag_eq_threshold">Threshold</string>
     <string name="nag_eq_release">Release</string>
     <string name="nag_eq_lookahead">Lookahead</string>
@@ -1256,7 +1256,6 @@
         <item quantity="other">%1$d tracks removed from “%2$s”</item>
     </plurals>
     <string name="nag_pl_empty_title">No playlists yet</string>
-    <string name="nag_pl_empty_desc">Make one here, or import an M3U, M3U8, PLS or XSPF file.</string>
     <string name="nag_pl_list_empty_title">This playlist is empty</string>
     <string name="nag_pl_list_empty_desc">In Music, select tracks and press “Add to playlist…”, then drag them by their handles to put them in order.</string>
     <!-- S-1601: all the playlists at once -->
@@ -1425,9 +1424,7 @@
     <string name="nag_lyrics_look_again">Look again</string>
     <string name="nag_lyrics_instrumental">Instrumental</string>
     <string name="nag_lyrics_instrumental_desc">LRCLIB says this track has no words.</string>
-    <string name="nag_lyrics_plain">Plain lyrics: the lines are not timed</string>
     <string name="nag_lyrics_from_user">Written by hand</string>
-    <string name="nag_lyrics_from_tags">From the file\'s tags</string>
     <string name="nag_lyrics_from_lrc">From the .lrc file</string>
     <string name="nag_lyrics_from_lrclib">From LRCLIB</string>
     <string name="nag_lyrics_delay">Delay</string>
@@ -1980,18 +1977,11 @@
     <string name="nag_convert_format">Format</string>
     <string name="nag_convert_quality">Quality</string>
     <string name="nag_convert_quality_v0">V0 (variable)</string>
-    <string name="nag_convert_hint_opus">The smallest files at the same quality. Android, browsers and most players play Opus; some car stereos and older devices do not.</string>
-    <string name="nag_convert_hint_mp3">Plays everywhere. V0 is LAME\'s best variable bitrate: close to 320 kbps in smaller files.</string>
-    <string name="nag_convert_hint_aac">The best fit for Apple devices, in M4A files.</string>
     <string name="nag_convert_rate">Sample rate</string>
     <string name="nag_convert_rate_source">As the source</string>
-    <string name="nag_convert_rate_opus">Opus is always 48 kHz.</string>
-    <string name="nag_convert_rate_mp3">MP3 goes up to 48 kHz: a higher source is resampled.</string>
     <string name="nag_convert_channels">Channels</string>
     <string name="nag_convert_channels_source">As the source</string>
     <string name="nag_convert_channels_stereo">Mix down to stereo</string>
-    <string name="nag_convert_channels_hint">The source\'s layout is kept up to 7.1, and the bitrate above is a stereo pair\'s: it grows with the channels. Mixing down follows ITU-R BS.775 and leaves the LFE out.</string>
-    <string name="nag_convert_channels_mp3">MP3 is always stereo: more channels are mixed down.</string>
     <string name="nag_convert_naming">File names</string>
     <string name="nag_convert_naming_folders">Artist/Album folders</string>
     <string name="nag_convert_naming_flat">One folder</string>
@@ -2004,7 +1994,6 @@
         <item quantity="other">%d tracks are lossy already: converted again, they lose a little more.</item>
     </plurals>
     <string name="nag_convert_no_engine">This build has no music engine: converting is not possible.</string>
-    <string name="nag_convert_originals">The original files stay as they are; the tags, the lyrics (synced ones too) and the front cover go along.</string>
     <string name="nag_convert_start">Convert</string>
     <string name="nag_convert_channel">Converting music</string>
     <string name="nag_convert_running_title">Converting music</string>
@@ -2063,6 +2052,7 @@
     <string name="nag_cast_searching">Looking for devices on this network…</string>
     <string name="nag_cast_still_searching">Devices show up as they answer</string>
     <string name="nag_cast_empty_title">No device found</string>
+    <string name="nag_cast_why">Why is it not here?</string>
     <string name="nag_cast_empty_desc">Chromecasts and DLNA TVs, receivers and speakers on this network show up here.</string>
     <string name="nag_cast_tip_wifi">This device and the TV are on the same Wi-Fi, not a guest network.</string>
     <string name="nag_cast_tip_multicast">The router lets devices find each other: multicast (mDNS, UPnP) on, client isolation off.</string>
@@ -2075,8 +2065,9 @@
     <string name="nag_cast_off_desc">VLC\'s “Wireless casting” setting is off: no device is looked for.</string>
     <string name="nag_cast_turn_on">Turn on</string>
     <string name="nag_cast_notice_tracker">This track is a tracker module: it plays on this device alone. The tracks after it are cast.</string>
-    <string name="nag_cast_notice_dsd">DSD is sent as PCM: libVLC converts it on the way.</string>
-    <string name="nag_cast_notice_engine">While casting, libVLC sends the file: the music engine\'s DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd">DSD is sent as PCM.</string>
+    <string name="nag_cast_notice_engine">The DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd_engine">Sent as PCM; DSP and ReplayGain do not apply.</string>
     <string name="nag_cast_casting_to">Casting to %s</string>
     <string name="nag_cast_stop">Stop casting</string>
     <string name="nag_cast_menu_cast">Cast to %s</string>
@@ -2160,6 +2151,7 @@
     <string name="nag_lrc_play">Play</string>
     <string name="nag_lrc_pause">Pause</string>
     <string name="nag_lrc_preview">Preview</string>
+    <string name="nag_lrc_preview_close">Close the preview</string>
     <string name="nag_lrc_preview_empty">Stamp at least one line to preview the result.</string>
     <string name="nag_lrc_import">Import</string>
     <string name="nag_lrc_hint">%1$s stamps · %2$s plays or pauses · %3$s %4$s choose the line · %5$s undoes · %6$s %7$s nudge by 0.1 s</string>
@@ -2183,7 +2175,7 @@
     <string name="nag_lrc_save_to">Save to</string>
     <string name="nag_lrc_target_file">Beside the file (.lrc)</string>
     <string name="nag_lrc_target_tag">In the tag</string>
-    <string name="nag_lrc_target_file_hint">An .lrc file with the track\'s name is written in the track\'s folder.</string>
+    <string name="nag_lrc_save_in_tag">Save in the tag, not an .lrc</string>
     <string name="nag_lrc_target_tag_hint">The lyrics are written into the file\'s tag (SYLT and USLT in MP3, LYRICS in FLAC, Ogg and Opus, ©lyr in M4A). The file\'s audio is not touched; the lyrics it had are kept.</string>
     <string name="nag_lrc_save">Save</string>
     <string name="nag_lrc_saved_file">Saved as %1$s. The lyrics it replaced are kept.</string>
@@ -2652,11 +2644,7 @@
     <string name="nag_tag_lookup_note">Nothing is written yet: the fields chosen become changes, which Save writes.</string>
     <string name="nag_tag_track_total">Track total</string>
     <string name="nag_tag_disc_total">Disc total</string>
-    <string name="nag_tag_mb_recording">MusicBrainz recording</string>
-    <string name="nag_tag_mb_release_track">MusicBrainz release track</string>
-    <string name="nag_tag_mb_release">MusicBrainz release</string>
-    <string name="nag_tag_mb_release_group">MusicBrainz release group</string>
-    <string name="nag_tag_mb_artist">MusicBrainz artist</string>
+    <string name="nag_tag_mb_record">MusicBrainz record</string>
     <string name="nag_tag_lookup_applied">The fields are filled; Save writes them to the file</string>
     <string name="nag_tag_match_high">strong match</string>
     <string name="nag_tag_match_medium">good match</string>
@@ -2784,7 +2772,7 @@
     <string name="nag_tag_checks_tags">Tags: %1$s of %2$s read</string>
     <!-- 1.5.0: Walkman Sync (the owner's own app): new music copied onto a Walkman's card, only added -->
     <string name="nag_nav_walkman">Copy to Walkman</string>
-    <string name="nag_walkman_subtitle">New music from the tablet\'s card onto the Walkman\'s; nothing is overwritten or deleted.</string>
+    <string name="nag_walkman_subtitle">New music from the tablet\'s card to the Walkman\'s</string>
     <string name="nag_walkman_action_clear_search">Clear the search</string>
     <string name="nag_walkman_included">To copy</string>
     <string name="nag_walkman_nav_cards">Cards</string>
@@ -2816,7 +2804,6 @@
     <string name="nag_walkman_failed_recoverable_hint">Fix the problem (re-insert the card or grant access again) and scan again.</string>
     <string name="nag_walkman_role_source">Source card</string>
     <string name="nag_walkman_role_target">Target card</string>
-    <string name="nag_walkman_role_source_hint">Read-only: the app only reads music from it.</string>
     <string name="nag_walkman_role_target_hint">Your Walkman card: new files are added, nothing is overwritten or deleted.</string>
     <string name="nag_walkman_status_unbound">Not selected</string>
     <string name="nag_walkman_status_not_mounted">Not inserted</string>
@@ -2825,19 +2812,9 @@
     <string name="nag_walkman_status_read_only">Read-only</string>
     <string name="nag_walkman_status_conflict">Conflict</string>
     <string name="nag_walkman_card_name">Name</string>
-    <string name="nag_walkman_card_uuid">UUID</string>
     <string name="nag_walkman_card_folder">Folder</string>
-    <string name="nag_walkman_card_reader">Connection</string>
-    <string name="nag_walkman_card_access">Access</string>
-    <string name="nag_walkman_card_filesystem">File system</string>
-    <string name="nag_walkman_card_free">Free space</string>
-    <string name="nag_walkman_card_fs_after_scan">File system and free space are read during a scan.</string>
-    <string name="nag_walkman_kind_sd">SD card</string>
-    <string name="nag_walkman_kind_usb">USB card reader</string>
-    <string name="nag_walkman_kind_unknown">Removable storage</string>
-    <string name="nag_walkman_access_rw">Read and write</string>
-    <string name="nag_walkman_access_ro">Read-only</string>
-    <string name="nag_walkman_hint_unbound">No card chosen yet. Press “Select folder” and choose the card’s root folder in the window that opens.</string>
+    <string name="nag_walkman_card_root">The card\'s root</string>
+    <string name="nag_walkman_hint_unbound">Choose the card\'s root folder.</string>
     <string name="nag_walkman_hint_not_mounted">The saved card (%1$s) is not inserted. Insert it, or choose another card.</string>
     <string name="nag_walkman_hint_permission_missing">The card is inserted but access was lost. Grant access again.</string>
     <string name="nag_walkman_hint_conflict">Two inserted cards report the same UUID (a copied card). It cannot be used safely; remove one of them.</string>
@@ -2930,9 +2907,7 @@
     <string name="nag_walkman_col_album">Album</string>
     <string name="nag_walkman_col_format">Format</string>
     <string name="nag_walkman_col_size">Size</string>
-    <string name="nag_walkman_col_target">Target path</string>
     <string name="nag_walkman_col_reason">Reason</string>
-    <string name="nag_walkman_col_source">Source path</string>
     <string name="nag_walkman_select_all_shown">Include all shown</string>
     <string name="nag_walkman_select_all_shown_skipped">Copy all shown anyway</string>
     <string name="nag_walkman_highlighted_count">%1$d highlighted</string>

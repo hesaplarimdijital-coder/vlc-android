@@ -73,6 +73,19 @@ class WalkmanScreenshotTest {
         capture("walkman-cards-phone-dark", ThemeMode.Dark, InputMode.Touch, controller, NavKind.BottomBar)
     }
 
+    /** 1.6.0: both cards by their names and folders alone; the saved one that is not in says so. */
+    @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
+    fun cardsDex() {
+        val controller = FakeWalkmanController()
+        val sd = RemovableVolume(sampleSource, "SD kart", VolumeKind.SD_CARD, isWritable = true)
+        val source = VolumeBinding(VolumeRole.SOURCE, sampleSource, "content://tree/$sampleSource%3A", "$sampleSource:", "SD kart", 0)
+        val target = VolumeBinding(VolumeRole.TARGET, sampleTarget, "content://tree/$sampleTarget%3AMUSIC", "$sampleTarget:MUSIC", "WALKMAN", 0)
+        controller.mountedVolumes.value = listOf(sd)
+        controller.volumes.value = VolumeSnapshot(VolumeStatus.Ready(source, sd), VolumeStatus.NotMounted(target))
+        controller.state.value = SyncState.AwaitingVolumes(VolumeStatus.Ready(source, sd), VolumeStatus.NotMounted(target))
+        capture("walkman-cards-dex-light", ThemeMode.Light, InputMode.Pointer, controller)
+    }
+
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun planDex() {
         val controller = FakeWalkmanController()

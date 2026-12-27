@@ -486,7 +486,7 @@
     <string name="nag_selection_clear">Seçimi kaldır</string>
     <!-- Sürükle-bırak (S-406) -->
     <string name="nag_drop_here">Oynatmak için bırakın</string>
-    <string name="nag_drop_hint">Parçalar ve listeler oynatılır (videonun yalnızca sesi çalar); oynatıcı çubuğuna bırakılanlar sıraya girer.</string>
+    <string name="nag_drop_hint">Oynatıcı çubuğuna bırakırsanız sıraya girer.</string>
     <plurals name="nag_drop_playing">
         <item quantity="one">%d dosya oynatılıyor</item>
         <item quantity="other">%d dosya oynatılıyor</item>
@@ -904,6 +904,7 @@
     <string name="nag_eq_open">Ekolayzeri aç</string>
     <string name="nag_eq_title">Ekolayzer</string>
     <string name="nag_eq_subtitle">Müzik motorunun DSP zinciri</string>
+    <string name="nag_eq_info">%1$s hakkında bilgi</string>
     <string name="nag_eq_bypass">Zinciri atla</string>
     <string name="nag_eq_bypass_on">Zincir atlandı: ayarları saklanıyor, müzik olduğu gibi çalıyor.</string>
     <string name="nag_eq_preset">Ön ayar</string>
@@ -913,7 +914,8 @@
     <string name="nag_eq_response_hint">Tüm zincir 48 kHz\'de, ön kazançlar dahil; sınırlayıcı frekansa değil düzeye etki eder.</string>
     <string name="nag_eq_preamp">Ön kazanç</string>
     <string name="nag_eq_auto_preamp">Otomatik ön kazanç</string>
-    <string name="nag_eq_auto_preamp_hint">Zincirin en büyük yükseltmesini geri alır, yükseltme kırpılmaz: şu an %1$s.</string>
+    <string name="nag_eq_auto_preamp_hint">Otomatik ön kazanç zincirin en büyük yükseltmesini geri alır, yükseltme kırpılmaz.</string>
+    <string name="nag_eq_auto_preamp_now">Şu an %1$s</string>
     <string name="nag_eq_graphic">Grafik ekolayzer</string>
     <string name="nag_eq_graphic_hint">Yirmi yarım oktav bant, ±12 dB. Bir bandı 0 dB\'ye döndürmek için iki kez tıklayın ya da dokunun.</string>
     <string name="nag_eq_band">%1$s bandı</string>
@@ -933,7 +935,6 @@
     <string name="nag_eq_gain">Kazanç</string>
     <string name="nag_eq_q">Q</string>
     <string name="nag_eq_profile">Kulaklık profili</string>
-    <string name="nag_eq_profile_hint">Kulaklığınız için AutoEq\'nun ParametricEQ.txt biçiminde bir düzeltme; kendi bantları ve ön kazancıyla.</string>
     <string name="nag_eq_profile_open">Dosya aç…</string>
     <string name="nag_eq_profile_paste">Yapıştır</string>
     <string name="nag_eq_profile_none">Henüz profil yok: bir AutoEq ParametricEQ.txt dosyası açın ya da metnini kopyalayıp yapıştırın.</string>
@@ -945,7 +946,6 @@
         <item quantity="other">%1$d bant, ön kazanç %2$s</item>
     </plurals>
     <string name="nag_eq_limiter">Sınırlayıcı</string>
-    <string name="nag_eq_limiter_hint">Tepeleri eşiğin altında tutar. Önden bakış süresi zincirin gecikmesidir.</string>
     <string name="nag_eq_threshold">Eşik</string>
     <string name="nag_eq_release">Bırakma</string>
     <string name="nag_eq_lookahead">Önden bakış</string>
@@ -1250,7 +1250,6 @@
         <item quantity="other">%1$d parça “%2$s” listesinden kaldırıldı</item>
     </plurals>
     <string name="nag_pl_empty_title">Henüz çalma listesi yok</string>
-    <string name="nag_pl_empty_desc">Buradan bir liste oluşturun; M3U, M3U8, PLS ya da XSPF dosyası da içe aktarabilirsiniz.</string>
     <string name="nag_pl_list_empty_title">Bu liste boş</string>
     <string name="nag_pl_list_empty_desc">Müzik\'te parçaları seçin ve “Listeye ekle…” düğmesine basın; sonra tutamaçlarından sürükleyerek sıralayın.</string>
     <!-- S-1601: çalma listeleri, hepsi bir arada -->
@@ -1419,9 +1418,7 @@
     <string name="nag_lyrics_look_again">Yeniden ara</string>
     <string name="nag_lyrics_instrumental">Enstrümantal</string>
     <string name="nag_lyrics_instrumental_desc">LRCLIB\'e göre bu parçada söz yok.</string>
-    <string name="nag_lyrics_plain">Düz söz: satırlar zamanlanmamış</string>
     <string name="nag_lyrics_from_user">Elle yazılmış</string>
-    <string name="nag_lyrics_from_tags">Dosyanın etiketlerinden</string>
     <string name="nag_lyrics_from_lrc">.lrc dosyasından</string>
     <string name="nag_lyrics_from_lrclib">LRCLIB\'den</string>
     <string name="nag_lyrics_delay">Gecikme</string>
@@ -1974,18 +1971,11 @@
     <string name="nag_convert_format">Biçim</string>
     <string name="nag_convert_quality">Kalite</string>
     <string name="nag_convert_quality_v0">V0 (değişken)</string>
-    <string name="nag_convert_hint_opus">Aynı kalitede en küçük dosyalar. Android, tarayıcılar ve çoğu oynatıcı Opus çalar; bazı araç ses sistemleri ve eski cihazlar çalmaz.</string>
-    <string name="nag_convert_hint_mp3">Her yerde çalar. V0, LAME\'in en iyi değişken bit hızıdır: 320 kbps\'ye yakın kalite, daha küçük dosyada.</string>
-    <string name="nag_convert_hint_aac">Apple cihazlarıyla en uyumlusu; M4A dosyaları.</string>
     <string name="nag_convert_rate">Örnekleme hızı</string>
     <string name="nag_convert_rate_source">Kaynaktaki gibi</string>
-    <string name="nag_convert_rate_opus">Opus her zaman 48 kHz\'dir.</string>
-    <string name="nag_convert_rate_mp3">MP3 en çok 48 kHz\'dir: daha yüksek bir kaynak yeniden örneklenir.</string>
     <string name="nag_convert_channels">Kanallar</string>
     <string name="nag_convert_channels_source">Kaynaktaki gibi</string>
     <string name="nag_convert_channels_stereo">Stereoya indir</string>
-    <string name="nag_convert_channels_hint">Kaynağın kanal düzeni 7.1\'e kadar korunur; yukarıdaki bit hızı bir stereo çiftinindir, kanal sayısıyla artar. Stereoya indirme ITU-R BS.775\'i izler, LFE\'yi dışarıda bırakır.</string>
-    <string name="nag_convert_channels_mp3">MP3 her zaman stereodur: ikiden çok kanal stereoya indirilir.</string>
     <string name="nag_convert_naming">Dosya adları</string>
     <string name="nag_convert_naming_folders">Sanatçı/Albüm klasörleri</string>
     <string name="nag_convert_naming_flat">Tek klasör</string>
@@ -1998,7 +1988,6 @@
         <item quantity="other">%d parça zaten kayıplı biçimde: yeniden dönüştürülünce kaliteleri biraz daha düşer.</item>
     </plurals>
     <string name="nag_convert_no_engine">Bu sürümde müzik motoru yok: dönüştürme yapılamaz.</string>
-    <string name="nag_convert_originals">Asıl dosyalara dokunulmaz; etiketler, sözler (zamanlı olanlar da) ve ön kapak yeni dosyalara taşınır.</string>
     <string name="nag_convert_start">Dönüştür</string>
     <string name="nag_convert_channel">Müzik dönüştürme</string>
     <string name="nag_convert_running_title">Müzik dönüştürülüyor</string>
@@ -2057,6 +2046,7 @@
     <string name="nag_cast_searching">Bu ağdaki cihazlar aranıyor…</string>
     <string name="nag_cast_still_searching">Cihazlar yanıt verdikçe görünür</string>
     <string name="nag_cast_empty_title">Cihaz bulunamadı</string>
+    <string name="nag_cast_why">Neden görünmüyor?</string>
     <string name="nag_cast_empty_desc">Bu ağdaki Chromecast\'ler ile DLNA TV\'ler, alıcılar ve hoparlörler burada görünür.</string>
     <string name="nag_cast_tip_wifi">Bu cihaz ve TV aynı Wi-Fi\'de, misafir ağında değil.</string>
     <string name="nag_cast_tip_multicast">Modem cihazların birbirini bulmasına izin veriyor: multicast (mDNS, UPnP) açık, istemci yalıtımı kapalı.</string>
@@ -2069,8 +2059,9 @@
     <string name="nag_cast_off_desc">VLC\'nin “Kablosuz aktarım” ayarı kapalı: cihaz aranmıyor.</string>
     <string name="nag_cast_turn_on">Aç</string>
     <string name="nag_cast_notice_tracker">Bu parça bir tracker modülü: yalnızca bu cihazda çalar. Ondan sonraki parçalar yayınlanır.</string>
-    <string name="nag_cast_notice_dsd">DSD, PCM olarak gönderilir: libVLC yolda dönüştürür.</string>
-    <string name="nag_cast_notice_engine">Yayınlarken dosyayı libVLC gönderir: müzik motorunun DSP zinciri, ReplayGain ve çapraz geçişi uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd">DSD, PCM\'e çevrilerek gönderilir.</string>
+    <string name="nag_cast_notice_engine">DSP zinciri, ReplayGain ve çapraz geçiş uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd_engine">PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
     <string name="nag_cast_casting_to">%s cihazına yayınlanıyor</string>
     <string name="nag_cast_stop">Yayını durdur</string>
     <string name="nag_cast_menu_cast">%s cihazına yayınla</string>
@@ -2154,6 +2145,7 @@
     <string name="nag_lrc_play">Oynat</string>
     <string name="nag_lrc_pause">Duraklat</string>
     <string name="nag_lrc_preview">Önizleme</string>
+    <string name="nag_lrc_preview_close">Önizlemeyi kapat</string>
     <string name="nag_lrc_preview_empty">Sonucu görmek için en az bir satırı damgalayın.</string>
     <string name="nag_lrc_import">İçe aktar</string>
     <string name="nag_lrc_hint">%1$s damgalar · %2$s oynatır ya da duraklatır · %3$s %4$s satır seçer · %5$s geri alır · %6$s %7$s 0,1 sn kaydırır</string>
@@ -2177,7 +2169,7 @@
     <string name="nag_lrc_save_to">Kaydedilecek yer</string>
     <string name="nag_lrc_target_file">Dosyanın yanına (.lrc)</string>
     <string name="nag_lrc_target_tag">Etikete</string>
-    <string name="nag_lrc_target_file_hint">Parçayla aynı adlı bir .lrc dosyası, parçanın klasörüne yazılır.</string>
+    <string name="nag_lrc_save_in_tag">Etikete kaydet (.lrc yerine)</string>
     <string name="nag_lrc_target_tag_hint">Sözler dosyanın etiketine yazılır (MP3\'te SYLT ve USLT, FLAC, Ogg ve Opus\'ta LYRICS, M4A\'da ©lyr). Dosyanın sesine dokunulmaz; önceki sözler saklanır.</string>
     <string name="nag_lrc_save">Kaydet</string>
     <string name="nag_lrc_saved_file">%1$s olarak kaydedildi. Değiştirdiği sözler saklandı.</string>
@@ -2645,11 +2637,7 @@
     <string name="nag_tag_lookup_note">Henüz bir şey yazılmaz: seçilen alanlar değişiklik olur, Kaydet yazar.</string>
     <string name="nag_tag_track_total">Parça sayısı</string>
     <string name="nag_tag_disc_total">Disk sayısı</string>
-    <string name="nag_tag_mb_recording">MusicBrainz kaydı</string>
-    <string name="nag_tag_mb_release_track">MusicBrainz yayın parçası</string>
-    <string name="nag_tag_mb_release">MusicBrainz yayını</string>
-    <string name="nag_tag_mb_release_group">MusicBrainz yayın grubu</string>
-    <string name="nag_tag_mb_artist">MusicBrainz sanatçısı</string>
+    <string name="nag_tag_mb_record">MusicBrainz kaydı</string>
     <string name="nag_tag_lookup_applied">Alanlar dolduruldu; Kaydet dosyaya yazar</string>
     <string name="nag_tag_match_high">çok iyi eşleşme</string>
     <string name="nag_tag_match_medium">iyi eşleşme</string>
@@ -2777,7 +2765,7 @@
     <string name="nag_tag_checks_tags">Etiketler: %2$s dosyanın %1$s tanesi okundu</string>
     <!-- 1.5.0: Walkman Sync (sahibinin kendi uygulaması): yeni müzikler Walkman kartına kopyalanır, yalnızca eklenir -->
     <string name="nag_nav_walkman">Walkman\'e aktar</string>
-    <string name="nag_walkman_subtitle">Tabletin kartındaki yeni müzikler Walkman\'in kartına; hiçbir şeyin üzerine yazılmaz, hiçbir şey silinmez.</string>
+    <string name="nag_walkman_subtitle">Yeni müzikler tabletin kartından Walkman\'in kartına</string>
     <string name="nag_walkman_action_clear_search">Aramayı temizle</string>
     <string name="nag_walkman_included">Aktarılacak</string>
     <string name="nag_walkman_nav_cards">Kartlar</string>
@@ -2809,7 +2797,6 @@
     <string name="nag_walkman_failed_recoverable_hint">Sorunu giderin (kartı yeniden takın ya da erişim izni verin) ve yeniden tarayın.</string>
     <string name="nag_walkman_role_source">Kaynak kart</string>
     <string name="nag_walkman_role_target">Hedef kart</string>
-    <string name="nag_walkman_role_source_hint">Salt okunur: uygulama bundan yalnızca müzik okur.</string>
     <string name="nag_walkman_role_target_hint">Walkman kartınız: yeni dosyalar eklenir, hiçbir şeyin üzerine yazılmaz ya da silinmez.</string>
     <string name="nag_walkman_status_unbound">Seçilmedi</string>
     <string name="nag_walkman_status_not_mounted">Takılı değil</string>
@@ -2818,19 +2805,9 @@
     <string name="nag_walkman_status_read_only">Salt okunur</string>
     <string name="nag_walkman_status_conflict">Çakışma</string>
     <string name="nag_walkman_card_name">Ad</string>
-    <string name="nag_walkman_card_uuid">UUID</string>
     <string name="nag_walkman_card_folder">Klasör</string>
-    <string name="nag_walkman_card_reader">Bağlantı</string>
-    <string name="nag_walkman_card_access">Erişim</string>
-    <string name="nag_walkman_card_filesystem">Dosya sistemi</string>
-    <string name="nag_walkman_card_free">Boş alan</string>
-    <string name="nag_walkman_card_fs_after_scan">Dosya sistemi ve boş alan tarama sırasında okunur.</string>
-    <string name="nag_walkman_kind_sd">SD kart</string>
-    <string name="nag_walkman_kind_usb">USB kart okuyucu</string>
-    <string name="nag_walkman_kind_unknown">Çıkarılabilir depolama</string>
-    <string name="nag_walkman_access_rw">Okuma ve yazma</string>
-    <string name="nag_walkman_access_ro">Salt okunur</string>
-    <string name="nag_walkman_hint_unbound">Henüz kart yok. “Klasör seç”le dosya seçicide kartın kök klasörünü seçin.</string>
+    <string name="nag_walkman_card_root">Kartın kökü</string>
+    <string name="nag_walkman_hint_unbound">Kartın kök klasörünü seçin.</string>
     <string name="nag_walkman_hint_not_mounted">Kayıtlı kart (%1$s) takılı değil. Kartı takın ya da başka bir kart seçin.</string>
     <string name="nag_walkman_hint_permission_missing">Kart takılı ama erişim izni kaybolmuş. Erişimi yeniden verin.</string>
     <string name="nag_walkman_hint_conflict">Takılı iki kart aynı UUID’yi bildiriyor (kopyalanmış kart). Güvenle kullanılamaz; birini çıkarın.</string>
@@ -2923,9 +2900,7 @@
     <string name="nag_walkman_col_album">Albüm</string>
     <string name="nag_walkman_col_format">Biçim</string>
     <string name="nag_walkman_col_size">Boyut</string>
-    <string name="nag_walkman_col_target">Hedef yol</string>
     <string name="nag_walkman_col_reason">Neden</string>
-    <string name="nag_walkman_col_source">Kaynak yol</string>
     <string name="nag_walkman_select_all_shown">Görünenlerin hepsini dahil et</string>
     <string name="nag_walkman_select_all_shown_skipped">Görünenlerin hepsini yine de kopyala</string>
     <string name="nag_walkman_highlighted_count">%1$d satır vurgulu</string>

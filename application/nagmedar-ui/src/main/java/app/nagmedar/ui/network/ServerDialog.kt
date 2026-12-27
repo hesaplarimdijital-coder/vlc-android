@@ -15,10 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -30,7 +32,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -40,6 +45,7 @@ import app.nagmedar.ui.R
 import app.nagmedar.ui.components.HorizontalRule
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagCheckbox
+import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagTextField
 import app.nagmedar.ui.components.SegmentedChoice
 import app.nagmedar.ui.components.dialogEdge
@@ -270,29 +276,35 @@ fun ServerDialogSurface(draft: ServerDraft, onSave: () -> Unit, onCancel: () -> 
                         )
                         else -> Unit
                     }
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        FormField(
-                            stringResource(R.string.nag_net_host),
-                            draft.host,
-                            draft::typeHost,
-                            hint = stringResource(R.string.nag_net_host_hint),
-                            error = errors.firstOrNull { it == DraftError.HostMissing || it == DraftError.HostInvalid },
-                            keyboardType = KeyboardType.Uri,
-                            modifier = Modifier.widthIn(min = 200.dp).then(if (narrow) Modifier.fillMaxWidth() else Modifier.width(320.dp)),
-                            tag = "server-host",
-                        )
-                        if (draft.protocol.port) {
+                    val portError = errors.firstOrNull { it == DraftError.PortInvalid }
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                             FormField(
-                                stringResource(R.string.nag_net_port),
-                                draft.port,
-                                { draft.port = it.filter { c -> !c.isWhitespace() } },
-                                hint = draft.protocol.defaultPort?.toString().orEmpty(),
-                                error = errors.firstOrNull { it == DraftError.PortInvalid },
-                                keyboardType = KeyboardType.Number,
-                                modifier = Modifier.width(if (narrow) 140.dp else 120.dp),
-                                tag = "server-port",
+                                stringResource(R.string.nag_net_host),
+                                draft.host,
+                                draft::typeHost,
+                                hint = stringResource(R.string.nag_net_host_hint),
+                                error = errors.firstOrNull { it == DraftError.HostMissing || it == DraftError.HostInvalid },
+                                keyboardType = KeyboardType.Uri,
+                                modifier = Modifier.widthIn(min = 200.dp).then(if (narrow) Modifier.fillMaxWidth() else Modifier.width(320.dp)),
+                                tag = "server-host",
                             )
+                            if (draft.protocol.port) {
+                                FormField(
+                                    stringResource(R.string.nag_net_port),
+                                    draft.port,
+                                    { draft.port = it.filter { c -> !c.isWhitespace() } },
+                                    hint = draft.protocol.defaultPort?.toString().orEmpty(),
+                                    error = portError,
+                                    messageBelow = true,
+                                    keyboardType = KeyboardType.Number,
+                                    modifier = Modifier.width(if (narrow) 140.dp else 120.dp),
+                                    tag = "server-port",
+                                )
+                            }
                         }
+                        // 1.6.0: across the form; the port's own narrow column broke it into four lines
+                        if (portError != null) FormError(stringResource(portError.message))
                     }
                     FormField(
                         stringResource(R.string.nag_net_path),
@@ -429,6 +441,8 @@ internal fun FormField(
     imeAction: ImeAction = ImeAction.Next,
     onDone: () -> Unit = {},
     tag: String? = null,
+    /** 1.6.0: the fault is written by the caller ([FormError]), under more than this field; TalkBack still reads it with the field. */
+    messageBelow: Boolean = false,
 ) {
     val message = error?.let { stringResource(it.message) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -442,7 +456,7 @@ internal fun FormField(
             secret = password,
             onDone = onDone,
             error = message != null,
-            supportingText = message,
+            supportingText = message.takeIf { !messageBelow },
             keyboardType = keyboardType,
             imeAction = imeAction,
             autoCorrect = false,
@@ -451,7 +465,22 @@ internal fun FormField(
             contentPadding = PaddingValues(horizontal = 12.dp),
             modifier = Modifier
                 .heightIn(min = NagTheme.dimens.minTarget.coerceAtLeast(40.dp))
+                .then(if (messageBelow && message != null) Modifier.semantics { error(message) } else Modifier)
                 .then(if (tag != null) Modifier.testTag(tag) else Modifier),
         )
+    }
+}
+
+/** 1.6.0: a field's fault on a line of its own, as [NagTextField] writes it under itself; said as it comes. */
+@Composable
+private fun FormError(message: String) {
+    val colors = NagTheme.colors
+    Row(
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(NagIcons.Warning, contentDescription = null, tint = colors.danger, modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(message, style = NagTheme.type.labelSmall, color = colors.danger)
     }
 }
