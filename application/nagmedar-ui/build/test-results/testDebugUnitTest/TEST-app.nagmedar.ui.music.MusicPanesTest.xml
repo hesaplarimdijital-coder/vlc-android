@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.MusicPanesTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:57.372Z" hostname="runnervmee2he" time="1.276">
+  <properties/>
+  <testcase name="theAlbumsKeepTheirPlaceBesideTheInspector" classname="app.nagmedar.ui.music.MusicPanesTest" time="0.448"/>
+  <testcase name="anAlbumOpenBesideTheAlbumsStaysOpenWithItsPlaceOnceTheWindowNarrows" classname="app.nagmedar.ui.music.MusicPanesTest" time="0.266"/>
+  <testcase name="theAlbumsKeepTheirPlaceAsTheWindowWidensAndNarrows" classname="app.nagmedar.ui.music.MusicPanesTest" time="0.192"/>
+  <testcase name="theDividerBetweenTheAlbumsAndTheirTracksIsKept" classname="app.nagmedar.ui.music.MusicPanesTest" time="0.096"/>
+  <testcase name="theCoversKeepTheirPlaceAsTheWindowWidensAndNarrows" classname="app.nagmedar.ui.music.MusicPanesTest" time="0.271"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.MusicScreenshotTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:49:27.560Z" hostname="runnervmee2he" time="2.309">
+  <properties/>
+  <testcase name="phoneTracksLight" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.131"/>
+  <testcase name="phoneAlbums" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.113"/>
+  <testcase name="phonePlayer" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.13"/>
+  <testcase name="phoneAlbumsList" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.117"/>
+  <testcase name="ratingWindow" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.06"/>
+  <testcase name="lyricsDex" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.181"/>
+  <testcase name="phoneAlbumPage" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.169"/>
+  <testcase name="phonePlayerNarrow" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.156"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.136"/>
+  <testcase name="tabletAlbumsList" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.147"/>
+  <testcase name="phonePlayerOledEnglish" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.12"/>
+  <testcase name="phonePlayerSideways" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.104"/>
+  <testcase name="phonePlayerLight" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.103"/>
+  <testcase name="dexLight" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.154"/>
+  <testcase name="tabletLight" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.092"/>
+  <testcase name="tabletAlbums" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.18"/>
+  <testcase name="tabletGenres" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.095"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.MusicScreenshotTest" time="0.115"/>
+  <system-out><![CDATA[FocusRelatedWarning: 
+   FocusRequester is not initialized. Here are some possible fixes:
+
+   1. Remember the FocusRequester: val focusRequester = remember { FocusRequester() }
+   2. Did you forget to add a Modifier.focusRequester() ?
+   3. Are you attempting to request focus during composition? Focus requests should be made in
+   response to some event. Eg Modifier.clickable { focusRequester.requestFocus() }
+
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

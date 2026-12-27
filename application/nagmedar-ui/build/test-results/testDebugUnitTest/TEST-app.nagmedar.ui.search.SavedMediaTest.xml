@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.search.SavedMediaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:50:00.241Z" hostname="runnervmee2he" time="0.035">
+  <properties/>
+  <testcase name="aShowIsFoundByItsTitleAndItsAuthor" classname="app.nagmedar.ui.search.SavedMediaTest" time="0.007"/>
+  <testcase name="aNewFavouriteIsFoundAtOnce" classname="app.nagmedar.ui.search.SavedMediaTest" time="0.025"/>
+  <testcase name="aStationIsFoundByItsNameItsCountryAndItsTags" classname="app.nagmedar.ui.search.SavedMediaTest" time="0.0"/>
+  <testcase name="oneThatCannotBeReadLeavesTheOther" classname="app.nagmedar.ui.search.SavedMediaTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.EbruScreenshotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:49:20.877Z" hostname="runnervmee2he" time="0.137">
+  <properties/>
+  <testcase name="phoneDark" classname="app.nagmedar.ui.screenshots.EbruScreenshotTest" time="0.052"/>
+  <testcase name="dexLight" classname="app.nagmedar.ui.screenshots.EbruScreenshotTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

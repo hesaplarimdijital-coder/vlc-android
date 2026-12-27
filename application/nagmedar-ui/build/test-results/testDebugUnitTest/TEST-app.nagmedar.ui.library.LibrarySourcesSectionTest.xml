@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.library.LibrarySourcesSectionTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:32.672Z" hostname="runnervmee2he" time="0.171">
+  <properties/>
+  <testcase name="theRowsKeepTheTargetsBigAndNamed" classname="app.nagmedar.ui.library.LibrarySourcesSectionTest" time="0.042"/>
+  <testcase name="aFolderPickedLaterShowsInItsRowAtOnce" classname="app.nagmedar.ui.library.LibrarySourcesSectionTest" time="0.049"/>
+  <testcase name="aFolderChosenForASectionShowsInItsRow" classname="app.nagmedar.ui.library.LibrarySourcesSectionTest" time="0.039"/>
+  <testcase name="withoutFoldersTheMusicShowsAllOfTheLibrary" classname="app.nagmedar.ui.library.LibrarySourcesSectionTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

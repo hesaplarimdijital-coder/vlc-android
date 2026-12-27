@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.walkman.WalkmanScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:50:16.267Z" hostname="runnervmee2he" time="0.231">
+  <properties/>
+  <testcase name="thePathsAreInTheDetails" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.034"/>
+  <testcase name="theViewChosenStaysWhenThePageIsDrawnAgain" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.05"/>
+  <testcase name="theCardsAreChosenFirstAndAPlanFoundListsWhatIsNewToCopy" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.031"/>
+  <testcase name="aCardShowsItsNameAndItsFolderAlone" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.021"/>
+  <testcase name="highlightedRowsAreLeftOutAndCheckedTogether" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.065"/>
+  <testcase name="theCopysEndIsSaidAndDoneGoesBackToTheCards" classname="app.nagmedar.ui.walkman.WalkmanScreenTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

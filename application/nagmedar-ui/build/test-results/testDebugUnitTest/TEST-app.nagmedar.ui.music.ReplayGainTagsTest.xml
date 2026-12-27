@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.ReplayGainTagsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:59.915Z" hostname="runnervmee2he" time="0.263">
+  <properties/>
+  <testcase name="taggedScreenshot" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.06"/>
+  <testcase name="aRowOfAnEarlierProbeKeepsItsTechAndWaitsForTheTags" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.022"/>
+  <testcase name="aFileNotReadForThemYetShowsNoRows" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.028"/>
+  <testcase name="gainsAndPeaksAreWordedAsTheTypographyAsks" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.017"/>
+  <testcase name="untaggedScreenshot" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.047"/>
+  <testcase name="whatTheFileHasNotIsADash" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.018"/>
+  <testcase name="anUntaggedFileShowsDashes" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.024"/>
+  <testcase name="theTagsTabShowsTheGainsAndPeaks" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.023"/>
+  <testcase name="inEnglish" classname="app.nagmedar.ui.music.ReplayGainTagsTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

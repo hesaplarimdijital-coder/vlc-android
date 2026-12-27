@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.EpisodeTranscriptTabTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:48:07.881Z" hostname="runnervmee2he" time="0.139">
+  <properties/>
+  <testcase name="theFeedsTranscriptIsTimedAndATapPlaysFromThere" classname="app.nagmedar.ui.podcast.EpisodeTranscriptTabTest" time="0.08"/>
+  <testcase name="aTabWaitsWhereTheFeedPromisesSomething" classname="app.nagmedar.ui.podcast.EpisodeTranscriptTabTest" time="0.016"/>
+  <testcase name="aTabWithNothingInItIsNotThere" classname="app.nagmedar.ui.podcast.EpisodeTranscriptTabTest" time="0.04"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

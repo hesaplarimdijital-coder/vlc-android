@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.RadioScreenshotTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:49:42.589Z" hostname="runnervmee2he" time="1.034">
+  <properties/>
+  <testcase name="phoneDiscover" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.111"/>
+  <testcase name="phoneFilterPanel" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.127"/>
+  <testcase name="dexLoadingEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.105"/>
+  <testcase name="tabletFiltered" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.083"/>
+  <testcase name="tabletNothingFound" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.133"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.137"/>
+  <testcase name="tabletByVotes" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.095"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.123"/>
+  <testcase name="phoneOffline" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.117"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

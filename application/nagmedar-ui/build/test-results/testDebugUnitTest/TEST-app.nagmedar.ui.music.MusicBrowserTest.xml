@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.MusicBrowserTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:56.181Z" hostname="runnervmee2he" time="1.116">
+  <properties/>
+  <testcase name="formatsAndSorts" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.023"/>
+  <testcase name="theAlbumsAsCoversAndAsRows" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.071"/>
+  <testcase name="theInspectorComesBackAsWide" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.076"/>
+  <testcase name="aHiddenInspectorStaysHidden" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.044"/>
+  <testcase name="aNarrowPhoneKeepsTheToolbarsButtons" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.035"/>
+  <testcase name="aPhonesLettersWaveJumpsToALetter" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.067"/>
+  <testcase name="theGridTakesADigitFirstAndTheNamelessTogether" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.044"/>
+  <testcase name="aDesktopShowsTheGroupsBesideTheTableAndItsColumns" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.089"/>
+  <testcase name="theDepthFilter" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.109"/>
+  <testcase name="aTapPlaysTheAlbumFromThatTrack" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.035"/>
+  <testcase name="theQuickFiltersNarrowTheAlbums" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.064"/>
+  <testcase name="thePlayerAskedForIsThePanel" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.066"/>
+  <testcase name="columnsAreKeptAsText" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.02"/>
+  <testcase name="shiftArrowsGrowTheSelectionAndItsMenuTakesThemAll" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.091"/>
+  <testcase name="theBarStaysAsideWhileThePanelIsBesideThePage" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.067"/>
+  <testcase name="theInspectorFollowsTheSelectionAndItsTabs" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.107"/>
+  <testcase name="aPhoneOpensAnAlbumAndComesBack" classname="app.nagmedar.ui.music.MusicBrowserTest" time="0.104"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

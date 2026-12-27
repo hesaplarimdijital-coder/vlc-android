@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.CollapsingTopTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:47:15.497Z" hostname="runnervmee2he" time="1.076">
+  <properties/>
+  <testcase name="comingDownAtItsListsTopItComesAllTheWay" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.037"/>
+  <testcase name="foldedAgainItGrowsBackFolded" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.03"/>
+  <testcase name="theHeaderFoldsAwayFirstAndComesBackAtTheListsTop" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.319"/>
+  <testcase name="underAFoldedHeaderAPullBringsItDownBeforeItRefreshes" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.242"/>
+  <testcase name="theHeaderFoldsUnderAFingerOnItToo" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.101"/>
+  <testcase name="aListPulledBackToItsTopShowsTheHeader" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.122"/>
+  <testcase name="letGoHalfwayItGoesToTheNearerEnd" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.104"/>
+  <testcase name="aFoldedHeaderStaysFoldedAsItGrows" classname="app.nagmedar.ui.components.CollapsingTopTest" time="0.116"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

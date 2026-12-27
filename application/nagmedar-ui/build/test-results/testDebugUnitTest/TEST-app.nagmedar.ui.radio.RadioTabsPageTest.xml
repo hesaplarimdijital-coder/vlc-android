@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.radio.RadioTabsPageTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:48:50.650Z" hostname="runnervmee2he" time="0.604">
+  <properties/>
+  <testcase name="theStripShowsTheStationAsLiveWhenTheStreamSendsNoTitle" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.031"/>
+  <testcase name="thereIsNoStripUntilSomethingPlays" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.025"/>
+  <testcase name="theEmptyListsOfferTheSearchAndTheImport" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.036"/>
+  <testcase name="anImportOfKnownStationsSaysTheyWereAlreadyThere" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.035"/>
+  <testcase name="everyControlOfAPhonesKesfetIsAThumbsSizeAndNamed" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.03"/>
+  <testcase name="emptyListsSayWhatTheyAreFor" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.03"/>
+  <testcase name="importedStationsAreListedWithTheImportButtonAndRemovedFromTheMenu" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.052"/>
+  <testcase name="theRecentTabListsWhatPlayedAndTheMenuForgetsIt" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.051"/>
+  <testcase name="theStripPausesAndEndsWithTheStream" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.026"/>
+  <testcase name="onAPhoneTheFourTabsFitAndTheChipOpensTheRadioSearch" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.035"/>
+  <testcase name="theStripFollowsTheTitleTheStreamSends" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.028"/>
+  <testcase name="withAFavouriteItOpensOnTheFavouritesAndAsksTheDirectoryNothing" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.024"/>
+  <testcase name="aPhoneHasNoStripForItsMiniPlayerSaysIt" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.032"/>
+  <testcase name="theStarPutsAStationInFavourites" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.036"/>
+  <testcase name="theTabsAreThereAndKesfetOpensWithNoFavourite" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.027"/>
+  <testcase name="aTabletsPageHasOneSearchField" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.033"/>
+  <testcase name="theMenuHasTheImportAndTheImportedStationsWhenThereAreSome" classname="app.nagmedar.ui.radio.RadioTabsPageTest" time="0.069"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

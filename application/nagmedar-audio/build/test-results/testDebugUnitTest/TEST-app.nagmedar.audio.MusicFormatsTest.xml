@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.audio.MusicFormatsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:43:55.366Z" hostname="runnervmee2he" time="0.376">
+  <properties/>
+  <testcase name="localMusicFilesAreTheEngines" classname="app.nagmedar.audio.MusicFormatsTest" time="0.121"/>
+  <testcase name="streamsVideosAndUnknownsStayWithLibVlc" classname="app.nagmedar.audio.MusicFormatsTest" time="0.041"/>
+  <testcase name="theExtension" classname="app.nagmedar.audio.MusicFormatsTest" time="0.047"/>
+  <testcase name="trackerModulesAreTheEngines" classname="app.nagmedar.audio.MusicFormatsTest" time="0.043"/>
+  <testcase name="theSourceInfo" classname="app.nagmedar.audio.MusicFormatsTest" time="0.035"/>
+  <testcase name="theOutputFormat" classname="app.nagmedar.audio.MusicFormatsTest" time="0.043"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
