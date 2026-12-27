@@ -1,0 +1,9 @@
+168 s, 10 steps, pass play-state-episode, 0 crashes
+3 play-state-episode First run with the media step 2 (Continue · 2 sources) ok
+4 play-state-episode First run with the media step 3 (Continue) ok
+5 play-state-episode First run with the media step 4 (Start) ok
+6 play-state-episode After the scan ok
+7 play-state-episode Music ok
+8 play-state-episode Music: Tracks ok
+9 play-state-episode Podcasts ok
+10 play-state-episode Podcasts: Subscriptions ok
