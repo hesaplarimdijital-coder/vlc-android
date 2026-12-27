@@ -3,7 +3,6 @@ package app.nagmedar.ui.network
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -247,15 +246,14 @@ fun ServerDialogSurface(draft: ServerDraft, onSave: () -> Unit, onCancel: () -> 
             ) {
                 if (draft.fixedUrl == null) {
                     FormGroup(stringResource(R.string.nag_net_protocol)) {
-                        // a phone scrolls the protocols sideways
-                        Row(Modifier.horizontalScroll(rememberScrollState())) {
-                            SegmentedChoice(
-                                options = ProtocolFamily.typed.map { it to it.label },
-                                selected = draft.protocol.family,
-                                onSelect = draft::choose,
-                                modifier = Modifier.testTag("server-protocol"),
-                            )
-                        }
+                        // 1.6.0: all five in sight on a phone; scrolled sideways, the last one was cut and nothing showed it
+                        SegmentedChoice(
+                            options = ProtocolFamily.typed.map { it to it.label },
+                            selected = draft.protocol.family,
+                            onSelect = draft::choose,
+                            modifier = Modifier.testTag("server-protocol"),
+                            squeeze = true,
+                        )
                     }
                     when (draft.protocol.family) {
                         ProtocolFamily.Ftp -> FormGroup(stringResource(R.string.nag_net_ftp_tls)) {

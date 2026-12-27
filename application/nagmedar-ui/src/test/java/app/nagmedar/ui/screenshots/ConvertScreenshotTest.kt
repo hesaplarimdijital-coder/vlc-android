@@ -4,7 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -127,8 +129,8 @@ class ConvertScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
-    fun summaryPhone() = capture("convert-summary-phone-dark", ThemeMode.Dark, InputMode.Touch) {
+    @Composable
+    private fun Summary() {
         val outcomes = List(12) { index ->
             when (index) {
                 3 -> ItemOutcome.Skipped(item(index))
@@ -139,6 +141,39 @@ class ConvertScreenshotTest {
         }
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             ConvertSummarySurface(ConvertSummary("a1", 12, outcomes, finished = true), onDismiss = {})
+        }
+    }
+
+    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    fun summaryPhone() = capture("convert-summary-phone-dark", ThemeMode.Dark, InputMode.Touch) { Summary() }
+
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun summaryOwnersPhone() = capture("convert-summary-s24-dark", ThemeMode.Dark, InputMode.Touch) { Summary() }
+
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun dialogOwnersPhoneEnglish() = capture("convert-dialog-s24-light-en", ThemeMode.Light, InputMode.Touch) {
+        Window(mixed, ConvertOptions(ConvertPreset.Mp3V0))
+    }
+
+    /** Without the phone's status and navigation bars, as its window is. */
+    @Test @Config(qualifiers = "tr-w360dp-h700dp-xxhdpi")
+    fun dialogOwnersPhone() = capture("convert-dialog-s24-dark", ThemeMode.Dark, InputMode.Touch) {
+        Window(mixed, ConvertOptions(ConvertPreset.Mp3V0))
+    }
+
+    /** Every line of the bar that is long: what a job waits for, with others behind it; what the last one came to. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun statusOwnersPhone() = capture("convert-progress-s24-light", ThemeMode.Light, InputMode.Touch) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val waits = ConvertProgress(7, 12, TITLES[7], 0.1, 6, 1, 0, waiting = ConvertReason.Battery)
+            listOf(
+                ConvertStatus.Running("a1", waits, queued = 0),
+                ConvertStatus.Running("a1", waits.copy(waiting = ConvertReason.Thermal), queued = 2),
+                ConvertStatus.Running("a1", ConvertProgress(0, 12, TITLES[0], 0.4, 0, 0, 0), queued = 1),
+                ConvertStatus.Finished("a1", converted = 9, skipped = 1, failed = 2, cancelled = false),
+            ).forEach { ConvertStatusBar(it, onCancel = {}, onDetails = {}, onDismiss = {}) }
         }
     }
 

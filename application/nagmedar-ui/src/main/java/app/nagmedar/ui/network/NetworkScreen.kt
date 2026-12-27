@@ -86,6 +86,7 @@ import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.VerticalRule
 import app.nagmedar.ui.components.alertBackground
 import app.nagmedar.ui.components.collectState
+import app.nagmedar.ui.components.fadingFoot
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.rememberTrailScroll
@@ -503,7 +504,8 @@ private fun PaneNotice(tone: StateTone, icon: ImageVector, title: String, messag
             Text(title, style = NagTheme.type.bodyStrong, color = c.content)
         }
         Text(message, style = NagTheme.type.labelSmall, color = colors.textSecondary)
-        NagButton(action.label, action.onClick)
+        // 1.6.0: the plain button's edge is lost on the notice's own colour
+        NagButton(action.label, action.onClick, edge = colors.controlBorder)
     }
 }
 
@@ -609,7 +611,7 @@ private fun FolderPane(
                         modifier = Modifier.testTag("network-unreachable"),
                     )
                 }
-                is FolderStatus.SignIn -> Centered {
+                is FolderStatus.SignIn -> Box(Modifier.fillMaxSize().padding(LocalShellBottomPadding.current), contentAlignment = Alignment.Center) {
                     SignInPanel(view.server, status.reason, onSignIn = model::signIn, onCancel = model::cancel, onRetry = model::reopen)
                 }
                 is FolderStatus.Question -> Centered {
@@ -747,48 +749,56 @@ private fun SignInPanel(server: OpenServer, reason: SignInReason, onSignIn: (Cre
             .testTag("network-sign-in"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StateIconTile(NagIcons.Lock, tone)
-            Text(
-                stringResource(
-                    when (reason) {
-                        SignInReason.Needed -> R.string.nag_net_sign_in_needed
-                        SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
-                        SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
-                        SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
-                    },
-                ),
-                style = NagTheme.type.title,
-                color = colors.text,
+        // 1.6.0: the form scrolls where it is higher than the page (a phone with the mini player, the keyboard open) and
+        // fades out at its foot; the buttons stay under it, always in sight
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.weight(1f, fill = false).fadingFoot(scroll, 32.dp, colors.background).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                StateIconTile(NagIcons.Lock, tone)
+                Text(
+                    stringResource(
+                        when (reason) {
+                            SignInReason.Needed -> R.string.nag_net_sign_in_needed
+                            SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
+                            SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
+                            SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
+                        },
+                    ),
+                    style = NagTheme.type.title,
+                    color = colors.text,
+                )
+                Text(
+                    stringResource(
+                        when (reason) {
+                            SignInReason.Needed -> R.string.nag_net_sign_in_needed_desc
+                            SignInReason.Rejected -> R.string.nag_net_sign_in_rejected_desc
+                            SignInReason.Forgotten -> R.string.nag_net_sign_in_lost_desc
+                            SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable_desc
+                        },
+                        server.name,
+                    ),
+                    style = NagTheme.type.body,
+                    color = colors.textSecondary,
+                )
+            }
+            CredentialFields(
+                user = user,
+                onUser = { user = it },
+                password = password,
+                onPassword = { password = it },
+                showPassword = show,
+                onShowPassword = { show = it },
+                onDone = submit,
             )
-            Text(
-                stringResource(
-                    when (reason) {
-                        SignInReason.Needed -> R.string.nag_net_sign_in_needed_desc
-                        SignInReason.Rejected -> R.string.nag_net_sign_in_rejected_desc
-                        SignInReason.Forgotten -> R.string.nag_net_sign_in_lost_desc
-                        SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable_desc
-                    },
-                    server.name,
-                ),
-                style = NagTheme.type.body,
-                color = colors.textSecondary,
+            NagCheckbox(
+                keep,
+                { keep = it },
+                stringResource(if (server.savedId != null) R.string.nag_net_remember else R.string.nag_net_remember_and_save),
             )
         }
-        CredentialFields(
-            user = user,
-            onUser = { user = it },
-            password = password,
-            onPassword = { password = it },
-            showPassword = show,
-            onShowPassword = { show = it },
-            onDone = submit,
-        )
-        NagCheckbox(
-            keep,
-            { keep = it },
-            stringResource(if (server.savedId != null) R.string.nag_net_remember else R.string.nag_net_remember_and_save),
-        )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
             NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
             // the Keystore may answer now: the kept password, not a typed one

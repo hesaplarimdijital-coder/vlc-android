@@ -177,6 +177,26 @@ class PlaylistsScreenshotTest {
         }
     }
 
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun smartNewOwnersPhoneEnglish() {
+        capture("playlists-smart-new-s24-light-en", ThemeMode.Light, InputMode.Touch) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                SmartListSurface(null, MusicSamples.tracks, MusicSamples.stats, 1_760_000_000_000L, onSave = {}, onDismiss = {})
+            }
+        }
+    }
+
+    /** Without the phone's status and navigation bars, as its window is. */
+    @Test @Config(qualifiers = "tr-w360dp-h700dp-xxhdpi")
+    fun smartNewOwnersPhone() {
+        capture("playlists-smart-new-s24-dark", ThemeMode.Dark, InputMode.Touch) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                SmartListSurface(null, MusicSamples.tracks, MusicSamples.stats, 1_760_000_000_000L, onSave = {}, onDismiss = {})
+            }
+        }
+    }
+
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun addToPlaylist() {
         val playlists = listOf(

@@ -94,6 +94,13 @@ class PaletteScreenshotTest {
         listOf("media:sabaha", "screen:${Destination.Settings.route}", "command:${ShortcutId.OpenFile.name}"),
     )
 
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhone() = capture("palette-s24-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, "", listOf("media:sabaha"))
+
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneEnglish() = capture("palette-s24-dark-en", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, "", listOf("media:sabaha"))
+
     /** S-1501: in English. */
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun dexEnglish() = capture("palette-dex-dark-en", WidthClass.Large, ThemeMode.Dark, InputMode.Pointer, "open", emptyList())

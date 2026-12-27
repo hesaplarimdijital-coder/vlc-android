@@ -163,6 +163,8 @@ fun NagButton(
      * the danger colour, as the primary answer is with the accent.
      */
     destructive: Boolean = false,
+    /** 1.6.0: a plain button's edge where [NagColors.borderStrong] cannot be told from what is under it (a tinted card). */
+    edge: Color? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
@@ -209,7 +211,7 @@ fun NagButton(
                 when {
                     !enabled -> Modifier.border(1.dp, colors.border, shape)
                     primary -> Modifier
-                    else -> Modifier.border(1.dp, if (danger) colors.danger.copy(alpha = 0.6f) else colors.borderStrong, shape)
+                    else -> Modifier.border(1.dp, if (danger) colors.danger.copy(alpha = 0.6f) else edge ?: colors.borderStrong, shape)
                 },
             )
             .nagClickable(interaction, onClick, enabled = enabled, role = Role.Button)

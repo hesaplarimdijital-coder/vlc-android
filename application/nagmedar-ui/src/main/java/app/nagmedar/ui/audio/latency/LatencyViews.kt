@@ -118,7 +118,7 @@ internal fun LatencySection(
             output == null -> stringResource(R.string.nag_latency_now_none)
             else -> {
                 val delay = LatencyProfiles.delayMs(profiles, output)
-                stringResource(R.string.nag_latency_now, deviceLabel(res, output), stringResource(R.string.nag_sync_ms, signed(delay, locale)))
+                stringResource(R.string.nag_latency_now, deviceLabel(res, output), stringResource(R.string.nag_sync_ms, signed(delay, locale)).unitKept())
             }
         }
         SettingRow(stringResource(R.string.nag_latency_measure), subtitle = now) {
@@ -215,6 +215,9 @@ internal object LatencyMeasuring {
     }
 }
 
+/** 1.6.0: a time in a sentence keeps its unit: "+180 ms" does not break over two lines. */
+private fun String.unitKept(): String = replace(" ms", "\u00A0ms")
+
 /** One device: its name and kind, a measured badge, the delay with its stepper and slider, and the delete. */
 @Composable
 private fun ProfileRow(profile: LatencyProfile, active: Boolean, onDelay: (Int) -> Unit, onDelete: () -> Unit) {
@@ -233,8 +236,8 @@ private fun ProfileRow(profile: LatencyProfile, active: Boolean, onDelay: (Int) 
                     if (profile.device.kind != OutputKind.Speaker) add(kind)
                     val calibration = profile.calibrationMs
                     when {
-                        calibration != null -> add(stringResource(R.string.nag_latency_calibrated, calibration, profile.spreadMs ?: 0))
-                        profile.measured -> add(stringResource(R.string.nag_latency_measured, profile.spreadMs ?: 0))
+                        calibration != null -> add(stringResource(R.string.nag_latency_calibrated, calibration, profile.spreadMs ?: 0).unitKept())
+                        profile.measured -> add(stringResource(R.string.nag_latency_measured, profile.spreadMs ?: 0).unitKept())
                     }
                 }
                 if (detail.isNotEmpty()) Text(detail.joinToString(" · "), style = NagTheme.type.labelSmall, color = colors.textTertiary)
@@ -395,7 +398,7 @@ internal fun MeasureSurface(
                         modifier = Modifier.testTag("latency-result"),
                     )
                     Text(
-                        stringResource(R.string.nag_latency_result_detail, result.valid, result.total, result.spreadMs),
+                        stringResource(R.string.nag_latency_result_detail, result.valid, result.total, result.spreadMs).unitKept(),
                         style = NagTheme.type.labelSmall,
                         color = colors.textSecondary,
                     )
@@ -404,7 +407,7 @@ internal fun MeasureSurface(
                     Text(stringResource(R.string.nag_latency_result_speaker), style = NagTheme.type.labelSmall, color = colors.textSecondary)
                 } else if (result.saveable && result.referenceMs != null) {
                     Text(
-                        stringResource(R.string.nag_latency_result_reference, result.referenceMs, stringResource(R.string.nag_sync_ms, signed(result.delayMs, locale))),
+                        stringResource(R.string.nag_latency_result_reference, result.referenceMs, stringResource(R.string.nag_sync_ms, signed(result.delayMs, locale))).unitKept(),
                         style = NagTheme.type.labelSmall,
                         color = colors.textSecondary,
                     )
@@ -414,7 +417,7 @@ internal fun MeasureSurface(
                 }
                 if (result.uncertain) {
                     Text(
-                        stringResource(R.string.nag_latency_result_uncertain, result.spreadMs),
+                        stringResource(R.string.nag_latency_result_uncertain, result.spreadMs).unitKept(),
                         style = NagTheme.type.labelSmall,
                         color = colors.warning,
                         modifier = Modifier.testTag("latency-uncertain"),

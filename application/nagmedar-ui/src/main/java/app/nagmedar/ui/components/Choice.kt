@@ -70,6 +70,9 @@ import app.nagmedar.ui.theme.rememberNagHaptics
  * ([segmentLines]), each line filling the width, and a label longer than the whole width wraps
  * onto a second line: no option is ever cut (a phone at 320 dp, One UI's largest font). By touch
  * another option picked ticks ([app.nagmedar.ui.theme.NagHaptics.tick], Desktop Kit 2.0).
+ *
+ * 1.6.0: with [squeeze], options that miss the width by a little (a 360 dp phone) stay on one line with less room beside
+ * their labels ([TIGHT_PAD] at the least); only those that do not fit so either go on more lines.
  */
 @Composable
 fun <T> SegmentedChoice(
@@ -79,9 +82,11 @@ fun <T> SegmentedChoice(
     modifier: Modifier = Modifier,
     fill: Boolean = false,
     enabled: Boolean = true,
+    squeeze: Boolean = false,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
+    val pad = if (squeeze) TIGHT_PAD else dimens.gapM
     // 1.1.0 (Ebru): a pill holding pills
     val outer = RoundedCornerShape(dimens.radiusPill)
     val gap = 2.dp
@@ -103,7 +108,8 @@ fun <T> SegmentedChoice(
                     modifier = Modifier
                         // by touch a 48 dp target either way (S-310)
                         .heightIn(min = dimens.minTarget.coerceAtLeast(dimens.controlHeight))
-                        .widthIn(min = dimens.minTarget)
+                        // squeezed, the least width is the measuring's below: it has to tell the label's own
+                        .then(if (squeeze) Modifier else Modifier.widthIn(min = dimens.minTarget))
                         .pressScale(state.pressed)
                         .focusRing(state, shape)
                         .background(stateBackground(state, isSelected), shape)
@@ -112,7 +118,7 @@ fun <T> SegmentedChoice(
                             if (!isSelected) haptics.tick()
                             onSelect(value)
                         }
-                        .padding(horizontal = dimens.gapM),
+                        .padding(horizontal = pad),
                     contentAlignment = Alignment.Center,
                 ) {
                     // as the kit has it, no "…": the options take more lines instead, and a label wider than the whole
@@ -129,11 +135,17 @@ fun <T> SegmentedChoice(
     ) { measurables, constraints ->
         val gapPx = gap.roundToPx()
         val bounded = constraints.hasBoundedWidth
-        val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val labels = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val target = dimens.minTarget.roundToPx()
+        val roomy = if (squeeze) labels.map { (it + 2 * (dimens.gapM - pad).roundToPx()).coerceAtLeast(target) } else labels
+        val tight = labels.map { it.coerceAtLeast(target) }
+        val squeezed = squeeze && bounded && segmentLines(roomy, constraints.maxWidth, gapPx).size > 1 &&
+            segmentLines(tight, constraints.maxWidth, gapPx).size == 1
+        val natural = if (squeezed) tight else roomy
         val lines = if (bounded) segmentLines(natural, constraints.maxWidth, gapPx) else listOf(natural.indices)
         val single = lines.size == 1
         // one line keeps the options' own widths (or shares the width, [fill]); more lines each fill the width
-        val stretch = bounded && (!single || fill)
+        val stretch = bounded && (!single || fill || squeezed)
         val widths = IntArray(measurables.size)
         for (line in lines) {
             val count = line.last - line.first + 1
@@ -141,7 +153,7 @@ fun <T> SegmentedChoice(
             when {
                 !stretch -> line.forEach { widths[it] = minOf(natural[it], if (bounded) room else natural[it]) }
                 // the width shared as a Row's weights share it: the pixels left over go to the first ones
-                fill && single -> line.forEachIndexed { n, i -> widths[i] = room / count + if (n < room % count) 1 else 0 }
+                fill && single && (!squeezed || natural.max() <= room / count) -> line.forEachIndexed { n, i -> widths[i] = room / count + if (n < room % count) 1 else 0 }
                 else -> {
                     // the width left over goes to the options of the line evenly; one alone wider than the width takes it all
                     val used = line.sumOf { natural[it] }
@@ -171,6 +183,9 @@ fun <T> SegmentedChoice(
         }
     }
 }
+
+/** The least room on either side of a squeezed option's label. */
+private val TIGHT_PAD = 6.dp
 
 /**
  * The options of a [SegmentedChoice] by line (1.0.1): in order, all on one line when they fit in

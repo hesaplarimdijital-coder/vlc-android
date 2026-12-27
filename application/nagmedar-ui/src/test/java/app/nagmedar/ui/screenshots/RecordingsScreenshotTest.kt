@@ -10,8 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -222,11 +225,17 @@ class RecordingsScreenshotTest {
 
     private fun editor(name: String, width: WidthClass, theme: ThemeMode, input: InputMode, draft: ScheduleDraft, scene: Scene) {
         capture(name, theme, input) {
+            var window by remember { mutableStateOf<(@Composable () -> Unit)?>(null) }
             TestShell(width, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
                 Recordings(scene, expandAll = false) { controller, stations ->
-                    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).padding(8.dp)) {
-                        app.nagmedar.ui.components.DialogFrame({}) { ScheduleSurface(controller, draft, stations, zone) }
-                    }
+                    LaunchedEffect(controller) { window = { ScheduleSurface(controller, draft, stations, zone) } }
+                }
+            }
+            // 1.6.0: over the whole shell, its mini player and navigation too, as the app's dialog window is (it was drawn
+            // on the page, under them)
+            window?.let { surface ->
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).padding(8.dp)) {
+                    app.nagmedar.ui.components.DialogFrame({}) { surface() }
                 }
             }
         }
@@ -236,6 +245,9 @@ class RecordingsScreenshotTest {
         const val DEX = "w1440dp-h900dp-mdpi"
         const val TABLET = "w1000dp-h800dp-mdpi"
         const val PHONE = "w411dp-h891dp-xhdpi"
+
+        /** 1.6.0: the owner's. */
+        const val S24 = "w360dp-h780dp-xxhdpi"
     }
 
     // --- a recording going on
@@ -353,6 +365,40 @@ class RecordingsScreenshotTest {
     fun dexEditorMeetingAnother() = editor(
         "recordings-dex-light-editor-conflict", WidthClass.Large, ThemeMode.Light, InputMode.Pointer,
         newDraft.copy(station = haber, hour = 22, minute = 30, repeat = Repeat.Daily), Scene(tracks, schedules.take(2)),
+    )
+
+    // --- 1.6.0: the owner's phone
+
+    @Test @Config(qualifiers = "tr-$S24")
+    fun ownersPhoneFolderDenied() = shot(
+        "recordings-s24-dark-folder-denied", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch,
+        Scene(emptyList(), schedules.take(1), folder = FolderState.NoPermission("Müzik/Radyo kayıtları")),
+    )
+
+    @Test @Config(qualifiers = "tr-$S24")
+    fun ownersPhoneScheduled() = shot(
+        "recordings-s24-dark-scheduled", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch,
+        Scene(emptyList(), schedules.take(3), exact = false),
+    )
+
+    /** Tall, for the tracks under the header: a part of one, a missing one, long names. */
+    @Test @Config(qualifiers = "tr-w360dp-h1400dp-xxhdpi")
+    fun ownersPhoneDone() = shot(
+        "recordings-s24-light-done", WidthClass.Compact, ThemeMode.Light, InputMode.Touch,
+        Scene(
+            tracks.take(4) + RecordingSamples.track(9, sabah, "morning", morning, 14, "Barış Manço ve Kurtalan Ekspres", "Dağlar Dağlar (Konser Kaydı)", minutes = 6, complete = false),
+            gone = setOf(tracks[2].fileUri),
+        ),
+    )
+
+    @Test @Config(qualifiers = "en-$S24")
+    fun ownersPhoneEditorEnglish() = editor("recordings-s24-light-editor-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, ScheduleDraft(), Scene(tracks, schedules.take(2)))
+
+    /** A schedule changed, with all its lines and its three buttons. */
+    @Test @Config(qualifiers = "tr-$S24")
+    fun ownersPhoneEditorChange() = editor(
+        "recordings-s24-dark-editor-change", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch,
+        newDraft.copy(id = 9, station = haber, hour = 22, minute = 30), Scene(tracks, schedules.take(2)),
     )
 
     // --- Settings › Radio

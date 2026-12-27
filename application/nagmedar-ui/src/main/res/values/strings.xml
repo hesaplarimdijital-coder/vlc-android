@@ -530,7 +530,7 @@
     <string name="nag_sc_preset_vlc">VLC</string>
     <string name="nag_sc_preset_mpv">mpv</string>
     <string name="nag_sc_preset_hint">Choosing one changes every key; it can be undone</string>
-    <string name="nag_sc_custom">Your own layout; choosing a preset changes every key</string>
+    <string name="nag_sc_custom">Your own layout; a preset changes every key</string>
     <string name="nag_sc_preset_done">%s preset applied</string>
     <string name="nag_sc_export">Export…</string>
     <string name="nag_sc_import">Import…</string>
@@ -724,7 +724,7 @@
     <string name="nag_palette_settings">Settings</string>
     <string name="nag_palette_media">Media</string>
     <string name="nag_palette_all">All</string>
-    <string name="nag_palette_placeholder">Search commands, screens, settings or media</string>
+    <string name="nag_palette_placeholder">Command or setting</string>
     <string name="nag_palette_nothing">Nothing matches</string>
     <string name="nag_palette_recent">Recently used</string>
     <string name="nag_palette_shortcut">Shortcut</string>
@@ -2229,7 +2229,7 @@
     <string name="nag_vis_title">Visualiser</string>
     <string name="nag_vis_spectrum">Spectrum</string>
     <string name="nag_vis_vu">VU meter</string>
-    <string name="nag_vis_scope">Oscilloscope</string>
+    <string name="nag_vis_scope">Scope</string>
     <string name="nag_vis_description">Visualiser: %1$s</string>
     <string name="nag_vis_left">L</string>
     <string name="nag_vis_right">R</string>

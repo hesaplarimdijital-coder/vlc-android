@@ -57,10 +57,10 @@ class LatencySectionTest {
     @Test
     fun theOutputNowAndItsDelay() {
         show(MemoryLatencyStore(listOf(LatencyProfile(speaker, 0, measured = true, spreadMs = 2, calibrationMs = 12), LatencyProfile(buds, 180, measured = true, spreadMs = 4))))
-        compose.onNodeWithText("Şimdi: Galaxy Buds2 Pro · +180 ms").assertExists()
+        compose.onNodeWithText("Şimdi: Galaxy Buds2 Pro · +180\u00A0ms").assertExists()
         compose.onNodeWithText("Dahili hoparlör").assertExists()
-        compose.onNodeWithText("mikrofon yolu 12 ms · yayılım 2 ms").assertExists()
-        compose.onNodeWithText("Bluetooth · ölçüldü · yayılım 4 ms").assertExists()
+        compose.onNodeWithText("mikrofon yolu 12\u00A0ms · yayılım 2\u00A0ms").assertExists()
+        compose.onNodeWithText("Bluetooth · ölçüldü · yayılım 4\u00A0ms").assertExists()
         compose.onNodeWithText("Kullanımda").assertExists()
         assertEquals(2, compose.onAllNodesWithTag("latency-profile").fetchSemanticsNodes().size)
     }
@@ -125,8 +125,8 @@ class LatencySectionTest {
             }
         }
         compose.onNodeWithText("+183 ms").assertExists()
-        compose.onNodeWithText("5 test sesinden 5 tanesi · yayılım 4 ms").assertExists()
-        compose.onNodeWithText("Dahili hoparlörün payı (12 ms) çıkarıldı: +170 ms kaydedilir").assertExists()
+        compose.onNodeWithText("5 test sesinden 5 tanesi · yayılım 4\u00A0ms").assertExists()
+        compose.onNodeWithText("Dahili hoparlörün payı (12\u00A0ms) çıkarıldı: +170\u00A0ms kaydedilir").assertExists()
         compose.onNodeWithTag("latency-save").performClick()
         assertEquals(170, saved!!.delayMs)
     }
