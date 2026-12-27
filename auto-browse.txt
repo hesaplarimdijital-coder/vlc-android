@@ -1,0 +1,8 @@
+
+app.nagmedar.macrobenchmark.AutoBrowseTest:.
+
+Time: 3.087
+
+OK (1 test)
+
+

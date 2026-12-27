@@ -1,0 +1,1 @@
+::notice title=Emulator Ekran görüntüleri ve rapor::passed: 159 steps, 0 crash/ANR, 0 StrictMode, 0/88 checks failed, 0 system ANR/crash, 5 warnings, 31 min. Evidence: branch ci/emulator-personal-phone, report.md
