@@ -2943,7 +2943,8 @@ class Smoke:
         self.set_display("1080x2340", "480")
         self.three_button_navigation()
         self.ensure_library()
-        for part in (self.podcast_discover, self.radio_discover, self.artist_page, self.touch_search, self.setting_explained, self.long_title):
+        for part in (self.podcast_discover, self.radio_discover, self.artist_page, self.touch_search, self.episode_then_song, self.turned_on_playlists,
+                     self.setting_explained, self.long_title):
             if self.over_time():
                 self.check("the new things were all walked", False, "out of time before %s" % part.__name__)
                 return
@@ -2955,6 +2956,7 @@ class Smoke:
         self.launch(force=False)
         self.artist_page()
         self.long_title_panel()
+        self.player_over_search()
 
     def podcast_discover(self):
         s = self.strings[self.lang]
@@ -3067,12 +3069,133 @@ class Smoke:
         self.key(4)
         self.step("Back from the search")
 
+    def episode_then_song(self):
+        """A streamed episode playing, then one paused, and a song of the Music tapped: that song plays, and stays."""
+        s = self.strings[self.lang]
+        for state, song in (("playing", "Profile track 1.2"), ("paused", "Profile track 1.3")):
+            self.back_to_tabs()
+            nodes = self.podcast_page() or []
+            play = self.by_id(nodes, "podcast-play")
+            if not self.check("the followed show's episodes to play (%s)" % state, bool(play)):
+                return
+            self.step("An episode played (then %s)" % state, lambda: self.tap(play[-1]), wait=2.0)
+            nodes, on = self.wait_for(lambda ns: "Episode" in (self.mini_title(ns) or ""), 25)
+            if not self.check("the episode is in the player (%s)" % state, bool(on), "the bar: %s" % self.mini_title(nodes)):
+                return
+            if state == "paused":
+                self.key(127)
+                time.sleep(1.0)
+            nodes = self.open_music()
+            row = [n for n in self.app_nodes(nodes) if n.text.strip() == song]
+            if not self.check("%s in the Music's tracks" % song, bool(row)):
+                return
+            self.step("%s tapped, an episode %s" % (song, state), lambda: self.tap(row[0]), wait=3.0)
+            time.sleep(6.0)
+            nodes = self.nodes(self.dump())
+            self.check("the song tapped over an episode %s is the one that plays, and stays" % state, song in (self.mini_title(nodes) or "") and self.session_playing(),
+                       "the bar: %s; plays: %s" % (self.mini_title(nodes), self.session_playing()))
+            self.key(127)
+
+    def turned_on_playlists(self):
+        """1.6.0: Playlists opened from More on an upright phone, the phone turned sideways, where Playlists is an entry of the
+        rail itself: Music, More and Back must all still work (a review found a stack that let nothing open), and upright again."""
+        s = self.strings[self.lang]
+        self.open_label(s["nag_nav_more"], via_more=False)
+        time.sleep(1.0)
+        if not self.check("Playlists is found on More", self.open_label(s["nag_nav_playlists"])):
+            return
+        self.step("Playlists, upright", wait=1.0)
+
+        def titled(ns, label):
+            w, h = self.screen_size(ns)
+            return [n for n in self.app_nodes(ns) if n.text.strip() == label and n.center[1] < h * 0.25 and n.center[0] > w * 0.12]
+
+        def rail(label):
+            """The rail's entry [label] tapped; False when the rail has none."""
+            nodes = self.nodes(self.dump())
+            w, h = self.screen_size(nodes)
+            mine = [n for n in self.app_nodes(nodes) if n.text.strip() == label and n.center[0] < w * 0.12]
+            if mine:
+                self.tap(mine[0])
+            return bool(mine)
+
+        try:
+            self.rotate(1)
+            nodes = self.step("Playlists, the phone turned sideways", wait=1.5)
+            self.check("turned sideways, Playlists is still open", bool(titled(nodes, s["nag_nav_playlists"])))
+            for label, there in ((s["nag_nav_music"], lambda ns: self.by_id(ns, "music-page")), (s["nag_nav_more"], lambda ns: self.by_id(ns, "more-page"))):
+                if not self.check("the rail has %s" % label, rail(label)):
+                    continue
+                self.step("The rail's %s" % label, wait=1.0)
+                nodes, opened = self.wait_for(there, 5)
+                self.check("turned sideways, the rail's %s opens" % label, bool(opened))
+            # Back from the Playlists, by the rail where it has room for the entry
+            if rail(s["nag_nav_playlists"]):
+                nodes = self.step("The rail's Playlists", wait=1.0)
+                self.check("the rail's Playlists opens", bool(titled(nodes, s["nag_nav_playlists"])))
+                self.key(4)
+                nodes = self.step("Back from the Playlists, sideways", wait=1.2)
+                self.check("Back leaves the Playlists, and not the app", bool(self.app_nodes(nodes)) and not titled(nodes, s["nag_nav_playlists"]))
+        finally:
+            self.rotate(0)
+        nodes = self.step("Upright again", wait=1.5)
+        self.back_to_tabs()
+        self.open_label(s["nag_nav_music"], via_more=False)
+        nodes, music = self.wait_for(lambda ns: self.by_id(ns, "music-header") and self.has_bottom_bar(ns), 6)
+        self.check("upright again, Music opens", bool(music))
+        self.open_label(s["nag_nav_more"], via_more=False)
+        nodes, more = self.wait_for(lambda ns: self.by_id(ns, "more-page") or titled(ns, s["nag_nav_playlists"]), 6)
+        self.check("upright again, More opens", bool(more))
+
+    def player_over_search(self):
+        """The tablet, music playing: Search, a podcast found opened, then the player bar's open button: the Music's panel, not
+        the search page again (1.6.0, a reviewer's sequence)."""
+        s = self.strings[self.lang]
+        nodes = self.open_music()
+        row = [n for n in self.app_nodes(nodes) if n.text.strip() == "Profile track 1.1"]
+        if not self.check("a track to play on the tablet", bool(row)):
+            return
+        self.step("A track played on the tablet", lambda: self.tap(row[0]), wait=2.0)
+        search = self.find(self.nodes(self.dump()), s["nag_nav_search"])
+        if not self.check("the sidebar's Search", search is not None):
+            return
+        self.step("The sidebar's Search", lambda: self.tap(search), wait=1.5)
+        self.sh("input text nagmedar%sprofile")
+        time.sleep(2.0)
+        if self.keyboard_shown():
+            self.key(4, record=False)
+            time.sleep(1.0)
+        nodes = self.step("The podcast looked for", wait=1.0)
+        found = [n for n in self.app_nodes(nodes) if n.text.strip() == "Nagmedar profile feed"]
+        if not self.check("the search page finds the followed podcast", bool(self.by_id(nodes, "search")) and bool(found)):
+            self.key(127)
+            return
+        self.step("The found podcast opened", lambda: self.tap(found[0]), wait=1.5)
+        nodes, page = self.wait_for(lambda ns: self.by_id(ns, "podcast-page"), 8)
+        self.check("the found podcast's page opens", bool(page))
+        button = self.by_id(nodes, "transport-open-player")
+        if self.check("the player bar on the podcast's page", bool(button)):
+            self.step("The bar's open button, from a podcast found", lambda: self.tap(button[0]), wait=1.5)
+            nodes, panel = self.wait_for(lambda ns: self.by_id(ns, "panel-playing"), 6)
+            self.check("the player bar opens the panel, not the search page again", bool(panel) and not self.by_id(nodes, "search"),
+                       "the panel: %s, the search page: %s" % (bool(panel), bool(self.by_id(nodes, "search"))))
+        self.key(127)
+
     def setting_explained(self):
         """A setting's ⓘ opens its explanation in place and closes it."""
         s = self.strings[self.lang]
-        if not self.check("Settings is found", self.open_label(s["nag_nav_settings"])):
+        # by the gear in the head of More: with something in the player the tile may be below the fold on 360 x 780 dp
+        self.open_label(s["nag_nav_more"], via_more=False)
+        nodes = self.step("More, with something in the player", wait=1.0)
+        gear = self.by_id(nodes, "top-bar-settings")
+        self.check("More has Settings in its head, with something in the player", bool(gear) and bool(self.by_id(nodes, "mini-player")),
+                   "the gear: %s, the player: %s" % (bool(gear), bool(self.by_id(nodes, "mini-player"))))
+        if gear:
+            self.tap(gear[0])
+        elif not self.check("Settings is found", self.open_label(s["nag_nav_settings"])):
             return
         nodes = self.step("Settings (for an explanation)", wait=1.0)
+        self.check("Settings opened from More", bool(self.page_title(nodes, s["nag_nav_settings"])) and not self.has_bottom_bar(nodes))
         w, h = self.screen_size(nodes)
         clear = lambda ns: [n for n in self.by_id(ns, "explain") if h * 0.15 < n.center[1] < h * 0.75]
         for _ in range(25):
