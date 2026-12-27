@@ -194,8 +194,9 @@ internal fun Modifier.fadingEdges(scroll: ScrollState, length: Dp, color: Color)
  */
 internal fun Modifier.fadingFoot(scroll: ScrollState, length: Dp, color: Color, rule: Color? = null): Modifier = drawWithContent {
     drawContent()
-    val fade = length.toPx().coerceAtMost(size.height / 3f)
-    if (scroll.value < scroll.maxValue) {
+    // no higher than what is left below: near the end the last entry is not dimmed for the space under it
+    val fade = length.toPx().coerceAtMost(size.height / 3f).coerceAtMost((scroll.maxValue - scroll.value).toFloat())
+    if (fade > 0f) {
         drawRect(
             Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - fade, endY = size.height),
             topLeft = Offset(0f, size.height - fade),

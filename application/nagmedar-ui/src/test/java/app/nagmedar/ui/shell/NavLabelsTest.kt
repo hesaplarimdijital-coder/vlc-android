@@ -212,6 +212,9 @@ class NavLabelsTest {
         }
         assertEquals(255, pixel(60))
         assertTrue("faded at the foot", pixel(98) < 30)
+        // 8 px from the end: only they fade
+        compose.runOnIdle { scroll.dispatchRawDelta(192f) }
+        assertEquals(255, pixel(90))
         compose.runOnIdle { scroll.dispatchRawDelta(1_000f) }
         assertEquals("the end is whole", 255, pixel(98))
     }
