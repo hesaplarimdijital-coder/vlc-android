@@ -72,6 +72,24 @@ class RadioNowPlayingTest {
         assertFalse(now.playing)
     }
 
+    /** 1.6.0: before its sound comes the service neither plays nor is paused. */
+    @Test
+    fun aStationThatConnectsIsNeitherPlayingNorPaused() {
+        val connecting = RadioNowPlaying.of(stream, PlayingSnapshot(stream.url, null, playing = false, isStream = true))!!
+        assertFalse(connecting.playing)
+        assertFalse(connecting.paused)
+        assertTrue(RadioNowPlaying.of(stream, PlayingSnapshot(stream.url, null, playing = false, isStream = true, paused = true))!!.paused)
+    }
+
+    /** 1.6.0: a tap on the station on the air always does something: a stream that cannot be paused stops. */
+    @Test
+    fun aTapPausesOrElseStops() {
+        assertEquals(StationTap.Pause, stationTap(playing = true, pausable = true))
+        assertEquals(StationTap.Stop, stationTap(playing = true, pausable = false))
+        assertEquals(StationTap.Play, stationTap(playing = false, pausable = true))
+        assertEquals(StationTap.Play, stationTap(playing = false, pausable = false))
+    }
+
     @Test
     fun aNewTitleReplacesTheOld() {
         val first = RadioNowPlaying.of(stream, PlayingSnapshot(stream.url, "A - B", true, isStream = true))!!

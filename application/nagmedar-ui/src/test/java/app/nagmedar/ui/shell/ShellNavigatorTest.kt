@@ -59,6 +59,57 @@ class ShellNavigatorTest {
         compose.runOnIdle { assertFalse(navigator.forward()) }
     }
 
+    /**
+     * 1.6.0: a podcast tapped among the results: the Podcastler tab was last left with the search page on it, and
+     * comes back with it; [ShellNavigator.show] goes on to the tab's own page, in one tap.
+     */
+    @Test
+    fun aPageShownIsNotTheOneLeftOnItsTab() {
+        shell()
+        for (tab in listOf(Destination.Podcasts, Destination.Music)) {
+            val other = if (tab == Destination.Music) Destination.Podcasts else Destination.Music
+            compose.runOnIdle { navigator.show(tab) }
+            compose.runOnIdle { navigator.open(Destination.Search) }
+            compose.runOnIdle { navigator.selectTab(other) }
+            compose.runOnIdle { if (navigator.currentRoute != Destination.Search.route) navigator.open(Destination.Search) }
+            on(Destination.Search)
+            compose.runOnIdle { navigator.show(tab) }
+            on(tab)
+        }
+    }
+
+    /** The player's link to its playlist, where the playlists are a tab (the rail) and where they are a page of "Daha fazla" (a phone). */
+    @Test
+    fun thePlayersLinkToAPlaylistShowsThePlaylists() {
+        shell()
+        compose.runOnIdle { navigator.navKind = NavKind.Rail }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        compose.runOnIdle { navigator.open(Destination.Search) }
+        compose.runOnIdle { navigator.selectTab(Destination.Radio) }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        on(Destination.Playlists)
+        compose.runOnIdle { navigator.selectTab(Destination.Music) }
+        compose.runOnIdle { navigator.navKind = NavKind.BottomBar }
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        on(Destination.Playlists)
+        compose.runOnIdle { assertTrue(navigator.back()) }
+        on(Destination.Music)
+    }
+
+    /** From the tab's own search page it goes back to the page under it; on that page already nothing moves, its list neither. */
+    @Test
+    fun aPageShownFromItsOwnTab() {
+        shell()
+        compose.runOnIdle { navigator.navigate(Destination.Podcasts) }
+        compose.runOnIdle { navigator.open(Destination.Search) }
+        compose.runOnIdle { navigator.show(Destination.Podcasts) }
+        on(Destination.Podcasts)
+        compose.runOnIdle { navigator.show(Destination.Podcasts) }
+        on(Destination.Podcasts)
+        compose.runOnIdle { assertTrue(navigator.back()) }
+        on(Destination.Music)
+    }
+
     @Test
     fun goingElsewhereForgetsForward() {
         shell()

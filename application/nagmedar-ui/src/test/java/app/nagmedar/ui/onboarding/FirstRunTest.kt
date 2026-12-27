@@ -208,7 +208,8 @@ class FirstRunTest {
         render(FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true })
         compose.onNodeWithText("Müziğin klasörleri").assertDoesNotExist()
         compose.onNodeWithTag("library-sources-add-music").assertDoesNotExist()
-        compose.onNodeWithText("Sonraki adım: ses çıkışı testi ve bildirim izni").assertDoesNotExist()
+        // nor says what the next step is: its words come with it
+        compose.onNodeWithText("ses çıkışı", substring = true, ignoreCase = true).assertDoesNotExist()
         compose.onNodeWithText("Devam · 3 kaynak").performClick()
         compose.onNodeWithText("Adım 3 / 4 · Ses çıkışı").assertExists()
         assertEquals(listOf("sources"), calls)

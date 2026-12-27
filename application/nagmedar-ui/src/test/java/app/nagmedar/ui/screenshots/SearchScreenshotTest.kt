@@ -28,6 +28,7 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,6 +60,7 @@ class SearchScreenshotTest {
                                 onPlayTrack = { _, _ -> },
                                 saved = SearchSamples.saved,
                                 commands = SearchCommands { sampleCommands() },
+                                work = Dispatchers.Unconfined,
                             )
                         } else {
                             SampleScreen(destination)

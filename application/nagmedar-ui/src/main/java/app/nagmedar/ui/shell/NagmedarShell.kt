@@ -434,6 +434,7 @@ fun NagmedarShell(
                         // 1.1.5: beside the rail, the system's chip reaches over the rail first
                         caption = if (navKind == NavKind.Rail) caption?.from(NagTheme.dimens.railWidth, LocalLayoutDirection.current) else caption,
                         onBack = onBack.takeIf { NavRules.showsBack(current, navKind) },
+                        onSettings = { navigator.open(Destination.Settings) }.takeIf { current == Destination.More && navKind == NavKind.BottomBar },
                         modifier = Modifier.onSizeChanged { metrics.topPx = it.height }.underPlayer(playerOver),
                         statusBar = statusTop.takeIf { navKind == NavKind.BottomBar },
                         // the kit's top bar (C of the user's glass decision): glass while content passes under it
@@ -478,6 +479,9 @@ fun NagmedarShell(
                         action = primary?.let { action -> { PrimaryActionButton(action, extended = false, height = 48.dp) } },
                         // 1.1.5: below a desktop window's caption bar, out from under the system's app chip
                         caption = caption,
+                        // 1.6.0: what has no room there is in "Daha fazla"
+                        onShown = { navigator.railShown = it },
+                        onSearch = onSearch,
                     )
                     NavKind.Sidebar -> Sidebar(
                         selected = selected,

@@ -2,8 +2,12 @@ package app.nagmedar.ui.radio
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -249,6 +253,29 @@ class RadioTabsPageTest {
         compose.waitForIdle()
         compose.onNodeWithTag("radio-now").assertDoesNotExist()
         compose.onNodeWithText("Çalıyor · Türkiye · jazz").assertExists()
+    }
+
+    /** 1.6.0: with no strip on a phone, a new song is still said to a screen reader, once: a wide window's strip says it itself. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aPhoneSaysANewSongToAScreenReader() {
+        show(WidthClass.Compact)
+        val said = compose.onNodeWithTag("radio-now-said")
+        said.assertDoesNotExist()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", "Miles Davis - So What"), playing = true)
+        compose.waitForIdle()
+        said.assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)).assertContentDescriptionEquals("So What, Miles Davis")
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", "Bill Evans - Waltz for Debby"), playing = true)
+        compose.waitForIdle()
+        said.assertContentDescriptionEquals("Waltz for Debby, Bill Evans")
+    }
+
+    @Test
+    fun aWideWindowsStripSaysItAlone() {
+        show()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", "Miles Davis - So What"), playing = true)
+        compose.waitForIdle()
+        compose.onNodeWithTag("radio-now-said").assertDoesNotExist()
+        compose.onNodeWithTag("radio-now-title").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
     @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")

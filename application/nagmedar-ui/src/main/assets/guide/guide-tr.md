@@ -171,10 +171,10 @@ Radyo ekranı internet radyolarını Radio Browser rehberinden bulur ve kayda al
 
 ## Android Auto {auto}
 
-Arabanın ekranında Nağmedar dört sekmeyle görünür: Müzik, Podcast, Radyo ve Son çalınanlar. Sesle de istenir: “… çal”, “… podcast'ini çal”, “… radyosunu aç”.
+Arabanın ekranında Nağmedar dört sekmeyle görünür: Müzik, Podcastler, Radyo ve Son çalınanlar. Sesle de istenir: “… çal”, “… podcast'ini çal”, “… radyosunu aç”.
 
 - **Müzik:** “Tüm müziği karıştırarak çal”, Albümler, Sanatçılar, Türler, Çalma listeleri (akıllı listeler de), Yıllar, Klasörler ve Tüm parçalar. Bir liste seçtiğiniz parçadan çalar, kalanını sıraya koyar.
-- **Podcast:** Devam eden bölümler, Programlarım, Yeni bölümler ve Keşfet. Keşfet'te ülkenizin popüler programları, kategoriler ve öteki ülkelerin listeleri vardır. Abone olmadığınız bir programın bölümlerini dinleyebilir, “Abone ol” ile ekleyebilirsiniz.
+- **Podcastler:** Devam eden bölümler, Programlarım, Yeni bölümler ve Keşfet. Keşfet'te ülkenizin popüler programları, kategoriler ve öteki ülkelerin listeleri vardır. Abone olmadığınız bir programın bölümlerini dinleyebilir, “Abone ol” ile ekleyebilirsiniz.
 - **Radyo:** Favoriler, Son dinlenenler, Ülkeler, Diller, Kategoriler, En çok dinlenenler ve En çok beğenilenler. Uzun bir listenin sonundaki “Daha fazla radyo” sonraki sayfayı açar; radyodaki yıldız onu favorilere ekler ya da çıkarır.
 - Arama sonuçları gruplu gelir: müzik parçaları, podcast bölümleri, programlar, yeni podcastler ve radyo istasyonları.
 
@@ -268,7 +268,7 @@ Nağmedar'da hesap, reklam ve izleme yoktur. Taramalar cihazda yapılır, medyan
 - **Sözler:** dosyada ve yanında zamanlı söz yoksa parçanın adı, sanatçısı, albümü ve süresi lrclib.net'e gider (Ayarlar › Sözler'den kapatılır). Sözü LRCLIB'e yüklemek yalnızca siz isterseniz olur.
 - **Kapaklar:** dosyada ve klasörde kapak yoksa albümün adı ve sanatçısı MusicBrainz'e, kapak için Cover Art Archive'a gider (Ayarlar › Kapaklar'dan kapatılır).
 - **Podcastler ve radyo:** aradığınız sözcük, siz yazarken, Podcast Index'e, iTunes'a ya da Radio Browser'a gider; Keşfet'i açınca listesini istediğiniz ülkenin kodu Apple'ın podcast listelerine gider; abone olduğunuz ve sayfasını açtığınız yayınlar kendi sunucularından okunur. Radio Browser'a her çalmada bir “tıklama” bildirilir, oy verirseniz oy gider.
-- **Android Auto:** Podcast › Keşfet'i açınca listesini istediğiniz ülkenin kodu Apple'ın podcast listelerine gider; abone olmadığınız bir program açılınca yayını kendi sunucusundan okunur. Radyo'nun listelerini açınca seçtiğiniz ülke, dil ya da kategori Radio Browser'a gider.
+- **Android Auto:** Podcastler › Keşfet'i açınca listesini istediğiniz ülkenin kodu Apple'ın podcast listelerine gider; abone olmadığınız bir program açılınca yayını kendi sunucusundan okunur. Radyo'nun listelerini açınca seçtiğiniz ülke, dil ya da kategori Radio Browser'a gider.
 - **Scrobble:** yalnızca giriş yaparsanız, çaldığınız parçalar Last.fm ve ListenBrainz'e gider.
 - **Aynı ağ içinde:** yayınlama ve uzaktan erişim yalnızca bu ağdaki cihazlarla konuşur.
 - **Parolalar ve belirteçler:** sunucu parolaları, ListenBrainz belirteci ve Last.fm oturum anahtarı Android Keystore'un anahtarıyla şifrelenir; Last.fm parolası hiç saklanmaz.
