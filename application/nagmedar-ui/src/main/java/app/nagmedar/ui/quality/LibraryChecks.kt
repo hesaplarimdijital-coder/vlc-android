@@ -58,8 +58,11 @@ object LibraryChecks {
     /** What the read of the files' tags found, by URI, and how far it has got. */
     val tags: StateFlow<LibraryCoverState> = _tags.asStateFlow()
 
-    private fun scanners(context: Context): Scanners = built ?: synchronized(this) {
-        built ?: build(context.applicationContext).also { built = it }
+    /** The scanners, made the first time off the main thread (1.6.0: where the app keeps its files is asked of the disk). */
+    private suspend fun scanners(context: Context): Scanners = built ?: withContext(Dispatchers.IO) {
+        synchronized(this@LibraryChecks) {
+            built ?: build(context.applicationContext).also { built = it }
+        }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -127,10 +130,7 @@ object LibraryChecks {
     }
 
     /** The check of one file, for the editor: the same as the library's. */
-    fun lossless(context: Context): suspend (ContentRef) -> LosslessCheckResult {
-        val check = scanners(context).check
-        return { ref -> check(ref) }
-    }
+    fun lossless(context: Context): suspend (ContentRef) -> LosslessCheckResult = { ref -> scanners(context).check(ref) }
 
     /** The editor's verdict on [ref]'s file, which the library then has too, without checking it again. */
     fun record(context: Context, ref: ContentRef, verdict: LosslessVerdict?) {

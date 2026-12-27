@@ -1071,15 +1071,14 @@
     <string name="nag_music_view_recent">Recently played</string>
     <string name="nag_music_layout_grid">Grid view</string>
     <string name="nag_music_layout_list">List view</string>
-    <string name="nag_music_quick_all">All</string>
     <string name="nag_music_quick_unfinished">Partly played</string>
     <string name="nag_music_quick_unheard">Never played</string>
     <string name="nag_music_quick_new">Added this year</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
     <string name="nag_music_masthead">Music</string>
     <string name="nag_music_options">Options</string>
-    <string name="nag_sort_az">A–Z</string>
-    <string name="nag_sort_za">Z–A</string>
+    <!-- 1.6.0: what a list goes by, on the order button: "Name"; the other fields as the columns are called -->
+    <string name="nag_sort_field_name">Name</string>
     <!-- "Sort: by name, A to Z" -->
     <string name="nag_sort_described">Sort: %1$s, %2$s</string>
     <string name="nag_sort_name">By name</string>
@@ -1102,25 +1101,12 @@
     <!-- what filters the list now: "Filter: Partly played, 24 bit" -->
     <string name="nag_music_filtered">Filter: %1$s</string>
     <!-- 1.1.2 (the design's tablet page) -->
-    <plurals name="nag_music_length_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="nag_music_length_hours">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
-    </plurals>
-    <plurals name="nag_music_length_minutes">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
     <string name="nag_music_forgotten">Not opened for a year</string>
     <string name="nag_list_two">%1$s and %2$s</string>
     <string name="nag_list_three">%1$s, %2$s and %3$s</string>
     <string name="nag_music_trace">Tracks played: %1$d of %2$d</string>
     <string name="nag_music_recent_shelf">Recently played music</string>
     <string name="nag_music_recent_none_title">No track played yet</string>
-    <string name="nag_music_recent_none_desc">The tracks you listen to come here, the latest first.</string>
     <!-- 1.0: Android Auto's tabs and lists (Music, Podcast, Radio, Recently played), its search's headings -->
     <string name="nag_auto_continue">Continue listening</string>
     <string name="nag_auto_subscriptions">My shows</string>
@@ -1199,6 +1185,14 @@
         <item quantity="one">%d composer</item>
         <item quantity="other">%d composers</item>
     </plurals>
+    <plurals name="nag_music_years_count">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="nag_music_folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
     <string name="nag_music_lossy">Lossy</string>
     <string name="nag_music_rate_and_up">%1$s and up</string>
     <plurals name="nag_music_probing">
@@ -1207,8 +1201,11 @@
     </plurals>
     <string name="nag_music_no_match">No track fits the filters</string>
     <string name="nag_music_columns">Columns</string>
+    <!-- 1.6.0: a column chosen that the table has no room for now, in the column chooser -->
+    <string name="nag_music_column_no_room">%1$s (no room)</string>
     <string name="nag_music_filter">Filter</string>
     <string name="nag_music_filter_on">Filters on</string>
+    <string name="nag_music_filter_quick">Quick filters</string>
     <string name="nag_music_filter_depth">Bit depth</string>
     <string name="nag_music_filter_rate">Sample rate</string>
     <string name="nag_music_back">Back to the list</string>

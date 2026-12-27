@@ -21,8 +21,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -40,6 +38,7 @@ import app.nagmedar.ui.lyrics.LyricLine
 import app.nagmedar.ui.lyrics.LyricsLoad
 import app.nagmedar.ui.lyrics.LyricsPane
 import app.nagmedar.ui.lyrics.LyricsSamples
+import app.nagmedar.ui.music.ArtistSamples
 import app.nagmedar.ui.music.Depth
 import app.nagmedar.ui.music.EbruBand
 import app.nagmedar.ui.music.EbruInks
@@ -54,6 +53,7 @@ import app.nagmedar.ui.music.MusicView
 import app.nagmedar.ui.music.NowPlayingInfo
 import app.nagmedar.ui.music.NowPlayingPanel
 import app.nagmedar.ui.music.PhonePlayer
+import app.nagmedar.ui.music.QuickFilter
 import app.nagmedar.ui.music.RatingSurface
 import app.nagmedar.ui.music.TechFilter
 import app.nagmedar.ui.music.Track
@@ -65,11 +65,13 @@ import app.nagmedar.ui.playback.PlaySource
 import app.nagmedar.ui.playback.FakeQueue
 import app.nagmedar.ui.playback.QueueEntry
 import app.nagmedar.ui.playback.QueuePanel
+import app.nagmedar.ui.playback.QueueSheet
 import app.nagmedar.ui.screens.PageHeader
 import app.nagmedar.ui.shell.Destination
 import app.nagmedar.ui.shell.UnderShellBars
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
+import app.nagmedar.ui.stats.TrackStats
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.NagmedarTheme
@@ -143,32 +145,32 @@ class MusicScreenshotTest {
      * The music page as the app has it: its header (with the inspector's button on tablet and DeX) and the browser;
      * with [inspector] (Desktop Kit 1.0) laid out under a floating player bar, as the app's music page is. 1.1.0 (Ebru):
      * the band in the bozkır's inks (nothing with a cover plays here) across a wide window's top, a phone's list's first
-     * item; the masthead with the tracks and the albums.
+     * item; the masthead with the open tab's count (1.6.0; none on a phone).
      */
     @Composable
-    private fun Library(library: MusicLibrary, state: MusicBrowserState, inspector: MusicInspectorContent? = null, inspectorState: InspectorState? = null) {
+    private fun Library(
+        library: MusicLibrary,
+        state: MusicBrowserState,
+        inspector: MusicInspectorContent? = null,
+        inspectorState: InspectorState? = null,
+        stats: Map<String, TrackStats> = MusicSamples.stats,
+    ) {
         val panel = inspectorState ?: rememberInspectorState(defaultWidth = 376.dp)
         val compact = currentWidthClass() == WidthClass.Compact
-        val albums = remember(library) { library.groups(MusicView.Albums).count { it.title != null } }
-        val artists = remember(library) { library.groups(MusicView.Artists).count { it.title != null } }
-        val counts = pluralStringResource(R.plurals.nag_tracks_count, library.tracks.size, library.tracks.size) + " · " +
-            pluralStringResource(R.plurals.nag_music_albums, albums, albums)
         // 1.1.1 (the design's phone page): a phone's page as the app's, from the window's top under the bars
         if (compact) {
-            val phoneCounts = counts + " · " + pluralStringResource(R.plurals.nag_music_artists_count, artists, artists)
             UnderShellBars(ownTop = true) {
                 PhoneMusicPage(
-                    library, ScanState.Idle, state, NoMusicActions, EbruInks.Default, phoneCounts, probing = 0, stats = MusicSamples.stats,
+                    library, ScanState.Idle, state, NoMusicActions, EbruInks.Default, probing = 0, stats = stats,
                     recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
                 )
             }
             return
         }
         // 1.1.2 (the design's tablet page): a wide window's page as the app's
-        val wideCounts = counts + " · " + pluralStringResource(R.plurals.nag_music_artists_count, artists, artists)
         val page = @Composable {
             WideMusicPage(
-                library, ScanState.Idle, state, NoMusicActions, EbruInks.Default, wideCounts, probing = 0, stats = MusicSamples.stats,
+                library, ScanState.Idle, state, NoMusicActions, EbruInks.Default, probing = 0, stats = stats,
                 recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {}, inspector = inspector, inspectorState = panel,
             )
         }
@@ -379,6 +381,87 @@ class MusicScreenshotTest {
             }
         }
     }
+
+    // ------------------------------------------------------------ 1.6.0: the library's chrome
+
+    private fun phone(name: String, theme: ThemeMode, library: MusicLibrary, state: MusicBrowserState, stats: Map<String, TrackStats> = MusicSamples.stats) =
+        capture(name, theme, InputMode.Touch) {
+            TestShell(WidthClass.Compact, startDestination = Destination.Music, ownTop = { it == Destination.Music }) { _, _ -> Library(library, state, stats = stats) }
+        }
+
+    /** The owner's phone's width, a library with odd letters and long names: one grid, names on two lines. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun phoneNarrowAlbums() =
+        phone("music-phone-narrow-dark-albums", ThemeMode.Dark, longNames(), MusicBrowserState(view = MusicView.Albums), ArtistSamples.stats)
+
+    /** The quick filter held: the line under the toolbar says so. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun phoneFiltered() =
+        phone("music-phone-narrow-light-filtered", ThemeMode.Light, longNames(), MusicBrowserState(view = MusicView.Albums, quick = QuickFilter.Unheard), ArtistSamples.stats)
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun phoneRecentEmpty() = phone("music-phone-dark-recent-empty", ThemeMode.Dark, library("tr"), MusicBrowserState(view = MusicView.Recent))
+
+    /** Y13: the largest text on the owner's phone: each name whole on its lines. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi", fontScale = 2f)
+    fun phoneTracksLargeText() = phone("music-phone-large-text-light-tracks", ThemeMode.Light, library("tr"), MusicBrowserState(view = MusicView.Tracks))
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi", fontScale = 1.3f)
+    fun phoneAlbumsLargeText() = phone("music-phone-large-text-dark-albums", ThemeMode.Dark, longNames(), MusicBrowserState(view = MusicView.Albums), ArtistSamples.stats)
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi", fontScale = 2f)
+    fun phoneAlbumsListLargeText() =
+        phone("music-phone-large-text-dark-albums-list", ThemeMode.Dark, library("tr"), MusicBrowserState(view = MusicView.Albums, layout = MusicLayout.List))
+
+    /** Y13 on a wide window: the artist under the name, no column of its own. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi", fontScale = 2f)
+    fun tabletTracksLargeText() = capture("music-tablet-large-text-dark-tracks", ThemeMode.Dark, InputMode.Touch) {
+        TestShell(WidthClass.Large, startDestination = Destination.Music, floatingPlayer = true) { _, _ ->
+            Library(library("tr"), MusicBrowserState(view = MusicView.Tracks), inspector, rememberInspectorState(defaultWidth = 376.dp).apply { if (!collapsed) updateCollapsed(true) })
+        }
+    }
+
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi", fontScale = 1.3f)
+    fun tabletAlbumLargeText() = capture("music-tablet-large-text-light-album", ThemeMode.Light, InputMode.Touch) {
+        TestShell(WidthClass.Expanded, startDestination = Destination.Music, floatingPlayer = true) { _, _ ->
+            Library(library("tr"), MusicBrowserState(view = MusicView.Albums, group = itri(library("tr"))), inspector)
+        }
+    }
+
+    /** O14: the library's tracks beside the panel on a tablet: the names have their room, the year and the format give way. */
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun tabletTracks() = capture("music-tablet-light-tracks", ThemeMode.Light, InputMode.Touch) {
+        TestShell(WidthClass.Expanded, startDestination = Destination.Music, floatingPlayer = true) { _, _ ->
+            Library(longNames(), MusicBrowserState(view = MusicView.Tracks), inspector, stats = ArtistSamples.stats)
+        }
+    }
+
+    /** O18: "Sıradaki" beside the library in DeX, its own panel hidden: every row keeps its artist. */
+    @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
+    fun dexQueue() = capture("music-dex-dark-queue", ThemeMode.Dark, InputMode.Pointer) {
+        TestShell(WidthClass.Large, startDestination = Destination.Music, floatingPlayer = true, queueOpen = true, overlay = {
+            QueueSheet(queue.entries, queue.current, queue, compact = false, onClose = {}, modifier = Modifier.align(Alignment.TopEnd))
+        }) { _, _ ->
+            Library(library("tr"), MusicBrowserState(view = MusicView.Tracks), inspector, rememberInspectorState(defaultWidth = 376.dp).apply { if (!collapsed) updateCollapsed(true) })
+        }
+    }
+
+    /** D13: what the filters hold, on the button that has them all; the covers as one grid. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun tabletFiltered() = capture("music-tablet-light-filtered", ThemeMode.Light, InputMode.Touch) {
+        TestShell(WidthClass.Large, startDestination = Destination.Music, floatingPlayer = true, iconBadges = designBadges) { _, _ ->
+            Library(
+                longNames(), MusicBrowserState(view = MusicView.Albums, quick = QuickFilter.Unheard, filter = TechFilter(depths = setOf(Depth.Bits24))),
+                inspector, stats = ArtistSamples.stats,
+            )
+        }
+    }
+
+    /** The artists' samples with the mockup's long album name. */
+    private fun longNames() = MusicLibrary(
+        ArtistSamples.tracks.map { if (it.album == "Tuz ve Kül") it.copy(album = "Tuz ve Kül (10. Yıl Özel Baskısı, Yeniden Düzenlenmiş)") else it },
+        Locale.forLanguageTag("tr"),
+    )
 
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun ratingWindow() {

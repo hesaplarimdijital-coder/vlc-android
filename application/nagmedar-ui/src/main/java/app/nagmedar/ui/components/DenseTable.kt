@@ -140,8 +140,24 @@ class TableColumn<T>(
      */
     val onCellClick: ((T) -> Unit)? = null,
     val cellClickLabel: ((T) -> String)? = null,
+    /**
+     * 1.6.0 (Y13): a second line under the value, in the table's second colour (a track's artist under its name, where
+     * the two have no room side by side); null for a row without one.
+     */
+    val under: ((T) -> String?)? = null,
+    /** 1.6.0: how many lines a value may take. */
+    val lines: Int = 1,
     val value: (T) -> String,
-)
+) {
+    /** 1.6.0: this column over other rows, each showing [item]'s cell (a playlist's lines, their tracks), [sortable] or not. */
+    fun <R> over(sortable: Boolean, item: (R) -> T): TableColumn<R> = TableColumn(
+        title, width, alignEnd, mono, sortable,
+        content = content?.let { cell -> { row, selected -> cell(item(row), selected) } },
+        id = id, ellipsis = ellipsis,
+        under = under?.let { second -> { row -> second(item(row)) } },
+        lines = lines,
+    ) { row -> value(item(row)) }
+}
 
 @Immutable
 data class TableSort(val column: Int, val ascending: Boolean)
@@ -917,6 +933,8 @@ private fun <T> TableRow(
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // 1.6.0: a row of several lines is taller than the table's row: a little air over and under them
+        val air = if (columns.any { it.under != null || it.lines > 1 }) TALL_ROW_AIR else 0.dp
         if (checkWidth != null) {
             Box(Modifier.width(checkWidth), contentAlignment = Alignment.Center) { NagCheckMark(ToggleableState(selected), onClick = null) }
         }
@@ -942,27 +960,44 @@ private fun <T> TableRow(
                     // a cell's own controls (a rating's stars) are reached from their row, not by Tab (1.0.8)
                     .focusProperties { canFocus = !TabNavigation.active }
                     .then(if (cellClick == null) Modifier else Modifier.cellButton(column.cellClickLabel?.invoke(item)) { cellClick(item) })
-                    .padding(horizontal = CELL_PADDING),
+                    .padding(horizontal = CELL_PADDING, vertical = air),
                 contentAlignment = if (column.alignEnd) Alignment.CenterEnd else Alignment.CenterStart,
             ) {
                 val content = column.content
-                if (content != null) {
-                    content(item, selected)
+                val cell = @Composable {
+                    if (content != null) {
+                        content(item, selected)
+                    } else {
+                        val base = if (column.mono) NagTheme.type.mono else if (index == 0) NagTheme.type.bodyStrong else NagTheme.type.body
+                        Text(
+                            text = column.value(item),
+                            // 1.0.8: an emphasized row is bold and in the text colour throughout
+                            style = if (emphasized) base.copy(fontWeight = FontWeight.SemiBold) else base,
+                            color = when {
+                                selected -> colors.onSelection
+                                index == 0 || emphasized -> colors.text
+                                else -> colors.textSecondary
+                            },
+                            maxLines = column.lines,
+                            overflow = column.ellipsis,
+                            textAlign = if (column.alignEnd) TextAlign.End else TextAlign.Start,
+                        )
+                    }
+                }
+                val second = column.under?.invoke(item)
+                if (second.isNullOrEmpty()) {
+                    cell()
                 } else {
-                    val base = if (column.mono) NagTheme.type.mono else if (index == 0) NagTheme.type.bodyStrong else NagTheme.type.body
-                    Text(
-                        text = column.value(item),
-                        // 1.0.8: an emphasized row is bold and in the text colour throughout
-                        style = if (emphasized) base.copy(fontWeight = FontWeight.SemiBold) else base,
-                        color = when {
-                            selected -> colors.onSelection
-                            index == 0 || emphasized -> colors.text
-                            else -> colors.textSecondary
-                        },
-                        maxLines = 1,
-                        overflow = column.ellipsis,
-                        textAlign = if (column.alignEnd) TextAlign.End else TextAlign.Start,
-                    )
+                    Column {
+                        cell()
+                        Text(
+                            second,
+                            style = NagTheme.type.label.copy(fontWeight = FontWeight.Normal),
+                            color = if (selected) colors.onSelection else colors.textSecondary,
+                            maxLines = column.lines,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
         }
@@ -992,6 +1027,9 @@ private fun moreWidth(): Dp = NagTheme.dimens.minTarget.coerceAtLeast(NagTheme.d
 /** The reorder handle's column: a finger's width by touch. */
 @Composable
 private fun handleWidth(): Dp = NagTheme.dimens.minTarget.coerceAtLeast(28.dp)
+
+/** 1.6.0: over and under the lines of a row that has several. */
+private val TALL_ROW_AIR = 6.dp
 
 /** A cell's padding at each side, the titles' and the rows'. */
 private val CELL_PADDING = 8.dp

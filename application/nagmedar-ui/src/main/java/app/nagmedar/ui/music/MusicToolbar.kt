@@ -94,7 +94,7 @@ internal fun MusicToolbar(
     val dimens = NagTheme.dimens
     // the recently played: a view on a wide window, the shelf above the library on a phone
     val phone = currentWidthClass() == WidthClass.Compact
-    val views = MusicView.entries.filter { !phone || it != MusicView.Recent }.map { it to stringResource(viewLabel(it)) }
+    val views = PHONE_VIEWS.filter { !phone || it != MusicView.Recent }.map { it to stringResource(viewLabel(it)) }
     val playLabel = stringResource(R.string.nag_play)
     val shuffleLabel = stringResource(R.string.nag_shuffle)
     val columnsLabel = stringResource(R.string.nag_music_columns)
@@ -149,11 +149,20 @@ internal class FilterOption(val label: String, val selected: Boolean, val onTogg
 @Immutable
 internal class FilterGroup(val title: String, val options: List<FilterOption>)
 
-/** The groups of the filter panel, in the order they show. */
+/** The groups of the filter panel, in the order they show; 1.6.0 (D13): the quick filters first, over a way in's groups, one at a time. */
 @Composable
 internal fun musicFilterGroups(state: MusicBrowserState, counts: Map<LibraryCheck, Int>? = null): List<FilterGroup> {
     val locale = LocalContext.current.resources.locale()
-    return listOf(
+    val quick = if (!state.view.grouped) null else FilterGroup(
+        stringResource(R.string.nag_music_filter_quick),
+        QuickFilter.entries.mapNotNull { filter ->
+            filter.label?.let { label ->
+                FilterOption(stringResource(label), state.quick == filter) { on -> state.quick = if (on) filter else QuickFilter.All }
+            }
+        },
+    )
+    return listOfNotNull(
+        quick,
         FilterGroup(
             stringResource(R.string.nag_music_filter_depth),
             Depth.entries.map { depth ->
@@ -193,7 +202,7 @@ private fun FilterButton(state: MusicBrowserState, probing: Int) {
     var open by remember { mutableStateOf(false) }
     val label = stringResource(R.string.nag_music_filter)
     val on = stringResource(R.string.nag_music_filter_on)
-    val active = state.filter.active
+    val active = state.filtering
     Box(Modifier.testTag("music-filter")) {
         NagIconButton(
             NagIcons.Filter,
@@ -219,10 +228,11 @@ private fun FilterButton(state: MusicBrowserState, probing: Int) {
 /**
  * The filters in a popover under the filter button: a heading and chips per group of
  * [musicFilterGroups], "clear" at the top, the note that files are still being read at the bottom.
- * Escape, Back and a click outside close it; Tab walks the chips.
+ * Escape, Back and a click outside close it; Tab walks the chips. [atStart]: under a button at the page's start, its start
+ * edge flush with the button's.
  */
 @Composable
-internal fun FilterPanel(state: MusicBrowserState, probing: Int, onDismiss: () -> Unit) {
+internal fun FilterPanel(state: MusicBrowserState, probing: Int, atStart: Boolean = false, onDismiss: () -> Unit) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusCard.coerceAtMost(10.dp))
@@ -232,7 +242,7 @@ internal fun FilterPanel(state: MusicBrowserState, probing: Int, onDismiss: () -
     val groups = musicFilterGroups(state, counts)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Popup(
-        popupPositionProvider = remember(rtl) { BelowEndPositionProvider(rtl) },
+        popupPositionProvider = remember(rtl, atStart) { BelowEndPositionProvider(if (atStart) !rtl else rtl) },
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true),
     ) {
@@ -267,7 +277,7 @@ internal fun FilterPanel(state: MusicBrowserState, probing: Int, onDismiss: () -
                     color = colors.text,
                     modifier = Modifier.weight(1f),
                 )
-                NagButton(stringResource(R.string.nag_clear_filters), { state.filter = TechFilter() }, enabled = state.filter.active)
+                NagButton(stringResource(R.string.nag_clear_filters), { state.clearFilters() }, enabled = state.filtering)
             }
             groups.forEach { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {

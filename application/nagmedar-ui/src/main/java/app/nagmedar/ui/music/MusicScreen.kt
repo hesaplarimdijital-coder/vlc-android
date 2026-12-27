@@ -145,10 +145,12 @@ import app.nagmedar.ui.shell.DetailTransition
 import app.nagmedar.ui.shell.HeightClass
 import app.nagmedar.ui.shell.LocalHeightClass
 import app.nagmedar.ui.shell.LocalShellBottomPadding
+import app.nagmedar.ui.shell.LocalShellOverlayHost
 import app.nagmedar.ui.shell.MUSIC_GROUPS_PANE
 import app.nagmedar.ui.shell.MovableDetails
 import app.nagmedar.ui.shell.PlayerAside
 import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.clearOfSideSheet
 import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.shell.rememberMovableDetails
@@ -210,7 +212,7 @@ class MusicBrowserState(
     /** 1.1.0 (Ebru): the quick filter over the groups; not kept. */
     var quick by mutableStateOf(quick)
 
-    /** 1.1.1 (the design's "A–Z" button): the groups' order; null for the way in's own ([GroupSort.default]). */
+    /** 1.1.1 (the design's order button): the groups' order; null for the way in's own ([GroupSort.default]). */
     var groupSort by mutableStateOf<GroupSort?>(null)
 
     fun changeLayout(next: MusicLayout) {
@@ -293,6 +295,18 @@ class MusicBrowserState(
 
     var columns by mutableStateOf(columns)
         private set
+
+    /** 1.6.0: of [columns] those the table on screen has no room for now ([MusicColumns.fitting]); the choice stays. */
+    internal var noRoom by mutableStateOf(emptyList<MusicColumn>())
+
+    /** 1.6.0: something holds the list: the filter, or a quick filter over a way in's groups. */
+    val filtering: Boolean get() = filter.active || (view.grouped && quick != QuickFilter.All)
+
+    /** 1.6.0: every filter let go of, the quick one too. */
+    fun clearFilters() {
+        filter = TechFilter()
+        quick = QuickFilter.All
+    }
 
     /** A group to scroll the list to once (a player's artist or album link); null for none. */
     var reveal by mutableStateOf<String?>(null)
@@ -562,7 +576,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     // 1.1.0 (Ebru): the band over it, in the inks of what plays (the bozkır's while nothing does); across the page's top on
     // a wide window
     val inks = rememberEbruInks(rememberNowPlaying().media)
-    // 1.1.1 (the design's phone page): the recently played are the phone's last tab too
+    // 1.1.1 (the design's phone page): the recently played are a tab of the phone's too
     val recentKeys = recent.value.orEmpty().let { list -> remember(list) { list.mapNotNull { it.uri?.toString() } } }
     val tech by TrackTechIndex.tech.collectAsState()
     val probing by TrackTechIndex.remaining.collectAsState()
@@ -601,28 +615,8 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     val state = rememberMusicBrowserState()
     // 1.1.2 (the design's tablet page): the panel 376 dp wide until it is dragged
     val inspectorState = rememberInspectorState(defaultWidth = MUSIC_PANEL_WIDTH)
-    // 1.1.0 (Ebru): the counts under the masthead: tracks and albums, as the Albums view has them (tracks without an
-    // album's name are no album); the albums once they are grouped, off the main thread the first time. 1.1.1 (the
-    // design): the artists too
-    val groupCounts by produceState(
-        library?.let { known -> known.madeGroups(MusicView.Albums)?.let { a -> known.madeGroups(MusicView.Artists)?.let { r -> named(a) to named(r) } } },
-        library,
-    ) {
-        val known = library ?: return@produceState
-        value = withContext(Dispatchers.Default) { named(known.groups(MusicView.Albums)) to named(known.groups(MusicView.Artists)) }
-    }
-    val counts = library?.let { known ->
-        val tracks = pluralStringResource(R.plurals.nag_tracks_count, known.tracks.size, known.tracks.size)
-        groupCounts?.let { (albums, artists) ->
-            listOf(
-                tracks,
-                pluralStringResource(R.plurals.nag_music_albums, albums, albums),
-                pluralStringResource(R.plurals.nag_music_artists_count, artists, artists),
-            ).joinToString(" · ")
-        } ?: tracks
-    }
     if (compact) {
-        PhoneMusicPage(library, scan, state, actions, inks, counts, probing, stats, recentKeys, converting, onConverted = { converting = null }, onAddFolder, onSearch)
+        PhoneMusicPage(library, scan, state, actions, inks, probing, stats, recentKeys, converting, onConverted = { converting = null }, onAddFolder, onSearch)
         adding?.let { tracks -> AddToPlaylistHost(tracks, scope) { adding = null } }
         rating?.let { tracks ->
             RatingDialog(tracks, stats, onRate = { stars -> actions.rate(tracks, stars) }, onDismiss = { rating = null })
@@ -631,7 +625,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     }
     // 1.1.2 (the design's tablet page): the page as the design draws it on a tablet's and a DeX window
     WideMusicPage(
-        library, scan, state, actions, inks, counts, probing, stats, recentKeys, converting, onConverted = { converting = null },
+        library, scan, state, actions, inks, probing, stats, recentKeys, converting, onConverted = { converting = null },
         onAddFolder, onSearch, inspector, inspectorState,
     )
     adding?.let { tracks -> AddToPlaylistHost(tracks, scope) { adding = null } }
@@ -643,8 +637,9 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
 /**
  * 1.1.2 (the design's tablet page, Tablet.dc.html): the Music page of a tablet's or a DeX window. The band across its
  * top, the design's tall one on a tablet's window (none on a window as short as a phone on its side), the search field
- * over it ([onSearch]; with a pointer the menu bar has its own); the masthead with [counts] and how long the library
- * plays, Oynat and Karıştır; the tabs, the toolbar and the covers or the rows under it, [inspector]'s panel beside it all.
+ * over it ([onSearch]; with a pointer the menu bar has its own); the masthead with how many the open tab has (1.6.0; the
+ * whole library's counts and length until then), Oynat and Karıştır; the tabs, the toolbar and the covers or the rows
+ * under it, [inspector]'s panel beside it all.
  * Until there is a list, the band and the masthead over the loading or empty state.
  */
 @Composable
@@ -654,7 +649,6 @@ internal fun WideMusicPage(
     state: MusicBrowserState,
     actions: MusicActions,
     inks: EbruInks,
-    counts: String?,
     probing: Int,
     stats: Map<String, TrackStats>,
     recent: List<String>,
@@ -668,12 +662,11 @@ internal fun WideMusicPage(
     val short = LocalHeightClass.current == HeightClass.Compact
     val band = wideBandHeight(LocalConfiguration.current.screenHeightDp, short)
     val bandSearch = onSearch.takeIf { NagTheme.inputMode != InputMode.Pointer }
-    val length = library?.let { known -> remember(known) { known.tracks.sumOf { it.durationMs.coerceAtLeast(0) } } }
-    val wideCounts = listOfNotNull(counts, length?.let { libraryLength(it) }).joinToString(" · ").ifEmpty { null }
     val listed = library?.tracks?.isNotEmpty() == true
+    val count = library?.takeIf { listed }?.let { viewCount(it, state.view, recent) }
     val header: @Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?, show: WideTop) -> Unit = { play, shuffle, show ->
         WideMusicTop(
-            inks, band, bandSearch, wideCounts, play, shuffle, show,
+            inks, band, bandSearch, count, play, shuffle, show,
             // the panel's button while it is hidden (its own menu hides it; Ctrl+I both); below the docking width it
             // comes up as a sheet (1.0.8). 1.1.3: in a window too short for the band (a phone on its side) the band's
             // search field's place before it
@@ -711,10 +704,40 @@ internal fun WideMusicPage(
 private fun named(groups: List<MusicGroup>): Int = groups.count { it.title != null }
 
 /**
+ * 1.6.0: how many the tab of [view] has, whatever holds its list: "5 albüm", "12 yıl"; empty (the line keeps its place) while
+ * a large library's groups are made, off the main thread the first time.
+ */
+@Composable
+internal fun viewCount(library: MusicLibrary, view: MusicView, recent: List<String>): String {
+    val counted by produceState<Pair<MusicView, Int>?>(null, library, view, recent) {
+        value = view to withContext(Dispatchers.Default) {
+            when (view) {
+                MusicView.Tracks -> library.tracks.size
+                MusicView.Recent -> library.recentGroups(recent).sumOf { it.tracks.size }
+                else -> named(library.groups(view))
+            }
+        }
+    }
+    val n = library.madeGroups(view)?.takeIf { view.grouped }?.let(::named) ?: counted?.takeIf { it.first == view }?.second ?: return ""
+    return pluralStringResource(
+        when (view) {
+            MusicView.Tracks, MusicView.Recent -> R.plurals.nag_tracks_count
+            MusicView.Artists -> R.plurals.nag_music_artists_count
+            MusicView.Albums -> R.plurals.nag_music_albums
+            MusicView.Genres -> R.plurals.nag_music_genres_count
+            MusicView.Composers -> R.plurals.nag_music_composers_count
+            MusicView.Years -> R.plurals.nag_music_years_count
+            MusicView.Folders -> R.plurals.nag_music_folders_count
+        },
+        n, n,
+    )
+}
+
+/**
  * 1.1.1 (the design's phone page, Main.dc.html): the Music page of a phone. Its list starts at the window's top: the
- * header ([PhoneMusicHeader]: the band under the status bar, the masthead with [counts], the tabs, the toolbar) is its
+ * header ([PhoneMusicHeader]: the band under the status bar, the masthead, the tabs, the toolbar) is its
  * first item; the chips stay over it ([PhoneMusicChips]: the brand, or the way back from a group's page; the search;
- * the options with the quick filters, the filter and the folders). Until there is a list, the band and the masthead
+ * the options with the filter, the quick ones in it since 1.6.0, and the folders). Until there is a list, the band and the masthead
  * over the loading or empty state.
  */
 @Composable
@@ -724,7 +747,6 @@ internal fun PhoneMusicPage(
     state: MusicBrowserState,
     actions: MusicActions,
     inks: EbruInks,
-    counts: String?,
     probing: Int,
     stats: Map<String, TrackStats>,
     recent: List<String>,
@@ -740,22 +762,16 @@ internal fun PhoneMusicPage(
     val res = LocalContext.current.resources
     var filterOpen by remember { mutableStateOf(false) }
     val filtered = filteredWords(state)
-    val clearFilters = remember(state) {
-        {
-            state.filter = TechFilter()
-            state.quick = QuickFilter.All
-        }
-    }
+    val clearFilters = remember(state) { { state.clearFilters() } }
     // the header reads what changes through these, so that the lists that hold it are not made again for them
     val latestInks = rememberUpdatedState(inks)
-    val latestCounts = rememberUpdatedState(counts)
     val latestFiltered = rememberUpdatedState(filtered)
     val latestConverting = rememberUpdatedState(converting)
     val latestConverted = rememberUpdatedState(onConverted)
     val header: @Composable (shuffle: (() -> Unit)?) -> Unit = remember(state, statusTop, scan) {
         { shuffle ->
             PhoneMusicHeader(
-                latestInks.value, statusTop, latestCounts.value, state, shuffle, latestFiltered.value, clearFilters,
+                latestInks.value, statusTop, state, shuffle, latestFiltered.value, clearFilters,
             ) {
                 // a scan going on, the converter's job: under the toolbar
                 if (scan.active) ScanStrip(scan)
@@ -769,12 +785,8 @@ internal fun PhoneMusicPage(
     }
     val options: () -> List<MenuEntry> = {
         buildList {
-            // 1.1.0's quick filters over the groups, as radio items
-            if (state.view.grouped) {
-                QuickFilter.entries.forEach { quick -> add(MenuEntry.Item(res.getString(quick.label), { state.quick = quick }, checked = state.quick == quick)) }
-                add(MenuEntry.Separator)
-            }
-            add(MenuEntry.Item(res.getString(R.string.nag_music_filter), { filterOpen = true }, icon = NagIcons.Filter, checked = state.filter.active.takeIf { it }))
+            // 1.6.0 (D13): the quick filters are in its panel
+            add(MenuEntry.Item(res.getString(R.string.nag_music_filter), { filterOpen = true }, icon = NagIcons.Filter, checked = state.filtering.takeIf { it }))
             add(MenuEntry.Item(res.getString(R.string.nag_state_add_folder), onAddFolder, icon = NagIcons.FolderAdd))
         }
     }
@@ -785,7 +797,7 @@ internal fun PhoneMusicPage(
         CompositionLocalProvider(LocalPhoneTop provides phoneTop, LocalPhoneBand provides remember(inks, statusTop) { PhoneBand(inks, statusTop) }) {
             if (library == null || library.tracks.isEmpty()) {
                 Column(Modifier.fillMaxSize()) {
-                    PhoneMusicTopOnly(inks, statusTop, counts)
+                    PhoneMusicTopOnly(inks, statusTop)
                     Box(Modifier.weight(1f)) { MusicContent(library, scan, onAddFolder) {} }
                 }
             } else {
@@ -812,12 +824,12 @@ internal fun PhoneMusicPage(
     }
 }
 
-/** What holds a phone's list now: the quick filter and the format's filters, in words; null for nothing. */
+/** What holds the list now: the quick filter and the format's filters, in words; null for nothing. */
 @Composable
-private fun filteredWords(state: MusicBrowserState): String? {
+internal fun filteredWords(state: MusicBrowserState): String? {
     val locale = LocalContext.current.resources.locale()
     val parts = buildList {
-        if (state.view.grouped && state.quick != QuickFilter.All) add(stringResource(state.quick.label))
+        if (state.view.grouped) state.quick.label?.let { add(stringResource(it)) }
         state.filter.depths.forEach { add(depthLabel(it)) }
         state.filter.rates.forEach { add(rateLabel(it, locale)) }
         state.filter.checks.forEach { add(stringResource(it.label)) }
@@ -1219,28 +1231,18 @@ fun MusicBrowser(
     val latestShuffle = rememberUpdatedState(shuffleAll.takeIf { canShuffle })
     val header: (@Composable () -> Unit)? = phoneHeader?.let { h -> remember(h) { @Composable { h(latestShuffle.value) } } }
     val phoneShelf = if (width != WidthClass.Compact) null else header ?: shelf
-    // 1.1.2 (the design's tablet page): a wide window's tabs and toolbar over the groups, the quick filters in it
+    // 1.1.2 (the design's tablet page): a wide window's tabs and toolbar over the groups
     val wideTop = width != WidthClass.Compact
-    // 1.1.0 (Ebru): the quick filters over a way in's groups, the first thing of their list or grid (after a phone's
-    // shelf), so the tracks beside them never move for them; in the narrow pane beside the tracks on one line. 1.1.1: on
-    // a phone with the design's header they are in its options' chip
-    val quickOverGrid: (@Composable () -> Unit)? = if (wideTop) null else remember(phoneShelf, state, phone) {
-        @Composable {
-            Column {
-                phoneShelf?.invoke()
-                if (!phone) QuickFilterRow(state)
-            }
-        }
-    }
-    val quickInPane: (@Composable () -> Unit)? = if (wideTop) null else remember(state) { @Composable { QuickFilterRow(state, wrap = false) } }
     val grouped = state.view.grouped
-    // the recently played are the shelf on a phone, not a view (1.1.1: with the design's header, its last tab)
+    // the recently played are the shelf on a phone, not a view (1.1.1: with the design's header, a tab of its own)
     LaunchedEffect(width, state.view, phone) {
         if (width == WidthClass.Compact && !phone && state.view == MusicView.Recent) state.open(MusicView.Tracks)
     }
     val workstation = inspector != null && width >= WidthClass.Expanded
-    // a tablet's window with the inspector shown has the room of a narrow one for the groups and their tracks (Desktop Kit 1.0)
-    val wide = width >= WidthClass.Expanded && !(workstation && !inspectorState.collapsed && width < WidthClass.Large)
+    // a tablet's window with the inspector shown has the room of a narrow one for the groups and their tracks (Desktop Kit
+    // 1.0); 1.6.0: with "Sıradaki" beside them too
+    val sideSheet = LocalShellOverlayHost.current?.sideSheet != null
+    val wide = width >= WidthClass.Expanded && !(((workstation && !inspectorState.collapsed) || sideSheet) && width < WidthClass.Large)
     // a wide window always shows a group; a narrow one shows the list until one is opened. 1.1.0: the open group is
     // looked for past the quick filter, which goes by the play counts: an unplayed album played stays open
     val open = if (!grouped) {
@@ -1455,7 +1457,6 @@ fun MusicBrowser(
                     tone = StateTone.Neutral,
                     icon = NagIcons.Play,
                     title = stringResource(R.string.nag_music_recent_none_title),
-                    description = stringResource(R.string.nag_music_recent_none_desc),
                 )
             }
             // (an open group stays: the quick filter may have let it go as it played)
@@ -1465,10 +1466,7 @@ fun MusicBrowser(
                     // the files still being read may yet fit
                     detail = if (probing > 0 && state.filter.active) pluralStringResource(R.plurals.nag_music_probing, probing, probing) else null,
                     // 1.1.0: the quick filter is one of them
-                    suggestions = listOf(StateAction(stringResource(R.string.nag_clear_filters)) {
-                        state.filter = TechFilter()
-                        state.quick = QuickFilter.All
-                    }),
+                    suggestions = listOf(StateAction(stringResource(R.string.nag_clear_filters)) { state.clearFilters() }),
                 )
             }
             // 1.1.0 (Ebru): the covers, in every window; a group opens over them, as a phone's does, and Back returns
@@ -1478,13 +1476,13 @@ fun MusicBrowser(
                 onBack = { state.group = null },
                 handleBack = openAlbum == null,
                 detailKey = { it.key },
-                list = { groupGrid(Modifier.fillMaxSize(), quickOverGrid) },
+                list = { groupGrid(Modifier.fillMaxSize(), phoneShelf) },
             ) { group -> trackPanes.Show(group.key, paneArgs(group, showBack = true)) }
             // the groups and the open group's tracks side by side, the divider between them dragged and kept (1.0.8)
             wide && grouped -> HorizontalSplitPane(
                 state = groupsSplit,
                 // 1.1.2 (the design): the groups from the page's margin
-                start = { groupList(open?.key, Modifier.fillMaxSize().padding(start = if (wideTop) WIDE_MARGIN else 0.dp), 0.dp, quickInPane) },
+                start = { groupList(open?.key, Modifier.fillMaxSize().padding(start = if (wideTop) WIDE_MARGIN else 0.dp), 0.dp, null) },
                 end = {
                     // 1.0.8 (Desktop Kit 2.8.0): another group chosen, its tracks come once the last ones have gone
                     AnimatedContent(
@@ -1517,7 +1515,7 @@ fun MusicBrowser(
                 onBack = { state.group = null },
                 handleBack = openAlbum == null,
                 detailKey = { it.key },
-                list = { groupList(null, Modifier.fillMaxSize(), dimens.pagePadding - 12.dp, quickOverGrid) },
+                list = { groupList(null, Modifier.fillMaxSize(), dimens.pagePadding - 12.dp, phoneShelf) },
             ) { group -> trackPanes.Show(group.key, paneArgs(group, showBack = true)) }
             !grouped || open != null -> if (open != null) {
                 trackPanes.Show(
@@ -1528,7 +1526,7 @@ fun MusicBrowser(
                     ),
                 )
             }
-            else -> groupList(null, Modifier.fillMaxSize(), dimens.pagePadding - 12.dp, if (grouped) quickOverGrid else phoneShelf)
+            else -> groupList(null, Modifier.fillMaxSize(), dimens.pagePadding - 12.dp, phoneShelf)
         }
     }
     // 1.1.2 (the design's tablet page): the masthead's Oynat and Karıştır: the shown groups' tracks in their order (the
@@ -1568,6 +1566,8 @@ fun MusicBrowser(
     val main: @Composable () -> Unit = {
         CollapsingTop(
             top,
+            // 1.6.0 (O18): "Sıradaki" beside the library leaves it its columns: the page is as wide as the panel leaves it
+            modifier = Modifier.clearOfSideSheet(),
             header = { if (wideTop) wideHeader?.invoke(playShown.takeIf { canShuffle }, shuffleShown.takeIf { canShuffle }, showTop) },
             pinned = {
                 if (wideTop) {
@@ -1672,12 +1672,12 @@ internal fun groupTitle(group: MusicGroup, view: MusicView): String = group.titl
     },
 )
 
-/** "Ada Karan · 1977 · 9 parça", "4 albüm · 38 parça", "12 parça · 52:10". */
+/** "Ada Karan · 1977 · 9 parça" (1.6.0: without its tracks, [brief], where the row is narrow), "4 albüm · 38 parça", "12 parça · 52:10". */
 @Composable
-internal fun groupLine(group: MusicGroup, view: MusicView): String {
+internal fun groupLine(group: MusicGroup, view: MusicView, brief: Boolean = false): String {
     val tracks = pluralStringResource(R.plurals.nag_tracks_count, group.tracks.size, group.tracks.size)
     val parts = when (view) {
-        MusicView.Albums -> listOfNotNull(group.artist, group.year?.toString(), tracks)
+        MusicView.Albums -> listOfNotNull(group.artist, group.year?.toString(), tracks.takeIf { !brief })
         // 1.6.0: an artist whose tracks have no album's name has none
         MusicView.Artists -> listOfNotNull(group.namedAlbums.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_music_albums, it, it) }, tracks)
         MusicView.Folders -> listOfNotNull(group.title?.let { path -> path.substringBeforeLast('/', "").ifEmpty { null } }, tracks)
@@ -1686,7 +1686,7 @@ internal fun groupLine(group: MusicGroup, view: MusicView): String {
     return parts.joinToString(" · ")
 }
 
-/** The groups of a view; [leading] (a phone's shelf) over them, scrolling with them; each row inset by [rowPadding]. */
+/** The groups of a view; [leading] (a phone's header) over them, scrolling with them; each row inset by [rowPadding]. */
 @Composable
 private fun GroupList(
     groups: List<MusicGroup>,
@@ -1983,9 +1983,36 @@ internal fun TrackTable(
     leading: (@Composable () -> Unit)? = null,
     rowHeading: ((Track, Int) -> (@Composable () -> Unit)?)? = null,
 ) {
+    // 1.6.0 (O14): the columns the window has room for beside the names; the others' choice stays, and the chooser says so
+    FittedColumns(columns, modifier, keep = sort?.column) { shown ->
+        SideEffect { state.noRoom = columns - shown.toSet() }
+        FittedTrackTable(rows, state, actions, stats, selection, tableState, playing, shown, sort, here, appear, leading, rowHeading)
+    }
+}
+
+/** [TrackTable] with the columns it has room for ([fit]). */
+@Composable
+private fun FittedTrackTable(
+    rows: List<Track>,
+    state: MusicBrowserState,
+    actions: MusicActions,
+    stats: Map<String, TrackStats>,
+    selection: MultiSelection,
+    tableState: LazyListState,
+    playing: String?,
+    fit: List<MusicColumn>,
+    sort: MusicSort?,
+    here: Set<String>,
+    appear: ListAppear?,
+    leading: (@Composable () -> Unit)?,
+    rowHeading: ((Track, Int) -> (@Composable () -> Unit)?)?,
+) {
     val pointer = NagTheme.inputMode == InputMode.Pointer
+    // 1.6.0 (Y13): with large text the artist stands under the name
+    val twoLines = twoLineRows()
+    val columns = if (twoLines) besideName(fit) else fit
     val tableColumns = rememberMusicColumns(
-        columns, stats, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null,
+        fit, stats, twoLines = twoLines, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null,
         // 1.1.2 (the design's tablet page): an album's tracks as the design draws them
         designed = true, playing = playing?.takeIf { uri -> rows.any { it.uri == uri } },
     )
@@ -2011,7 +2038,6 @@ internal fun TrackTable(
         columns = tableColumns,
         rows = rows,
         key = { it.uri },
-        modifier = modifier,
         state = tableState,
         selectedKeys = selection.keys,
         sort = sort?.let { s -> columns.indexOf(s.column).takeIf { it >= 0 }?.let { TableSort(it, s.ascending) } },
@@ -2062,15 +2088,16 @@ internal fun effectiveSort(state: MusicBrowserState): MusicSort? =
 /** S-808: the columns whose order the statistics decide; sorted by one, the order follows the ratings and counts. */
 private val STATS_COLUMNS = setOf(MusicColumn.Rating, MusicColumn.Plays, MusicColumn.Skips, MusicColumn.LastPlayed)
 
-/** What the column chooser's moves and reset say (Desktop Kit 1.0). */
-internal class ColumnMenuWords(val moveLeft: String, val moveRight: String, val reset: String)
+/** What the column chooser's moves and reset say (Desktop Kit 1.0); 1.6.0: a column chosen but not shown for want of room. */
+internal class ColumnMenuWords(val moveLeft: String, val moveRight: String, val reset: String, val noRoom: String)
 
 @Composable
 internal fun rememberColumnMenuWords(): ColumnMenuWords {
     val left = stringResource(R.string.nag_columns_move_left)
     val right = stringResource(R.string.nag_columns_move_right)
     val reset = stringResource(R.string.nag_columns_reset)
-    return remember(left, right, reset) { ColumnMenuWords(left, right, reset) }
+    val noRoom = stringResource(R.string.nag_music_column_no_room)
+    return remember(left, right, reset, noRoom) { ColumnMenuWords(left, right, reset, noRoom) }
 }
 
 /**
@@ -2084,14 +2111,20 @@ internal fun columnMenu(
     clicked: MusicColumn? = null,
 ): List<MenuEntry> {
     val toggles = MusicColumn.entries.filter { it != MusicColumn.Title }.map { column ->
-        MenuEntry.Item(labels.getValue(column), { state.toggle(column) }, checked = column in state.columns)
+        val label = labels.getValue(column)
+        // 1.6.0: chosen, and not in the table now: the chooser says why
+        val cramped = words != null && column in state.noRoom && column in state.columns
+        MenuEntry.Item(if (cramped && words != null) words.noRoom.format(label) else label, { state.toggle(column) }, checked = column in state.columns)
     }
     if (words == null) return toggles
-    val at = clicked?.let { state.columns.indexOf(it) } ?: -1
+    // 1.6.0: past the next column in sight, not past one there is no room for
+    val seen = state.columns - state.noRoom.toSet()
+    val at = clicked?.let { seen.indexOf(it) } ?: -1
+    fun step(to: Int): Int = state.columns.indexOf(seen[to]) - state.columns.indexOf(clicked)
     val moves = if (clicked == null || at < 0) emptyList() else listOf(
         MenuEntry.Separator,
-        MenuEntry.Item(words.moveLeft, { state.move(clicked, -1) }, icon = NagIcons.ChevronLeft, enabled = at > 0),
-        MenuEntry.Item(words.moveRight, { state.move(clicked, 1) }, icon = NagIcons.ChevronRight, enabled = at < state.columns.lastIndex),
+        MenuEntry.Item(words.moveLeft, { state.move(clicked, step(at - 1)) }, icon = NagIcons.ChevronLeft, enabled = at > 0),
+        MenuEntry.Item(words.moveRight, { state.move(clicked, step(at + 1)) }, icon = NagIcons.ChevronRight, enabled = at < seen.lastIndex),
     )
     return toggles + moves + listOf(MenuEntry.Separator, MenuEntry.Item(words.reset, state::resetColumns, enabled = state.columns != MusicColumn.defaultFor(state.view)))
 }
