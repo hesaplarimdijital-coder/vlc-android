@@ -41,6 +41,9 @@ interface PlaybackEngine {
 
     fun isPaused(): Boolean
 
+    /** 1.6.0: the engine itself plays now, whatever the app's state says. */
+    val sounds: Boolean get() = isPlaying()
+
     fun setTime(time: Long, fast: Boolean = false)
 
     fun getCurrentTime(): Long
@@ -62,7 +65,7 @@ interface PlaybackEngine {
  * Chooses the engine for an item: the first engine that accepts it, [default] (the last one,
  * libVLC, which accepts everything) otherwise.
  */
-class EngineRouter(private val engines: List<PlaybackEngine>, val default: PlaybackEngine = engines.last()) {
+class EngineRouter(internal val engines: List<PlaybackEngine>, val default: PlaybackEngine = engines.last()) {
 
     init {
         require(engines.isNotEmpty()) { "at least one engine" }
@@ -95,6 +98,13 @@ class EngineHost(private val router: EngineRouter, private val onEngineChanged: 
             onEngineChanged(previous.engineId, next.engineId)
         }
         return current
+    }
+
+    /** 1.6.0: a pause pauses what sounds: the current engine, and any other that plays though it should not. */
+    fun pause(): Boolean {
+        val paused = current.pause()
+        router.engines.forEach { if (it !== current && it.sounds) it.pause() }
+        return paused
     }
 }
 

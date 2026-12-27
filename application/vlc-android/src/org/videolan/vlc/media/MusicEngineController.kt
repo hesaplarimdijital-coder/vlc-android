@@ -562,6 +562,11 @@ class MusicEngineController(
                 val engine = engine ?: break
                 val time = engine.clockMs
                 val length = engine.lengthMs
+                // 1.6.0: it plays, whatever wrote another state over its own: put right, for every button and the session
+                if (PlayerController.playbackState != PlaybackStateCompat.STATE_PLAYING && engine.state == EngineState.Playing) {
+                    PlayerController.playbackState = PlaybackStateCompat.STATE_PLAYING
+                    send(MediaPlayer.Event.Playing)
+                }
                 if (time != lastTime) {
                     lastTime = time
                     updateProgress(time, length)
@@ -583,12 +588,6 @@ class MusicEngineController(
             this.time = time
             this.length = length
         } ?: Progress(time, length)
-    }
-
-    /** A libVLC player event as the engine raises it; the constructors are the parent's. */
-    private class EngineEvent : MediaPlayer.Event {
-        constructor(type: Int, arg1: Long) : super(type, arg1)
-        constructor(type: Int, argf: Float) : super(type, argf)
     }
 
     companion object {

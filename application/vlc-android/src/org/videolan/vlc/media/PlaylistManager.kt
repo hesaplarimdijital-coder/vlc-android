@@ -465,7 +465,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
             setDropoutState(PlaybackStateCompat.STATE_PAUSED)
             return
         }
-        if (engine.pause()) {
+        if (engines.pause()) {
             savePosition()
             launch {
                 //needed to save the current media in audio mode when it's a video played as audio
