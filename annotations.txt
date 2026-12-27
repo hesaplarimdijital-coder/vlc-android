@@ -1,0 +1,2 @@
+::error title=Emulator check (all, step 9)::no StrictMode violation of the app (debug build) 2 in the log, 0 in the dropbox
+::notice title=Emulator Ekran görüntüleri ve rapor::FAILED: 9 steps, 0 crash/ANR, 2 StrictMode, 1/4 checks failed, 0 system ANR/crash, 0 warnings, 25 min. Evidence: branch ci/emulator-play-state, report.md
