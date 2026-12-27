@@ -22,9 +22,9 @@ Her adım “Atla” ile geçilir. Adımları yeniden görmek için Ayarlar › 
 
 ### Kütüphanede
 - Uygulama **Müzik** sayfasıyla açılır: parçaları, sanatçıları, albümleri, türleri, besteci ve yıllara göre ve klasörler olarak gösterir.
-- Telefonda Müzik sayfasının üstündeki **Son çalınan müzik** rafı en son çaldığınız parçaları gösterir; geniş pencerede aynı parçalar araç çubuğundaki **Son çalınanlar** görünümündedir.
+- En son çaldığınız parçalar Müzik'in **Son çalınanlar** sekmesindedir, en yenisi başta.
 - Kütüphane bir kez taranır: sonraki açılışlarda Müzik listesi hemen gelir, eklenen ve silinen dosyalar arka planda alınır. Bir parça eksik görünürse Ayarlar › Kütüphane › “Kütüphaneyi yeniden tara”.
-- Ara kutusu ya da {key:CommandPalette} kütüphaneyi, ekranları ve komutları tek yerden arar. Dokunmatikte “Ara” sayfası sanatçıları, albümleri, parçaları, abone olduğunuz podcastleri ve favori radyoları bulur; komutlar “Komutlar” çipinin arkasındadır.
+- Ara kutusu ya da {key:CommandPalette} kütüphaneyi, ekranları ve komutları tek yerden arar. Dokunmatikte “Ara” sayfası sanatçıları, albümleri, parçaları, abone olduğunuz podcastleri ve favori radyoları bulur; komutlar “Komutlar” çipinin arkasındadır. Sayfa telefonda Müzik'in büyütecinden, tablette kenar çubuğundaki ya da raydaki “Ara”dan açılır.
 
 ### Müziğin klasörleri
 Müzik yalnızca seçtiğiniz klasörleri gösterebilir; alt klasörler de dahildir. Klasör seçmezseniz kütüphanedeki bütün müziği gösterir. Nerede: Ayarlar › Kütüphane ya da Müzik'in boş sayfasındaki “Klasör ekle”.
@@ -34,7 +34,9 @@ Müzik yalnızca seçtiğiniz klasörleri gösterebilir; alt klasörler de dahil
 
 > Klasörler bu cihaza özgüdür; yedeğe girmez.
 
-> Telefonda alt çubukta Müzik, Podcastler, Radyo ve ⋯ durur; ⋯ (Daha fazla) öteki ekranları listeler: çalma listeleri, bu cihaz, ağ, akışlar, indirmeler, ayarlar.
+> Telefonda alt çubukta Müzik, Podcastler, Radyo ve ⋯ durur; ⋯ (Daha fazla) öteki ekranları listeler: çalma listeleri, sıradaki, ekolayzer, uyku zamanlayıcısı, bu cihaz, ağ, akışlar, indirmeler, Walkman'e aktar. Ayarlar da oradadır, başlıktaki dişliden de açılır.
+
+> Ayarlar'da açıklaması olan satırın adının yanında ⓘ durur: dokununca açıklama yerinde açılır, yeniden dokununca kapanır.
 
 ## Ağ kaynakları {network}
 
@@ -64,7 +66,7 @@ Yerel müzik dosyalarını Nağmedar'ın kendi **müzik motoru** çalar: FFmpeg 
 ### Bit-perfect ve USB DAC
 - Ayarlar › Müzik › Çıkış: Otomatik, AAudio, bit-perfect ya da USB DAC. Otomatik, cihaz alıyorsa (Android 14 ve sonrası; USB DAC ya da HDMI) bit-perfect, almıyorsa AAudio kullanır.
 - Bit-perfect'te örnekler karıştırılmadan, yeniden örneklenmeden gider. USB DAC seçilince DAC doğrudan sürülür ve DAC'ın ses denetimi uygulamanın sesidir; kablo çekilince çıkış başka yere düşer.
-- Ekolayzer sayfasında zincirin yanındaki **sinyal yolu** panelinde dosyadan çıkışa her aşama görünür; bit-perfect değilse ilk nedeni yazar.
+- **Sinyal yolu** dosyadan çıkışa her aşamayı gösterir, çıkış bit-perfect değilse ilk nedeni yazar. Ekolayzer sayfasındaki bölümünden, Müzik'in ayrıntı panelinden ya da telefonun oynatıcısında “FLAC 24/96” gibi yazan biçime dokunarak açılır.
 
 ### Boşluksuz, çapraz geçiş, ReplayGain
 - Bir albümün parçaları arada boşluk ya da tık olmadan birbirini izler: sıradaki parça önceden çözülür ve örnek doğruluğunda devralınır.
@@ -72,7 +74,7 @@ Yerel müzik dosyalarını Nağmedar'ın kendi **müzik motoru** çalar: FFmpeg 
 - ReplayGain parçaları aynı gürlüğe getirir: parça ya da albüm kazancı, ön kazanç, kırpılmayı önleme. “Kütüphaneyi tara” albümleri ölçüp ReplayGain etiketlerini dosyalara siz başlatınca yazar; her dosyanın kopyası, sözlerde olduğu gibi, yazılırken tutulur. CUE sayfasının parçaları atlanır: hepsi aynı dosyadadır.
 
 ### Ekolayzer ve test
-- {key:Equalizer} (Ses › Ekolayzer…): 20 bantlı grafik ekolayzer, 10 bantlı parametrik ekolayzer, AutoEq kulaklık profili ve sınırlayıcı. “Zinciri atla” tek tuşla hepsini devre dışı bırakır ve çıkışı bit-perfect yapar.
+- {key:Equalizer} (Ses › Ekolayzer…): 20 bantlı grafik ekolayzer, 10 bantlı parametrik ekolayzer, AutoEq kulaklık profili ve sınırlayıcı. Sayfa ön ayarlar ve grafik ekolayzerle açılır; parametrik ekolayzer, kulaklık profili, sınırlayıcı, sinyal yolu ve A/B testi kapalı gelir, başlığına dokununca açılır. “Zinciri atla” tek tuşla hepsini devre dışı bırakır ve çıkışı bit-perfect yapar.
 - **A/B testi** (Ekolayzer sayfasında; {key:AbSwitch} tarafı değiştirir) zincirli (A) ve zincirsiz (B) sesi aynı düzeyde karşılaştırır; kör testte X her turda rastgele A ya da B olur ve cevaplar sonda açılır.
 - Hız (perde korunarak), perde, denge ve tek kanal ayrıca ayarlanır; DSD (DSF, DFF) ve tracker modülleri (MOD, XM, IT…) de çalınır.
 
@@ -80,12 +82,15 @@ Yerel müzik dosyalarını Nağmedar'ın kendi **müzik motoru** çalar: FFmpeg 
 
 ## Müzik kütüphanesi ve listeler {music-library}
 
-Müzik sayfasında filtreleyin, sıralayın, listeler yapın. Tablette ve DeX'te üç bölme vardır (gruplar, parça tablosu, sağda ayrıntı paneli) ve oynatıcı çubuğu içeriğin üstünde buzlu cam olarak durur; telefonda mini oynatıcıya dokununca tam ekran oynatıcı açılır (kapağı sola kaydırmak sonraki parçaya geçer, sağa kaydırmak Önceki düğmesi gibidir). Podcast bölümü çalarken oynatıcıda karıştır, önceki, sonraki ve tekrarla yerine hız, saniyeyle geri ve ileri, uyku zamanlayıcısı vardır; programın adı sayfasını, “Bölüm notları” bölümün sayfasını açar.
+Müzik sayfasında filtreleyin, sıralayın, listeler yapın. Tablette ve DeX'te Müzik'in oynatıcısı sağdaki ayrıntı panelindedir; panel gizliyken ve öteki sayfalarda alttaki çubuktadır. Telefonda mini oynatıcıya dokununca tam ekran oynatıcı açılır (kapağı sola kaydırmak sonraki parçaya geçer, sağa kaydırmak Önceki düğmesi gibidir).
 
-- **Araç çubuğu:** solda Sanatçılar, Albümler, Türler… (dar pencerede ve telefonda şu anki görünümü gösteren bir menü), sağda Oynat, Karıştır, Sütunlar ve Filtrele. Tablonun sütunlarını “Sütunlar”dan ya da başlığın sağ tık menüsünden seçersiniz; sütun başlığının menüsü o sütunu sola ya da sağa taşır, “Sütunları sıfırla” baştakileri geri getirir. Her görünüm (Albümler, Türler…) kendi sütunlarını hatırlar.
-- **Ayrıntı paneli** ({key:ToggleInspector}): tabloda seçili parçanın, seçili yoksa çalanın sekmeleri: Etiketler ve spektrum (etiketler, biçim, dalga biçimi, çalarken görselleştirici), Sinyal yolu, Sözler ve Sıra. Kenarından sürükleyerek genişletin; genişliği ve gizli olup olmadığı hatırlanır. Sözler ile Sıra'nın ⋯ yanında kendi düğmeleri vardır ({key:PlayQueue} de Sıra'yı açar), öteki görünümler ve uyku zamanlayıcısı ⋯ içindedir; çalan parça ve düğmeleri hepsinin altında kalır.
+- **Sekmeler:** Albümler, Sanatçılar, Parçalar, Son çalınanlar, Türler, Besteciler, Yıllar, Klasörler. Seçili sekmeye yeniden dokunmak açık albümü ya da sanatçıyı kapatır, açık bir şey yoksa listeyi başına götürür. Albümler, sanatçılar ve öteki gruplar kapaklarla ya da liste olarak görünür.
+- **Sanatçının sayfası:** albümleri, **Yer aldığı albümler** (başkasının adıyla kayıtlı olup bir parçasında adı geçenler) ve bütün parçaları: albüme, en çok çalınana ya da ada göre. Albüme dokununca albüm açılır, Geri sanatçıya döner.
+- **Açık albüm ya da sanatçı:** kendi Oynat'ı, Karıştır'ı ve menüsü vardır; menüde sıraya ve listeye eklemek, etiketler, kapak, dönüştürmek, paylaşmak ve silmek durur. “Sil…” dosyaları cihazdan siler: önce sorulur, geri alınamaz. Parçanın menüsündeki “Albüme git” ve “Sanatçıya git” sayfalarını açar.
+- **Araç çubuğu:** geniş pencerede Filtrele, sıralama ve Sütunlar; Oynat ve Karıştır başlığın yanındadır. Telefonda Karıştır ve neye göre dizildiğini yazan sıralama düğmesi vardır (“Ad”, “Sanatçı”…). Tablonun sütunlarını “Sütunlar”dan ya da başlığın sağ tık menüsünden seçersiniz; sütun başlığının menüsü o sütunu sola ya da sağa taşır, “Sütunları sıfırla” baştakileri geri getirir. Yer daralınca önce parçanın adı kalır, en önemsiz sütunlar gizlenir; menüde yanlarında “sığmıyor” yazar. Her görünüm (Albümler, Türler…) kendi sütunlarını hatırlar.
+- **Ayrıntı paneli** ({key:ToggleInspector}): çalanı kapağı, dalga biçimi ve düğmeleriyle, tabloda başka bir parça seçiliyse onun etiketlerini gösterir. Sözler ile Sıra'nın ⋯ yanında kendi düğmeleri vardır ({key:PlayQueue} de Sıra'yı açar); Sinyal yolu, etiket düzenleyici (Düzenle), görselleştirici ve uyku zamanlayıcısı ⋯ içindedir. Bunlar açıkken çalan parça ve düğmeleri altta bir şeritte kalır, şeride dokunmak çalana döner. Kenarından sürükleyerek genişletin; genişliği ve gizli olup olmadığı hatırlanır.
 - **Seçim:** Ctrl ile tıklamak ekler ya da çıkarır, Shift ile tıklamak ve Shift+↑/↓ aralığı seçer, {key:SelectAll} hepsini seçer, Esc seçimi bırakır. Seçili satırlardan birine sağ tıklayınca menü seçilenlerin hepsine uygulanır.
-- **Filtreler:** “Filtrele” bit derinliği (16, 24, 32 bit, DSD, kayıplı) ve örnekleme hızı filtrelerini bir panelde açar; bir filtre açıkken düğmede bir nokta görünür, “Filtreleri temizle” hepsini kaldırır.
+- **Filtreler:** “Filtrele” (telefonda ⋮ içinde) hızlı filtreleri (Yarım kalanlar, Hiç çalınmayanlar, Bu yıl eklenenler), bit derinliğini (16, 24, 32 bit, DSD, kayıplı), örnekleme hızını ve Denetim'in listelerini bir panelde açar. Bir filtre açıkken geniş pencerede düğme, telefonda listenin üstündeki satır onu yazar; “Filtreleri temizle” hepsini kaldırır.
 - **Sıradaki** ({key:PlayQueue}): parçanın menüsündeki “Hemen sonra oynat” çalanın ardına, “Sıraya ekle” sona koyar. Sıralamak için tutamaçla sürükleyin ya da Alt+↑/↓ kullanın.
 - **Çalma listeleri:** bütün listeler, akıllı listeler de, kart olarak görünür: kapak, ad, parça sayısı, süre ve son çalınma. Listelerde arayın; ada, son çalınmaya ya da oluşturulmaya göre sıralayın. Açık listenin adına basınca olduğu yerde değişir (Enter kaydeder, Esc vazgeçer); menüsünde yeniden adlandır, kopyasını yap, Hemen sonra oynat, Sıraya ekle, dışa aktar ve sil vardır.
 - **İçe ve dışa aktarma:** M3U, M3U8, PLS ve XSPF içe ve dışa aktarılır; başka bilgisayarda yapılmış listelerin dosyaları adlarından bulunur.
@@ -97,15 +102,18 @@ Müzik sayfasında filtreleyin, sıralayın, listeler yapın. Tablette ve DeX'te
 - İlerleme çubuğunun (şimdi çalıyor bölmesi, telefonun oynatıcısı, alttaki çubuk) arkasında parçanın dalga biçimi silik görünür, geçen ve kalan süre yazar. Tutamacı sürüklerken süre baloncuğu çıkar, bırakınca oraya atlanır; çubuk odaktayken ← ve → 5 sn sarar, Home ve End başa ve sona götürür.
 - Oynatma düğmeleri: karıştır ({key:Shuffle}), önceki, dolu bir daire içinde oynat ya da duraklat, sonraki ve tekrarla ({key:Repeat}). Açık olan karıştırma ya da tekrar vurgu renginde ve altında bir noktayla görünür; tekrarla düğmesi sırayla “Tümünü tekrarla” ve “Bunu tekrarla” olur, ikincisinde üstünde “1” yazar.
 - Önceki düğmesi ve {key:Previous} önce parçayı başa sarar; parçanın ilk 3 saniyesinde ya da başa sardıktan sonraki 3 saniye içinde basarsanız önceki parçaya geçer. Bildirim, kilit ekranı, widget ve Bluetooth da aynı kurala uyar.
-- Sanatçı ve albüm adı bağlantıdır: sanatçı Sanatçılar'da o sanatçının, albüm Albümler'de o albümün parçalarını açar.
-- Ses düzeyi (çubuktaki kaydırıcı, {key:VolumeUp}, {key:VolumeDown}, {key:Mute}) saklanır: sonraki parçada ve uygulamayı yeniden açtığınızda aynıdır; ilk açılışta %100'dür.
+- Sonraki düğmesi çalmayı bitirmez: arkasında parça yoksa kapalıdır. İleri sarmak da çalanı sonuna götürmez.
+- Podcast bölümü çalarken karıştır, önceki, sonraki ve tekrarla yerine hız, saniyeyle geri ve ileri, uyku zamanlayıcısı vardır; programın adı sayfasını, telefonda “Bölüm notları” bölümün sayfasını açar. Kulaklığın ve bildirimin “sonraki”si, bölümün ardında bir şey yoksa 30 sn ileri gider. Radyo çalarken yalnızca oynat ve duraklat vardır.
+- Sığmayan ad kayar: iki saniye durur, üç kez geçer, sonra başında bekler; fareyi üstüne getirmek yeniden kaydırır. Android'in “Animasyonları kaldır” ayarı açıksa kaymaz.
+- Sanatçı ve albüm adı bağlantıdır: Müzik'te o sanatçının ya da albümün sayfasını açar. Telefonun oynatıcısında “Albümden çalınıyor”un altındaki ad da nereden çalındığını açar.
+- Ses düzeyi (çubuktaki, fare varken ayrıntı panelindeki kaydırıcı, {key:VolumeUp}, {key:VolumeDown}, {key:Mute}) saklanır: sonraki parçada ve uygulamayı yeniden açtığınızda aynıdır; ilk açılışta %100'dür.
 
 ## Dönüştürücü, uyku zamanlayıcısı ve alarm {convert-sleep}
 
 Müzik dosyalarını başka biçime yeni dosyalar olarak çevirin; uyku zamanlayıcısıyla müzik kendiliğinden dursun, alarmla müzik ya da radyoyla uyanın.
 
 ### Müzik dönüştürmek
-1. Parçaları seçin (ya da albümün, sanatçının, klasörün başlığındaki “Dönüştür…” düğmesine basın).
+1. Parçaları seçin ya da albümün, sanatçının, klasörün menüsünü açın.
 2. “Dönüştür…” deyin; biçimi seçin: Opus (128, 160, 192 kbps), MP3 (V0, 320 kbps) ya da AAC (256 kbps, M4A).
 3. Hedef klasörü sistemin seçicisiyle bir kez seçin. Yeni dosyalar “Sanatçı/Albüm/03 Başlık” düzeniyle ya da tek klasöre yazılır; asıl dosyalara dokunulmaz.
 4. Çok kanallı bir kaynak (5.1, 7.1) Opus ve AAC'de kanal düzeniyle korunur; iki kanala indirmek için “Kanallar” altında “Stereoya indir” deyin. MP3 her zaman stereodur. Etiketler, ön kapak ve zamanlı sözler yeni dosyaya taşınır.
@@ -132,6 +140,8 @@ Söz görünümündeki “Düzenle” (zamanlı sözü olmayan parçada “Zaman
 2. {key:LrcWordMode} satır ve sözcük kipleri arasında geçirir; {key:LrcLineUp} ve {key:LrcLineDown} satır seçer, {key:PlayPause} oynatır ve duraklatır.
 3. Sözleri “Dosyanın yanına (.lrc)” ya da “Etikete” yazın. Önceki sözler hiç silinmez.
 
+Telefonda “Damgala” ve oynat altta iki büyük düğmedir, “Kaydet” başlıktadır; içe aktarma, önizleme, son damgayı kaydırma ve “Etikete kaydet (.lrc yerine)” ⋮ içindedir.
+
 > Etikete yazarken Nağmedar dosyanın bir kopyasını tutar: yazılan dosya yeniden okunur, sesi aynı çıkmazsa kopya geri konur; uygulama yazarken kapanırsa bu denetim sonraki açılışta yapılır. O arada başka yerde değişmiş ya da bir hafta bulunamamış bir dosyaya dokunulmaz: kopyası uygulamanın depodaki klasöründe “Kurtarılan”a konur ve nerede olduğu bir kısa haberle söylenir. Kopyaya yer yoksa sözler yazılmaz ve nedeni söylenir.
 
 ### Scrobble
@@ -143,21 +153,21 @@ Podcastler ekranı abonelikleri, yeni bölümleri ve indirmeleri tutar. Hesap ge
 
 1. **Bulmak:** arama kutusuna yazın ({key:PodcastSearch}); yazmaya ara verince arar, sonuçlar Podcast Index'ten, yetmezse iTunes'tan gelir. **Keşfet** sekmesinde ülkenizin popüler podcastleri vardır; kategoriyi ve ülkeyi siz seçersiniz. Bir podcast'e dokununca sayfası açılır: bölümlerini abone olmadan dinleyebilirsiniz; “Abone ol” onu Abonelikler'e ekler (Geri al çubuğu vardır). Elinizdeki RSS adresini arama kutusuna yapıştırın ya da üç noktalı menüden “RSS adresiyle ekle…”yi seçin.
 2. **Taşımak:** başka uygulamalardan “OPML içe aktar…”; AntennaPod, Pocket Casts, Podcast Addict ve Overcast aynı dosyayı okur. “OPML dışa aktar…” abonelik listenizi verir.
-3. **Dinlemek:** bölümün satırındaki Oynat düğmesine basın; satırın kendisine dokunmak bölüm sayfasını açar. Çalan bölümün düğmesi doludur ve duraklatır; yarım kalanın altında ne kadar kaldığı yazar, yeni bölümün önünde bir nokta durur. Aboneliklerin üstündeki **Devam et** yarım kalan bölümleri, **Yeni bölümler** yenileri gösterir. Podcast sayfasında bölümleri “Dinlenmemiş” ya da “İndirilen” diye süzebilir, en eskiden başlatabilir (her podcast için ayrı hatırlanır) ve büyüteçle içlerinde arayabilirsiniz. Her bölüm kaldığı yerden (ya da girişten sonra) sürer, kapanışa ya da %95'e gelince dinlendi sayılır; “Kaldığınız yerden devam edilsin mi?” diye sorulmaz. Bölüm sayfasında indirme ile yayının verdiği notlar, kısımlar ve döküm (oynatmayı izler, içinde aranır) vardır.
+3. **Dinlemek:** bölümün satırındaki Oynat düğmesine basın; satırın kendisine dokunmak bölüm sayfasını açar. Çalan bölümün düğmesi doludur ve duraklatır; yarım kalanın altında ne kadar kaldığı yazar, yeni bölümün önünde bir nokta durur. Aboneliklerin üstündeki **Devam et** yarım kalan bölümleri, **Yeni bölümler** yenileri gösterir. Podcast sayfasında bölümleri “Dinlenmemiş” ya da “İndirilen” diye süzebilir, en eskiden başlatabilir (her podcast için ayrı hatırlanır) ve büyüteçle içlerinde arayabilirsiniz. Her bölüm kaldığı yerden (ya da girişten sonra) sürer, kapanışa ya da %95'e gelince dinlendi sayılır ve öyle kalır; baştan başlatırsanız ya da “Dinlenmedi olarak işaretle” derseniz yeniden dinlenmemiş olur. “Kaldığınız yerden devam edilsin mi?” diye sorulmaz. Abone olmadan dinlediğiniz bölümün kaldığı yer tutulmaz. Bölüm sayfasında indirme ile yayının verdiği notlar, kısımlar ve döküm (oynatmayı izler, içinde aranır) vardır.
 4. **Kısımlar:** çalan bölümün kısımları alttaki çubukta, mini oynatıcıda, şimdi çalıyor bölmesinde, ve telefonun oynatıcısında işaretlidir; işaretin üstüne gelince kısmın adı yazar. “Önceki kısım” ve “Sonraki kısım” düğmeleri ve kısım listesi oradadır; {key:PodcastPreviousChapter} ve {key:PodcastNextChapter} de kısımlar arasında geçer.
 5. **İndirmek:** “İndir” bölümü cihaza alır; Araçlar › İndirmeler süren, bekleyen, inmiş ve inemeyen indirmeleri gösterir. Ayarlar › Podcastler'de yenileme sıklığı (1, 3, 6, 12 ya da 24 saat), yalnızca Wi-Fi, bildirimler, depolama sınırı ve dinlenenleri silme günü ayarlanır.
-6. **Program ayarları:** her podcast'in “Podcast ayarları” penceresinde otomatik indirme, hız (0,5–3×), girişi ve kapanışı atlama ve ses yükseltme vardır. Ses yükseltme (Kapalı, Hafif, Güçlü) kısık kayıtlı bir programın bölümlerini ses düzeyinizden yüksek çalar; diğer medya her zamanki gibi çalar. Güçlendirilmiş bir bölüm çalarken ses kaydırıcısı ve tuşları sizin kendi ses düzeyinizi gösterir ve değiştirir, bölüm onun üstünde güçlendirilmiş çalmayı sürdürür.
+6. **Program ayarları:** abone olduğunuz podcast'in sayfasında, ⋮ içindeki “Podcast ayarları”nda otomatik indirme, hız (0,5–3×), girişi ve kapanışı atlama ve ses yükseltme vardır. Ses yükseltme (Kapalı, Hafif, Güçlü) kısık kayıtlı bir programın bölümlerini ses düzeyinizden yüksek çalar; diğer medya her zamanki gibi çalar. Güçlendirilmiş bir bölüm çalarken ses kaydırıcısı ve tuşları sizin kendi ses düzeyinizi gösterir ve değiştirir, bölüm onun üstünde güçlendirilmiş çalmayı sürdürür.
 
 > Podcast abonelikleri yedeğe girmez; yedek yerine OPML dışa aktarın.
 
 ## Radyo {radio}
 
-Radyo ekranı internet radyolarını Radio Browser rehberinden bulur ve kayda alır. Sekmeler: Favoriler, Son çalınanlar, Ara, İçe aktarılanlar ve Kayıtlar.
+Radyo ekranı internet radyolarını Radio Browser rehberinden bulur ve kayda alır. Sekmeler: Favoriler, Keşfet, Son çalınanlar ve Kayıtlar. Favoriniz varsa sayfa Favoriler'le, yoksa Keşfet'le açılır.
 
-1. **Ara** sekmesinde ada göre arayın ({key:RadioSearch} oraya götürür); ülke, dil, etiket, kodek ve en düşük bit hızıyla filtreleyin, oy, çok dinlenen, ad ve bit hızına göre sıralayın.
-2. Radyoyu Enter ile çalın; sağ tık menüsünde favorilere ekleyebilir, kayda alabilir, “Bu radyoya oy ver” diyebilir (günde bir) ve akış adresini kopyalayabilirsiniz.
-3. M3U, M3U8 ya da PLS dosyalarını “Dosya içe aktar…” ile alın; zaten kayıtlı olanlar ayrı sayılır.
-4. Çalarken sayfanın üstündeki şeritte radyonun logosu, o an çalan “Sanatçı - Parça” başlığı ve oynat/duraklat düğmesi durur; bildirimde ve kilit ekranında da görünür.
+1. **Keşfet** bulunduğunuz ülkenin en çok dinlenen radyolarıyla açılır; “Popüler” bütün dünyanınkileri gösterir. Ada göre arayın ({key:RadioSearch} oraya götürür), ülkeyi ve türü değiştirin; dil, kodek, en düşük bit hızı ve sıralama (en çok dinlenen, en çok oy alan, ad, bit hızı) “Filtrele”dedir. Ülkede bulunmayan ad için “Bütün dünyada ara” çıkar.
+2. Radyoya dokununca (ya da Enter'la) çalar; çalan radyonun satırı işaretlidir, yeniden dokunmak duraklatır. Satırdaki yıldız favorilere ekler; ⋯ ya da sağ tık menüsünde kayda alabilir, “Bu radyoya oy ver” diyebilir (günde bir) ve akış adresini kopyalayabilirsiniz.
+3. M3U, M3U8 ya da PLS dosyalarını ⋮ › “Dosya içe aktar…” ile alın; zaten kayıtlı olanlar ayrı sayılır. Aldıklarınız aynı menüde, **İçe aktarılanlar**'dadır.
+4. Çalarken oynatıcı o anki parçayı, sanatçıyı ve radyonun adını yazar; geniş pencerede sayfanın üstündeki şerit de. Bildirimde ve kilit ekranında da görünür.
 
 ### Radyo kaydı
 - **Kayda almak:** çalan radyoyu {key:RadioRecord} ya da radyonun menüsündeki “Kayda al” kayda alır, yeniden {key:RadioRecord} kaydı durdurur. Kayıt, radyonun her yeni parça adında ayrı bir dosyaya kesilir (“Sanatçı - Parça.mp3”); duyuru örnek hassasiyetinde olmadığından kesim bir iki saniye kayabilir. Aynı anda en çok 3 radyo kayda alınır.
@@ -167,7 +177,7 @@ Radyo ekranı internet radyolarını Radio Browser rehberinden bulur ve kayda al
 - **Ayarlar › Radyo:** kayıt klasörü (varsayılanı uygulamanın müzik klasörü), en kısa parça, parça adı değişmeden önce ve sonra tutulacak pay, boş kalacak yer, kayıtların toplam boyutu ve sınıra gelince ne olacağı (“Kaydı durdur” ya da “En eskileri sil”).
 - **Alarm:** Ayarlar › Alarm bir radyoyu istediğiniz saatte ve günlerde uyandırma alarmı olarak çalar.
 
-> Zamanlanmış kayıtlar yedeğe girer, kaydedilen sesler girmez. Kaydın dakikasında başlaması için Android'in tam alarm iznini verin; izin yoksa Kayıtlar sekmesi “Zamanlanmış kayıtlar geç başlayabilir” der.
+> Zamanlanmış kayıtlar yedeğe girer, kaydedilen sesler girmez. Kaydın dakikasında başlaması için Android'in tam alarm iznini verin; izin yoksa Kayıtlar sekmesi “Kayıtlar geç başlayabilir” der.
 
 ## Android Auto {auto}
 
@@ -186,10 +196,10 @@ Müziği aynı ağdaki bir Chromecast'e ya da DLNA cihazına (TV, alıcı, hopar
 
 1. Telefon ve cihaz aynı ağda olsun.
 2. Alt çubuktaki, mini oynatıcıdaki, şimdi çalıyor bölmesindeki ya da telefonun oynatıcısındaki Yayınla düğmesine basın; {key:Cast} ya da Oynatma menüsü de açar.
-3. Listeden cihazı seçin; bulunan cihazlar geldikçe ve gittikçe güncellenir. “Bu cihaz” yayını bitirir.
+3. Listeden cihazı seçin; bulunan cihazlar geldikçe ve gittikçe güncellenir, bulunan yoksa “Yeniden ara” deyin. “Bu cihaz” yayını bitirir.
 4. Yayın sürerken oynatıcı denetimleri uzaktaki cihazı yönetir; yayını durdurunca parça bu cihazda kaldığı yerden sürer.
 
-> Cihaz listede görünmüyorsa denetleyin: ikisi de aynı Wi-Fi'de olsun (misafir ağında değil), TV açık ve DLNA ya da medya paylaşımı açık olsun, Chromecast uyanık olsun, modemde multicast (mDNS, UPnP) açık ve istemci yalıtımı kapalı olsun. Bu cihazdaki bir VPN yerel ağı gizleyebilir. Android 17'de yerel ağ izni verilmiş olmalıdır; liste izin yokken bunu söyler ve “İzin ver” düğmesini gösterir.
+> Cihaz listede görünmüyorsa (boş listedeki “Neden görünmüyor?” da bunları sıralar) denetleyin: ikisi de aynı Wi-Fi'de olsun (misafir ağında değil), TV açık ve DLNA ya da medya paylaşımı açık olsun, Chromecast uyanık olsun, modemde multicast (mDNS, UPnP) açık ve istemci yalıtımı kapalı olsun. Bu cihazdaki bir VPN yerel ağı gizleyebilir. Android 17'de yerel ağ izni verilmiş olmalıdır; liste izin yokken bunu söyler ve “İzin ver” düğmesini gösterir.
 
 ## Tarayıcıdan uzaktan erişim {remote-access}
 
@@ -208,7 +218,7 @@ Tarayıcıya hangi bölümlerin (müzik, çalma listeleri, arama), dosya ve ağ 
 
 ## DeX, klavye ve fare {desktop}
 
-Geniş pencerede (DeX, harici ekran) Nağmedar masaüstü gibi çalışır: üstte menü çubuğu, solda kenar çubuğu, altta oynatıcı çubuğu.
+Geniş pencerede (DeX, harici ekran) Nağmedar masaüstü gibi çalışır: üstte menü çubuğu, solda kenar çubuğu, altta oynatıcı çubuğu; Müzik'te oynatıcı sağdaki paneldedir.
 
 - **Menü çubuğu:** Medya, Oynatma, Ses, Araçlar, Görünüm ve Yardım menüleri; her öğenin yanında tuşu yazar. Alt'a tek başına ya da F10'a basınca klavye menü çubuğuna geçer. Yardım menüsünde bu rehber ve kısayol kartı vardır.
 - **Komut paleti** ({key:CommandPalette}): komutlar, ekranlar, görünüm ayarları ve kütüphanedeki sanatçılar, albümler ve parçalar tek kutuda aranır. Bir parça adından, sanatçısından ya da albümünden bulunur; kütüphanede eşleşen her şey listelenir.

@@ -44,6 +44,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -58,7 +59,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
@@ -538,14 +541,39 @@ internal fun GroupCard(
 }
 
 /**
- * 1.6.0: a group's [line]; one that starts with its [artist] ("Çeşitli Sanatçılar · 2018") stays on one line where only the
- * artist is cut short: what follows, the year first, is always whole. Any other line takes [maxLines].
+ * 1.6.0: a group's [line]; in one that starts with its [artist] ("Çeşitli Sanatçılar · 2018") what follows, the year first, is
+ * never cut and never starts a line with its dot. Where the two do not share a line: with two allowed ([maxLines], large
+ * text) the artist has the first, the rest the second, without the dot; with one the artist is cut short. Any other line
+ * takes [maxLines].
  */
 @Composable
 internal fun ArtistFirstLine(line: String, artist: String?, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = 1, align: TextAlign = TextAlign.Start) {
     val rest = if (artist.isNullOrEmpty() || !line.startsWith("$artist · ")) null else line.substring(artist.length)
     if (rest == null) {
         Text(line, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = modifier)
+        return
+    }
+    if (maxLines > 1) {
+        Layout(
+            content = {
+                // (a name wider than the line, at the largest text, wraps itself)
+                Text(artist.orEmpty(), style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+                Text(rest, style = style, color = color, maxLines = 1, softWrap = false)
+                Text(rest.removePrefix(" · "), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            },
+            modifier = modifier.clearAndSetSemantics { text = AnnotatedString(line) },
+        ) { (name, after, under), constraints ->
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val together = name.maxIntrinsicWidth(Constraints.Infinity) + after.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth
+            val first = name.measure(loose)
+            val second = (if (together) after else under).measure(loose)
+            val width = if (together) first.width + second.width else maxOf(first.width, second.width)
+            val height = if (together) maxOf(first.height, second.height) else first.height + second.height
+            layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+                first.placeRelative(0, 0)
+                if (together) second.placeRelative(first.width, 0) else second.placeRelative(0, first.height)
+            }
+        }
         return
     }
     // one text to TalkBack
