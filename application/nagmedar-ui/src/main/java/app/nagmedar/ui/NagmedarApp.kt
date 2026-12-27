@@ -1,5 +1,6 @@
 package app.nagmedar.ui
 
+import app.nagmedar.playback.HeldKeyPace
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -403,7 +404,7 @@ private fun NagmedarMain(
     // a media's "Dosyada göster": This device opens at its folder (and takes the request)
     val deviceReveal = DeviceRequests.reveal
     LaunchedEffect(deviceReveal) {
-        if (deviceReveal != null) navigator.navigate(Destination.Device)
+        if (deviceReveal != null) navigator.show(Destination.Device)
     }
     LaunchedEffect(requestedDestination) {
         if (requestedDestination == NAGMEDAR_DESTINATION_NOW_PLAYING) {
@@ -412,7 +413,7 @@ private fun NagmedarMain(
             return@LaunchedEffect
         }
         val destination = Destination.entries.firstOrNull { it.route == requestedDestination } ?: return@LaunchedEffect
-        navigator.navigate(destination)
+        navigator.show(destination)
         onDestinationShown()
     }
     // what each section shows by its folders (Settings › Library)
@@ -443,8 +444,10 @@ private fun NagmedarMain(
         val short = LocalHeightClass.current == HeightClass.Compact
         val showPanel: () -> Unit = {
             MusicPanelRequest.ask()
-            navigator.navigate(Destination.Music)
+            navigator.show(Destination.Music)
         }
+        // 1.6.0: a podcast's episode has its show's page there, whether the bar's button asked or the window grew wide
+        val openWide: () -> Unit = { PlayerLinks.openWide(PlaybackActions.nowPlayingDestination(), showPanel) }
         val openNowPlaying: (NavKind) -> Unit = { navKind ->
             val page = PlaybackActions.nowPlayingDestination()
             // 1.6.0: a podcast's episode has the phone's player too, with its own buttons (it had it as music); in a window
@@ -455,9 +458,8 @@ private fun NagmedarMain(
                 // on a phone the mini player grown; 1.0.2: on a tablet and a desktop window the big player over the window
                 inPlayer && navKind == NavKind.BottomBar -> scope.launch { expandingPlayer.expand() }
                 inPlayer && short -> windowPlayer = true
-                page == Destination.Music -> showPanel()
-                page == Destination.Podcasts -> PlayerLinks.openShow()
-                else -> navigator.navigate(page)
+                inPlayer || page == Destination.Podcasts -> openWide()
+                else -> navigator.show(page)
             }
         }
         val closePlayer: () -> Unit = {
@@ -470,7 +472,7 @@ private fun NagmedarMain(
             if (musicLink == null) return@LaunchedEffect
             closePlayer()
             // 1.6.0: asked for on the Music page itself (a menu's "Albüme git") it is no tap on its tab: the lists stay put
-            if (navigator.currentRoute != Destination.Music.route) navigator.navigate(Destination.Music)
+            navigator.show(Destination.Music)
         }
         // 1.6.0: a player's link to the show whose episode plays, or to the playlist the music plays from
         val showAsked = PlayerLinks.show
@@ -479,13 +481,13 @@ private fun NagmedarMain(
             PlayerLinks.showTaken()
             closePlayer()
             PlayerLinks.openShowPage(PlaybackService.instance?.currentMediaLocation)
-            if (navigator.currentRoute != Destination.Podcasts.route) navigator.navigate(Destination.Podcasts)
+            navigator.show(Destination.Podcasts)
         }
         val playlistAsked = PlayerLinks.playlist
         LaunchedEffect(playlistAsked) {
             if (playlistAsked == null) return@LaunchedEffect
             closePlayer()
-            if (navigator.currentRoute != Destination.Playlists.route) navigator.navigate(Destination.Playlists)
+            navigator.show(Destination.Playlists)
         }
         // nothing plays any more (stopped from the notification, the queue's end): the phone's player goes back to the
         // strip, so that the next track starts on the mini player with the bottom bar shown, not expanded at once
@@ -501,7 +503,7 @@ private fun NagmedarMain(
             when {
                 navKindNow != NavKind.BottomBar && expandingPlayer.currentValue == PlayerValue.Expanded -> {
                     expandingPlayer.snapTo(PlayerValue.Collapsed)
-                    if (panelPlayer) showPanel() else windowPlayer = true
+                    if (panelPlayer) openWide() else windowPlayer = true
                 }
                 navKindNow == NavKind.BottomBar && windowPlayer -> {
                     windowPlayer = false
@@ -509,7 +511,7 @@ private fun NagmedarMain(
                 }
                 panelPlayer && windowPlayer -> {
                     windowPlayer = false
-                    showPanel()
+                    openWide()
                 }
             }
         }
@@ -689,7 +691,7 @@ private fun NagmedarMain(
                                 ),
                             )
                             // S-804: the medialibrary's playlists, a tab each
-                            Destination.Playlists -> PlaylistsScreen(repository, undo = undo, onBrowseMusic = { shellNavigator.navigate(Destination.Music) })
+                            Destination.Playlists -> PlaylistsScreen(repository, undo = undo, onBrowseMusic = { shellNavigator.show(Destination.Music) })
                             // S-1105: the radio directory's search
                             Destination.Radio -> RadioScreen(
                                 searchRequested = radioSearchRequested,
@@ -707,7 +709,7 @@ private fun NagmedarMain(
                                 // as a notification's tap: the Podcastler page opens the show
                                 onOpenShow = { feedId ->
                                     PodcastCenter.requestOpen(feedId)
-                                    shellNavigator.navigate(Destination.Podcasts)
+                                    shellNavigator.show(Destination.Podcasts)
                                 },
                                 // 1.6.0: the palette's commands behind the page's chip, but for this page itself
                                 commands = SearchCommands(prefs.recentCommands, { runPaletteItem(prefs, it) }) {
@@ -755,7 +757,7 @@ private fun NagmedarMain(
                             // 1.0.1: the phone's "⋯" tab, "Daha fazla" (and the rail's): the pages the chrome leaves out,
                             // each opened over it, then what playback has of its own
                             Destination.More -> MoreScreen(
-                                destinations = Destination.overflow(NavRules.tabs(NavKind.forWidth(widthClass))),
+                                destinations = NavRules.overflow(NavKind.forWidth(widthClass), shellNavigator.railShown),
                                 onSelect = shellNavigator::open,
                                 actions = listOf(
                                     MoreActionGroup(
@@ -866,8 +868,10 @@ private fun runPaletteItem(prefs: NagmedarPreferences, item: PaletteItem) {
 private fun playerKey(event: KeyEvent, actions: AppActions): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isShiftPressed || event.isMetaPressed) return false
     return when (event.key) {
-        Key.DirectionLeft -> actions.seekBy(-PLAYER_KEY_STEP_MS)
-        Key.DirectionRight -> actions.seekBy(PLAYER_KEY_STEP_MS)
+        Key.DirectionLeft, Key.DirectionRight -> {
+            val held = !event.nativeKeyEvent.let { actions.heldSeek.steps(it.repeatCount, it.eventTime) }
+            held || actions.seekBy(if (event.key == Key.DirectionLeft) -PLAYER_KEY_STEP_MS else PLAYER_KEY_STEP_MS)
+        }
         else -> false
     }
 }
@@ -1079,12 +1083,12 @@ class AppActions(
                 Notices.show(context, message)
             }
             ShortcutId.RadioSearch -> {
-                navigator.navigate(Destination.Radio)
+                navigator.show(Destination.Radio)
                 openRadioSearch()
             }
             // S-1101: the search field of Podcasts has the keyboard
             ShortcutId.PodcastSearch -> {
-                navigator.navigate(Destination.Podcasts)
+                navigator.show(Destination.Podcasts)
                 PodcastCenter.requestSearchFocus()
             }
             // S-1104: the chapters of the podcast episode that plays
@@ -1093,7 +1097,7 @@ class AppActions(
             // S-1107: the station on the air recorded, or its recording stopped
             ShortcutId.RadioRecord -> toggleRadioRecording()
             ShortcutId.RadioRecordings -> {
-                navigator.navigate(Destination.Radio)
+                navigator.show(Destination.Radio)
                 openRadioRecordings()
             }
             ShortcutId.ToggleSidebar -> prefs.updateSidebarCollapsed(!prefs.sidebarCollapsed)
@@ -1153,10 +1157,14 @@ class AppActions(
         Notices.show(context, message)
     }
 
+    /** 1.6.0: the pace of the window's and the big player's seek keys while they are held. */
+    internal val heldSeek = HeldKeyPace()
+
     /** What plays [deltaMs] on (back when negative); false when nothing plays. */
     fun seekBy(deltaMs: Long): Boolean {
         val service = PlaybackService.instance ?: return false
-        service.seek((service.getTime() + deltaMs).coerceAtLeast(0L), fromUser = true)
+        // 1.6.0: as a podcast's buttons go: the presses add up, and none ends what plays
+        service.skip(deltaMs)
         return true
     }
 

@@ -267,7 +267,8 @@ private fun CandidateLine(found: LookupCandidate, thumbnail: Dp = 44.dp) {
 /**
  * [found] beside the file, field by field: what it adds checked, what would take from the file (fewer artists, a
  * shorter date, the same in other letters) offered unchecked, the rest shown; the cover with them when it has one.
- * 1.6.0: MusicBrainz's identifiers are one line without the identifiers, taken or left together.
+ * 1.6.0: MusicBrainz's identifiers are one line that says how many it writes, taken or left together; one that would
+ * take from the file is not among them: the file's own stays, and a line says so.
  */
 @Composable
 private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: () -> Unit, onApply: (Map<String, List<String>>, String?) -> Unit) {
@@ -280,14 +281,18 @@ private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: ()
     Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val (records, fields) = proposals.partition { it.key.startsWith(MUSICBRAINZ) }
         fields.forEach { proposal -> ProposalRow(proposal, labels[proposal.key] ?: proposal.key, proposal.key in checked) { on -> checked = if (on) checked + proposal.key else checked - proposal.key } }
-        val newRecords = records.filter { it.differs }.map { it.key }.toSet()
+        val newRecords = records.filter { it.takenAtFirst }.map { it.key }.toSet()
+        val keptRecords = records.count { it.differs && !it.takenAtFirst }
         if (newRecords.isNotEmpty()) {
             NagCheckbox(
                 checked.any { it in newRecords },
                 { on -> checked = if (on) checked + newRecords else checked - newRecords },
-                stringResource(R.string.nag_tag_mb_record),
+                pluralStringResource(R.plurals.nag_tag_mb_record, newRecords.size, newRecords.size),
                 modifier = Modifier.testTag("tag-lookup-field-musicbrainz"),
             )
+        }
+        if (keptRecords > 0) {
+            Text(pluralStringResource(R.plurals.nag_tag_mb_kept, keptRecords, keptRecords), style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.padding(start = 4.dp))
         }
         if (found.artworkUrl != null) {
             NagCheckbox(withCover, { withCover = it }, stringResource(R.string.nag_tag_lookup_cover), modifier = Modifier.testTag("tag-lookup-cover"))

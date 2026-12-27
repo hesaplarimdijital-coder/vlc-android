@@ -190,6 +190,16 @@ class RadioScreenshotTest {
         }
     }
 
+    /** A station that still connects: marked, neither "Çalıyor" nor "Duraklatıldı"; the filter's button marked for the order. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun phoneConnecting() {
+        capture("radio-phone-dark-connecting", ThemeMode.Dark, InputMode.Touch) {
+            TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
+                Radio(order = StationOrder.Bitrate, onAir = RadioNow(RadioSamples.news, RadioMetadata.display(RadioSamples.news.name, null), playing = false))
+            }
+        }
+    }
+
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun tabletByVotes() {
         capture("radio-tablet-dark-votes", ThemeMode.Dark, InputMode.Touch) {

@@ -87,6 +87,13 @@ class ShortcutEditorScreenshotTest {
         ShortcutPreset.Mpv.overrides + (ShortcutId.Repeat to KeyChord(Key.M)),
     )
 
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhone() = capture(
+        "shortcuts-s24-light", ThemeMode.Light, InputMode.Touch,
+        ShortcutPreset.Mpv.overrides + (ShortcutId.Repeat to KeyChord(Key.M)),
+    )
+
     /** S-1501: in English. */
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun dexEnglish() = capture(

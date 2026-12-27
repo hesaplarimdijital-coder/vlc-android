@@ -1,5 +1,10 @@
 package app.nagmedar.ui.music
 
+import app.nagmedar.ui.sleep.Sleep
+import org.junit.Assert.assertFalse
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
@@ -104,7 +109,52 @@ class PhonePlayerTest {
         val words = compose.onNodeWithTag("now-playing-artist-album", useUnmergedTree = true).getUnclippedBoundsInRoot()
         val firstLine = title.top + title.height / 4
         assertEquals("two lines of title", firstLine.value, (add.top + add.height / 2).value, 2f)
-        assertTrue("$title, $words, $add", title.right <= add.left - 7.dp && words.right <= add.left - 7.dp)
+        assertTrue("$title, $add", title.right <= add.left - 7.dp)
+        // V3: the lines under both reach the margin
+        assertTrue("$words under $add", words.top >= add.bottom && words.right >= add.right - 1.dp)
+    }
+
+    /** V1: the owner's phone, everything the bottom row can hold: the format is whole, the buttons a finger's. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun theFormatIsNeverCut() {
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
+                PhonePlayer(
+                    track.copy(bitPerfect = true), { 0.4f }, null, actions, {}, artwork = { size -> Box(Modifier.size(size)) },
+                    lyrics = {}, onLyricsShown = {}, canCast = true, onSignalPath = {}, onAddToPlaylist = {},
+                )
+            }
+        }
+        fun whole() {
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText("FLAC 24/96", useUnmergedTree = true).assertIsDisplayed()
+                .fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
+            // (hasVisualOverflow also counts a line a fraction of a pixel higher than its box)
+            val text = layouts.single()
+            val said = "${text.size}, width overflow ${text.didOverflowWidth}, height ${text.didOverflowHeight}"
+            assertFalse("ends in … ($said)", text.isLineEllipsized(0))
+            assertEquals("every letter of it ($said)", "FLAC 24/96".length, text.getLineEnd(0, visibleEnd = true))
+            assertTrue("inside its box ($said)", text.getLineRight(0) <= text.size.width + 1f)
+            for (button in listOf("phone-lyrics", "phone-format")) assertTrue(button, compose.onNodeWithTag(button).getUnclippedBoundsInRoot().height >= 47.5.dp)
+        }
+        compose.waitForIdle()
+        whole()
+        // "Bit-perfect" is the first to go: the signal path's window has it
+        compose.onNodeWithTag("format-bit-perfect", useUnmergedTree = true).assertIsNotDisplayed()
+        val format = compose.onNodeWithTag("phone-format").getUnclippedBoundsInRoot()
+        assertEquals("one row", format.top.value, compose.onNodeWithTag("phone-lyrics").getUnclippedBoundsInRoot().top.value, 1f)
+        try {
+            Sleep.timer.start(30, atTrackEnd = false, fade = false)
+            compose.waitForIdle()
+            whole()
+            val row = compose.onNodeWithTag("phone-format").getUnclippedBoundsInRoot()
+            val lyrics = compose.onNodeWithTag("phone-lyrics").getUnclippedBoundsInRoot()
+            assertTrue("the buttons under it: $row, $lyrics", lyrics.top >= row.bottom - 1.dp && lyrics.bottom <= 780.dp)
+            // with a row of its own there is room for it again
+            compose.onNodeWithTag("format-bit-perfect", useUnmergedTree = true).assertIsDisplayed()
+        } finally {
+            Sleep.timer.cancel()
+        }
     }
 
     private val album = PlaySource(PlayFrom.Album, "Itrî'nin İzinde")

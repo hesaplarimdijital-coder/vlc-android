@@ -70,7 +70,7 @@ class ConvertViewsTest {
         window(listOf(flac), onPick = { picked++ })
         compose.onNodeWithTag("convert-start").assertIsNotEnabled()
         compose.onNodeWithText("Henüz seçilmedi").assertExists()
-        compose.onNodeWithTag("convert-pick-folder").performScrollTo().performClick()
+        compose.onNodeWithTag("convert-pick-folder").performClick()
         assertEquals(1, picked)
     }
 

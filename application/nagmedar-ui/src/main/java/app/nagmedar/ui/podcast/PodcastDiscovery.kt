@@ -64,15 +64,21 @@ class PodcastDiscovery(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, KeptFeed>?): Boolean = size > MAX_FEEDS_KEPT
     }
 
-    /** The most listened shows of the storefront [country] ([ApplePodcasts]). Throws [DirectoryFailure]. */
-    suspend fun chart(country: String): List<ChartShow> = chartTurn.withLock {
-        kept(country)?.takeIf { fresh(it.at, CHART_KEEP_MS) }?.let { return@withLock it.shows }
-        val shows = top(country)
-        val chart = KeptChart(shows, now())
-        charts[country] = chart
-        if (files != null && shows.isNotEmpty()) withContext(io) { files.write(country, chart) }
-        shows
+    /**
+     * The most listened shows of the storefront [country] ([ApplePodcasts]). Throws [DirectoryFailure]. One that is kept is
+     * given at once, whatever other country is being asked for; an empty answer is not kept: the next question asks again.
+     */
+    suspend fun chart(country: String): List<ChartShow> = freshChart(country) ?: chartTurn.withLock {
+        // the one whose turn it was may have asked the same
+        freshChart(country) ?: top(country).also { shows ->
+            if (shows.isEmpty()) return@also
+            val chart = KeptChart(shows, now())
+            charts[country] = chart
+            if (files != null) withContext(io) { files.write(country, chart) }
+        }
     }
+
+    private suspend fun freshChart(country: String): List<ChartShow>? = kept(country)?.takeIf { fresh(it.at, CHART_KEEP_MS) }?.shows
 
     /** The shows [chart] last gave for [country], however long ago; null when it never did: Keşfet's while the network answers, or does not. */
     suspend fun lastChart(country: String): List<ChartShow>? = kept(country)?.shows?.takeIf { it.isNotEmpty() }

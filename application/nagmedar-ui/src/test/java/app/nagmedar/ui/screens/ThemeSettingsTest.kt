@@ -3,6 +3,8 @@ package app.nagmedar.ui.screens
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -91,12 +93,17 @@ class ThemeSettingsTest {
     fun theWallpaperColourIsOffered() {
         val prefs = render(ThemeMode.Light, Accent.Blue)
         val seed = Color(compose.activity.getColor(android.R.color.system_accent1_500))
+        val said = texts()
         compose.onNodeWithContentDescription("Duvar kâğıdı rengi").performClick()
         compose.waitForIdle()
         assertEquals(Accent.System, prefs.accent)
         assertEquals(AccentTones.fromSeed(seed).deep, colors!!.accent)
         assertTrue(colors!!.contrastIssues().joinToString(), colors!!.contrastIssues().isEmpty())
         // 1.6.0 (İ4): nothing is written under the swatches for it
-        compose.onNodeWithText("Duvar kâğıdınızdan alınır", substring = true).assertDoesNotExist()
+        assertTrue("$said", "Koyu" in said)
+        assertEquals(said, texts())
     }
+
+    private fun texts(): List<String> =
+        compose.onAllNodes(hasText("", substring = true)).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].joinToString("") }
 }

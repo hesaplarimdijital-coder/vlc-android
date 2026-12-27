@@ -273,7 +273,7 @@ data class PlayerBarInfo(
      * 1.0.2: a stream without a length (a station on the air): the bars show it live instead of a seek bar. 1.0.4: never
      * a podcast episode, streamed or not ([PlayingLength.live]).
      */
-    val live: Boolean get() = transport.kind == PlayingKind.Station
+    val live: Boolean get() = transport.live
 }
 
 /** What the bars ask of playback: the playback service in the app, a recorder in tests. */
@@ -432,6 +432,7 @@ fun PlayerBar(
     val covered = remember(phonePlayer) { derivedStateOf { phonePlayer != null && phonePlayer.progress > SHEET_OUT } }
     // Desktop Kit 1.0: while music plays the bar takes its artwork's accent, cross-fading from one track to the next
     val music = media.type == MediaWrapper.TYPE_AUDIO
+    val stream = media.type == MediaWrapper.TYPE_STREAM
     ArtworkAccent(rememberArtworkColor(media.takeIf { music })) {
         when {
             navKind == NavKind.Sidebar -> TransportBar(info, { progress }, actions, artwork, modifier, queueOpen, transparent = transparent)
@@ -441,8 +442,9 @@ fun PlayerBar(
                 full = fullPlayer,
                 modifier = modifier,
                 expandable = music,
-                onPrevious = if (music && info.transport.previous) actions::previous else null,
-                onNext = if (music && info.transport.next) actions::next else null,
+                // 1.6.0: streams in a queue have its steps too
+                onPrevious = if ((music || stream) && info.transport.previous) actions::previous else null,
+                onNext = if ((music || stream) && info.transport.next) actions::next else null,
                 // 1.0.3: the full player grows out of the bar's card
                 card = compactPlayerCard(),
             )
@@ -453,25 +455,28 @@ fun PlayerBar(
 }
 
 @Composable
-private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): PlayerBarInfo {
+internal fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): PlayerBarInfo {
     val shuffling by PlaylistManager.shuffling.collectAsState()
     val repeating by PlaylistManager.repeating.collectAsState()
     val tech = rememberTechOf(media.uri?.toString())
     val video = media.type == MediaWrapper.TYPE_VIDEO
-    val artist = media.artistName
-    val links = remember(media) { MusicLinks.artistOf(media) to MusicLinks.albumOf(media) }
+    // 1.6.0: the words and the length as the service reports them: a station's songs come and go under the bar
+    val item = rememberPlayingItem(media)
+    val artist = item?.artist
+    val links = remember(media, artist, item?.album) { MusicLinks.artistOf(media) to MusicLinks.albumOf(media) }
     // 1.0.4: the podcast episode it is the audio of (its feed's length), null for anything else
     val episode = rememberEpisodeLength(media)
     // 1.0.4: a station on the air, never a podcast episode streamed from its enclosure ([PlayingLength])
     val transport = rememberPlayingTransport(media)
-    val live = transport.kind == PlayingKind.Station
+    val live = transport.live
     // 1.6.0: an episode's show is no artist of the library: its name leads to the show's page instead
     val podcast = transport.kind == PlayingKind.Episode
-    // 1.6.0: a station keeps its name whatever its stream says is on
+    // 1.6.0: a station keeps its name whatever its stream says is on: the one the owner's list has for it
+    val station = rememberStationName(item, live)
     val words = if (live) {
-        stationWords(media.title, media.nowPlaying, stringResource(R.string.nag_radio_live))
+        stationWords(station ?: item?.title, item?.nowPlaying, stringResource(R.string.nag_radio_live))
     } else {
-        BarWords(media.nowPlaying ?: media.title ?: "", if (artist.isNullOrBlank()) stringResource(R.string.nag_now_playing) else artist)
+        BarWords(item?.nowPlaying ?: item?.title ?: "", if (artist.isNullOrBlank()) stringResource(R.string.nag_now_playing) else artist)
     }
     return PlayerBarInfo(
         title = words.title,
@@ -483,11 +488,11 @@ private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): Player
         shuffling = shuffling,
         repeating = repeating != PlaybackStateCompat.REPEAT_MODE_NONE,
         // the listener's own volume: a podcast show's boost (S-1104) plays over it and is never kept as theirs
-        volume = PlaybackService.instance?.userVolume ?: 100,
+        volume = rememberUserVolume() ?: 100,
         canCast = rememberCastingEnabled(),
         casting = rememberCastDevice(),
         chapters = rememberPlayingChapters(),
-        album = if (links.second != null && !podcast) media.albumName else null,
+        album = if (links.second != null && !podcast) item?.album else null,
         linked = links.first != null && !artist.isNullOrBlank() && !podcast,
         repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
         rate = playbackRate(),
@@ -507,7 +512,8 @@ private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): Player
  */
 @Composable
 internal fun rememberPlayingLength(media: MediaWrapper?, playing: Boolean, episode: Long? = rememberEpisodeLength(media)): Long {
-    val own = media?.length ?: 0L
+    // 1.6.0: followed: a stream that is no station (a track of a network folder) tells its length once it is open
+    val own = rememberPlayingItem(media)?.lengthMs ?: 0L
     val asks = media != null && PlayingLength.asksPlayer(own, media.uri?.scheme, episode != null)
     val answered by produceState(PlayerLength(null, 0L), media, own, playing, asks) {
         if (media == null || !asks) return@produceState
@@ -535,9 +541,7 @@ private class PlayerLength(val location: String?, val lengthMs: Long)
 private const val LENGTH_READINGS = 20
 
 /** An address played from the network (a station, a stream), not a file of this device. */
-internal fun isStream(scheme: String?): Boolean = scheme != null && scheme.lowercase() !in LocalSchemes
-
-private val LocalSchemes = setOf("file", "content", "android.resource")
+internal fun isStream(scheme: String?): Boolean = PlayingKind.isStream(scheme)
 
 /**
  * Medium and expanded windows: what is playing, beside the rail of every screen (S-304). A tap on
@@ -825,6 +829,7 @@ private fun BarEnd(info: PlayerBarInfo, actions: PlayerBarActions, queueOpen: Bo
 
 /** The volume's slider in the bar; the mono face's letters are this much of their size wide; "1:29:41" and its space. */
 private val VOLUME_WIDTH = 96.dp
+private const val VOLUME_SETTLED_MS = 500L
 private const val MONO_LETTER = 0.6f
 private const val SLEEP_LETTERS = 8
 
@@ -1095,11 +1100,26 @@ private fun FormatChip(text: String) {
     )
 }
 
+/** 1.6.0: the user's volume, followed as the keys, mute and the other slider set it; null without a service. */
+@Composable
+internal fun rememberUserVolume(): Int? {
+    val service by PlaybackService.serviceFlow.collectAsState()
+    val set by PlaybackService.userVolumeSet.collectAsState()
+    // the value set, not libVLC's, which takes it a moment later
+    return service?.let { set ?: it.userVolume }
+}
+
 /** The speaker mutes and brings the sound back; the slider ([slider]: its size) sets the volume. 1.6.0: the side panel's too. */
 @Composable
 internal fun VolumeControl(volume: Int, onVolume: (Int) -> Unit, slider: Modifier = Modifier.width(VOLUME_WIDTH)) {
     var level by remember(volume) { mutableIntStateOf(volume) }
     var beforeMute by remember { mutableIntStateOf(volume.takeIf { it > 0 } ?: 100) }
+    // 1.6.0: set with the keys, and muted with one: the speaker brings that volume back; not one a drag to 0 only passed
+    LaunchedEffect(volume) {
+        if (volume <= 0) return@LaunchedEffect
+        delay(VOLUME_SETTLED_MS)
+        beforeMute = volume
+    }
     val label = stringResource(R.string.nag_volume)
     // TalkBack reads the volume as the system's sliders do: "40 %" in the window's language
     val locale = LocalConfiguration.current.locales[0]

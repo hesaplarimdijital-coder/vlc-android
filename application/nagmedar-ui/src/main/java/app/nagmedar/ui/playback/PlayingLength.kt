@@ -19,9 +19,9 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 internal object PlayingLength {
     /**
      * On the air: a stream (no file of this device, [isStream]) that has no length of its [own] and is no podcast
-     * [episode]. The bars then show that it is live where the seek bar would be.
+     * [episode]. The bars then show that it is live where the seek bar would be. 1.6.0: nor a file of a network share.
      */
-    fun live(own: Long, scheme: String?, episode: Boolean): Boolean = own <= 0L && isStream(scheme) && !episode
+    fun live(own: Long, scheme: String?, episode: Boolean): Boolean = !episode && PlayingKind.live(own, scheme)
 
     /**
      * Whether the player is asked for the length: a file the library has none for, and an episode's stream. A station

@@ -1,5 +1,9 @@
 package app.nagmedar.ui.music
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.Layout
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -131,6 +135,7 @@ import app.nagmedar.ui.playback.rememberPlayQueue
 import app.nagmedar.ui.playback.rememberPlaybackProgress
 import app.nagmedar.ui.playback.rememberPlayingChapters
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingItem
 import app.nagmedar.ui.playback.rememberPlayingTransport
 import app.nagmedar.ui.rememberNagmedarPreferences
 import app.nagmedar.ui.sleep.SleepTimerButton
@@ -640,15 +645,18 @@ private fun TitleRow(parts: PlayerParts) {
     val target = NagTheme.dimens.minTarget.coerceAtLeast(NagTheme.dimens.controlHeight)
     // how much lower the button's middle is than the first line's (large letters: higher)
     val lower = if (add == null) 0.dp else (target - with(LocalDensity.current) { title.lineHeight.toDp() }) / 2
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+    // what the title keeps free for the button; 1.6.0: the lines under it reach the margin where the button does not reach them
+    val clear = if (add != null) target + NagTheme.dimens.gapS else 0.dp
+    Box(Modifier.fillMaxWidth()) {
         // another track's words cross-fade in, as its artwork does
         Crossfade(
             Triple(parts.info.title, parts.info.artist, parts.info.album),
-            Modifier.weight(1f).padding(top = lower.coerceAtLeast(0.dp), end = if (add != null) NagTheme.dimens.gapS else 0.dp),
+            Modifier.fillMaxWidth().padding(top = lower.coerceAtLeast(0.dp)),
             animationSpec = NagTheme.motion.standard(NagMotion.MEDIUM),
             label = "title",
         ) { (name, artist, album) ->
             val turns = rememberNameTurns()
+            var titleHeight by remember { mutableIntStateOf(0) }
             Column {
                 PlayingName(
                     name,
@@ -656,7 +664,7 @@ private fun TitleRow(parts: PlayerParts) {
                     color = colors.text,
                     playing = parts.info.playing,
                     // 1.0.3: on a phone it flies from the mini player's title as the player opens
-                    modifier = Modifier.playerSharedElement(PlayerShared.Title).testTag("phone-title"),
+                    modifier = Modifier.padding(end = clear).onSizeChanged { titleHeight = it.height }.playerSharedElement(PlayerShared.Title).testTag("phone-title"),
                     lines = 2,
                     turns = turns,
                 )
@@ -665,13 +673,19 @@ private fun TitleRow(parts: PlayerParts) {
                 } else {
                     NagTheme.type.body
                 }
-                PlayingArtistAlbum(parts.info.copy(title = name, artist = artist, album = album), parts.links, words, turns)
+                // a link's words stand in the middle of a finger's target, so much lower than the title's end
+                val linked = (if (artist != null) parts.links.artist else parts.links.album) != null
+                val under = with(LocalDensity.current) {
+                    val air = if (linked) ((NagTheme.dimens.minTarget - words.lineHeight.toDp()) / 2).coerceAtLeast(0.dp) else 0.dp
+                    lower.coerceAtLeast(0.dp) + titleHeight.toDp() + air >= target
+                }
+                PlayingArtistAlbum(parts.info.copy(title = name, artist = artist, album = album), parts.links, words, turns, Modifier.padding(end = if (under) 0.dp else clear))
             }
         }
         if (add != null) {
             RoundIconButton(
                 NagIcons.PlaylistAdd, stringResource(R.string.nag_pl_add), add,
-                Modifier.padding(top = (-lower).coerceAtLeast(0.dp)).testTag("phone-add-to-playlist"),
+                Modifier.align(Alignment.TopEnd).padding(top = (-lower).coerceAtLeast(0.dp)).testTag("phone-add-to-playlist"),
             )
         }
     }
@@ -723,10 +737,8 @@ private fun BottomRow(
 ) {
     val dimens = NagTheme.dimens
     val podcast = info.transport.kind == PlayingKind.Episode
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.weight(1f).padding(end = dimens.gapS)) {
-            if (info.format != null && !podcast) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format"))
-        }
+    // 1.6.0: where the buttons leave no room for the whole format they stand in a row of their own under it
+    val buttons: @Composable () -> Unit = { Row(verticalAlignment = Alignment.CenterVertically) {
         if (!podcast) SleepTimerButton(onlyWhileRunning = true)
         if (cast) CastButton(casting, actions::cast)
         if (onLyrics != null && !podcast) {
@@ -740,6 +752,23 @@ private fun BottomRow(
             NagIconButton(NagIcons.Lyrics, stringResource(R.string.nag_player_notes), onNotes, modifier = Modifier.testTag("phone-notes"))
         }
         NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, shortcut = ShortcutId.PlayQueue)
+    } }
+    Layout(
+        contents = listOf({ if (info.format != null && !podcast) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format")) }, buttons),
+        modifier = Modifier.fillMaxWidth(),
+    ) { (marks, rows), constraints ->
+        val width = constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val end = rows.first().measure(loose)
+        val mark = marks.firstOrNull()
+        val beside = width - end.width - dimens.gapS.roundToPx()
+        val wraps = mark != null && mark.minIntrinsicWidth(Constraints.Infinity) > beside
+        val start = mark?.measure(loose.copy(maxWidth = if (wraps) width else beside))
+        val first = if (wraps) start!!.height else maxOf(start?.height ?: 0, end.height)
+        layout(width, if (wraps) first + end.height else first) {
+            start?.placeRelative(0, (first - start.height) / 2)
+            end.placeRelative(width - end.width, if (wraps) first else (first - end.height) / 2)
+        }
     }
 }
 
@@ -831,6 +860,7 @@ fun PhonePlayerHost(
     LaunchedEffect(Unit) { TrackStatsIndex.follow(context) }
     // 1.6.0: what plays decides the buttons; an episode is no music of the library: no stars, no lyrics, no playlist
     val what = rememberPlayingTransport(media)
+    val item = rememberPlayingItem(media)
     val podcast = what.kind == PlayingKind.Episode
     val key = if (podcast) null else statsKey(media)
     val latestQueue by rememberUpdatedState(onQueue)
@@ -872,9 +902,9 @@ fun PhonePlayerHost(
     AccentUnless(sheet != null, tint) {
         PhonePlayer(
             info = NowPlayingInfo(
-                title = media.nowPlaying ?: media.title ?: "",
-                artist = media.artistName,
-                album = if (podcast) null else media.albumName,
+                title = item?.nowPlaying ?: item?.title ?: "",
+                artist = item?.artist,
+                album = if (podcast) null else item?.album,
                 format = path?.let { formatLine(it) },
                 // 1.0.3: the player's length for a file the library has none for
                 lengthMs = rememberPlayingLength(media, nowPlaying.playing),

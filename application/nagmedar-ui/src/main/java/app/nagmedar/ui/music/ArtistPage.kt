@@ -32,8 +32,9 @@ class ArtistSection(val album: MusicGroup?, val tracks: List<Track>)
 /**
  * 1.6.0: an artist's page ([artist], as the Artists view groups it: everything filed under the name). [albums]: the
  * artist's own, those filed under the artist, newest first and the undated last. [appearsOn]: the albums filed under
- * another name with a track the artist is named on ([performers]), as whole albums, in the same order. Tracks without an
- * album's name are in neither, only among the tracks.
+ * another name with a track the artist is named on ([performers]), as whole albums, in the same order. An album is in one
+ * of the two: a track by "Ada feat. Deniz" or "Ada & Deniz" without an album artist's tag, on an album by the name of one of
+ * Ada's own and in its folder, is on hers and among her tracks ([leads]). Tracks without an album's name are in neither, only among the tracks.
  */
 @Immutable
 class ArtistPage(val artist: MusicGroup, val albums: List<MusicGroup>, val appearsOn: List<MusicGroup>) {
@@ -48,11 +49,18 @@ class ArtistPage(val artist: MusicGroup, val albums: List<MusicGroup>, val appea
 
     /** The tracks under their albums, the albums as the page has them; those without an album last. */
     fun sections(oldest: Boolean = false): List<ArtistSection> {
-        val byAlbum = artist.tracks.filterNot { it.album.isNullOrBlank() }.groupBy { MusicLibrary.albumKey(it.filedArtist, it.album) }
-        val under = (ownAlbums(oldest) + appearsOn).mapNotNull { album -> byAlbum[album.key]?.let { ArtistSection(album, it) } }
-        val loose = artist.tracks.filter { it.album.isNullOrBlank() }
-        return if (loose.isEmpty()) under else under + ArtistSection(null, loose)
+        val shown = ownAlbums(oldest) + appearsOn
+        val places = HashMap<String, String>()
+        shown.forEach { album -> album.tracks.forEach { places.putIfAbsent(it.uri, album.key) } }
+        val byAlbum = artist.tracks.groupBy { places[it.uri] }
+        val under = shown.mapNotNull { album -> byAlbum[album.key]?.let { ArtistSection(album, it) } }
+        val loose = byAlbum[null] ?: return under
+        return under + ArtistSection(null, loose)
     }
+
+    /** The page's album with the key [key], or the artist's own that has the tracks filed under it; null for one not on the page. */
+    fun album(key: String): MusicGroup? =
+        (albums + appearsOn).firstOrNull { it.key == key } ?: albums.firstOrNull { key in MusicLibrary.albumKeys(it) }
 
     /** The tracks as [sections] lists them, in [order], or by the table's column asked for ([sort]): what Oynat plays. */
     fun tracks(order: ArtistOrder, oldest: Boolean, sort: MusicSort?, locale: Locale, stats: Map<String, TrackStats>): List<Track> {
@@ -89,6 +97,16 @@ internal fun performers(name: String): List<String> {
     return out.toList()
 }
 
+/**
+ * 1.6.0: whose [name] is, its guests left out: "Ada feat. Deniz" is Ada's; with [joined] the first of several names too, "Ada &
+ * Deniz" the two's and Ada's. (Of an album artist that is written, "Ada & Deniz" is the two's alone.)
+ */
+internal fun leads(name: String, joined: Boolean = true): List<String> {
+    val main = FEATURED.split(name).firstNotNullOfOrNull { part -> part.trim().trimEnd(')', ']').trim().takeIf { it.isNotEmpty() } } ?: name.trim()
+    val first = if (joined) JOINED.split(main).firstNotNullOfOrNull { it.trim().takeIf { one -> one.isNotEmpty() } } else null
+    return listOfNotNull(main, first).distinct()
+}
+
 /** An artist page's order of its tracks, as a key among the library's orders ([MusicLibrary.ordered]). */
 internal class ArtistOrderKey(
     val artist: String,
@@ -110,21 +128,28 @@ internal class ArtistOrderKey(
 }
 
 /**
- * [artist]'s page of [library] under [filter]: made at once when nothing of the artist is on screen yet, off the main
- * thread when only the library changed (as the groups are).
+ * [artist]'s page of [library] under [filter], null when it has none: made at once when nothing of the artist is on screen
+ * yet and it is ready ([MusicLibrary.artistsReady]; until then the artist's own albums, [MusicLibrary.ownPage]), off the main thread when only the library changed (as the groups are); meanwhile the page on screen is cut to what
+ * [library] still has of it ([MusicLibrary.still]): no track that has left it is shown, played or deleted from it.
  */
 @Composable
 internal fun rememberArtistPage(library: MusicLibrary, artist: String?, filter: TechFilter): ArtistPage? {
     val held = remember { HeldArtist() }
     if (artist == null) return null
     library.madeArtistPage(artist, filter)?.let { return held.keep(artist, filter, it) }
-    val last = held.page
-    if (last == null || held.artist != artist || held.filter != filter) return library.artistPage(artist, filter)?.let { held.keep(artist, filter, it) }
-    val made by produceState<ArtistPage?>(null, library, artist, filter) {
-        value = withContext(Dispatchers.Default) { library.artistPage(artist, filter) }
+    val last = held.page.takeIf { held.artist == artist && held.filter == filter }
+    val now = (if (last == null) null else remember(library, last) { library.still(last, filter) })
+        ?: if (library.artistsReady(filter)) null else remember(library, artist, filter) { library.ownPage(artist, filter) }
+    if (now == null) return library.artistPage(artist, filter)?.let { held.keep(artist, filter, it) }
+    val made by produceState<MadePage?>(null, library, artist, filter) {
+        value = MadePage(library, artist, filter, withContext(Dispatchers.Default) { library.artistPage(artist, filter) })
     }
-    return made?.takeIf { it.artist.key == artist }?.let { held.keep(artist, filter, it) } ?: last
+    val page = made?.takeIf { it.library === library && it.artist == artist && it.filter == filter } ?: return now
+    return page.page?.let { held.keep(artist, filter, it) }
 }
+
+/** What was made off the main thread, and what of: the state it is in outlives its keys. */
+private class MadePage(val library: MusicLibrary, val artist: String, val filter: TechFilter, val page: ArtistPage?)
 
 /** The page on screen and what it is of; plain, so keeping it never recomposes anything. */
 private class HeldArtist {

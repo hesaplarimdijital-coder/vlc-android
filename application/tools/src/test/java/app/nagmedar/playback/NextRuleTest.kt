@@ -7,7 +7,7 @@ import org.junit.Test
 class NextRuleTest {
 
     private fun press(hasNext: Boolean, itself: Boolean = false, episode: Boolean = false, seekable: Boolean = true, timeMs: Long = 60_000, lengthMs: Long = 600_000) =
-        NextRule.of(hasNext, itself, episode, seekable, timeMs, lengthMs)
+        NextRule.of(if (episode) PlayingKind.Episode else PlayingKind.Track, hasNext, itself, seekable, timeMs, lengthMs)
 
     @Test
     fun withSomethingAfterItNextGoesThere() {
@@ -39,7 +39,12 @@ class NextRuleTest {
 
     @Test
     fun aStationPlaysOn() {
-        assertEquals(NextPress.Stays, press(hasNext = false, seekable = false, lengthMs = 0))
+        // "repeat all" does not start it over, nor do its playlist's other addresses follow it
+        for (itself in listOf(true, false)) for (hasNext in listOf(true, false)) {
+            assertEquals(NextPress.Stays, NextRule.of(PlayingKind.Station, hasNext, itself, seekable = true, timeMs = 60_000, lengthMs = 7_200_000))
+            assertEquals(NextPress.Stays, NextRule.of(PlayingKind.Station, hasNext, itself, seekable = false, timeMs = 60_000, lengthMs = 0))
+        }
+        // a stream alone that cannot be sought in is not started over either
         assertEquals(NextPress.Stays, press(hasNext = true, itself = true, seekable = false, lengthMs = 0))
     }
 }

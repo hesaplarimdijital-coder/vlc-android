@@ -75,6 +75,23 @@ class EpisodeListsTest {
         assertEquals(PodcastShelves.MAX_CONTINUING, PodcastShelves.continuing(List(30) { left(it + 1L, 60_000) }, emptyList()).size)
     }
 
+    /** 1.6.0: heard to its end before the mark stayed, an episode has none, and its place in the last minutes: it is on no shelf and is not what the page goes on with. */
+    @Test
+    fun whatWasHeardToItsEndIsNotLeftInTheMiddle() {
+        val length = PodcastSamples.episodes[0].durationMs
+        val finished = left(1, length * 96 / 100)
+        val begun = left(2, length * 94 / 100)
+        assertEquals(listOf(2L), PodcastShelves.continuing(listOf(finished, begun), listOf(1, 2)).map { it.id })
+        val shelves = PodcastShelves.of(PodcastSamples.summaries, listOf(begun), listOf(begun, left(3, 0)))
+        assertEquals(listOf(3L), shelves.fresh.map { it.episode.id })
+        assertEquals(2L, headEpisode(listOf(left(3, 0), finished, begun), heard = listOf(1, 2))!!.id)
+        // far beyond the length the feed gives: that one is wrong, and says nothing of the end
+        assertEquals(emptyList<Long>(), EpisodeListing.of(listOf(left(1, length * 2)), EpisodeView(EpisodeFilter.Unplayed)).episodes.map { it.id })
+        assertEquals(listOf(1L), EpisodeListing.of(listOf(left(1, length * 2 + 1)), EpisodeView(EpisodeFilter.Unplayed)).episodes.map { it.id })
+        // how long it is not known: where it was left is all there is
+        assertEquals(listOf(1L), PodcastShelves.continuing(listOf(finished.copy(durationMs = 0)), emptyList()).map { it.id })
+    }
+
     @Test
     fun anEpisodeIsOnOneShelfAndNoneWithoutItsShow() {
         val begun = left(1, 60_000)

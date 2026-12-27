@@ -108,12 +108,31 @@ enum class MusicView {
     val grouped: Boolean get() = this != Tracks && this != Recent
 }
 
+/** 1.6.0: what puts a track in a group: how a library made anew tells which of the group's are in it yet ([MusicLibrary.still]). */
+enum class GroupedBy {
+    /** The way in's own grouping: an album by its name and who it is filed under, an artist, a genre. */
+    Tags,
+
+    /** On an artist's page ([ArtistPage]): that, and the tracks of the artist's own albums that name a guest too. */
+    Lead,
+
+    /** An artist no album is filed under ([MusicLibrary.artist]): the tracks that name the artist. */
+    Named,
+}
+
 /**
  * One artist, album, genre, composer, year or folder, with its tracks in album order. [key] is
  * stable across reloads; [title] is null for the group of tracks without that tag.
  */
 @Immutable
-data class MusicGroup(val key: String, val title: String?, val artist: String?, val year: Int?, val tracks: List<Track>) {
+data class MusicGroup(
+    val key: String,
+    val title: String?,
+    val artist: String?,
+    val year: Int?,
+    val tracks: List<Track>,
+    val by: GroupedBy = GroupedBy.Tags,
+) {
     val durationMs: Long get() = tracks.sumOf { it.durationMs }
 
     /** The albums of an artist's group, or the artists of an album's. */
@@ -232,19 +251,22 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         val byTitle = byTitle(collator)
         return when (view) {
             MusicView.Tracks -> listOf(MusicGroup("", null, null, null, sortedTracks(shown, collator)))
-            MusicView.Artists -> group(shown, collator, { it.filedArtist?.let { artistKey(it) } }, { it.filedArtist }).sortedWith(byTitle)
-            MusicView.Albums -> shown.groupBy { albumKey(it.filedArtist, it.album) }
+            MusicView.Artists -> group(view, shown, collator) { it.filedArtist }.sortedWith(byTitle)
+            MusicView.Albums -> shown.groupBy { keyOf(view, it) }
                 .map { (key, list) ->
                     val first = list.first()
                     MusicGroup(key, first.album?.takeIf { it.isNotBlank() }, first.filedArtist, list.mapNotNull { it.year }.maxOrNull(), sortedTracks(list, collator))
                 }
                 .sortedWith(byTitle.then(compareBy(nullsLast(collator)) { it.artist }).then(compareBy(nullsLast()) { it.year }))
-            MusicView.Genres -> group(shown, collator, { it.genre?.takeIf(String::isNotBlank)?.let { fold(it) } }, { it.genre }).sortedWith(byTitle)
-            MusicView.Composers -> group(shown, collator, { it.composer?.let { fold(it) } }, { it.composer }).sortedWith(byTitle)
-            MusicView.Years -> shown.groupBy { it.year?.takeIf { y -> y > 0 } }
-                .map { (year, list) -> MusicGroup("year:${year ?: ""}", year?.toString(), null, year, sortedTracks(list, collator)) }
+            MusicView.Genres -> group(view, shown, collator) { it.genre }.sortedWith(byTitle)
+            MusicView.Composers -> group(view, shown, collator) { it.composer }.sortedWith(byTitle)
+            MusicView.Years -> shown.groupBy { keyOf(view, it) }
+                .map { (key, list) ->
+                    val year = yearOf(list.first())
+                    MusicGroup(key, year?.toString(), null, year, sortedTracks(list, collator))
+                }
                 .sortedWith(compareByDescending<MusicGroup> { it.year ?: Int.MIN_VALUE })
-            MusicView.Folders -> group(shown, collator, { it.folder.takeIf(String::isNotEmpty) }, { it.folder.takeIf(String::isNotEmpty) }).sortedWith(byTitle)
+            MusicView.Folders -> group(view, shown, collator) { it.folder }.sortedWith(byTitle)
             // the history is the caller's: recentGroups
             MusicView.Recent -> listOf(MusicGroup(RECENT_KEY, null, null, null, emptyList()))
         }
@@ -299,9 +321,26 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         // the albums' own order is by their names: the sort by year keeps it within a year
         val albums = groups(MusicView.Albums, filter).filter { it.title != null }.sortedByDescending { it.year ?: Int.MIN_VALUE }
         val guest = guestAlbums[artist].orEmpty()
-        val (own, others) = albums.filter { it.key in guest || (it.artist?.let(::artistKey) ?: "") == artist }
-            .partition { (it.artist?.let(::artistKey) ?: "") == artist }
-        val page = ArtistPage(group, own, others.filter { album -> album.tracks.any { artist in performerKeys(it) } })
+        fun filedHere(album: MusicGroup) = (album.artist?.let(::artistKey) ?: "") == artist
+        val (own, others) = albums.filter { it.key in guest || filedHere(it) }.partition(::filedHere)
+        // an album is the artist's own or one they appear on, never both: without an album artist's tag a track by "Ada feat.
+        // Deniz" on Ada's album is filed as an album of its own, by the same name; on her page it is in hers. Only from the same
+        // folder: another album that shares the title ("Live") is not hers, and "Sil…" of hers must not take it
+        val led = HashMap<String, List<Track>>()
+        val appearsOn = others.mapNotNull { album ->
+            val home = own.firstOrNull { fold(it.title.orEmpty()) == fold(album.title.orEmpty()) } ?: return@mapNotNull album
+            val folders = home.tracks.folders()
+            val (hers, rest) = album.tracks.partition { artist in leadKeys(it) && it.folder in folders }
+            if (hers.isNotEmpty()) led[home.key] = led[home.key].orEmpty() + hers
+            if (rest.isEmpty()) null else if (hers.isEmpty()) album else album.copy(tracks = rest)
+        }
+        val collator = collator()
+        fun MusicGroup.with(more: List<Track>, by: GroupedBy) = if (more.isEmpty()) copy(by = by) else copy(tracks = sortedTracks(tracks + more, collator), by = by)
+        val page = ArtistPage(
+            group.with(led.values.flatten(), if (group.by == GroupedBy.Named) group.by else GroupedBy.Lead),
+            own.map { it.with(led[it.key].orEmpty(), GroupedBy.Lead) },
+            appearsOn.filter { album -> album.tracks.any { artist in performerKeys(it) } },
+        )
         return synchronized(this) {
             artistPages[artist to filter] ?: page.also {
                 if (artistPages.size >= MAX_ORDERS) artistPages.clear()
@@ -321,8 +360,65 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         val named = tracks.filter { filter.matches(it) && artist in performerKeys(it) }
         if (named.isEmpty()) return null
         val name = named.firstNotNullOfOrNull { t -> t.artist?.let { a -> namesOf(a).firstOrNull { fold(it) == artist } } } ?: return null
-        return MusicGroup(artist, name, null, null, sortedTracks(named, collator()))
+        return MusicGroup(artist, name, null, null, sortedTracks(named, collator()), GroupedBy.Named)
     }
+
+    // ------------------------------------------------------------ 1.6.0: a group of an older library, in this one
+
+    /**
+     * Of [group] of [view], made of this library or of an older one, the tracks this one still has in it, as it has them:
+     * without those deleted, those whose tags file them elsewhere now, those [filter] keeps back. Never a track this
+     * library's own group would not have; one new to it comes with the grouping. Nothing is grouped or sorted: the main
+     * thread may ask. [seen]: a track as something newer than this library knows it.
+     */
+    fun still(view: MusicView, group: MusicGroup, filter: TechFilter = TechFilter(), seen: (Track) -> Track = { it }): List<Track> {
+        val here = group.tracks.mapNotNull { old -> byUri[old.uri]?.let(seen)?.takeIf(filter::matches) }
+        if (group.by == GroupedBy.Named) return here.filter { group.key in performerKeys(it) }
+        val filed = here.filter { keyOf(view, it) == group.key }
+        if (group.by == GroupedBy.Tags || filed.isEmpty() || filed.size == here.size) return filed
+        // on the artist's page: the tracks with a guest stay while the album they are on is the artist's
+        val folders = filed.filterNot { it.album.isNullOrBlank() }.groupBy { fold(it.album.orEmpty()) }.mapValues { it.value.folders() }
+        return here.filter { track ->
+            keyOf(view, track) == group.key || (track.folder in folders[fold(track.album.orEmpty())].orEmpty() &&
+                leadKeys(track).any { lead -> group.key == if (view == MusicView.Albums) albumKey(lead, track.album) else lead })
+        }
+    }
+
+    /** [group] of [view] as this library has it: from its own grouping once that is made, until then cut to what is [still] in it; null for none. */
+    fun now(view: MusicView, group: MusicGroup, filter: TechFilter = TechFilter()): MusicGroup? {
+        madeGroups(view, filter)?.let { all -> return all.firstOrNull { it.key == group.key } }
+        val left = still(view, group, filter)
+        // none left: it may have others by now, which only the grouping tells
+        return if (left.isNotEmpty()) group.copy(tracks = left) else groups(view, filter).firstOrNull { it.key == group.key }
+    }
+
+    /** [page] of an older library cut to what this one still has of it, as [still]; null when nothing of the artist is left. */
+    fun still(page: ArtistPage, filter: TechFilter = TechFilter()): ArtistPage? {
+        fun MusicGroup.cut(view: MusicView): MusicGroup? = still(view, this, filter).takeIf { it.isNotEmpty() }?.let { copy(tracks = it) }
+        val artist = page.artist.cut(MusicView.Artists) ?: return null
+        val others = page.appearsOn.mapNotNull { it.cut(MusicView.Albums) }
+        return ArtistPage(artist, page.albums.mapNotNull { it.cut(MusicView.Albums) }, others.filter { album -> album.tracks.any { artist.key in performerKeys(it) } })
+    }
+
+    /** The track with this [uri]; null for one the library does not have (any more). */
+    fun track(uri: String): Track? = byUri[uri]
+
+    /**
+     * The group [link] opens here: of the names its track's artist joins ([MusicLink.names]) the first with albums or tracks
+     * filed under it, then the first of its keys there is a group or an artist's page of; null for none.
+     */
+    fun find(link: MusicLink): String? {
+        val all = groups(link.view)
+        fun listed(key: String) = all.any { it.key == key }
+        return link.names.firstOrNull(::listed) ?: link.keys.firstOrNull { listed(it) || (link.view == MusicView.Artists && artist(it) != null) }
+    }
+
+    /** Where these tracks' files are; one whose folder is not known tells nothing. */
+    private fun List<Track>.folders(): Set<String> = mapNotNullTo(HashSet()) { t -> t.folder.takeIf { it.isNotEmpty() } }
+
+    /** The artists whose album [track] is filed on by its own names ([leads]); of an album artist that is written, what stands before its "feat.". */
+    private fun leadKeys(track: Track): List<String> =
+        track.filedArtist?.let { name -> leads(name, joined = track.albumArtist.isNullOrBlank()).map(::fold) }.orEmpty()
 
     /** The names a name in the tags stands for ([performers]), cut once for each name. */
     private val cutNames = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
@@ -333,7 +429,7 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
     private fun performerKeys(track: Track): Set<String> = listOfNotNull(track.artist, track.filedArtist).flatMapTo(HashSet()) { n -> namesOf(n).map(::fold) }
 
     /** By an artist's key, the albums filed under another name with a track the artist is named on. */
-    private val guestAlbums: Map<String, Set<String>> by lazy {
+    private val guests = lazy {
         val out = HashMap<String, HashSet<String>>()
         tracks.forEach { track ->
             if (track.album.isNullOrBlank()) return@forEach
@@ -345,7 +441,34 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
             val album = albumKey(filed, track.album)
             performerKeys(track).forEach { if (it != home) out.getOrPut(it) { HashSet() } += album }
         }
-        out
+        out as Map<String, Set<String>>
+    }
+    private val guestAlbums: Map<String, Set<String>> by guests
+
+    /**
+     * 1.6.0: what every artist's page is made from, made ahead of the first one opened: a few tenths of a second for a large
+     * library, off the main thread.
+     */
+    fun prepareArtists(filter: TechFilter = TechFilter()) {
+        groups(MusicView.Artists, filter)
+        groups(MusicView.Albums, filter)
+        guestAlbums
+    }
+
+    /** Whether an artist's page is made at once: all of it is there ([prepareArtists]), or the library is small. */
+    fun artistsReady(filter: TechFilter = TechFilter()): Boolean =
+        tracks.size <= MADE_AT_ONCE || (guests.isInitialized() && madeGroups(MusicView.Artists, filter) != null && madeGroups(MusicView.Albums, filter) != null)
+
+    /**
+     * The page of [artist] from the artist's own tracks alone, without what others' albums add, for the moment the whole one
+     * takes; null while the artists are not grouped, or for one no album is filed under.
+     */
+    fun ownPage(artist: String, filter: TechFilter = TechFilter()): ArtistPage? {
+        val group = madeGroups(MusicView.Artists, filter)?.firstOrNull { it.key == artist } ?: return null
+        val albums = group.tracks.filterNot { it.album.isNullOrBlank() }.groupBy { keyOf(MusicView.Albums, it) }.map { (key, list) ->
+            MusicGroup(key, list.first().album, list.first().filedArtist, list.mapNotNull { it.year }.maxOrNull(), list, GroupedBy.Lead)
+        }
+        return ArtistPage(group.copy(by = GroupedBy.Lead), albums.sortedWith(byTitle(collator())).sortedByDescending { it.year ?: Int.MIN_VALUE }, emptyList())
     }
 
     /** The tracks by uri, made once (by whichever thread asks first). */
@@ -360,11 +483,11 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         return listOf(MusicGroup(RECENT_KEY, null, null, null, if (filter.active) played.filter(filter::matches) else played))
     }
 
-    /** Groups by [key] (case and accents folded), titled by the most common spelling of [title]. */
-    private fun group(tracks: List<Track>, collator: Collator, key: (Track) -> String?, title: (Track) -> String?): List<MusicGroup> =
-        tracks.groupBy(key).map { (k, list) ->
+    /** The groups of [view] by their keys ([keyOf]), titled by the most common spelling of [title]. */
+    private fun group(view: MusicView, tracks: List<Track>, collator: Collator, title: (Track) -> String?): List<MusicGroup> =
+        tracks.groupBy { keyOf(view, it) }.map { (key, list) ->
             val spelling = list.mapNotNull(title).groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-            MusicGroup("${k ?: ""}", if (k == null) null else spelling, null, null, sortedTracks(list, collator))
+            MusicGroup(key, if (key.isEmpty()) null else spelling, null, null, sortedTracks(list, collator))
         }
 
     /** Album, disc and track number, then title: as an album plays. */
@@ -390,8 +513,28 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         /** The key of [tracksByTitle]'s order among the tables' orders. */
         private const val TITLE_ORDER = "title-order"
 
+        /** Up to so many tracks an artist's page is made in the frame that asks for it: some milliseconds. */
+        private const val MADE_AT_ONCE = 2_000
+
         /** The orders kept per library: the groups a session opens. */
         private const val MAX_ORDERS = 24
+
+        /** The key of the group of [view] that [track]'s tags put it in; "" for the one without that tag. */
+        private fun keyOf(view: MusicView, track: Track): String = when (view) {
+            MusicView.Tracks -> ""
+            MusicView.Artists -> track.filedArtist?.let { artistKey(it) }.orEmpty()
+            MusicView.Albums -> albumKey(track.filedArtist, track.album)
+            MusicView.Genres -> track.genre?.takeIf(String::isNotBlank)?.let { fold(it) }.orEmpty()
+            MusicView.Composers -> track.composer?.let { fold(it) }.orEmpty()
+            MusicView.Years -> "year:" + (yearOf(track) ?: "")
+            MusicView.Folders -> track.folder
+            MusicView.Recent -> RECENT_KEY
+        }
+
+        private fun yearOf(track: Track): Int? = track.year?.takeIf { it > 0 }
+
+        /** 1.6.0: the keys of an open album's own page: its own, and those of its tracks filed apart from it ([GroupedBy.Lead]). */
+        fun albumKeys(group: MusicGroup): Set<String> = group.tracks.mapTo(hashSetOf(group.key)) { albumKey(it.filedArtist, it.album) }
 
         /** The key of the artists' group of [filedArtist] (an album artist, else the track's): case and spaces folded. */
         fun artistKey(filedArtist: String): String = fold(filedArtist)

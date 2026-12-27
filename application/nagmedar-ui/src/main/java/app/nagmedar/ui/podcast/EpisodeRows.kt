@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.R
 import app.nagmedar.ui.audio.locale
 import app.nagmedar.ui.components.MenuEntry
@@ -203,9 +204,11 @@ internal fun EpisodeRow(
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusControl)
     val compact = currentWidthClass() == WidthClass.Compact
-    val play = rowPlay(res, episode, page.playing, page.startingId)
+    // 1.6.0: one heard to its end whose mark a version before took away is shown as the played one it is; nothing is written
+    val shown = if (episode.leftAtItsEnd) episode.copy(played = true) else episode
+    val play = rowPlay(res, shown, page.playing, page.startingId)
     val open = { actions.onOpenEpisode(episode.id) }
-    val menu = { episodeMenu(context, feed, episode, play, download, actions, open) }
+    val menu = { episodeMenu(context, feed, shown, play, download, actions, open) }
     ContextMenuArea(
         entries = menu,
         accessibilityLabel = res.getString(R.string.nag_pod_actions),
@@ -229,19 +232,19 @@ internal fun EpisodeRow(
                     style = NagTheme.type.bodyStrong,
                     color = when {
                         play.loaded -> colors.accentText
-                        episode.played -> colors.textSecondary
+                        shown.played -> colors.textSecondary
                         else -> colors.text
                     },
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 EpisodeLineView(
-                    episodeLine(res, dates, episode, page.playing?.takeIf { it.episodeId == episode.id }),
+                    episodeLine(res, dates, shown, page.playing?.takeIf { it.episodeId == episode.id }),
                     mark = when {
                         // whether it was played is known of a subscription's episodes alone
                         episode.previewed -> null
-                        episode.played -> ({ PlayedMark() })
-                        isFresh(feed, episode) -> ({ FreshMark() })
+                        shown.played -> ({ PlayedMark() })
+                        isFresh(feed, shown) -> ({ FreshMark() })
                         else -> null
                     },
                 )

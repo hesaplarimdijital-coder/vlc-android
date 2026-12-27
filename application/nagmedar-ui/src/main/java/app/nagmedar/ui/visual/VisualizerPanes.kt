@@ -91,6 +91,8 @@ fun VisualizerPane(
                 onSelect = onKind,
                 modifier = Modifier.weight(1f),
                 fill = true,
+                // 1.6.0: one row beside the full screen's button on a 360 dp phone too
+                squeeze = true,
             )
             if (onFullScreen != null) {
                 NagIconButton(NagIcons.Fullscreen, stringResource(R.string.nag_vis_full_screen), onFullScreen, shortcut = ShortcutId.Visualizer, modifier = Modifier.testTag("visualizer-full-screen"))
@@ -225,6 +227,7 @@ fun VisualizerFullScreen(
                 onSelect = onKind,
                 modifier = Modifier.fillMaxWidth(),
                 fill = true,
+                squeeze = true,
             )
             Text(cost, style = NagTheme.type.labelSmall, color = colors.textTertiary, textAlign = TextAlign.Center)
         }

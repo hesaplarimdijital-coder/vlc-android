@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -261,9 +262,10 @@ private fun AllSettingsPages(
                     }
                 }
             } else {
-                items(sections) { (section, shown) ->
+                // 1.6.0: a page's own cards and lines: an ⓘ opened on one page is not open on another in its place
+                items(sections, key = { (section, _) -> "${page.id}/${page.sections.indexOfFirst { it === section }}" }) { (section, shown) ->
                     PrefCard(section.title) {
-                        shown.forEach { item -> PrefLine(item, controller, onItem) }
+                        shown.forEach { item -> key(page.id, item.key) { PrefLine(item, controller, onItem) } }
                     }
                 }
             }
@@ -328,7 +330,8 @@ private fun PrefLine(item: PrefItem, controller: AllSettingsController, onItem: 
     val summary = PreferenceCatalog.summary(item, values, context)
     val faded = Modifier.alpha(if (enabled) 1f else DISABLED_ALPHA)
     // 1.6.0 (Y12): a summary stays on the line where it is a short state; an explanation goes behind the line's ⓘ
-    val explanation = summary?.takeIf(::isExplanation)
+    // (what the line is set to is never one, however long: nothing else on the line may say it)
+    val explanation = summary?.takeIf { !PreferenceCatalog.summaryIsValue(item) && isExplanation(it) }
     val state = summary.takeIf { explanation == null }
     when (item.kind) {
         PrefKind.Toggle -> SettingRow(item.title, faded, subtitle = state, info = explanation) {

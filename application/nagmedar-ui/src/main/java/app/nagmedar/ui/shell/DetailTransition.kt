@@ -46,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -933,6 +934,12 @@ private class CornerClip(private val cornerPx: () -> Float) : SharedTransitionSc
 
 // ------------------------------------------------------------------ the transition
 
+/**
+ * 1.6.0: in the list of a [DetailTransition]: whether its open detail covers it. It is composed still, its last layout
+ * kept, and neither drawn nor read out: what tells others where it stands must say so.
+ */
+internal val LocalDetailCovered = staticCompositionLocalOf<() -> Boolean> { { false } }
+
 private const val LIST = "list"
 private const val DETAIL = "detail"
 
@@ -1002,7 +1009,8 @@ fun <T : Any> DetailTransition(
     }
     val slot = open || (if (phone) depth.seekable.currentState || depth.seekable.targetState else lingering)
     val direction = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
-    val covered by remember(state, depth, phone) { derivedStateOf { if (phone) depth.covered else state.covered } }
+    val covers: () -> Boolean = remember(state, depth, phone) { { if (phone) depth.covered else state.covered } }
+    val covered by remember(covers) { derivedStateOf(covers) }
     val shared = sharedElements && phone && animated
     // on a phone the detail is opaque, from its first frame to its last: the list is behind it, dark under a scrim
     val page = if (phone) Modifier.background(NagTheme.colors.background) else Modifier
@@ -1019,7 +1027,7 @@ fun <T : Any> DetailTransition(
                 Box(
                     Modifier.layoutId(LIST).then(if (slot && covered) Modifier.clearAndSetSemantics {} else Modifier),
                     propagateMinConstraints = true,
-                ) { DepthSide(scopes, DetailSide.List, depth, shared, list) }
+                ) { CompositionLocalProvider(LocalDetailCovered provides covers) { DepthSide(scopes, DetailSide.List, depth, shared, list) } }
                 if (slot && shown != null) {
                     if (phone && animated) DepthScrim(depth, Modifier.layoutId(DEPTH_SCRIM))
                     Box(Modifier.layoutId(DETAIL).then(page), propagateMinConstraints = true) {

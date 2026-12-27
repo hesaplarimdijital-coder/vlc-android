@@ -290,7 +290,8 @@ private fun Header(ui: EpisodeDetailUi, now: Listening?, compact: Boolean = fals
         episode.publishedAt.takeIf { it > 0 }?.let { dates.format(Date(it)) },
         episode.durationMs.takeIf { it > 0 }?.let { formatDuration(it) },
         numbering,
-    ).joinToString(" · ")
+        // 1.6.0: a line ends between them, not between a number and its word
+    ).joinToString(" · ") { it.replace(' ', '\u00A0').replace(",\u00A0", ", ") }
     Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
         CoverTile(cover, COVER, corner = dimens.radiusControl, placeholder = NagIcons.Podcasts)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -340,8 +341,8 @@ private fun playChoice(ui: EpisodeDetailUi, now: Listening?): Pair<PlayButton, P
     val episode = ui.episode
     val button = PlaybackRules.playButton(episode.positionMs, episode.played, now, ui.starting, episode.durationMs)
     val icon = when (button) {
-        PlayButton.Play -> NagIcons.Play
-        is PlayButton.Resume -> NagIcons.Resume
+        // 1.6.0: going on is playing; the arrow round to the left reads as "from the start"
+        PlayButton.Play, is PlayButton.Resume -> NagIcons.Play
         PlayButton.Pause, PlayButton.Starting -> NagIcons.Pause
     }
     return button to (playLabel(LocalContext.current.resources, button) to icon)

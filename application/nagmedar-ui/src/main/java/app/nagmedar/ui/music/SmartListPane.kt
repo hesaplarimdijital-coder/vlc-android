@@ -155,7 +155,7 @@ internal fun SmartPane(
             onBack = onBack,
             actions = { stacked ->
                 NagButton(stringResource(R.string.nag_play), { actions.play(playable, 0) }, icon = NagIcons.Play, primary = true, enabled = playable.isNotEmpty())
-                NagButton(stringResource(R.string.nag_shuffle), { actions.play(playable.shuffled(), 0) }, icon = NagIcons.Shuffle, enabled = playable.size > 1)
+                NagButton(stringResource(R.string.nag_shuffle), { actions.play(playable.shuffled(), 0) }, icon = NagIcons.Shuffle.takeIf { !compact || !largeText() }, enabled = playable.size > 1)
                 // beside the name there is room for the rules' button; under it they are in the menu
                 if (!stacked) NagButton(stringResource(R.string.nag_smart_edit), onEdit, icon = NagIcons.SmartList)
                 ActionMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(list.name), menu, sheetTitle = list.name)
@@ -184,7 +184,7 @@ internal fun SmartPane(
                 // 1.6.0: the columns there is room for beside the names, and a phone's "⋯" (Müzik's O14); on a phone, or with
                 // large text, the artist under the name (Y13)
                 FittedColumns(columns, rowRoom = if (compact) NagTheme.dimens.minTarget else 0.dp) { shown ->
-                    val tableColumns = rememberMusicColumns(shown, stats, twoLines = twoLineRows(), onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null)
+                    val tableColumns = rememberMusicColumns(shown, stats, twoLines = twoLineRows(), lengthUnder = MusicColumn.Duration !in shown, onRate = if (actions.askRating != null) ({ track, stars -> actions.rate(listOf(track), stars) }) else null)
                     // the list's own order: the header does not sort it
                     val fixed = remember(tableColumns) {
                         tableColumns.map { column -> column.over<Track>(sortable = false) { it } }

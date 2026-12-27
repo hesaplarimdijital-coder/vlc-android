@@ -79,7 +79,14 @@ class PlayingEpisodeTest {
     @Test
     fun aDownloadedEpisodeLeftByAnEarlierRunIsAskedOfRoom() {
         room["file:///data/podcasts/42.mp3"] = 1_800_000L
-        assertEquals(PlayingKind.Episode, kinds(media("file:///data/podcasts/42.mp3")).last())
+        val seen = kinds(media("file:///data/podcasts/42.mp3"))
+        // Room is asked on a thread of its own: its answer may come after the first idle
+        val end = System.currentTimeMillis() + 5_000
+        while (seen.last() != PlayingKind.Episode && System.currentTimeMillis() < end) {
+            Thread.sleep(10)
+            compose.waitForIdle()
+        }
+        assertEquals(PlayingKind.Episode, seen.last())
         assertTrue("known from now on, for where the bars lead too", isEpisode("file:///data/podcasts/42.mp3"))
     }
 
@@ -91,7 +98,7 @@ class PlayingEpisodeTest {
     }
 
     @Test
-    fun aStreamWithoutALengthIsAStation() {
+    fun aStreamWithoutALengthAloneIsAStation() {
         assertEquals(setOf(PlayingKind.Station), kinds(media("https://radio.example.org/live")).toSet())
     }
 

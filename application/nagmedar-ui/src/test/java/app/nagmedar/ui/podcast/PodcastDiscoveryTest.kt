@@ -3,8 +3,11 @@ package app.nagmedar.ui.podcast
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -32,7 +35,7 @@ class PodcastDiscoveryTest {
 
     private var now = 1_000_000_000L
     private val asked = mutableListOf<String>()
-    private var top: (String) -> List<ChartShow> = { popular }
+    private var top: suspend (String) -> List<ChartShow> = { popular }
 
     private val popular = ApplePodcasts.shows(AppleChartJson.entries(Fixtures.text("chart-tr.json")), ITunesJson.lookup(Fixtures.text("lookup-tr.json")))
 
@@ -105,6 +108,44 @@ class PodcastDiscoveryTest {
         }
         assertEquals(popular, offline.lastChart("tr"))
         assertNull(offline.lastChart("us"))
+    }
+
+    /** An answer with nothing in it is no list to keep for six hours: "Yeniden dene" gets another. */
+    @Test
+    fun anEmptyAnswerIsAskedForAgain() = runBlocking {
+        val discovery = discovery()
+        top = { emptyList() }
+        assertEquals(emptyList<ChartShow>(), discovery.chart("tr"))
+        top = { popular }
+        assertEquals(popular, discovery.chart("tr"))
+        assertEquals(listOf("tr", "tr"), asked)
+        // nor does one take the place of the list last known
+        now += PodcastDiscovery.CHART_KEEP_MS
+        top = { emptyList() }
+        assertEquals(emptyList<ChartShow>(), discovery.chart("tr"))
+        assertEquals(popular, discovery.lastChart("tr"))
+    }
+
+    /** Android Auto: "Ülkeler › Almanya" without a signal, and back to the device's popular shows. */
+    @Test
+    fun aKeptChartDoesNotWaitForAnotherCountrys() = runBlocking {
+        val discovery = discovery()
+        discovery.chart("tr")
+        val answer = CompletableDeferred<Unit>()
+        top = {
+            answer.await()
+            popular.take(1)
+        }
+        val slow = launch(Dispatchers.Unconfined) { discovery.chart("de") }
+        assertEquals(listOf("tr", "de"), asked)
+        assertEquals("at once, the other still on its way", popular, withTimeoutOrNull(2_000) { discovery.chart("tr") })
+        assertTrue(slow.isActive)
+        // the same country asked for twice at a time is one question
+        val same = launch(Dispatchers.Unconfined) { assertEquals(1, discovery.chart("de").size) }
+        answer.complete(Unit)
+        slow.join()
+        same.join()
+        assertEquals(listOf("tr", "de"), asked)
     }
 
     @Test

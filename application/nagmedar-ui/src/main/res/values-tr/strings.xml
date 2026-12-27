@@ -246,6 +246,7 @@
     <string name="nag_radio_rec_yesterday">Dün</string>
     <string name="nag_radio_rec_empty_title">Henüz kayıt yok</string>
     <string name="nag_radio_rec_empty_desc">Çalan radyonun menüsünden Kayda al\'ı seçin.</string>
+    <string name="nag_radio_rec_cuts_hint">Kayıtlar, radyonun yeni parça adını duyurduğu yerden kesilir. Duyuru tam anında gelmediğinden kesim bir iki saniye kayabilir.</string>
     <string name="nag_radio_rec_folder">Kayıt klasörü</string>
     <string name="nag_radio_rec_min_length">En kısa parça</string>
     <string name="nag_radio_rec_no_minimum">Sınır yok</string>
@@ -286,6 +287,11 @@
     <plurals name="nag_tracks_count">
         <item quantity="one">%d parça</item>
         <item quantity="other">%d parça</item>
+    </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d çalınma</item>
+        <item quantity="other">%d çalınma</item>
     </plurals>
     <string name="nag_library_loading">Kütüphane yükleniyor…</string>
     <string name="nag_unknown_artist">Bilinmeyen sanatçı</string>
@@ -530,7 +536,7 @@
     <string name="nag_sc_preset_vlc">VLC</string>
     <string name="nag_sc_preset_mpv">mpv</string>
     <string name="nag_sc_preset_hint">Seçmek tüm tuşları değiştirir; geri alınabilir</string>
-    <string name="nag_sc_custom">Kendi düzeniniz; bir ön ayar seçmek tüm tuşları değiştirir</string>
+    <string name="nag_sc_custom">Kendi düzeniniz; ön ayar tüm tuşları değiştirir</string>
     <string name="nag_sc_preset_done">%s ön ayarı uygulandı</string>
     <string name="nag_sc_export">Dışa aktar…</string>
     <string name="nag_sc_import">İçe aktar…</string>
@@ -724,7 +730,7 @@
     <string name="nag_palette_settings">Ayarlar</string>
     <string name="nag_palette_media">Medya</string>
     <string name="nag_palette_all">Tümü</string>
-    <string name="nag_palette_placeholder">Komut, ekran, ayar ya da medya ara</string>
+    <string name="nag_palette_placeholder">Komut ya da ayar ara</string>
     <string name="nag_palette_nothing">Eşleşen bir şey yok</string>
     <string name="nag_palette_recent">Son kullanılanlar</string>
     <string name="nag_palette_shortcut">Kısayol</string>
@@ -873,6 +879,7 @@
     <string name="nag_settings_replaygain_clip">Kırpılmayı önle</string>
     <string name="nag_settings_replaygain_clip_hint">Parçanın tepesi tam ölçeği aşacaksa kazanç geri çekilir.</string>
     <string name="nag_rg_scan">Gürlük taraması</string>
+    <string name="nag_rg_scan_writes">Dosyalara ReplayGain etiketi yazar</string>
     <string name="nag_rg_scan_hint">Her albümü ölçer (EBU R128) ve ReplayGain etiketlerini arka planda dosyalara yazar. Zaten etiketli parçalara dokunmaz.</string>
     <string name="nag_rg_scan_start">Kütüphaneyi tara</string>
     <string name="nag_rg_scan_stop">Durdur</string>
@@ -2633,7 +2640,15 @@
     <string name="nag_tag_lookup_note">Henüz bir şey yazılmaz: seçilen alanlar değişiklik olur, Kaydet yazar.</string>
     <string name="nag_tag_track_total">Parça sayısı</string>
     <string name="nag_tag_disc_total">Disk sayısı</string>
-    <string name="nag_tag_mb_record">MusicBrainz kaydı</string>
+    <!-- 1.6.0: yazılacak kimliklerin sayısı -->
+    <plurals name="nag_tag_mb_record">
+        <item quantity="one">MusicBrainz kaydı: %d kimlik</item>
+        <item quantity="other">MusicBrainz kaydı: %d kimlik</item>
+    </plurals>
+    <plurals name="nag_tag_mb_kept">
+        <item quantity="one">Dosyadaki farklı %d kimlik olduğu gibi kalır</item>
+        <item quantity="other">Dosyadaki farklı %d kimlik olduğu gibi kalır</item>
+    </plurals>
     <string name="nag_tag_lookup_applied">Alanlar dolduruldu; Kaydet dosyaya yazar</string>
     <string name="nag_tag_match_high">çok iyi eşleşme</string>
     <string name="nag_tag_match_medium">iyi eşleşme</string>
@@ -2698,6 +2713,7 @@
         <item quantity="one">CUE sayfasındaki %d parça silinmez: albümün tamamı tek dosyadadır.</item>
         <item quantity="other">CUE sayfasındaki %d parça silinmez: albümün tamamı tek dosyadadır.</item>
     </plurals>
+    <string name="nag_delete_nothing">Burada silinecek parça yok</string>
     <string name="nag_delete_cancel">Vazgeç</string>
     <string name="nag_delete_confirm">Sil</string>
     <plurals name="nag_deleted">

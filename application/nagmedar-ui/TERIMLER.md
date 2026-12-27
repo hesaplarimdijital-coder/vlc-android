@@ -136,7 +136,7 @@ Sözlüğü testler denetler:
 | görselleştirici | visualiser | | visualizer | Çalanın çizimi: spektrum, VU metre ya da osiloskop; Ctrl+Shift+V tam ekranda açar. projectM bu sürümde yok |
 | spektrum | spectrum | tayf | | Görselleştiricinin frekans çubukları, 25 Hz–20 kHz |
 | VU metre | VU meter | ses ölçer | level meter | Sol ve sağ kanalın RMS'i ve tepesi, dBFS ile; tepede kırpılma işareti |
-| osiloskop | oscilloscope | | | Dalganın kendisi, yükselen sıfır geçişinden |
+| osiloskop | scope | | oscilloscope | Dalganın kendisi, yükselen sıfır geçişinden. İngilizcesi 1.6.0'dan beri kısa: uzunu 360 dp'lik telefonda üç türün satırına sığmıyor |
 | kodlayıcı | encoder | | | Dönüştürmede yazan taraf (Opus, LAME, AAC) |
 | bit derinliği, örnekleme hızı | bit depth, sample rate | | | Kütüphanenin filtreleri ve sütunları: “24 bit”, “96 kHz”; teknik gösterim “24/96” iki dilde de noktalı |
 | filtre, Filtrele | filter | süzgeç | | Müzik kütüphanesinin araç çubuğundaki düğme ve açtığı panel; başlıklar altında (Bit derinliği, Örnekleme hızı) seçilir, düğmede açık filtre bir noktayla görünür. 1.6.0: hızlı filtreler de panelde, en üstte “Hızlı filtreler” başlığı altında; geniş pencerede düğme açık filtreyi kendi yazar (“Yarım kalanlar, 24 bit”), yanındaki ✕ temizler. Telefonda (1.1.1) Seçenekler'in içinde; açık filtre “Filtre: Yarım kalanlar, 24 bit” satırıyla görünür |
@@ -211,7 +211,7 @@ Sözlüğü testler denetler:
 | bozuk yazı | garbled text | | mojibake | Yanlış karakter setiyle okunmuş yazı (“MoÄŸollar”, “Moðollar”): düzenleyici düzeltilmiş halini önerir, “Düzelt” onu kaydedilecek değişiklik yapar |
 | katalog | catalogue | | | 1.3.0: etiket düzenleyicinin bilgi, kapak ve albüm aradığı yerler: MusicBrainz, Deezer, iTunes (Ayarlar › Etiket düzenleyici › Kataloglar); gönderilen yalnızca aranandır |
 | eşleşme | match | | | Bulunan sonucun parçaya ne kadar uyduğu: “çok iyi eşleşme”, “iyi eşleşme”, “zayıf eşleşme” |
-| MusicBrainz kimlikleri | MusicBrainz identifiers | | | “Bilgi ara”nın MusicBrainz sonucuyla dosyaya yazılabilen kimlikler, MusicBrainz'in kendi adlarıyla: “MusicBrainz kaydı” (recording), “MusicBrainz yayını” (release), “MusicBrainz yayın grubu”, “MusicBrainz yayın parçası”, “MusicBrainz sanatçısı”. Podcast “yayını” (feed) ile karıştırılmaz: hep MusicBrainz adıyla anılır |
+| MusicBrainz kimlikleri | MusicBrainz identifiers | | | “Bilgi ara”nın MusicBrainz sonucuyla dosyaya yazılabilen kimlikler (parçanın, sanatçının, albümün). 1.6.0: tek satırda, kaç tane yazılacağıyla: “MusicBrainz kaydı: 3 kimlik”; dosyadakinden eksiltecek olan yazılmaz: “Dosyadaki farklı 1 kimlik olduğu gibi kalır” |
 | toplu işlemler | batch tools | | | 1.3.0: birkaç parça birlikte düzenlenirken albümleri birleştirmek, sırayla numaralamak, dosya adından etiket almak, bozuk yazıları her parçada düzeltmek |
 | silmek (parçayı) | delete (a track) | | | 1.3.0: Müzik'te “Sil…”: parçanın dosyası cihazdan silinir, sıradan ve kütüphaneden kalkar; önce sorulur, geri alınamaz. Çalma listesinden çıkarmak “Listeden kaldır”dır, dosyaya dokunmaz |
 | sahte FLAC, gerçek kayıpsız | fake FLAC, real lossless | | | 1.4.0 (Metamatik'in): kayıplı bir dosyadan (MP3, AAC) yapılmış FLAC ya da WAV; gerçeği kadar büyüktür ama kayıplı olanın sesidir. Karar spektrumdan okunur: “Gerçek kayıpsız görünüyor”, “Kayıplı bir dosyadan yapılmış”, “Büyük olasılıkla kayıplı bir dosyadan yapılmış”; tabloda “Sahte FLAC”, “Gerçek kayıpsız”. Filtredeki “Sahte FLAC” WAV'ları da kapsar |

@@ -28,7 +28,7 @@ import app.nagmedar.ui.theme.NagTheme
  * S-1107: Settings › Radio: where the recordings of radio stations go (a folder chosen once with
  * the system's picker, else the app's own music folder), how short a track may be to be kept, a
  * little padding for the cuts, and how much room recording may take and what it does at the limit.
- * Cuts follow the titles a station sends, which are not sample-accurate (the recordings' page says so).
+ * Cuts follow the titles a station sends, which are not sample-accurate: 1.6.0: said here alone, behind the card's ⓘ.
  */
 @Composable
 internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
@@ -39,7 +39,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
         if (uri != null) keepRadioRecordingFolder(context, prefs, uri)
     }
     fun change(edit: (RecordingSettings) -> RecordingSettings) = prefs.updateRadioRecording(edit(prefs.radioRecording))
-    SettingsSection(stringResource(R.string.nag_nav_radio)) {
+    SettingsSection(stringResource(R.string.nag_nav_radio), info = stringResource(R.string.nag_radio_rec_cuts_hint)) {
         val label = pickedFolderLabel(settings.folder, stringResource(R.string.nag_radio_rec_folder_default))
         SettingRow(stringResource(R.string.nag_radio_rec_folder), subtitle = label) {
             Row(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {

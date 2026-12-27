@@ -7,6 +7,7 @@ import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.auto.CarPodcasts
 import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.search.foldForSearch
@@ -20,7 +21,7 @@ enum class EpisodeFilter {
 
     fun takes(episode: PodcastEpisode): Boolean = when (this) {
         All -> true
-        Unplayed -> !episode.played
+        Unplayed -> !episode.played && !episode.leftAtItsEnd
         Downloaded -> episode.downloadState == DownloadState.DONE
     }
 }
@@ -54,7 +55,7 @@ class EpisodeListing(val view: EpisodeView, val episodes: List<PodcastEpisode>) 
     }
 }
 
-/** 1.6.0: the shows whose episodes are listed the oldest first, by the addresses a feed goes by ([addressKeys]): remembered per show. */
+/** 1.6.0: the shows whose episodes are listed the oldest first, by the addresses a feed goes by ([addressKeys]): remembered per show ([ShowOrderStore] in the app). */
 interface ShowOrders {
     fun oldestFirst(keys: Collection<String>): Boolean
 

@@ -64,8 +64,10 @@ class MusicColumnsTest {
     fun aNarrowTableHidesTheLeastImportantFirst() {
         val all = MusicColumn.DEFAULT
         assertEquals(all, fit(all, 1000))
-        assertEquals(listOf(Title, Artist, Album, Format, Duration, MusicColumn.Rating), fit(all, 700))
-        assertEquals(listOf(Title, Artist, Album, Duration), fit(all, 480))
+        // each once the name would get less than its 196 dp of what is shared (the album's share is larger than the artist's)
+        assertEquals(listOf(Title, Artist, Album, Duration, MusicColumn.Rating), fit(all, 700))
+        assertEquals(listOf(Title, Artist, Album, Duration), fit(all, 600))
+        assertEquals(listOf(Title, Artist, Duration), fit(all, 480))
         assertEquals(listOf(Title, Artist, Duration), fit(all, 400))
         // the name and the artist stay, however narrow
         assertEquals(listOf(Title, Artist), fit(all, 200))

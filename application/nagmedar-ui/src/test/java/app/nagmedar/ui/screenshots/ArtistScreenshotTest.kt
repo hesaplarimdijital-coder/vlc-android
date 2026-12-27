@@ -13,12 +13,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -34,6 +39,8 @@ import app.nagmedar.ui.music.ArtistSamples
 import app.nagmedar.ui.music.EbruInks
 import app.nagmedar.ui.music.MusicActions
 import app.nagmedar.ui.music.MusicBrowserState
+import app.nagmedar.ui.music.MusicColumn
+import app.nagmedar.ui.music.MusicSort
 import app.nagmedar.ui.music.MusicInspectorContent
 import app.nagmedar.ui.music.MusicLayout
 import app.nagmedar.ui.music.MusicLibrary
@@ -186,9 +193,11 @@ class ArtistScreenshotTest {
 
     private fun scrollTo(text: String) {
         // a phone's own list, a wide window's in its table
-        compose.onNode(hasScrollToNodeAction() and (hasTestTag("music-artist") or hasAnyAncestor(hasTestTag("music-artist")))).performScrollToNode(hasText(text))
+        list().performScrollToNode(hasText(text))
         compose.waitForIdle()
     }
+
+    private fun list() = compose.onNode(hasScrollToNodeAction() and (hasTestTag("music-artist") or hasAnyAncestor(hasTestTag("music-artist"))))
 
     // ------------------------------------------------------------ a phone
 
@@ -203,6 +212,53 @@ class ArtistScreenshotTest {
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
     fun phoneMostPlayed() = capture("music-artist-phone-light-plays", ThemeMode.Light, InputMode.Touch, act = { scrollTo("Oda") }) { Phone(ada(order = ArtistOrder.Plays)) }
+
+    /** 1.6.0 (the second sweep): the owner's phone: the others' albums in sight; from the artists' list at its top, scrolled. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneOthers() = capture("music-artist-phone-s24-dark-others", ThemeMode.Dark, InputMode.Touch, act = {
+        // the tracks' heading at the top, then back down by the two albums and their heading; held at the end: no fling
+        scrollTo("Parçalar")
+        list().performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, 17.dp.toPx())) }
+            advanceEventTime(500)
+            moveBy(Offset.Zero)
+            up()
+        }
+        compose.waitForIdle()
+    }) { Phone(ada()) }
+
+    /** The rows at that size: the tracks' list and an album with long names, normal and large text. */
+    private fun rows(name: String, theme: ThemeMode, state: MusicBrowserState) = capture(name, theme, InputMode.Touch) { Phone(state) }
+
+    private fun longAlbum() = MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Tuz ve Kül"))
+
+    private fun longTracks() = MusicBrowserState(view = MusicView.Tracks, sort = MusicSort(MusicColumn.Plays, false))
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneTracks() = rows("music-phone-s24-light-tracks", ThemeMode.Light, longTracks())
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.3f)
+    fun ownersPhoneTracksLargeText() = rows("music-phone-s24-large-text-dark-tracks", ThemeMode.Dark, longTracks())
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneAlbum() = rows("music-phone-s24-dark-album", ThemeMode.Dark, longAlbum())
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.3f)
+    fun ownersPhoneAlbumLargeText() = rows("music-phone-s24-large-text-light-album", ThemeMode.Light, longAlbum())
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneCompilation() = rows("music-phone-s24-light-compilation", ThemeMode.Light, MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Boğaz'da Bir Akşam")))
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.3f)
+    fun ownersPhoneArtistLargeText() = capture("music-artist-phone-s24-large-text-dark-tracks", ThemeMode.Dark, InputMode.Touch, act = { scrollTo("Rüzgâra Karşı") }) { Phone(ada()) }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneFromTheList() = capture("music-artist-phone-s24-light-plays", ThemeMode.Light, InputMode.Touch, act = {
+        compose.onAllNodes(hasText("Ada Karan") and hasClickAction()).onFirst().performClick()
+        compose.waitForIdle()
+        scrollTo("Oda")
+    }) { Phone(MusicBrowserState(view = MusicView.Artists, artistOrder = ArtistOrder.Plays)) }
 
     @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
     fun phoneEnglish() = capture("music-artist-phone-light-en", ThemeMode.Light, InputMode.Touch) { Phone(ada(), "en") }

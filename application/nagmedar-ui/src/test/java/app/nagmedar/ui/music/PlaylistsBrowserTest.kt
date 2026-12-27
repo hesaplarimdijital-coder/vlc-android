@@ -11,6 +11,9 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -64,7 +67,7 @@ class PlaylistsBrowserTest {
     private val undo = UndoBarState()
     private lateinit var inputModes: InputModeManager
 
-    private fun show(store: FakePlaylistStore, input: InputMode = InputMode.Pointer): PlaylistsState {
+    private fun show(store: FakePlaylistStore, input: InputMode = InputMode.Pointer, width: WidthClass = WidthClass.Large): PlaylistsState {
         lateinit var state: PlaylistsState
         compose.setContent {
             val scope = rememberCoroutineScope()
@@ -72,7 +75,7 @@ class PlaylistsBrowserTest {
             LaunchedEffect(Unit) { state.reload() }
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
                 inputModes = LocalInputModeManager.current
-                CompositionLocalProvider(LocalWidthClass provides WidthClass.Large) {
+                CompositionLocalProvider(LocalWidthClass provides width) {
                     PlaylistsBrowser(state, actions, undo = undo)
                 }
             }
@@ -183,5 +186,21 @@ class PlaylistsBrowserTest {
         compose.waitForIdle()
         compose.onNodeWithTag("playlist-name-save").performClick()
         assertEquals(listOf("Yeni liste 2"), made)
+    }
+
+    /** 1.6.0 (the second sweep): on a phone with large text the lengths stand under the names; one way back, the title bar's. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 2f)
+    fun aPhonesOpenListKeepsItsLengths() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1)), InputMode.Touch, WidthClass.Compact)
+        compose.onNode(hasText("Akşam") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Süre").assertDoesNotExist()
+        compose.onNodeWithText("Kadri Erdem · 5:12", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("list-back").assertDoesNotExist()
+        // in line with the rows, and all the buttons in the window
+        val play = compose.onNode(hasText("Oynat") and hasClickAction() and hasAnyAncestor(hasTestTag("list-header"))).getUnclippedBoundsInRoot()
+        assertEquals(24f, play.left.value, 1f)
+        val shuffle = compose.onNode(hasText("Karıştır") and hasClickAction()).getUnclippedBoundsInRoot()
+        assertTrue("${shuffle.right}", shuffle.right.value <= 360f - 48f)
     }
 }

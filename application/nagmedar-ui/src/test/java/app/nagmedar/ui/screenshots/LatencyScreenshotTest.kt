@@ -107,6 +107,12 @@ class LatencyScreenshotTest {
         Measure(LatencyMeasureSession.State.Done(LatencyResult(rawMs = 193, spreadMs = 4, valid = 5, total = 5, exact = true, referenceMs = 10)))
     }
 
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun resultOwnersPhone() = capture("latency-measure-result-s24-dark", ThemeMode.Dark, InputMode.Touch) {
+        Measure(LatencyMeasureSession.State.Done(LatencyResult(rawMs = 193, spreadMs = 4, valid = 5, total = 5, exact = true, referenceMs = 10)))
+    }
+
     @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
     fun notHeardPhoneEnglish() = capture("latency-measure-failed-phone-light-en", ThemeMode.Light, InputMode.Touch) {
         Measure(LatencyMeasureSession.State.Failed(MeasureFailure.NotHeard))

@@ -16,13 +16,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -50,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -86,6 +92,7 @@ import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.VerticalRule
 import app.nagmedar.ui.components.alertBackground
 import app.nagmedar.ui.components.collectState
+import app.nagmedar.ui.components.fadingFoot
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.rememberTrailScroll
@@ -503,7 +510,8 @@ private fun PaneNotice(tone: StateTone, icon: ImageVector, title: String, messag
             Text(title, style = NagTheme.type.bodyStrong, color = c.content)
         }
         Text(message, style = NagTheme.type.labelSmall, color = colors.textSecondary)
-        NagButton(action.label, action.onClick)
+        // 1.6.0: the plain button's edge is lost on the notice's own colour
+        NagButton(action.label, action.onClick, edge = colors.controlBorder)
     }
 }
 
@@ -609,7 +617,7 @@ private fun FolderPane(
                         modifier = Modifier.testTag("network-unreachable"),
                     )
                 }
-                is FolderStatus.SignIn -> Centered {
+                is FolderStatus.SignIn -> Box(Modifier.fillMaxSize().padding(LocalShellBottomPadding.current), contentAlignment = Alignment.Center) {
                     SignInPanel(view.server, status.reason, onSignIn = model::signIn, onCancel = model::cancel, onRetry = model::reopen)
                 }
                 is FolderStatus.Question -> Centered {
@@ -721,6 +729,16 @@ private fun Connecting(view: FolderView, since: Long, clock: () -> Long, onCance
     }
 }
 
+/** Whether the on-screen keyboard takes room now (it reads as visible until the first insets arrive: the shell's rule). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun keyboardUp(): Boolean {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val takesRoom by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    return WindowInsets.isImeVisible && takesRoom
+}
+
 /**
  * The sign-in a folder asks for: needed, turned down (the user name stays) or lost on this device;
  * kept sealed when "remember" stays ticked (a server found on the network is saved for it).
@@ -747,54 +765,82 @@ private fun SignInPanel(server: OpenServer, reason: SignInReason, onSignIn: (Cre
             .testTag("network-sign-in"),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            StateIconTile(NagIcons.Lock, tone)
-            Text(
-                stringResource(
-                    when (reason) {
-                        SignInReason.Needed -> R.string.nag_net_sign_in_needed
-                        SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
-                        SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
-                        SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
-                    },
-                ),
-                style = NagTheme.type.title,
-                color = colors.text,
-            )
-            Text(
-                stringResource(
-                    when (reason) {
-                        SignInReason.Needed -> R.string.nag_net_sign_in_needed_desc
-                        SignInReason.Rejected -> R.string.nag_net_sign_in_rejected_desc
-                        SignInReason.Forgotten -> R.string.nag_net_sign_in_lost_desc
-                        SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable_desc
-                    },
-                    server.name,
-                ),
-                style = NagTheme.type.body,
-                color = colors.textSecondary,
-            )
+        // 1.6.0: the form scrolls where it is higher than the page (a phone with the mini player, the keyboard open) and
+        // fades out at its foot; the buttons stay under it, always in sight. While the keyboard is up there is hardly room
+        // for a field: it has all of it, unfaded, and the buttons scroll with the form
+        val typing = keyboardUp()
+        val buttons = @Composable {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
+                // the Keystore may answer now: the kept password, not a typed one
+                if (reason == SignInReason.Unavailable) NagButton(stringResource(R.string.nag_net_try_again), onRetry)
+                NagButton(stringResource(R.string.nag_net_sign_in_action), { submit() }, primary = true, enabled = user.isNotBlank(), modifier = Modifier.testTag("network-sign-in-go"))
+            }
         }
-        CredentialFields(
-            user = user,
-            onUser = { user = it },
-            password = password,
-            onPassword = { password = it },
-            showPassword = show,
-            onShowPassword = { show = it },
-            onDone = submit,
-        )
-        NagCheckbox(
-            keep,
-            { keep = it },
-            stringResource(if (server.savedId != null) R.string.nag_net_remember else R.string.nag_net_remember_and_save),
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
-            // the Keystore may answer now: the kept password, not a typed one
-            if (reason == SignInReason.Unavailable) NagButton(stringResource(R.string.nag_net_try_again), onRetry)
-            NagButton(stringResource(R.string.nag_net_sign_in_action), { submit() }, primary = true, enabled = user.isNotBlank(), modifier = Modifier.testTag("network-sign-in-go"))
+        val scroll = rememberScrollState()
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .then(if (typing) Modifier else Modifier.fadingFoot(scroll, 32.dp, colors.background))
+                .verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val words = @Composable {
+                    Text(
+                        stringResource(
+                            when (reason) {
+                                SignInReason.Needed -> R.string.nag_net_sign_in_needed
+                                SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
+                                SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
+                                SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
+                            },
+                        ),
+                        style = NagTheme.type.title,
+                        color = colors.text,
+                    )
+                }
+                // 1.6.0: on a phone the sign beside the words: under it, the last choice of the form fell out of sight
+                if (currentWidthClass() == WidthClass.Compact) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StateIconTile(NagIcons.Lock, tone)
+                        words()
+                    }
+                } else {
+                    StateIconTile(NagIcons.Lock, tone)
+                    words()
+                }
+                Text(
+                    stringResource(
+                        when (reason) {
+                            SignInReason.Needed -> R.string.nag_net_sign_in_needed_desc
+                            SignInReason.Rejected -> R.string.nag_net_sign_in_rejected_desc
+                            SignInReason.Forgotten -> R.string.nag_net_sign_in_lost_desc
+                            SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable_desc
+                        },
+                        server.name,
+                    ),
+                    style = NagTheme.type.body,
+                    color = colors.textSecondary,
+                )
+            }
+            CredentialFields(
+                user = user,
+                onUser = { user = it },
+                password = password,
+                onPassword = { password = it },
+                showPassword = show,
+                onShowPassword = { show = it },
+                onDone = submit,
+            )
+            NagCheckbox(
+                keep,
+                { keep = it },
+                stringResource(if (server.savedId != null) R.string.nag_net_remember else R.string.nag_net_remember_and_save),
+            )
+            if (typing) buttons()
         }
+        if (!typing) buttons()
     }
 }
 

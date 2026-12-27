@@ -207,7 +207,12 @@ internal fun NoEpisodes(view: EpisodeView) {
         val query = view.query?.trim().orEmpty()
         StatePanel(
             tone = StateTone.Neutral,
-            icon = if (query.isEmpty()) NagIcons.Info else NagIcons.SearchOff,
+            // what there is none of; a ringed "i" looked like a button
+            icon = when {
+                query.isNotEmpty() -> NagIcons.SearchOff
+                view.filter == EpisodeFilter.Downloaded -> NagIcons.Downloads
+                else -> NagIcons.Check
+            },
             title = when {
                 query.isNotEmpty() -> stringResource(R.string.nag_pod_episode_no_match, query)
                 view.filter == EpisodeFilter.Downloaded -> stringResource(R.string.nag_pod_downloaded_none)

@@ -481,7 +481,8 @@ fun PlaylistsBrowser(
                     }
                 }
             },
-        ) { openList { detail = false } }
+            // 1.6.0: the way back is the title bar's arrow alone (this page is no tab's first), which closes the list first
+        ) { openList(null) }
     } else {
         Column(modifier.fillMaxSize()) {
             if (!showDetail) header()
@@ -677,7 +678,7 @@ private fun PlaylistPane(
             onBack = onBack,
             actions = {
                 NagButton(stringResource(R.string.nag_play), { actions.play(tracks, 0) }, icon = NagIcons.Play, primary = true, enabled = tracks.isNotEmpty())
-                NagButton(stringResource(R.string.nag_shuffle), { actions.play(tracks.shuffled(), 0) }, icon = NagIcons.Shuffle, enabled = tracks.size > 1)
+                NagButton(stringResource(R.string.nag_shuffle), { actions.play(tracks.shuffled(), 0) }, icon = NagIcons.Shuffle.takeIf { !compact || !largeText() }, enabled = tracks.size > 1)
                 ActionMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(open.name), menu, sheetTitle = open.name)
             },
         )
@@ -739,7 +740,7 @@ private fun PlaylistTable(
     // 1.0.3: on a phone an opened list's first lines arrive in turn
     val appear = rememberListAppear(state.openId)
     // 1.6.0 (Y13): on a phone, or with large text, the artist under the name
-    val musicColumns = rememberMusicColumns(shown, twoLines = twoLineRows())
+    val musicColumns = rememberMusicColumns(shown, twoLines = twoLineRows(), lengthUnder = MusicColumn.Duration !in shown)
     val columns = remember(musicColumns) { musicColumns.map { column -> column.over<PlaylistLine>(sortable = false) { line -> line.track } } }
     val list = rememberLazyListState()
     val reorder = rememberReorderState(list) { from, to -> state.move(from, to) }

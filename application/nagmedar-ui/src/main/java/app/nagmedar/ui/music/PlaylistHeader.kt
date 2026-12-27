@@ -52,7 +52,9 @@ internal fun ListDetailHeader(
     BoxWithConstraints(modifier.fillMaxWidth().padding(horizontal = dimens.pagePadding - 4.dp, vertical = dimens.gapS).testTag("list-header")) {
         val stacked = maxWidth < BESIDE_FROM
         val coverSize = if (stacked) 72.dp else 104.dp
-        Column(verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
+        // 1.6.0: on a phone in line with the rows' handles and the title bar's arrow, 24 dp from the edge
+        val start = if (stacked && onBack == null) 24.dp - (dimens.pagePadding - 4.dp) else 0.dp
+        Column(Modifier.padding(start = start.coerceAtLeast(0.dp)), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapS)) {
                 if (onBack != null) {
                     NagIconButton(NagIcons.ChevronLeft, stringResource(R.string.nag_pl_back), onBack, modifier = Modifier.testTag("list-back"))
