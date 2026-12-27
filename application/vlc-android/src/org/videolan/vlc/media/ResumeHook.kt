@@ -85,6 +85,13 @@ object ResumeHook {
     @Volatile
     var dropout: DropoutGuard? = null
 
+    /**
+     * 1.6.0: where the episode at a location, of a length in ms, is over because its show's outro is skipped; null where
+     * it is not. A skip forward stops short of it ([PlaybackService.skip]). Main thread; never blocks.
+     */
+    @Volatile
+    var outroStart: ((String, Long) -> Long?)? = null
+
     private val halts = LinkedHashMap<String, Int>()
     private var haltCount = 0
 

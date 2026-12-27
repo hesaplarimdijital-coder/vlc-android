@@ -1096,7 +1096,11 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         NotificationManagerCompat.from(this@PlaybackService).cancel(NotificationIds.PLAYBACK.id)
     }
 
-    fun onNewPlayback() = mediaSession.setSessionActivity(sessionPendingIntent)
+    fun onNewPlayback() {
+        // Nağmedar 1.6.0: started (over), the last skip's target is not its place, though its address may be the same
+        skips.clear()
+        mediaSession.setSessionActivity(sessionPendingIntent)
+    }
 
     fun onPlaylistLoaded() {
         notifyTrackChanged()
@@ -1386,22 +1390,28 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
      */
     @MainThread
     fun skipToNext() {
-        if (!playlistManager.hasCurrentMedia()) return
-        when (NextRule.of(playingKind, hasNext(), playlistManager.nextIsCurrent(), isSeekable, getTime(), length)) {
+        pressNext()
+    }
+
+    private fun pressNext(): NextPress {
+        if (!playlistManager.hasCurrentMedia()) return NextPress.Stays
+        val press = NextRule.of(playingKind, hasNext(), playlistManager.nextIsCurrent(), isSeekable, getTime(), length)
+        when (press) {
             NextPress.Goes -> next()
             NextPress.Forward -> skip(SessionButtons.EPISODE_FORWARD_S * 1_000L)
             NextPress.Stays -> Unit
         }
+        return press
     }
 
     /**
      * Nağmedar 1.6.0: the widget's "next". The press put the service in the foreground ([onStartCommand]); what stays
-     * paused leaves it again with its notification, as a pause does.
+     * paused leaves it again with its notification, as a pause does. An item that starts keeps it: it is "paused" until its
+     * Playing event, whose notification follows, and Android 17 gives a service out of the foreground neither sound nor focus.
      */
     @MainThread
     private fun widgetNext() {
-        skipToNext()
-        if (isPaused) showNotification()
+        if (pressNext() != NextPress.Goes && isPaused) showNotification()
     }
 
     private val skips = SkipChain()
@@ -1416,7 +1426,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         if (!isSeekable) return false
         val now = SystemClock.elapsedRealtime()
         val time = getTime()
-        val target = SkipRule.target(skips.from(location, time, now, if (isPlaying) rate else 0f), byMs, length) ?: return false
+        val target = SkipRule.target(skips.from(location, time, now, if (isPlaying) rate else 0f), byMs, length, ResumeHook.outroStart?.invoke(location, length) ?: length) ?: return false
         seek(target, fromUser = true)
         skips.went(location, time, target, now)
         // libVLC's progress moves with its next event only, after the seek

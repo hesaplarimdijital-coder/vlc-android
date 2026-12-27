@@ -11,11 +11,14 @@ object SkipRule {
     /** Forward stops this short of the end: closer, what plays would be over at once. */
     const val END_MS = 1_000L
 
-    /** The place [byMs] on from [fromMs] (back when negative) in a media of [lengthMs]; null: the press does nothing. */
-    fun target(fromMs: Long, byMs: Long, lengthMs: Long): Long? = when {
+    /**
+     * The place [byMs] on from [fromMs] (back when negative) in a media of [lengthMs]; null: the press does nothing.
+     * [endMs]: where it is over for the listener, before its end where its show's outro is skipped.
+     */
+    fun target(fromMs: Long, byMs: Long, lengthMs: Long, endMs: Long = lengthMs): Long? = when {
         lengthMs <= 0L -> null
         byMs < 0L -> (fromMs + byMs).coerceIn(0L, lengthMs)
-        else -> (fromMs + byMs).takeIf { it <= lengthMs - END_MS }
+        else -> (fromMs + byMs).takeIf { it <= minOf(endMs, lengthMs) - END_MS }
     }
 }
 

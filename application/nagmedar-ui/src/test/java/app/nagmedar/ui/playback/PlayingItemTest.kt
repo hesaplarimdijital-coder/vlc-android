@@ -1,5 +1,19 @@
 package app.nagmedar.ui.playback
 
+import app.nagmedar.ui.shell.ShellNavigator
+import app.nagmedar.ui.playback.QueuePanelState
+import app.nagmedar.ui.input.DropTargets
+import app.nagmedar.ui.components.ScreenCommands
+import app.nagmedar.ui.components.rememberMenuBarState
+import app.nagmedar.ui.components.rememberUndoBarState
+import app.nagmedar.ui.WindowKeys
+import app.nagmedar.ui.NagmedarPreferences
+import app.nagmedar.ui.AppActions
+import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import android.view.KeyEvent
+import org.robolectric.util.ReflectionHelpers
 import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -133,6 +147,18 @@ class PlayingItemTest {
         assertEquals("Neva", PlayingItem.of(bench.service, other).title)
     }
 
+    /** N7: until it is open the engine still has the length of what played before. */
+    @Test
+    fun aTrackThatOpensDoesNotShowTheLastOnesLength() {
+        val media = ServiceBench.media("http://nas.example.org/album/3.flac", MediaWrapper.TYPE_AUDIO)
+        bench.queue(media)
+        bench.engine.lengthMs = 240_000
+        ReflectionHelpers.setField(bench.manager, "opening", true)
+        assertEquals(0L, PlayingItem.of(bench.service, media).lengthMs)
+        ReflectionHelpers.setField(bench.manager, "opening", false)
+        assertEquals(240_000L, PlayingItem.of(bench.service, media).lengthMs)
+    }
+
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi")
     fun aTrackOfTheNetworkHasItsButtonsAndThenItsLength() {
         val media = ServiceBench.media("http://nas.example.org/album/1.flac", MediaWrapper.TYPE_AUDIO, "Bir")
@@ -240,6 +266,35 @@ class PlayingItemTest {
         compose.onNodeWithContentDescription("Sesi aç").performClick()
         compose.waitForIdle()
         assertEquals(listOf(40), sent)
+    }
+
+    /** N5: Alt+→ held steps at its pace, pressed again and again it adds up. */
+    @Test
+    fun aHeldSeekKeyStepsAtItsPace() {
+        bench.queue(ServiceBench.media("file:///music/uzun.flac", MediaWrapper.TYPE_AUDIO, lengthMs = 3_000_000))
+        bench.engine.lengthMs = 3_000_000
+        lateinit var actions: AppActions
+        compose.setContent {
+            val context = LocalContext.current
+            val nav = rememberNavController()
+            val undo = rememberUndoBarState()
+            val menuBar = rememberMenuBarState()
+            actions = remember {
+                val prefs = NagmedarPreferences(context.getSharedPreferences("nagmedar-held-key", Context.MODE_PRIVATE))
+                AppActions(context, prefs, ShellNavigator(nav), undo, menuBar, ScreenCommands(), DropTargets(), QueuePanelState(), {}, {}, {})
+            }
+        }
+        compose.waitForIdle()
+        val keys = WindowKeys({ actions }, { false })
+        fun down(repeat: Int, at: Long) = compose.runOnUiThread {
+            keys.beforeViews(KeyEvent(1_000, at, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT, repeat, KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON), rtl = false)
+        }
+        repeat(3) { assertTrue(down(0, 1_000L + it * 80L)) }
+        assertEquals("three presses", listOf(10_000L, 20_000L, 30_000L), bench.engine.seeks)
+        bench.engine.seeks.clear()
+        // a second of repeats, twenty of them
+        for (i in 1..20) assertTrue("used up, not the views'", down(i, 1_500L + i * 50L))
+        assertTrue("${bench.engine.seeks}", bench.engine.seeks.size in 3..5)
     }
 
     @Test

@@ -1,5 +1,7 @@
 package app.nagmedar.ui.playback
 
+import org.videolan.vlc.media.ResumeHook
+import app.nagmedar.ui.podcast.EpisodeOutro
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
@@ -118,6 +120,8 @@ class ServiceBench : ExternalResource() {
         PlaybackService.serviceFlow.value = null
         PlaybackService.userVolumeSet.value = null
         RadioHook.station = null
+        ResumeHook.outroStart = null
+        EpisodeOutro.plays(null, 0)
         lookups.cancel()
         while (manager.getMediaListSize() > 0) manager.remove(0)
         manager.currentIndex = -1

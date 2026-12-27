@@ -230,6 +230,11 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     private var parsed = false
     var savedTime = 0L
 
+    /** Nağmedar 1.6.0: an item is being opened and has not said a length yet: the engine's is still the last one's. */
+    @Volatile
+    var opening = false
+        private set
+
     /** S-1302: the item handed over between the music engine and libVLC, to go on where it was. */
     private class CastResume(val index: Int, val uri: Uri, val positionMs: Long, val paused: Boolean)
 
@@ -662,6 +667,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         // Nağmedar (S-1104): a podcast show's volume boost never reaches the next media: the volume is given back before
         // anything is prepared (the engines carry it over), and the boost waits until the new media is playing
         ResumeHook.mediaChanging()
+        opening = true
         try {
             startIndex(index, flags, forceResume, forceRestart)
         } finally {
@@ -1361,6 +1367,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         private var lastTimeMetaSaved = 0L
 
         override suspend fun onEvent(event: MediaPlayer.Event) {
+            if (event.type == MediaPlayer.Event.Playing || event.type == MediaPlayer.Event.LengthChanged) opening = false
             // Nağmedar: the play and pause buttons of every surface follow the engine, either one
             when (event.type) {
                 MediaPlayer.Event.Playing -> enginePlaying.value = true

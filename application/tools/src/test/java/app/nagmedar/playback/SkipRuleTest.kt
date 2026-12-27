@@ -26,6 +26,14 @@ class SkipRuleTest {
     }
 
     @Test
+    fun forwardStopsShortOfASkippedOutro() {
+        assertEquals(529_000L, SkipRule.target(499_000, 30_000, length, endMs = 530_000))
+        assertNull(SkipRule.target(505_000, 30_000, length, endMs = 530_000))
+        // back out of it, by as much as it was pressed
+        assertEquals(545_000L, SkipRule.target(560_000, -15_000, length, endMs = 530_000))
+    }
+
+    @Test
     fun nothingIsSoughtBeforeTheLengthIsKnown() {
         for (unknown in listOf(0L, -1L)) {
             assertNull(SkipRule.target(0, 30_000, unknown))
