@@ -52,7 +52,7 @@ Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; pop�
 - Telefonda satırlar iki katlı, yazı boyutu büyükken her pencerede: ad üstte, sanatçı altta.
 
 ### Oynatıcı
-- “Sonraki parça” çalmayı bitirmez. 1.5.0'da sırada başka bir şey yokken oynatma duruyordu; tek bölümlük podcastte hep böyleydi. Artık arkasında parça yoksa düğme kapalıdır, kaydırma geri yaylanır; podcastte 30 saniye ileri gider, son 30 saniyede bir şey yapmaz. Radyoda da bir şey yapmaz. Kulaklığın, bildirimin, ana ekran bileşeninin, Android Auto'nun ve uzaktan erişimin “sonraki”si de aynı kurala uyar.
+- “Sonraki parça” çalmayı bitirmez. 1.5.0'da sırada başka bir şey yokken oynatma duruyordu; tek bölümlük podcastte hep böyleydi. Artık arkasında parça yoksa düğme kapalıdır, kaydırma geri yaylanır; podcastte 30 saniye ileri gider, son 30 saniyede bir şey yapmaz. Tek başına çalan radyoda da bir şey yapmaz. Kulaklığın, bildirimin, ana ekran bileşeninin, Android Auto'nun ve uzaktan erişimin “sonraki”si de aynı kurala uyar.
 - İleri sarma düğmeleri ve tuşları da çalanı bitirmez: sonuna ya da atlanan kapanışına varacak bir basış bir şey yapmaz (1.5.0'da bir sonraki parçaya geçiyor ya da oynatma duruyordu). Art arda basışlar toplanır: akıştan çalan bölümde üç kez +30, 90 saniye ileri gider. Bölüm daha açılırken, süresi bilinmeden basmak onu sonuna göndermez. Basılı tutulan sarma tuşu saniyede en çok dört adım atar.
 - Podcastin kendi düğmeleri var: hız, geri, oynat, ileri, uyku zamanlayıcısı (saniyeler Ayarlar'daki değerler, değiştirmediyseniz 15 ve 30). Üstte “Podcastten çalınıyor” yazar, podcast'in adı sayfasını, telefonda “Bölüm notları” düğmesi bölümün sayfasını açar. Telefonun küçük oynatıcısında yalnızca oynat ve ileri var. Radyoda yalnızca oynat/duraklat; sırada başka parçalar da varsa sıranın düğmeleri durur.
 - Tablette ve DeX'te bölüm çalarken “Oynatıcıyı aç” Müzik'e değil, podcast'in sayfasına gider; abone olmadığınız podcast'inkine de.
@@ -100,7 +100,7 @@ Galaxy S24'ünüzün ekranı 360 × 780 dp; telefon testleri ise 411 dp genişli
 - Arama kutularındaki yazı sığmıyorsa kısası gelir (“Ara”, “Podcast ara”); komut paletininki “Komut ya da ayar ara” oldu, aradıkları aynı.
 
 ### Duraklatılamayan bölüm ya da radyo: eski bir hata
-- **Neydi:** duraklatılmış bir şeyin yerine başkasını açınca yenisi çalıyor, ama uygulama “duraklatıldı” sanabiliyordu. Oynatıcı, bildirim ve kulaklık hep Oynat gösteriyor, duraklatmak bir işe yaramıyordu; sonra açılanlar da öyle sürüyor, çalmayı tamamen durdurana kadar geçmiyordu.
+- **Neydi:** duraklatılmış bir şeyin yerine başkasını açınca yenisi çalıyor, ama uygulama “duraklatıldı” sanabiliyordu. Oynatıcı ve bildirim hep Oynat gösteriyor, duraklatmak kulaklıktan da işe yaramıyordu; sonra açılanlarda da böyle sürüyor, çalmayı tamamen durdurana kadar geçmiyordu.
 - **Nedeni:** libVLC yeni parçayı kendiliğinden başlatıyor ve “çalıyor” diye bir kez haber veriyor; uygulama tam o anda dinlemiyorsa haber kayboluyordu. 1.0'dan beri bütün sürümlerde var, 1.6.0'ın getirdiği bir şey değil.
 - **Sizin cihazlarınızda:** kütüphanenizdeki müziği Nağmedar'ın kendi motoru çalar, o etkilenmez. libVLC'nin çaldıkları etkilenir: podcast bölümleri, radyo, ağdaki dosyalar, yayınlama ve motorun çalamadığı dosyalar; Ayarlar'dan motoru kapattıysanız bütün müzik.
 - **Ne yapıldı:** her başlangıçtan sonra uygulama libVLC'nin gerçekte ne yaptığına bakar, kaybolan haberi yerine koyar. Ayrıca duraklatmak artık uygulamanın ne sandığına değil, ses çıkıp çıkmadığına göre çalışır; gelen arama ve kulaklığın çıkması da.
