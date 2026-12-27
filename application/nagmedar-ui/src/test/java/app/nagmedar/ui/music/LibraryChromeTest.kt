@@ -2,8 +2,10 @@ package app.nagmedar.ui.music
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,6 +38,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.sp
@@ -95,6 +100,7 @@ class LibraryChromeTest {
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
                 CompositionLocalProvider(LocalWidthClass provides width, LocalShellOverlayHost provides host) {
+                    Measure()
                     Box(Modifier.fillMaxSize()) {
                         if (width == WidthClass.Compact) {
                             PhoneMusicPage(
@@ -396,19 +402,68 @@ class LibraryChromeTest {
         compose.onNodeWithTag("music-shuffle").assertExists()
     }
 
-    /** "Çeşitli Sanatçılar · 2004" where it does not fit: the artist is cut, the year whole, on one line; TalkBack hears all. */
-    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 2f)
-    fun aCardsYearIsNeverCut() {
+    /** How tall and wide [line] stands as a card's (its text is one to TalkBack), and what one line of it is. */
+    private fun lineBounds(line: String) = compose.onAllNodes(hasText(line), useUnmergedTree = true).onFirst().getUnclippedBoundsInRoot()
+
+    /**
+     * Large text on the owner's phone, covers and rows: the artist whole on the first line, the year on the second by itself;
+     * one line where the two share it.
+     */
+    private fun assertArtistsWhole(layout: MusicLayout, list: String) {
+        show(albums(layout))
+        // 13 sp on 18 at this scale: a line's height, with a pixel's rounding
+        listOf("Ece Duru · 2023", "Cemre Kaya · 2016", "Çeşitli Sanatçılar · 2004").forEach { line ->
+            compose.onNodeWithTag(list).performScrollToNode(hasText(line))
+            compose.waitForIdle()
+            val stands = lineBounds(line)
+            val artist = line.substringBefore(" · ")
+            val room = if (layout == MusicLayout.Grid) 140f else 200f
+            assertTrue("$line: ${stands.width}", stands.width.value <= room)
+            // the whole artist's name is no narrower than what is laid out for it
+            val whole = measured[artist] ?: error(artist)
+            assertTrue("$line: ${stands.width} of $whole", stands.width.value >= whole - 1f)
+        }
+    }
+
+    /** The artists' names' widths in the cards' style at this text size. */
+    private val measured = mutableMapOf<String, Float>()
+
+    @Composable
+    private fun Measure() {
+        val measurer = rememberTextMeasurer()
+        val style = designText(13f, 18f)
+        val density = LocalDensity.current
+        listOf("Ece Duru", "Cemre Kaya", "Çeşitli Sanatçılar").forEach { measured[it] = with(density) { measurer.measure(it, style, softWrap = false).size.width.toDp().value } }
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.3f)
+    fun withLargeTextACoversArtistIsWholeOverItsYear() = assertArtistsWhole(MusicLayout.Grid, "music-grid")
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.3f)
+    fun withLargeTextARowsArtistIsWholeOverItsYear() = assertArtistsWhole(MusicLayout.List, "music-groups")
+
+    /** The line alone: two lines where it may, one where it must or where one is enough. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun theYearNeverStandsBehindADot() {
+        val line = "Çeşitli Sanatçılar · 2004"
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
-                Box(Modifier.width(150.dp)) {
-                    ArtistFirstLine("Çeşitli Sanatçılar · 2004", "Çeşitli Sanatçılar", TextStyle(fontSize = 13.sp), Color.White, Modifier.testTag("line"), maxLines = 2)
+                Column {
+                    listOf(Triple("two", 140.dp, 2), Triple("room", 300.dp, 2), Triple("one", 110.dp, 1), Triple("narrow", 90.dp, 2)).forEach { (tag, width, lines) ->
+                        Box(Modifier.width(width)) { ArtistFirstLine(line, "Çeşitli Sanatçılar", TextStyle(fontSize = 15.sp, lineHeight = 20.sp), Color.White, Modifier.testTag(tag), maxLines = lines) }
+                    }
                 }
             }
         }
-        val line = compose.onNodeWithTag("line").assert(hasText("Çeşitli Sanatçılar · 2004")).getUnclippedBoundsInRoot()
-        assertTrue("${line.width}", line.width <= 150.dp)
-        assertTrue("one line: ${line.height}", line.height < 50.dp)
+        val one = compose.onNodeWithTag("room").assert(hasText(line)).getUnclippedBoundsInRoot()
+        val two = compose.onNodeWithTag("two").assert(hasText(line)).getUnclippedBoundsInRoot()
+        val cut = compose.onNodeWithTag("one").assert(hasText(line)).getUnclippedBoundsInRoot()
+        assertEquals(one.height.value * 2, two.height.value, 1f)
+        assertTrue(two.width < one.width)
+        assertEquals(one.height.value, cut.height.value, 1f)
+        assertTrue(cut.width <= 110.dp)
+        // no room for the name on a line: the name on two, the year under it
+        assertEquals(one.height.value * 3, compose.onNodeWithTag("narrow").getUnclippedBoundsInRoot().height.value, 1f)
     }
 
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi", fontScale = 2f)
