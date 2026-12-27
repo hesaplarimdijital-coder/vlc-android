@@ -404,7 +404,8 @@ fun PlaylistsBrowser(
     val header: @Composable () -> Unit = {
         PageHeader(
             title = stringResource(R.string.nag_nav_playlists),
-            subtitle = playlists?.let { pluralStringResource(R.plurals.nag_pl_count, it.size, it.size) },
+            // 1.6.0: of all the lists shown under it, the smart ones too ("0 liste" over three of them)
+            subtitle = playlists?.let { (it.size + smartLists.size).let { n -> pluralStringResource(R.plurals.nag_pl_count, n, n) } },
         ) {
             if (width == WidthClass.Compact) {
                 // the rest is in the menu; 1.0.8: "Yeni liste" is the screen's main action (ShellPrimaryAction)
