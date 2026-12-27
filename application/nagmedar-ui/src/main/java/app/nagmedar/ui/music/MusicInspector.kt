@@ -229,7 +229,7 @@ internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorCo
     }
 }
 
-/** A tab's line on whose it is: "Seçili parça", or a word that the selection is not what plays. */
+/** A tab's line on whose it is: how many tracks are selected, or a word that the selection is not what plays. */
 @Composable
 fun InspectorNote(text: String, modifier: Modifier = Modifier) {
     Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary, modifier = modifier.testTag("inspector-note"))
@@ -259,9 +259,8 @@ fun TrackInspector(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dimens.gapL).testTag("track-inspector"),
         verticalArrangement = Arrangement.spacedBy(dimens.gapS),
     ) {
-        InspectorNote(
-            if (selected > 1) pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected) else stringResource(R.string.nag_inspector_selected),
-        )
+        // 1.6.0: of one track the panel's heading says it already
+        if (selected > 1) InspectorNote(pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
             cover(72.dp)
             Column(Modifier.weight(1f)) {

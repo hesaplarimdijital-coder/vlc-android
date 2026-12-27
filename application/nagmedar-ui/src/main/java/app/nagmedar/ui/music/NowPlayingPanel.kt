@@ -1,5 +1,13 @@
 package app.nagmedar.ui.music
 
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.Layout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -81,7 +89,9 @@ import app.nagmedar.ui.playback.ServicePlayerBarActions
 import app.nagmedar.ui.playback.playbackPositionMs
 import app.nagmedar.ui.playback.playbackRate
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingItem
 import app.nagmedar.ui.playback.rememberPlayingTransport
+import app.nagmedar.ui.playback.rememberUserVolume
 import app.nagmedar.ui.playback.rememberChapterMarks
 import app.nagmedar.ui.playback.rememberNowPlaying
 import app.nagmedar.ui.playback.rememberPlayQueue
@@ -300,29 +310,60 @@ internal fun FormatMark(format: String, bitPerfect: Boolean, onOpen: (() -> Unit
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusSmall)
     val label = stringResource(R.string.nag_sp_title)
-    Row(
+    Box(
         modifier
             .heightIn(min = dimens.minTarget)
             .then(if (onOpen != null) Modifier.nagClickable(interaction, onOpen, onClickLabel = label) else Modifier),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(dimens.gapS),
+        contentAlignment = Alignment.CenterStart,
     ) {
-        Text(
-            format,
-            style = NagTheme.type.mono,
-            color = colors.textSecondary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .focusRing(state, shape)
-                .background(if (onOpen != null) stateBackground(state) else Color.Transparent, shape)
-                .border(1.dp, colors.borderStrong, shape)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
+        Layout(
+            measurePolicy = FormatFirst,
+            content = {
+                Text(
+                    format,
+                    style = NagTheme.type.mono,
+                    color = colors.textSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .focusRing(state, shape)
+                        .background(if (onOpen != null) stateBackground(state) else Color.Transparent, shape)
+                        .border(1.dp, colors.borderStrong, shape)
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+                if (bitPerfect) {
+                    Text(
+                        stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success, maxLines = 1, softWrap = false,
+                        modifier = Modifier.padding(start = dimens.gapS).testTag("format-bit-perfect"),
+                    )
+                }
+            },
         )
-        if (bitPerfect) Text(stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success, maxLines = 1)
         if (onOpen != null) HoverTooltip(state.hovered && !state.pressed, label, focused = state.focused && !state.pressed)
     }
+}
+
+/**
+ * 1.6.0: the format, and "Bit-perfect" after it only where both are whole: the format is never cut for it (on a 360 dp
+ * phone it read "FLAC 24/…"). The least width it asks for is the format's own.
+ */
+private object FormatFirst : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val format = measurables[0].measure(loose)
+        val extra = measurables.getOrNull(1)?.takeIf { format.width + it.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth }?.measure(loose)
+        val height = maxOf(format.height, extra?.height ?: 0)
+        return layout((format.width + (extra?.width ?: 0)).coerceIn(constraints.minWidth, constraints.maxWidth), height.coerceAtLeast(constraints.minHeight)) {
+            format.placeRelative(0, (height - format.height) / 2)
+            extra?.placeRelative(format.width, (height - extra.height) / 2)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables[0].maxIntrinsicWidth(height)
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        measurables.sumOf { it.maxIntrinsicWidth(height) }
 }
 
 /**
@@ -493,11 +534,12 @@ fun MusicNowPlaying(
     val chapters = rememberPlayingChapters()
     // 1.0.3: the player's length for a file the library has none for
     val length = rememberPlayingLength(media, nowPlaying.playing)
-    val info = media?.let {
+    // 1.6.0: its words as the service reports them, while it plays
+    val info = rememberPlayingItem(media)?.let {
         NowPlayingInfo(
             title = it.nowPlaying ?: it.title ?: "",
-            artist = it.artistName,
-            album = if (podcast) null else it.albumName,
+            artist = it.artist,
+            album = if (podcast) null else it.album,
             format = path?.let { p -> formatLine(p) },
             lengthMs = length,
             playing = nowPlaying.playing,
@@ -572,7 +614,7 @@ internal fun rememberPanelTransport(): PanelTransport {
         onSkip = bar::skip,
         onSpeed = bar::setSpeed,
         // a renderer's volume is the device's own (S-1302), as in the bar
-        volume = if (rememberCastDevice() == null) PlaybackService.instance?.userVolume else null,
+        volume = if (rememberCastDevice() == null) rememberUserVolume() else null,
         onVolume = bar::setVolume,
     )
 }

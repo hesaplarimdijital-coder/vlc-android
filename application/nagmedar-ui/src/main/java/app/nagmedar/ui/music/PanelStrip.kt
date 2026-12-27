@@ -34,6 +34,7 @@ import app.nagmedar.ui.playback.playbackRate
 import app.nagmedar.ui.playback.rememberNowPlaying
 import app.nagmedar.ui.playback.rememberPlaybackProgress
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingItem
 import app.nagmedar.ui.playback.rememberPlayingTransport
 import app.nagmedar.ui.theme.NagTheme
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -99,11 +100,12 @@ internal fun MusicPanelStrip(onOpen: () -> Unit) {
     val media = nowPlaying.media?.takeIf { it.type == MediaWrapper.TYPE_AUDIO } ?: return
     val progress by rememberPlaybackProgress(nowPlaying)
     val what = rememberPlayingTransport(media)
+    val item = rememberPlayingItem(media)
     PanelStrip(
         info = NowPlayingInfo(
-            title = media.nowPlaying ?: media.title ?: "",
-            artist = media.artistName,
-            album = if (what.kind == PlayingKind.Episode) null else media.albumName,
+            title = item?.nowPlaying ?: item?.title ?: "",
+            artist = item?.artist,
+            album = if (what.kind == PlayingKind.Episode) null else item?.album,
             format = null,
             lengthMs = rememberPlayingLength(media, nowPlaying.playing),
             playing = nowPlaying.playing,

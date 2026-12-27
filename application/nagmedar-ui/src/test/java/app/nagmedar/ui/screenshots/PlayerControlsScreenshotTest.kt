@@ -1,5 +1,6 @@
 package app.nagmedar.ui.screenshots
 
+import app.nagmedar.ui.sleep.Sleep
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -152,6 +153,17 @@ class PlayerControlsScreenshotTest {
     @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun lastTrackPhone() = capture("player-last-track-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         Player(track.copy(transport = PlayingTransport(canNext = false)), PlaySource(PlayFrom.Album, track.album!!))
+    }
+
+    /** V1: all the bottom row can hold on the owner's phone: the format whole, the buttons under it. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun sleepingPhone() {
+        Sleep.timer.start(30, atTrackEnd = false, fade = false)
+        try {
+            capture("player-sleep-phone-dark", ThemeMode.Dark, InputMode.Touch) { Player(track, PlaySource(PlayFrom.Album, track.album!!)) }
+        } finally {
+            Sleep.timer.cancel()
+        }
     }
 
     // ---------------------------------------------------------------- the bars

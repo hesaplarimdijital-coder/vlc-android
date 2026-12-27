@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.ui.podcast.PodcastCenter
+import app.nagmedar.ui.shell.Destination
 
 /**
  * 1.6.0: what a player asks the shell to open besides music (that is [app.nagmedar.ui.music.MusicLinks]): the page of the
@@ -29,6 +30,11 @@ object PlayerLinks {
     fun openShow() {
         notes = false
         show = true
+    }
+
+    /** The player of what plays in a window wide enough for pages beside it: an episode's show, else Müzik's panel ([showPanel]). */
+    fun openWide(page: Destination?, showPanel: () -> Unit) {
+        if (page == Destination.Podcasts) openShow() else showPanel()
     }
 
     fun openEpisode() {

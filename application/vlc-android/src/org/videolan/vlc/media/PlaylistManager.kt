@@ -264,6 +264,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      */
     val expandedFrom: String?
         get() = expansion?.takeIf { getCurrentMedia()?.uri?.toString() in it.children }?.from
+
+    /** Nağmedar 1.6.0: the queue is the last expansion's entries and nothing else (a station whose playlist names several addresses). */
+    fun holdsExpansionAlone(): Boolean = expansion?.let { from -> mediaList.copy.all { it.uri?.toString() in from.children } } == true
     val abRepeat by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<ABRepeat>().apply { value = ABRepeat() } }
     val abRepeatOn by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Boolean>().apply { value = false } }
     val waitForConfirmationAudio by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<WaitConfirmation?>().apply { value = null } }

@@ -1,5 +1,11 @@
 package app.nagmedar.ui.music
 
+import app.nagmedar.ui.podcast.Chapter
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsDisplayed
 import android.net.Uri
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -118,6 +124,54 @@ class SidePanelTest {
     fun aNarrowPanelKeepsAPodcastsToo() {
         panel(episode, 255.dp)
         allThere(255.dp, listOf("player-speed", "skip-back", "panel-play", "skip-forward", "player-sleep"))
+    }
+
+    @Test
+    fun aStationHasPlayAloneInThePanelToo() {
+        panel(track.copy(transport = PlayingTransport(PlayingKind.Station)))
+        for (tag in listOf("panel-shuffle", "panel-previous", "panel-next", "panel-repeat")) compose.onNodeWithTag(tag).assertDoesNotExist()
+        compose.onNodeWithTag("panel-play").performClick()
+        assertEquals(listOf("play"), calls)
+    }
+
+    /** V2: between its two buttons the chapter's name has nearly all there is. */
+    @Test
+    fun aNarrowPanelsChapterHasTheRoomThereIs() {
+        panel(episode.copy(chapters = listOf(Chapter(0, "İskelede bekleyenler"))), 255.dp)
+        val name = compose.onNodeWithTag("chapter-name", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val back = compose.onNodeWithTag("chapter-previous").getUnclippedBoundsInRoot()
+        val on = compose.onNodeWithTag("chapter-next").getUnclippedBoundsInRoot()
+        assertTrue("$name between $back and $on", name.width >= on.left - back.right - 36.dp)
+    }
+
+    /** V4: the heading is whole on one line, or not there. */
+    @Test
+    fun aNarrowPanelGoesWithoutItsHeading() {
+        play()
+        pane(width = 255.dp)
+        compose.onNodeWithText("Şimdi çalıyor").assertIsNotDisplayed()
+        for (tag in listOf("inspector-open-lyrics", "inspector-open-queue", "inspector-menu")) compose.onNodeWithTag(tag).assertIsDisplayed()
+    }
+
+    @Test
+    fun aPanelOfItsUsualWidthHasItsHeading() {
+        play()
+        pane()
+        compose.onNodeWithText("Şimdi çalıyor").assertIsDisplayed()
+    }
+
+    /** V6: the panel's heading says "Seçili parça"; of several, how many is still said here. */
+    @Test
+    fun oneSelectedTrackIsSaidOnce() {
+        var selected by mutableIntStateOf(1)
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { TrackInspector(MusicSamples.tracks.first(), selected, null, 0, null) }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("inspector-note").assertDoesNotExist()
+        selected = 3
+        compose.waitForIdle()
+        compose.onNodeWithTag("inspector-note").assertExists()
     }
 
     @Test
