@@ -798,10 +798,11 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                     )
                     Row {
                         if (compact && badge != null) {
-                            badge()
+                            // on the first line's baseline, however many lines there are
+                            Box(Modifier.alignByBaseline()) { badge() }
                             Spacer(Modifier.width(6.dp))
                         }
-                        PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.weight(1f), maxLines = 3)
+                        PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 3)
                     }
                 }
                 if (!compact && badge != null) {
