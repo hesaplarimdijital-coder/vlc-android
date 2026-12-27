@@ -29,8 +29,11 @@ import org.videolan.vlc.repository.EqualizerRepository
 import org.videolan.vlc.repository.SlaveRepository
 import kotlin.math.absoluteValue
 
-/** The libVLC player; Nağmedar's PlaybackEngine contract (S-501) is the transport subset PlaylistManager uses. */
-class PlayerController(val context: Context) : MediaPlayer.EventListener, CoroutineScope, PlaybackEngine {
+/**
+ * The libVLC player; Nağmedar's PlaybackEngine contract (S-501) is the transport subset PlaylistManager uses.
+ * 1.6.0: a test gives its own player ([createPlayer]), libVLC being native.
+ */
+class PlayerController(val context: Context, private val createPlayer: (() -> MediaPlayer)? = null) : MediaPlayer.EventListener, CoroutineScope, PlaybackEngine {
     override val coroutineContext = Dispatchers.Main.immediate + SupervisorJob()
 
     //    private val exceptionHandler by lazy(LazyThreadSafetyMode.NONE) { CoroutineExceptionHandler { _, _ -> onPlayerError() } }
@@ -79,7 +82,7 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
     }
 
     private var mediaplayerEventListener: MediaPlayerEventListener? = null
-    internal suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+    suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
         mediaplayerEventListener = listener
         resetPlaybackState(time, media.duration)
         mediaplayer.setEventListener(null)
@@ -207,6 +210,7 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
     }
 
     private fun newMediaPlayer() : MediaPlayer {
+        createPlayer?.let { return it() }
         return MediaPlayer(VLCInstance.getInstance(context)).apply {
             setAudioDigitalOutputEnabled(VLCOptions.isAudioDigitalOutputEnabled(settings))
             VLCOptions.getAout(settings)?.let { setAudioOutput(it) }
@@ -362,7 +366,7 @@ class PlayerController(val context: Context) : MediaPlayer.EventListener, Corout
 const val NO_LENGTH_PROGRESS_MAX = 1000
 class Progress(var time: Long = 0L, var length: Long = 0L)
 
-internal interface MediaPlayerEventListener {
+interface MediaPlayerEventListener {
     suspend fun onEvent(event: MediaPlayer.Event)
 }
 
