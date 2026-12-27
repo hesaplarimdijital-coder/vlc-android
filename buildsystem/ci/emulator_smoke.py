@@ -1650,8 +1650,20 @@ class Smoke:
     def subscriptions_tab(self, nodes):
         """1.6.0: the followed shows are under the page's Subscriptions tab (it opens on Discover while none is followed)."""
         tab = self.by_id(nodes, "podcast-tab-subscriptions")
-        if tab and not any(self.by_id(nodes, t) for t in ("podcast-row", "podcast-tile", "podcast-page")):
-            return self.step("Podcasts: Subscriptions", lambda: self.tap(tab[0]), wait=1.0)
+        there = lambda ns: any(self.by_id(ns, t) for t in ("podcast-row", "podcast-tile", "podcast-page"))
+        if tab and not there(nodes):
+            nodes = self.step("Podcasts: Subscriptions", lambda: self.tap(tab[0]), wait=1.0)
+        # with an episode half heard or new, its shelves stand over the shows, which may be below the fold
+        if not there(nodes) and (self.by_id(nodes, "podcast-shelf-continue") or self.by_id(nodes, "podcast-shelf-new")):
+            w, h = self.screen_size(nodes)
+            for _ in range(4):
+                self.glass_drag(w // 2, int(h * 0.62), int(h * 0.34))
+                nodes = self.nodes(self.settle(0.4))
+                if there(nodes):
+                    break
+            # a little back: the bars, slid away by the scroll, return
+            self.glass_drag(w // 2, int(h * 0.45), int(h * 0.50))
+            nodes = self.step("Podcasts: the shows under the shelves", wait=0.8)
         return nodes
 
     def follow_podcast(self, nodes):
@@ -1953,11 +1965,9 @@ class Smoke:
         self.check("the big player stays closed on a tablet", not self.by_id(nodes, "phone-player"))
         if shown:
             self.check("no player bar on the Music while its panel shows", not self.by_id(nodes, "transport-bar"))
+            # 1.5.0's narrow panel (this 1280 dp window) lost its repeat; 1.6.0 keeps the row whole
             missing = [t for t in ("panel-shuffle", "panel-previous", "panel-play", "panel-next", "panel-repeat", "panel-seek") if not self.by_id(nodes, t)]
-            self.check("the panel's player has its play button and seek bar", not {"panel-play", "panel-seek"} & set(missing), "missing: %s" % (", ".join(missing) or "none"))
-            if missing:
-                # a narrow panel's row drops its last button (1.5.0's repeat, on this 1280 dp window): the app's, told, not hidden
-                self.warnings.append("[%s] the Music panel's player lacks %s (step %d)" % (self.cur_pass, ", ".join(missing), self.n))
+            self.check("the panel's player has all its buttons and its seek bar", not missing, "missing: %s" % (", ".join(missing) or "none"))
             play = self.by_id(nodes, "panel-play")
             if play:
                 nodes = self.step("The panel's pause", lambda: self.tap(play[0]), wait=1.0)
@@ -1974,14 +1984,15 @@ class Smoke:
                 self.check("the open button shows the hidden panel again", bool(shown))
             else:
                 self.combo(113, 37)
-        # back to This device by its sidebar entry: up to 1.5.0 the page starts at its places again (the folder is not kept
-        # while another tab shows), so the walk opens the folder once more; an app that keeps it goes straight on
+        # back to This device by its sidebar entry: 1.6.0 keeps its folder open (1.5.0 started at its places again); should it
+        # not, the folder is opened once more, so that the rest is still walked
         internal, folder, tone = s["nag_device_internal"], "Music", "tone.mp3"
         self.open_label(s["nag_nav_device"], via_more=False)
         nodes = self.step("This device again")
         nodes, there = self.wait_for(lambda ns: self.in_tag(ns, "device-table", tone) or self.in_tag(ns, "device-places", internal), 8)
-        if not self.in_tag(nodes, "device-table", tone):
-            self.warnings.append("[%s] This device forgot its open folder while the Music showed (step %d)" % (self.cur_pass, self.n))
+        # its places show at once, the folder's files a moment later
+        nodes, kept = self.wait_for(lambda ns: self.in_tag(ns, "device-table", tone), 5)
+        if not self.check("This device keeps its open folder while the Music shows", bool(kept)):
             drive = self.in_tag(nodes, "device-places", internal)
             rows = files = []
             if drive:
@@ -3128,7 +3139,7 @@ class Smoke:
                                                  and any(self.inside(n, b.b) for b in self.by_id(ns, "inspector"))], 8)
         self.check("the tablet's panel names the long title", bool(shown))
         missing = [t for t in ("panel-shuffle", "panel-previous", "panel-play", "panel-next", "panel-repeat", "panel-seek") if not self.by_id(nodes, t)]
-        self.check("the panel's player keeps its buttons beside a long title", not {"panel-play", "panel-seek"} & set(missing), "missing: %s" % (", ".join(missing) or "none"))
+        self.check("the panel's player keeps its buttons beside a long title", not missing, "missing: %s" % (", ".join(missing) or "none"))
         self.step("The tablet's panel with the long title")
         self.key(127)
 
