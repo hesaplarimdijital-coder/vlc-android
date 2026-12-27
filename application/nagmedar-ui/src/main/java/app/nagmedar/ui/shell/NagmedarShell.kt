@@ -434,6 +434,7 @@ fun NagmedarShell(
                         // 1.1.5: beside the rail, the system's chip reaches over the rail first
                         caption = if (navKind == NavKind.Rail) caption?.from(NagTheme.dimens.railWidth, LocalLayoutDirection.current) else caption,
                         onBack = onBack.takeIf { NavRules.showsBack(current, navKind) },
+                        onSettings = { navigator.open(Destination.Settings) }.takeIf { current == Destination.More && navKind == NavKind.BottomBar },
                         modifier = Modifier.onSizeChanged { metrics.topPx = it.height }.underPlayer(playerOver),
                         statusBar = statusTop.takeIf { navKind == NavKind.BottomBar },
                         // the kit's top bar (C of the user's glass decision): glass while content passes under it

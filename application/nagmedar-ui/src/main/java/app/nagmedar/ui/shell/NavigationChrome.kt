@@ -872,10 +872,13 @@ fun PageTopBar(
     menus: List<MenuSpec> = emptyList(),
     /** 1.1.1: a phone's status bar over the bar, which its surface reaches under ([app.nagmedar.ui.shell.WindowRootInsets.top]). */
     statusBar: WindowInsets? = null,
+    /** 1.6.0: Settings, on a phone's "Daha fazla", where their tile can lie under the mini player; null: no button. */
+    onSettings: (() -> Unit)? = null,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val motion = NagTheme.motion
+    val latestSettings by rememberUpdatedState(onSettings)
     val latestBack by rememberUpdatedState(onBack)
     val latestSearch by rememberUpdatedState(onSearch)
     Box(modifier.fillMaxWidth().then(if (glass == null) Modifier.background(colors.background) else Modifier.topBarGlass(glass, scrolled()))) {
@@ -926,6 +929,15 @@ fun PageTopBar(
             ) { shown ->
                 Text(shown, style = NagTheme.type.headline, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().semantics { heading() })
+            }
+            // before the magnifier, which keeps its place from page to page
+            AnimatedVisibility(
+                visible = onSettings != null,
+                enter = fadeIn(NagMotion.fade(tier, tween(NagMotion.CROSSFADE, delayMillis = NagMotion.FADE_OUT))),
+                exit = fadeOut(NagMotion.fade(tier, tween(NagMotion.FADE_OUT))),
+                label = "topBarSettings",
+            ) {
+                NagIconButton(NagIcons.Settings, stringResource(R.string.nag_nav_settings), { latestSettings?.invoke() }, Modifier.captionTarget(caption).testTag("top-bar-settings"))
             }
             AnimatedVisibility(
                 visible = onSearch != null,
