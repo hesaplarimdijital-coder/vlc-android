@@ -1,5 +1,6 @@
 package app.nagmedar.ui.playback
 
+import org.videolan.vlc.media.DropoutGuard
 import org.videolan.libvlc.MediaPlayer
 import org.robolectric.util.ReflectionHelpers.ClassParameter
 import android.os.PowerManager
@@ -244,6 +245,31 @@ class PlaybackServiceSkipTest {
         down(0, 1_000)
         for (i in 1..4) assertTrue("used up", down(i, 1_000L + i * 50))
         assertTrue("$seeks", seeks.size <= 1)
+    }
+
+    /** R3: the pause button of a station libVLC cannot pause stops it, and the station stays there for play. */
+    @Test
+    fun pauseStopsAStationThatCannotBePaused() {
+        val parked = mutableListOf<String>()
+        ResumeHook.dropout = object : DropoutGuard {
+            override fun takesOver(location: String, timeMs: Long, lengthMs: Long, error: Boolean) = false
+            override fun stopped() = Unit
+            override val reopenPending get() = parked.isNotEmpty()
+            override val recovering = false
+            override fun park(location: String) = parked.add(location)
+        }
+        val address = "https://radio.example.org/duraksiz"
+        bench.queue(ServiceBench.media(address, MediaWrapper.TYPE_STREAM))
+        bench.engine.pausable = false
+        PlaylistManager.enginePlaying.value = true
+        val asked = bench.asked { PlaybackActions.togglePlayPause() }
+        assertEquals("stopped", 1, bench.engine.stops)
+        assertEquals(listOf(address), parked)
+        assertEquals("still loaded", address, bench.service.currentMediaLocation)
+        assertTrue("held as paused", bench.manager.dropoutHold.paused)
+        assertFalse("the buttons show play", PlaylistManager.enginePlaying.value)
+        assertTrue("$asked", "ShowNotification" in asked)
+        assertTrue("play is its opening again", bench.manager.dropoutHold.play())
     }
 
     private fun key(action: Int) = Intent(Intent.ACTION_MEDIA_BUTTON).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(action, KeyEvent.KEYCODE_MEDIA_NEXT))

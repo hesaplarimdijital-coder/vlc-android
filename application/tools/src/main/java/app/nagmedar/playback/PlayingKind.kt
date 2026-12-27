@@ -38,3 +38,27 @@ enum class PlayingKind {
         private val SHARES = setOf("smb", "ftp", "ftps", "ftpes", "sftp", "nfs")
     }
 }
+
+/** What a press of pause comes to ([PauseRule]). */
+enum class PausePress {
+    /** Paused where it is. */
+    Pauses,
+
+    /** Stopped, but still there: play starts it again. */
+    Stops,
+
+    /** Nothing: it cannot be paused, and stopped it would lose its place. */
+    Stays,
+}
+
+/**
+ * 1.6.0: what pause does, the same for every surface that has it. Some stations cannot be paused, and the button did
+ * nothing on them: what is on the air ([onAir]) has no place to lose, so it is stopped, and play starts it again.
+ */
+object PauseRule {
+    fun of(pausable: Boolean, onAir: Boolean): PausePress = when {
+        pausable -> PausePress.Pauses
+        onAir -> PausePress.Stops
+        else -> PausePress.Stays
+    }
+}

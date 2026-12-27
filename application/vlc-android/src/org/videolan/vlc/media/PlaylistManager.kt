@@ -1,5 +1,7 @@
 package org.videolan.vlc.media
 
+import app.nagmedar.playback.PauseRule
+import app.nagmedar.playback.PausePress
 import android.support.v4.media.session.PlaybackStateCompat
 import android.os.SystemClock
 import android.util.Log
@@ -471,6 +473,17 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         // Nağmedar: paused while it waits (by the listener, a call, headphones unplugged): it opens paused
         if (reopenPending() && dropoutHold.pause()) {
             setDropoutState(PlaybackStateCompat.STATE_PAUSED)
+            return
+        }
+        // Nağmedar 1.6.0: a station that cannot be paused is stopped, and stays in the queue for play to open again
+        if (engine.isPlaying() && PauseRule.of(engine.pausable, service.isOnAir) == PausePress.Stops) {
+            val location = getCurrentMedia()?.location
+            if (location != null && dropoutHold.park(location)) {
+                engine.stop()
+                setDropoutState(PlaybackStateCompat.STATE_PAUSED)
+            } else {
+                service.stop()
+            }
             return
         }
         if (engine.pause()) {

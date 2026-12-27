@@ -41,4 +41,13 @@ class PlayingKindTest {
         for (scheme in listOf("smb", "SFTP", "ftp", "nfs")) assertFalse(PlayingKind.live(0L, scheme))
         assertTrue(PlayingKind.isStream("smb"))
     }
+
+    @Test
+    fun pauseIsNeverDeadOnTheAir() {
+        assertEquals(PausePress.Pauses, PauseRule.of(pausable = true, onAir = true))
+        assertEquals(PausePress.Pauses, PauseRule.of(pausable = true, onAir = false))
+        assertEquals(PausePress.Stops, PauseRule.of(pausable = false, onAir = true))
+        // anything else would lose its place
+        assertEquals(PausePress.Stays, PauseRule.of(pausable = false, onAir = false))
+    }
 }

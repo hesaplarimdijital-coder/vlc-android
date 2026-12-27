@@ -430,6 +430,15 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
         @MainThread
         get() = playlistManager.hasPlaylist() && !(isRadioPlaying && playlistManager.holdsExpansionAlone())
 
+    /** Nağmedar 1.6.0: whether what plays is on the air: a station, or a live stream in a queue. */
+    val isOnAir: Boolean
+        @MainThread
+        get() {
+            val media = playlistManager.getCurrentMedia() ?: return false
+            if (::episodes.isInitialized && episodes.isEpisode(media.location)) return false
+            return isRadioPlaying || PlayingKind.live(media.length.takeIf { it > 0L } ?: length, media.uri?.scheme)
+        }
+
     /**
      * Nağmedar 1.6.0: what plays, by the rule the app's players have their buttons from ([PlayingKind]): what [skipToNext]
      * goes by. An episode is one of Nağmedar's shows' alone here: [isEpisodePlaying] takes any long recording for one.

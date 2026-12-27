@@ -62,6 +62,9 @@ interface DropoutGuard {
      */
     val recovering: Boolean
 
+    /** 1.6.0: the live stream at [location] is stopped by the listener's pause: opened again when they play ([playRequested]). */
+    fun park(location: String): Boolean = false
+
     /** The listener plays while an opening is [reopenPending]: one given up while it was paused is opened now. */
     fun playRequested() {}
 }
