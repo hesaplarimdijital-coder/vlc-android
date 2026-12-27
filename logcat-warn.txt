@@ -1,0 +1,112 @@
+1211 W/VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain app.nagmedar.debug
+3978 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+3978 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+3978 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+3978 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+3978 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+3978 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+3978 W/HWUI: Unknown dataspace 0
+3978 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+624 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+3978 W/VLC: [00007cf3b7a3e6f0/1386] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a440f0/138a] libvlc access: cannot insert stream filter record
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3978 W/VLC: [00007cf3b7a440f0/138b] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a459b0/138c] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a476f0/138d] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a47270/138e] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a440f0/138f] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a459b0/1390] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a476f0/1391] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a47270/1394] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a440f0/1395] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a459b0/1396] libvlc access: cannot insert stream filter record
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3978 W/VLC: [00007cf3b7a440f0/1397] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a476f0/1399] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a499d0/13a7] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:24): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+624 E/NotificationService: Package enqueue rate is 6.527704. Shedding 0|app.nagmedar.debug|43|null|10234. package=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4f4f0/13aa] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a4d690/13ac] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:25): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:26): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4f4f0/13ae] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a4d690/13b0] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:27): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4f4f0/13b2] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:28): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4f4f0/13b4] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:29): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4f070/13b7] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:30): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4dc30/13b9] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:31): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a50930/13bb] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:32): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC: [00007cf3b7a4dc30/13bd] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a50930/13c0] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a4dc30/13c2] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a50930/13c4] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a4dc30/13c6] libvlc access: cannot insert stream filter record
+3978 W/VLC: [00007cf3b7a499d0/13c7] libvlc access: cannot insert stream filter record
+3978 E/VLC: [00007cf3b7a49d30/13c9] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3978 E/VLC: [00007cf3a7ac8bf0/13c9] libvlc input: Your media can't be opened
+3978 E/VLC: [00007cf3a7ac8bf0/13c9] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3978 W/VLC: [00007cf3b7a4cfd0/13ca] libvlc access: cannot insert stream filter record
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3978 E/VLC: [00007cf3b7a4cfd0/13cf] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3978 E/VLC: [00007cf3a7ac8bf0/13cf] libvlc input: Your media can't be opened
+3978 E/VLC: [00007cf3a7ac8bf0/13cf] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3978 W/VLC: [00007cf3b7a49670/13d0] libvlc access: cannot insert stream filter record
+3978 W/AndroidMedialib: type=1400 audit(0.0:39): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/VLC/medialibrary: [T#137374872625344] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3978 W/AndroidMedialib: type=1400 audit(0.0:40): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:41): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:42): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:43): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:50): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:51): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:52): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:53): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:54): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:68): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:69): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:70): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:71): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3978 W/AndroidMedialib: type=1400 audit(0.0:72): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106620 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+624 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+624 W/ActivityTaskManager: Force removing ActivityRecord{240203791 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t9 f}}: app died, no saved state
+624 W/InputDispatcher: channel 'badb822 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+624 E/InputDispatcher: channel 'badb822 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Channel is unrecoverably broken and will be disposed!
+624 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+624 W/WindowManager: Exception thrown during dispatchAppVisibility Window{badb822 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+624 E/WindowOrganizerController: Attempting to externally change a non-organized container: Task{2fe6585 #9 type=standard A=10234:app.nagmedar.debug}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@73d7ee9
+5495 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+5495 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+5495 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+5495 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+5495 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+5495 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+5495 W/HWUI: Unknown dataspace 0
+5495 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+624 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+624 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+624 E/AppOps: attributionTag  not declared in manifest of app.nagmedar.debug
+624 E/AppOps: attributionTag  not declared in manifest of app.nagmedar.debug
+1237 W/MediaPlayerWrapper: onPlaybackStateChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onPlaybackStateChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+624 E/AppOps: attributionTag  not declared in manifest of app.nagmedar.debug
+624 E/AppOps: attributionTag  not declared in manifest of app.nagmedar.debug
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1237 W/MediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data

@@ -1,0 +1,157 @@
+{
+ "verdict": "passed",
+ "steps": [
+  {
+   "n": 1,
+   "pass": "play-state",
+   "title": "Launch (the walk's media pushed)",
+   "status": "ok",
+   "shot": "shots/001-play-state-launch-the-walk-s-media-pushed.png",
+   "dump": "dumps/001-play-state-launch-the-walk-s-media-pushed.xml",
+   "changed": true,
+   "seconds": 8.4,
+   "note": ""
+  },
+  {
+   "n": 2,
+   "pass": "play-state",
+   "title": "First run with the media step 1 (Continue)",
+   "status": "ok",
+   "shot": "shots/002-play-state-first-run-with-the-media-step-1-continue.png",
+   "dump": "dumps/002-play-state-first-run-with-the-media-step-1-continue.xml",
+   "changed": true,
+   "seconds": 7.8,
+   "note": ""
+  },
+  {
+   "n": 3,
+   "pass": "play-state",
+   "title": "First run with the media step 2 (Continue \u00b7 2 sources)",
+   "status": "ok",
+   "shot": "shots/003-play-state-first-run-with-the-media-step-2-continue-2-sourc.png",
+   "dump": "dumps/003-play-state-first-run-with-the-media-step-2-continue-2-sourc.xml",
+   "changed": true,
+   "seconds": 7.9,
+   "note": ""
+  },
+  {
+   "n": 4,
+   "pass": "play-state",
+   "title": "First run with the media step 3 (Continue)",
+   "status": "ok",
+   "shot": "shots/004-play-state-first-run-with-the-media-step-3-continue.png",
+   "dump": "dumps/004-play-state-first-run-with-the-media-step-3-continue.xml",
+   "changed": true,
+   "seconds": 7.9,
+   "note": ""
+  },
+  {
+   "n": 5,
+   "pass": "play-state",
+   "title": "First run with the media step 4 (Start)",
+   "status": "ok",
+   "shot": "shots/005-play-state-first-run-with-the-media-step-4-start.png",
+   "dump": "dumps/005-play-state-first-run-with-the-media-step-4-start.xml",
+   "changed": true,
+   "seconds": 11.3,
+   "note": ""
+  },
+  {
+   "n": 6,
+   "pass": "play-state",
+   "title": "After the scan",
+   "status": "ok",
+   "shot": "shots/006-play-state-after-the-scan.png",
+   "dump": "dumps/006-play-state-after-the-scan.xml",
+   "changed": false,
+   "seconds": 7.0,
+   "note": ""
+  },
+  {
+   "n": 7,
+   "pass": "play-state",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/007-play-state-music.png",
+   "dump": "dumps/007-play-state-music.xml",
+   "changed": false,
+   "seconds": 7.0,
+   "note": ""
+  },
+  {
+   "n": 8,
+   "pass": "play-state",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/008-play-state-music-tracks.png",
+   "dump": "dumps/008-play-state-music-tracks.xml",
+   "changed": true,
+   "seconds": 7.3,
+   "note": ""
+  },
+  {
+   "n": 9,
+   "pass": "play-state",
+   "title": "After the rounds: track to track",
+   "status": "ok",
+   "shot": "shots/009-play-state-after-the-rounds-track-to-track.png",
+   "dump": "dumps/009-play-state-after-the-rounds-track-to-track.xml",
+   "changed": true,
+   "seconds": 6.7,
+   "note": ""
+  }
+ ],
+ "crashes": [],
+ "errors": [],
+ "warnings": [],
+ "strictmode": 0,
+ "checks": [
+  {
+   "pass": "play-state",
+   "name": "three tracks to tap",
+   "ok": true,
+   "detail": "",
+   "step": 8
+  },
+  {
+   "pass": "play-state",
+   "name": "track to track over a paused one: what sounds is said to play, and a pause stops it",
+   "ok": true,
+   "detail": "120 rounds run (240 starts, 240 sounded), 0 starts stuck, 11 put right",
+   "step": 9
+  },
+  {
+   "pass": "all",
+   "name": "no film, series, video, Home, TV Lab or Whisper words on the app's screens",
+   "ok": true,
+   "detail": "",
+   "step": 9
+  },
+  {
+   "pass": "all",
+   "name": "no StrictMode violation of the app (debug build)",
+   "ok": true,
+   "detail": "0 in the log, 0 in the dropbox",
+   "step": 9
+  }
+ ],
+ "frames": [],
+ "seconds": 1554,
+ "passes": "play-state",
+ "source": "3eef7ba6fcee4819ba2511feda065cd9719c997e (3eef7ba6fcee4819ba2511feda065cd9719c997e, debug build, API 37.0, play-state), run 52081814039",
+ "system": [
+  {
+   "pass": "play-state",
+   "step": 1,
+   "kind": "ANR",
+   "who": "com.google.android.gms.persistent",
+   "seen": "Reason: Broadcast of Intent { act=android.intent.action.SIM_STATE_CHANGED flg=0x15000010 xflg=0x4 cmp=com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver (has extras) }",
+   "how": "log"
+  }
+ ],
+ "sheet_trials": [],
+ "back_presses": [],
+ "page_openings": [],
+ "notice_swipes": [],
+ "searches": []
+}
