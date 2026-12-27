@@ -464,8 +464,8 @@ private fun Results(search: RadioSearch, controller: RadioController, rows: Stat
             posters = 0,
             modifier = Modifier.padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapL).testTag("radio-loading"),
         )
-        stations.isEmpty() && failure != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { FailurePanel(failure, search::retry) }
-        stations.isEmpty() && search.searched -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { NothingFound(search) }
+        stations.isEmpty() && failure != null -> ListState { FailurePanel(failure, search::retry) }
+        stations.isEmpty() && search.searched -> ListState { NothingFound(search) }
         stations.isNotEmpty() -> StationList(
             stations, RadioTab.Discover, controller, rows,
             list = list,

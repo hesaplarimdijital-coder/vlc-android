@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -50,7 +51,8 @@ import app.nagmedar.ui.theme.NagTheme
  * the page is on) once the band has gone from under it, [onSearch]'s chip and [options]' chip; [covered]: a page of this
  * one over all of it (a show's), whose colour then lies under the status bar. On a tablet's or a DeX window the band
  * across the top (the design's tall one on a tall window), [onSearch]'s field over it by touch, and the masthead with
- * [actions] beside it.
+ * [actions] beside it; 1.6.0: on a page whose column ends before the window does ([column] lays the masthead out over
+ * it), they stand at the column's end, in the middle of the title's line.
  */
 @Composable
 internal fun EbruPage(
@@ -63,6 +65,7 @@ internal fun EbruPage(
     searchLabel: String? = null,
     options: (() -> List<MenuEntry>)? = null,
     covered: () -> Boolean = { false },
+    column: Modifier? = null,
     actions: @Composable RowScope.() -> Unit = {},
     header: @Composable () -> Unit = {},
     pinned: @Composable () -> Unit = {},
@@ -110,13 +113,23 @@ internal fun EbruPage(
                             }
                         } else {
                             if (band > 0.dp) WideBand(inks, band, bandSearch)
-                            WideMasthead(subtitle, null, null, large = band >= TABLET_BAND, title = title, pills = false) {
+                            val beside: @Composable () -> Unit = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     // a window too short for the band (a phone on its side): the band's search field's place
                                     if (band == 0.dp && bandSearch != null) {
                                         NagIconButton(NagIcons.Search, stringResource(R.string.nag_search), bandSearch, modifier = Modifier.testTag("music-search"))
                                     }
                                     actions()
+                                }
+                            }
+                            val large = band >= TABLET_BAND
+                            if (column == null) {
+                                WideMasthead(subtitle, null, null, large = large, title = title, pills = false, trailing = beside)
+                            } else {
+                                Box(column) {
+                                    WideMasthead(subtitle, null, null, large = large, title = title, pills = false)
+                                    // under the masthead's own space above the title
+                                    Box(Modifier.align(Alignment.CenterEnd).padding(top = MASTHEAD_TOP)) { beside() }
                                 }
                             }
                             header()
@@ -144,6 +157,9 @@ internal fun EbruPage(
         }
     }
 }
+
+/** The space [WideMasthead] leaves above its title. */
+private val MASTHEAD_TOP = 8.dp
 
 /** Nothing in it takes a touch: what has faded away under the chips. */
 private fun Modifier.noTouches(): Modifier = pointerInput(Unit) {

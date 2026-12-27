@@ -7,12 +7,20 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.playback.RadioMetadata
 import app.nagmedar.ui.AppOwnTop
@@ -38,6 +46,7 @@ import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.flowOf
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -124,6 +133,30 @@ class RadioScreenshotTest {
         capture("radio-phone-dark-offline", ThemeMode.Dark, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(directory) }
         }
+        assertRetryIsClear()
+    }
+
+    /** 1.6.0: a small phone in large text: more than the room left; it scrolls clear of the mini player. */
+    @Test @Config(qualifiers = "tr-w360dp-h640dp-xhdpi")
+    fun smallPhoneOfflineInLargeText() {
+        val directory = FakeDirectory().apply { onSearch = { throw RadioFailure.Offline() } }
+        capture("radio-phone-small-large-text-dark-offline", ThemeMode.Dark, InputMode.Touch) {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, 1.3f)) {
+                TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(directory) }
+            }
+        }
+        compose.onNodeWithText("Yeniden dene").performScrollTo()
+        // the page's top folds away as it scrolls; then to the state's own end
+        repeat(3) { compose.onNodeWithTag("radio-offline").performTouchInput { swipeUp() } }
+        compose.waitForIdle()
+        assertRetryIsClear()
+    }
+
+    /** The offline page's one action is not under the mini player. */
+    private fun assertRetryIsClear() {
+        val retry = compose.onNodeWithText("Yeniden dene").getUnclippedBoundsInRoot()
+        val player = compose.onNodeWithTag("mini-player").getUnclippedBoundsInRoot()
+        assertTrue("$retry over $player", retry.bottom <= player.top)
     }
 
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
