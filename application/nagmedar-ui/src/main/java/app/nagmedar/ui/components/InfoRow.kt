@@ -33,7 +33,7 @@ internal fun InfoButton(title: String, open: Boolean, onToggle: () -> Unit, modi
             stateDescription = state
             if (open) collapse { onToggle(); true } else expand { onToggle(); true }
         },
-        iconSize = 20.dp,
+        iconSize = INFO_SIGN,
     )
 }
 
@@ -52,6 +52,9 @@ internal fun InfoText(text: String, modifier: Modifier = Modifier) {
             .testTag(INFO_TEXT_TAG),
     )
 }
+
+/** An ⓘ's sign, inside its target. */
+internal val INFO_SIGN = 20.dp
 
 /** The test tags of an [InfoButton] and of the text it opens. */
 internal const val INFO_BUTTON_TAG = "explain"

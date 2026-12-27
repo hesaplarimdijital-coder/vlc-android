@@ -153,7 +153,7 @@ class CastPickerTest {
         show(CastPickerView.Devices(listOf(salon, kitchen), searching = false), notices = listOf(CastNotice.DsdAsPcm, CastNotice.EngineSettings))
         val note = compose.onNodeWithTag("cast-notice")
         assertTrue(note.fetchSemanticsNode().boundsInRoot.top >= row("Mutfak").fetchSemanticsNode().boundsInRoot.bottom)
-        compose.onNodeWithText("PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.").assertExists()
+        compose.onNodeWithText("DSD, PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.").assertExists()
     }
 
     @Test
