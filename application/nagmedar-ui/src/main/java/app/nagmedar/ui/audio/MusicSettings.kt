@@ -185,8 +185,8 @@ private fun OutputRows(settings: SharedPreferences, usbDacs: List<UsbDac>?, sign
 }
 
 /**
- * "Now: Bit-perfect · Topping D90 · 96 kHz · 32 bit". 1.6.0: one line; where the user asked for bit-perfect (or the USB
- * DAC) and does not get it, why is said under it.
+ * "Now: Bit-perfect · Topping D90 · 96 kHz · 32 bit". 1.6.0: and one word under it where it is
+ * bit-perfect; where the user asked for that (or the USB DAC) and does not get it, why.
  */
 @Composable
 private fun OutputNow(path: SignalPath, device: String?, asked: Boolean) {
@@ -202,7 +202,9 @@ private fun OutputNow(path: SignalPath, device: String?, asked: Boolean) {
     val colors = NagTheme.colors
     Column(Modifier.padding(top = NagTheme.dimens.gapXs)) {
         Text(stringResource(R.string.nag_output_now, parts.joinToString(" · ")), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-        if (asked && !path.bitPerfect) {
+        if (path.bitPerfect) {
+            Text(stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success)
+        } else if (asked) {
             Text(stringResource(R.string.nag_sp_not_bit_perfect, reasonLabel(path.reason)), style = NagTheme.type.labelSmall, color = colors.warning)
         }
     }
@@ -296,7 +298,7 @@ private fun ReplayGainRows(settings: SharedPreferences, scanOverride: ReplayGain
             NagSwitch(checked = clip, onCheckedChange = { on ->
                 clip = on
                 settings.edit().putBoolean(NAGMEDAR_REPLAYGAIN_CLIP, on).apply()
-            }, label = stringResource(R.string.nag_settings_replaygain_clip))
+            }, label = stringResource(if (clip) R.string.nag_prefs_on else R.string.nag_prefs_off))
         }
     }
     LoudnessScanRow(scanOverride)

@@ -134,6 +134,8 @@ class LyricsScreenshotTest {
                     onDelay = {},
                     modifier = modifier,
                     onFullScreen = {},
+                    // as the app has it: the lyrics can be timed, beside the full-screen button
+                    onEdit = {},
                 )
             },
             lyricsShown = true,

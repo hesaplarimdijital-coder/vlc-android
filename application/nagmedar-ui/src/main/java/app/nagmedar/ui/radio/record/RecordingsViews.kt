@@ -83,6 +83,7 @@ import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.music.PlaylistNameDialog
+import app.nagmedar.ui.radio.ListState
 import app.nagmedar.ui.radio.Station
 import app.nagmedar.ui.radio.StationLogo
 import app.nagmedar.ui.shell.LocalShellBottomPadding
@@ -150,7 +151,7 @@ fun RecordingsTab(
     val empty = tracks != null && tracks.isEmpty() && controller.live.isEmpty() && controller.schedules.isEmpty()
     Box(modifier.fillMaxSize()) {
         if (empty) {
-            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            ListState {
                 Banners(controller, onChooseFolder, onUseDefaultFolder, onAllowExact)
                 EmptyRecordings(controller, onSearchStations)
             }

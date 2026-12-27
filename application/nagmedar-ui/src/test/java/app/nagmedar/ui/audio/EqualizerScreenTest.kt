@@ -15,6 +15,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.audio.DspSettings
 import app.nagmedar.audio.GraphicPresets
@@ -184,5 +186,47 @@ class EqualizerScreenTest {
         compose.waitForIdle()
         assertEquals(false, written.profileEnabled)
         assertTrue(HeadphoneProfile.listFromJson(settings.getString(NAGMEDAR_DSP_PROFILES, null)).isEmpty())
+    }
+
+    private fun bounds(node: SemanticsNodeInteraction) = node.getUnclippedBoundsInRoot()
+
+    private val sliders = listOf("Frekans", "Kazanç", "Q")
+
+    private fun openABand() {
+        section("Parametrik ekolayzer").performClick()
+        compose.onNodeWithText("Bant ekle").performClick()
+        compose.waitForIdle()
+    }
+
+    /** 1.6.0: in a narrow column (beside the chain here, on a phone) a band's sliders are one width, the card's. */
+    @Test
+    fun aNarrowCardsSlidersFillIt() {
+        openABand()
+        val all = sliders.map { bounds(compose.onNode(hasContentDescription(it))) }
+        assertEquals(1, all.map { it.left }.distinct().size)
+        assertEquals(1, all.map { it.right }.distinct().size)
+        assertTrue("one under the other", all.zipWithNext().all { (a, b) -> a.bottom <= b.top })
+        section("Sınırlayıcı").performClick()
+        val limiter = listOf("Eşik", "Bırakma", "Önden bakış").map { bounds(compose.onNode(hasContentDescription(it))) }
+        assertEquals(1, limiter.map { it.right }.distinct().size)
+        // the band's box is 8 dp inside the card's column, the limiter's sliders are not
+        assertEquals(all[0].right.value + 8, limiter[0].right.value, 1f)
+    }
+
+    /** Where there is room they stand side by side, as before. */
+    @Test @Config(qualifiers = "tr-w800dp-h1700dp-mdpi-keysexposed-qwerty")
+    fun aWideCardsSlidersStandSideBySide() {
+        openABand()
+        val all = sliders.map { bounds(compose.onNode(hasContentDescription(it))) }
+        assertEquals(1, all.map { it.top }.distinct().size)
+        assertTrue(all.zipWithNext().all { (a, b) -> a.right < b.left })
+    }
+
+    /** 1.6.0: an open card's ⓘ over the closed sections' arrows, which end 32 dp after the line that opens them. */
+    @Test @Config(qualifiers = "tr-w800dp-h1700dp-mdpi-keysexposed-qwerty")
+    fun theInfoSignsAndTheArrowsAreOneColumn() {
+        val arrow = bounds(section("Sınırlayıcı")).right + 32.dp - 8.dp
+        val info = bounds(compose.onNode(hasContentDescription("Grafik ekolayzer: açıklama") and hasClickAction()))
+        assertEquals(arrow.value, ((info.left + info.right) / 2).value, 1f)
     }
 }

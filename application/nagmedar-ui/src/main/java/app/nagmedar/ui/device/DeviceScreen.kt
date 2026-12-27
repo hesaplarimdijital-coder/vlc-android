@@ -32,10 +32,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -126,12 +128,14 @@ fun DeviceScreen(prefs: NagmedarPreferences, source: DeviceSource? = null) {
     val access = LocalLibraryAccess.current
     val settings = remember(context) { Settings.getInstance(context) }
     val picked by rememberUpdatedState(access?.folders.orEmpty())
-    val model = remember(context, locale, source) {
+    val make = {
         DeviceBrowserModel(source ?: AndroidDeviceSource(context) { picked }, scope, locale).apply {
             showHidden = settings.getBoolean(KEY_HIDDEN, false)
             sort = readSort(settings.getString(KEY_SORT, null))
         }
     }
+    // 1.6.0: the folder stays open while another page is shown, as the window turns and as it is made again
+    val model = rememberSaveable(context, locale, source, saver = DeviceBrowserModel.saver(make)) { make() }
     // a drive put in or taken out, a folder picked, an access given: the places again
     LifecycleResumeEffect(model) {
         model.loadRoots()
@@ -428,7 +432,8 @@ private fun FolderPane(model: DeviceBrowserModel, actions: DeviceActions, modifi
                             )
                         }
                     } else {
-                        EntryTable(shown, model, actions)
+                        // a folder's own place in its list, kept with it and not taken over by another folder
+                        key(current.location.uri) { EntryTable(shown, model, actions) }
                     }
                 }
             }

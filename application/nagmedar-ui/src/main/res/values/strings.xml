@@ -1778,7 +1778,7 @@
     <string name="nag_pod_web_page">Web page</string>
     <plurals name="nag_pod_count">
         <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcast</item>
+        <item quantity="other">%d podcasts</item>
     </plurals>
     <plurals name="nag_pod_episodes">
         <item quantity="one">%d episode</item>
@@ -2068,7 +2068,7 @@
     <string name="nag_cast_notice_tracker">This track is a tracker module: it plays on this device alone. The tracks after it are cast.</string>
     <string name="nag_cast_notice_dsd">DSD is sent as PCM.</string>
     <string name="nag_cast_notice_engine">The DSP chain, ReplayGain and crossfade do not apply.</string>
-    <string name="nag_cast_notice_dsd_engine">Sent as PCM; DSP and ReplayGain do not apply.</string>
+    <string name="nag_cast_notice_dsd_engine">DSD is sent as PCM; DSP and ReplayGain do not apply.</string>
     <string name="nag_cast_casting_to">Casting to %s</string>
     <string name="nag_cast_stop">Stop casting</string>
     <string name="nag_cast_menu_cast">Cast to %s</string>
@@ -2088,7 +2088,7 @@
     <string name="nag_ra_files">File browser</string>
     <string name="nag_ra_files_hint">The browser can browse folders</string>
     <string name="nag_ra_network">Network browser</string>
-    <string name="nag_ra_network_hint">The browser can browse network shares</string>
+    <string name="nag_ra_network_hint">Changing it restarts the server</string>
     <string name="nag_ra_history">History</string>
     <string name="nag_ra_history_hint">The browser can see what was played</string>
     <string name="nag_ra_playback">Playback control</string>

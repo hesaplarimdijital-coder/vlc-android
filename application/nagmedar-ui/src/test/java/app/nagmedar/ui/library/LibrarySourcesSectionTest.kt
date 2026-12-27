@@ -119,4 +119,12 @@ class LibrarySourcesSectionTest {
         val unnamed = nodes.filter { it.label().isBlank() }
         assertTrue("${unnamed.size} unnamed", unnamed.isEmpty())
     }
+
+    /** 1.6.0: the button says it, and no title says it again. */
+    @Test
+    fun theRescanIsNamedOnce() {
+        render { LibraryScopes.Empty }
+        assertEquals(1, count("Kütüphaneyi yeniden tara"))
+        compose.onNodeWithTag("library-rescan").assertExists()
+    }
 }

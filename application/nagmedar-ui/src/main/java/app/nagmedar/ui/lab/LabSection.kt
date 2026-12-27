@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +21,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -50,6 +50,7 @@ private class Running(val tool: LabTool) {
  * USB DAC). Each one produces a text report to copy or share. [section] is the
  * settings card the tools sit in.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LabSection(section: @Composable (title: String, content: @Composable ColumnScope.() -> Unit) -> Unit, header: @Composable ColumnScope.() -> Unit = {}) {
     val colors = NagTheme.colors
@@ -113,10 +114,11 @@ fun LabSection(section: @Composable (title: String, content: @Composable ColumnS
                     }
                 }
                 if (tool.options.isNotEmpty()) {
-                    Row(
+                    // 1.6.0: the last choices go on the next line on a phone rather than off its edge
+                    FlowRow(
                         Modifier.fillMaxWidth().padding(top = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(dimens.gapS),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalArrangement = Arrangement.spacedBy(dimens.gapS),
                     ) {
                         tool.options.forEach { option ->
                             val key = "${tool.title}:${option.key}"

@@ -229,15 +229,15 @@ internal fun MusicInspectorPane(state: InspectorState, content: MusicInspectorCo
     }
 }
 
-/** A tab's line on whose it is: "Seçili parça", or a word that the selection is not what plays. */
+/** A tab's line on whose it is: one of several selected tracks, or a word that the selection is not what plays. */
 @Composable
 fun InspectorNote(text: String, modifier: Modifier = Modifier) {
     Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary, modifier = modifier.testTag("inspector-note"))
 }
 
 /**
- * The tags tab for a track selected in the table that is not what plays: whose it is ([selected]
- * of them selected), its cover, title, artist and album, its stars ([onRate] opens the rating's window), its
+ * The tags tab for a track selected in the table that is not what plays: of how many when more are [selected] (1.6.0: the
+ * panel's own heading says "Seçili parça"), its cover, title, artist and album, its stars ([onRate] opens the rating's window), its
  * technical line and [waveform], then every tag the library and the engine's probe know.
  */
 @Composable
@@ -259,9 +259,7 @@ fun TrackInspector(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(dimens.gapL).testTag("track-inspector"),
         verticalArrangement = Arrangement.spacedBy(dimens.gapS),
     ) {
-        InspectorNote(
-            if (selected > 1) pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected) else stringResource(R.string.nag_inspector_selected),
-        )
+        if (selected > 1) InspectorNote(pluralStringResource(R.plurals.nag_inspector_selected_of, selected, selected))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
             cover(72.dp)
             Column(Modifier.weight(1f)) {

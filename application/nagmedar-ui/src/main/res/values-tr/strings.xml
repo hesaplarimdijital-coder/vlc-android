@@ -2062,7 +2062,7 @@
     <string name="nag_cast_notice_tracker">Bu parça bir tracker modülü: yalnızca bu cihazda çalar. Ondan sonraki parçalar yayınlanır.</string>
     <string name="nag_cast_notice_dsd">DSD, PCM\'e çevrilerek gönderilir.</string>
     <string name="nag_cast_notice_engine">DSP zinciri, ReplayGain ve çapraz geçiş uygulanmaz.</string>
-    <string name="nag_cast_notice_dsd_engine">PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
+    <string name="nag_cast_notice_dsd_engine">DSD, PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.</string>
     <string name="nag_cast_casting_to">%s cihazına yayınlanıyor</string>
     <string name="nag_cast_stop">Yayını durdur</string>
     <string name="nag_cast_menu_cast">%s cihazına yayınla</string>
@@ -2082,7 +2082,7 @@
     <string name="nag_ra_files">Dosya gezgini</string>
     <string name="nag_ra_files_hint">Tarayıcı klasörleri gezebilir</string>
     <string name="nag_ra_network">Ağ gezgini</string>
-    <string name="nag_ra_network_hint">Tarayıcı ağ paylaşımlarını gezebilir</string>
+    <string name="nag_ra_network_hint">Değiştirmek sunucuyu yeniden başlatır</string>
     <string name="nag_ra_history">Geçmiş</string>
     <string name="nag_ra_history_hint">Tarayıcı oynatılanları görebilir</string>
     <string name="nag_ra_playback">Oynatma denetimi</string>
