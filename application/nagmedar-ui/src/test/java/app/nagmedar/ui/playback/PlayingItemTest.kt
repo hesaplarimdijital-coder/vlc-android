@@ -215,7 +215,7 @@ class PlayingItemTest {
         }
     }
 
-    @Test
+    @Test @Config(qualifiers = "tr")
     fun theSpeakerBringsBackTheVolumeTheKeysSet() {
         var volume by mutableIntStateOf(70)
         val sent = mutableListOf<Int>()

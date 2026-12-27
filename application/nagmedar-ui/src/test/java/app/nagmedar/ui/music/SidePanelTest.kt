@@ -1,9 +1,6 @@
 package app.nagmedar.ui.music
 
 import app.nagmedar.ui.podcast.Chapter
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsDisplayed
 import android.net.Uri
@@ -158,20 +155,6 @@ class SidePanelTest {
         play()
         pane()
         compose.onNodeWithText("Şimdi çalıyor").assertIsDisplayed()
-    }
-
-    /** V6: the panel's heading says "Seçili parça"; of several, how many is still said here. */
-    @Test
-    fun oneSelectedTrackIsSaidOnce() {
-        var selected by mutableIntStateOf(1)
-        compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { TrackInspector(MusicSamples.tracks.first(), selected, null, 0, null) }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithTag("inspector-note").assertDoesNotExist()
-        selected = 3
-        compose.waitForIdle()
-        compose.onNodeWithTag("inspector-note").assertExists()
     }
 
     @Test

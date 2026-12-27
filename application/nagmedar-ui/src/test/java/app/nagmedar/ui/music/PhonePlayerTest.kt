@@ -129,7 +129,12 @@ class PhonePlayerTest {
             val layouts = mutableListOf<TextLayoutResult>()
             compose.onNodeWithText("FLAC 24/96", useUnmergedTree = true).assertIsDisplayed()
                 .fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(layouts)
-            assertFalse("cut", layouts.single().hasVisualOverflow || layouts.single().isLineEllipsized(0))
+            // (hasVisualOverflow also counts a line a fraction of a pixel higher than its box)
+            val text = layouts.single()
+            val said = "${text.size}, width overflow ${text.didOverflowWidth}, height ${text.didOverflowHeight}"
+            assertFalse("ends in … ($said)", text.isLineEllipsized(0))
+            assertEquals("every letter of it ($said)", "FLAC 24/96".length, text.getLineEnd(0, visibleEnd = true))
+            assertTrue("inside its box ($said)", text.getLineRight(0) <= text.size.width + 1f)
             for (button in listOf("phone-lyrics", "phone-format")) assertTrue(button, compose.onNodeWithTag(button).getUnclippedBoundsInRoot().height >= 47.5.dp)
         }
         compose.waitForIdle()
