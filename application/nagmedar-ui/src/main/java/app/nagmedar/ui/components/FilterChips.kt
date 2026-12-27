@@ -188,6 +188,19 @@ internal fun Modifier.fadingEdges(scroll: ScrollState, length: Dp, color: Color)
     }
 }
 
+/** 1.6.0: the same at the foot of a column that scrolls and has more below: its last lines fade into [color]. */
+internal fun Modifier.fadingFoot(scroll: ScrollState, length: Dp, color: Color): Modifier = drawWithContent {
+    drawContent()
+    val fade = length.toPx().coerceAtMost(size.height / 3f)
+    if (scroll.value < scroll.maxValue) {
+        drawRect(
+            Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = size.height - fade, endY = size.height),
+            topLeft = Offset(0f, size.height - fade),
+            size = Size(size.width, fade),
+        )
+    }
+}
+
 /** "Sırala: Eklenme ▾": a button that opens a menu of [entries] under itself. */
 @Composable
 fun MenuButton(text: String, entries: () -> List<MenuEntry>, modifier: Modifier = Modifier, icon: ImageVector? = null) {
