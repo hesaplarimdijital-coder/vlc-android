@@ -224,6 +224,17 @@ class OwnersPhoneTest {
         assertTrue("$control in $dialog", control.right < dialog.right)
     }
 
+    /** A saved server changed: its removal on a line of its own, the two answers beside each other at the end of the next. */
+    @Test
+    fun aServersThreeButtonsAreWhole() {
+        show { ServerDialogSurface(ServerDraft.of(NetworkSamples.store().rows.value.first()), onSave = {}, onCancel = {}) }
+        val cancel = button("Vazgeç").apply { assertWhole() }.box
+        val save = compose.onNodeWithTag("server-save").apply { assertWhole() }.box
+        button("Sunucuyu kaldır").assertWhole()
+        assertEquals(cancel.top, save.top)
+        assertTrue("$cancel then $save", cancel.right < save.left)
+    }
+
     @Test
     fun theSignInsButtonsRestClearOfTheMiniPlayer() {
         val player = 160.dp

@@ -336,9 +336,11 @@ fun ServerDialogSurface(draft: ServerDraft, onSave: () -> Unit, onCancel: () -> 
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (draft.editing != null) NagButton(stringResource(R.string.nag_net_remove_server), onRemove, danger = true)
-                Spacer(Modifier.weight(1f))
-                NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
-                NagButton(stringResource(R.string.nag_net_save), save, primary = true, modifier = Modifier.testTag("server-save"))
+                // 1.6.0: these two stay together: on a phone "Kaydet" went alone onto a second line, at its start
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                    NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
+                    NagButton(stringResource(R.string.nag_net_save), save, primary = true, modifier = Modifier.testTag("server-save"))
+                }
             }
         }
     }
