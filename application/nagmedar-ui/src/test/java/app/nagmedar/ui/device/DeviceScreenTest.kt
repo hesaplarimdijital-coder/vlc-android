@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -242,7 +241,7 @@ class DeviceScreenTest {
         waitFor("Music")
         compose.onNodeWithText("Music").performClick()
         waitFor("parça 000.mp3")
-        compose.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("parça 000.mp3"))).performScrollToNode(hasText("parça 150.mp3"))
+        compose.onNode(hasScrollToNodeAction() and !hasTestTag("device-places")).performScrollToNode(hasText("parça 150.mp3"))
         compose.waitForIdle()
         compose.onNodeWithText("Radyo").performClick()
         waitFor("page radio")
