@@ -1,0 +1,118 @@
+1069 W/ziparchive: Unable to open '/data/app/~~PsgQ5kH4ut_rQrPJlD4hUw==/app.nagmedar.debug-kTQS9SJ4JB2-ZMDa-ahJbg==/base.dm': No such file or directory
+1069 W/ziparchive: Unable to open '/data/app/~~PsgQ5kH4ut_rQrPJlD4hUw==/app.nagmedar.debug-kTQS9SJ4JB2-ZMDa-ahJbg==/base.dm': No such file or directory
+3742 W/dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~PsgQ5kH4ut_rQrPJlD4hUw==/app.nagmedar.debug-kTQS9SJ4JB2-ZMDa-ahJbg==/base.apk --oat-fd=8 --oat-location=/data/app/~~PsgQ5kH4ut_rQrPJlD4hUw==/app.nagmedar.debug-kTQS9SJ4JB2-ZMDa-ahJbg==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~PsgQ5kH4ut_rQrPJlD4hUw==/app.nagmedar.debug-kTQS9SJ4JB2-ZMDa-ahJbg== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --cpu-set=0,1 -j2 --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-version-name:1.6.0,app-version-code:14010608,art-version:341010052
+611 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 10
+4545 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+4545 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+4545 E/.nagmedar.debug: Not starting debugger since process cannot load the jdwp agent.
+4545 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+4545 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+4545 W/OpenGLRenderer: Unknown dataspace 0
+4545 W/OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+4545 W/VLC: [000073eb3e87ac10/1341] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8722d0/1345] libvlc access: cannot insert stream filter record
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+4545 W/VLC: [000073eb3e87ac10/1346] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e872510/1347] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e879a10/1349] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8722d0/134a] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e87ac10/134b] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e872510/134c] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e879a10/134d] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8722d0/134e] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e87ac10/134f] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e872510/1350] libvlc access: cannot insert stream filter record
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+4545 W/VLC: [000073eb3e87ac10/1351] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8722d0/1353] libvlc access: cannot insert stream filter record
+611 E/NotificationService: Package enqueue rate is 5.0416236. Shedding 10|app.nagmedar.debug|43|null|1010233. package=app.nagmedar.debug
+4545 W/AndroidMedialib: type=1400 audit(0.0:61): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/AndroidMedialib: type=1400 audit(0.0:63): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/VLC: [000073eb3e8828f0/135d] libvlc access: cannot insert stream filter record
+4545 W/AndroidMedialib: type=1400 audit(0.0:64): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/AndroidMedialib: type=1400 audit(0.0:65): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/AndroidMedialib: type=1400 audit(0.0:66): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/VLC: [000073eb3e881030/1360] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e880190/1362] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881030/1364] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881030/1366] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881030/1368] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881ed0/1369] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8828f0/136b] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881ed0/136d] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8828f0/136f] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e881ed0/1372] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e8828f0/1374] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e882b30/1375] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e882110/1377] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e87f890/1379] libvlc access: cannot insert stream filter record
+4545 W/VLC: [000073eb3e880070/137a] libvlc access: cannot insert stream filter record
+4545 E/VLC: [000073eb3e880070/137c] libvlc access: cannot open file /storage/emulated/10/Android/obb/ (Permission denied)
+4545 E/VLC: [000073eabe90abd0/137c] libvlc input: Your media can't be opened
+4545 E/VLC: [000073eabe90abd0/137c] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/10/Android/obb/'. Check the log for details.
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/10/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+4545 W/VLC: [000073eb3e880cd0/137d] libvlc access: cannot insert stream filter record
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+4545 E/VLC: [000073eb3e880070/137e] libvlc access: cannot open file /storage/emulated/10/Android/data/ (Permission denied)
+4545 E/VLC: [000073eabe90abd0/137e] libvlc input: Your media can't be opened
+4545 E/VLC: [000073eabe90abd0/137e] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/10/Android/data/'. Check the log for details.
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/10/Android/data/: Failed to browse network directory: Unknown error: I/O error
+4545 W/VLC: [000073eb3e880cd0/137f] libvlc access: cannot insert stream filter record
+4545 W/VLC/medialibrary: [T#127446980623600] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+4545 W/AndroidMedialib: type=1400 audit(0.0:129): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 W/AndroidMedialib: type=1400 audit(0.0:131): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106619 scontext=u:r:untrusted_app:s0:c233,c256,c522,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 W/AccessibilityDelegate: Drawing order is not available, was AccessibilityNodeInfo requested for a child node before its parent?
+4545 W/AccessibilityDelegate: Drawing order is not available, was AccessibilityNodeInfo requested for a child node before its parent?
+4545 W/AccessibilityDelegate: Drawing order is not available, was AccessibilityNodeInfo requested for a child node before its parent?
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+4545 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+4545 W/VLC: [000073ebae8f3230/166f] libvlc generic: resetting master clock: coefficient too unstable: 1.232807
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: Can't stat /dev/sr0
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: Could not open /dev/sr0
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: DVDRead cannot open source: /dev/sr0
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: Version of libdvdread does not support DVD-VideoRecording
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: Can't stat /dev/sr0
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: Could not open /dev/sr0
+4545 E/VLC: [000073eb3e8ac650/1a62] libvlc demux: DVDRead cannot open source: /dev/sr0
+4545 E/VLC-std: No such file or directory
+4545 E/VLC-std: No such file or directory
+4545 E/VLC-std: [mp3 @ 0x73ea9e89dfc0] Skipping 626 bytes of junk at 0.
