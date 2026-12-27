@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.ShellNavigatorTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:32:15.324Z" hostname="runnervmee2he" time="0.465">
+  <properties/>
+  <testcase name="thePlaylistsOpenedFromThePlayerThenThePhoneTurned" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.046"/>
+  <testcase name="goingElsewhereForgetsForward" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.028"/>
+  <testcase name="aPageOpensOnItsTabsStackAndBackReturnsToTheOneThatOpenedIt" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.033"/>
+  <testcase name="aPageShownIsNotTheOneLeftOnItsTab" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.039"/>
+  <testcase name="thePlayersLinkToAPlaylistShowsThePlaylists" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.033"/>
+  <testcase name="navigatePicksTabOrPageByTheWindow" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.023"/>
+  <testcase name="aFileShownInItsFolderIsNotTheSearchLeftThere" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.025"/>
+  <testcase name="aPageOpenedAgainIsReturnedTo" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.028"/>
+  <testcase name="aPageOfMoreThenThePhoneTurned" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.04"/>
+  <testcase name="eachTabKeepsItsPages" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.048"/>
+  <testcase name="aPageShownFromItsOwnTab" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.025"/>
+  <testcase name="backThenForwardReturns" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.022"/>
+  <testcase name="theEqualizerFromThePlayerStaysInMusic" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.025"/>
+  <testcase name="aTabOfTheRailThenThePhoneTurnedUpright" classname="app.nagmedar.ui.shell.ShellNavigatorTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

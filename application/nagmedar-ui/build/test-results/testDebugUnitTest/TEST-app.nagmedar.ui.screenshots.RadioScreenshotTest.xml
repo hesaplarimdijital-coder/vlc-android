@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.RadioScreenshotTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:31:48.707Z" hostname="runnervmee2he" time="1.091">
+  <properties/>
+  <testcase name="phoneDiscover" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.094"/>
+  <testcase name="phoneConnecting" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.166"/>
+  <testcase name="phoneFilterPanel" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.111"/>
+  <testcase name="dexLoadingEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.088"/>
+  <testcase name="tabletFiltered" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.075"/>
+  <testcase name="tabletNothingFound" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.098"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.091"/>
+  <testcase name="tabletByVotes" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.076"/>
+  <testcase name="smallPhoneOfflineInLargeText" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.091"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.102"/>
+  <testcase name="phoneOffline" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.096"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

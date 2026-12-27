@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.ArtistScreenshotTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:53.977Z" hostname="runnervmee2he" time="29.808">
+  <properties/>
+  <testcase name="phoneCompilation" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.086"/>
+  <testcase name="phoneAlbum" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.072"/>
+  <testcase name="phoneArtists" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.144"/>
+  <testcase name="phoneOthers" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.078"/>
+  <testcase name="phonePlaying" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.052"/>
+  <testcase name="tablet" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.116"/>
+  <testcase name="tabletArtists" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.085"/>
+  <testcase name="phonePlayingLight" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.046"/>
+  <testcase name="tabletUpright" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.074"/>
+  <testcase name="dexMostPlayed" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.102"/>
+  <testcase name="tabletScrolled" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.085"/>
+  <testcase name="ownersPhoneCompilation" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.099"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.088"/>
+  <testcase name="phone" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.113"/>
+  <testcase name="ownersPhoneArtistLargeText" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.125"/>
+  <testcase name="ownersPhoneAlbum" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.126"/>
+  <testcase name="phoneNarrowLargeText" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.099"/>
+  <testcase name="ownersPhoneFromTheList" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.169"/>
+  <testcase name="ownersPhoneAlbumLargeText" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.111"/>
+  <testcase name="ownersPhoneTracksLargeText" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.255"/>
+  <testcase name="tabletAlbum" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.074"/>
+  <testcase name="ownersPhoneOthers" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.121"/>
+  <testcase name="ownersPhoneTracks" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.124"/>
+  <testcase name="tabletBeside" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.086"/>
+  <testcase name="phoneScrolled" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.078"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.104"/>
+  <testcase name="phoneMostPlayed" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.092"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.ArtistPageTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:29:57.345Z" hostname="runnervmee2he" time="0.03">
+  <properties/>
+  <testcase name="whoseANameIs" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.005"/>
+  <testcase name="anAlbumIsTheArtistsOwnOrOneTheyAppearOnNeverBoth" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.004"/>
+  <testcase name="thePageIsMadeOnce" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="theTracksInTheirThreeOrders" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.004"/>
+  <testcase name="aLongDiscographyShowsItsFirstRows" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.005"/>
+  <testcase name="theAlbumsOfOthersTheArtistIsOn" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="aGuestsNameDoesNotMakeAnArtist" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="theNamesANameStandsFor" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="anotherAlbumOfTheSameTitleIsNotMerged" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="theTracksWithoutAnArtistAreAPageToo" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="whereATrackLeads" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="anArtistOnOthersAlbumsAloneHasAPage" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="theOwnAlbumsNewestFirstTheUndatedLast" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

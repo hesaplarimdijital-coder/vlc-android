@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PagesAskedForTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:36.363Z" hostname="runnervmee2he" time="0.314">
+  <properties/>
+  <testcase name="whatWasPreviewedAndIsSubscribedToByNowOpensAsTheSubscription" classname="app.nagmedar.ui.podcast.PagesAskedForTest" time="0.139"/>
+  <testcase name="aSubscriptionsNotesAndNameLeadToItsOwnPages" classname="app.nagmedar.ui.podcast.PagesAskedForTest" time="0.069"/>
+  <testcase name="aSearchOnShowStaysAsItIs" classname="app.nagmedar.ui.podcast.PagesAskedForTest" time="0.04"/>
+  <testcase name="theNotesOpenTheEpisodeOnceItsShowIsRead" classname="app.nagmedar.ui.podcast.PagesAskedForTest" time="0.035"/>
+  <testcase name="theNameOfAShowNotSubscribedToOpensItsPage" classname="app.nagmedar.ui.podcast.PagesAskedForTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

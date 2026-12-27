@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastPageOpensTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:43.846Z" hostname="runnervmee2he" time="0.833">
+  <properties/>
+  <testcase name="theButtonOfAListThatCouldNotBeReadIsNotLeftUnderThePlayer" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.067"/>
+  <testcase name="backLeavesTheEpisodeThenTheSearchThenThePage" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.131"/>
+  <testcase name="thePageOpenedFromTheFirstRowScrollsToo" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.106"/>
+  <testcase name="thePageOpenedFromItsRowScrolls" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.099"/>
+  <testcase name="backFromAScrolledPageShowsTheBottomBarAgain" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.132"/>
+  <testcase name="anEpisodeComesAndGoesOverThePageAndBackLeavesItAndItOpensAgain" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.224"/>
+  <testcase name="aShowsPageOpenedFromARowFarDownTheListIsThereAndStays" classname="app.nagmedar.ui.podcast.PodcastPageOpensTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.QueuePanelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:33.149Z" hostname="runnervmee2he" time="0.288">
+  <properties/>
+  <testcase name="clearTakesWhatComesNextAndEscCloses" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.034"/>
+  <testcase name="withAPointerTheKeysAndTheMenuDoIt" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.057"/>
+  <testcase name="theHandleMovesARow" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.033"/>
+  <testcase name="whatPlaysAndWhatComesNext" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.03"/>
+  <testcase name="aSwipeRemovesAndTheUndoBarBringsItBack" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.039"/>
+  <testcase name="withAPointerTheMenuStaysWithTheRightClick" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.029"/>
+  <testcase name="byTouchARowsMenuIsInSight" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.029"/>
+  <testcase name="screenReadersMoveAndRemove" classname="app.nagmedar.ui.playback.QueuePanelTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

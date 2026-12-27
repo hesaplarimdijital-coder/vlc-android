@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.MoreSettingsButtonTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:32:13.571Z" hostname="runnervmee2he" time="0.16">
+  <properties/>
+  <testcase name="settingsAreInTheHeaderOverTheMiniPlayer" classname="app.nagmedar.ui.shell.MoreSettingsButtonTest" time="0.157"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

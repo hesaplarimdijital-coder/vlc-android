@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.PlaybackServiceSkipTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:30.662Z" hostname="runnervmee2he" time="0.541">
+  <properties/>
+  <testcase name="aPlaceChosenOnTheBarEndsTheChain" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.096"/>
+  <testcase name="whatFollowsIsSaidToThePlayers" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.038"/>
+  <testcase name="theServiceKnowsAStationAsThePlayersDo" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.013"/>
+  <testcase name="quickPressesOnAStreamedEpisodeAddUp" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.02"/>
+  <testcase name="nothingIsSoughtWhileAnEpisodeOpens" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.031"/>
+  <testcase name="forwardInTheLastSecondsPlaysOn" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.02"/>
+  <testcase name="aHeadsetsNextOnALoneEpisodeGoesThirtySecondsOn" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.02"/>
+  <testcase name="theWidgetsNextKeepsTheForegroundForATrackThatStarts" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.088"/>
+  <testcase name="pauseStopsAStationThatCannotBePaused" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.011"/>
+  <testcase name="theWidgetsNextOnAPausedLastTrackLetsTheServiceGo" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.009"/>
+  <testcase name="anItemStartedOverForgetsThePendingSkip" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.086"/>
+  <testcase name="aPlaceIsNotSoughtWhileAnEpisodeOpens" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.02"/>
+  <testcase name="forwardDoesNotLandInASkippedOutro" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.022"/>
+  <testcase name="nextOnALoneEpisodeDoesNotStartItOver" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.021"/>
+  <testcase name="aHeldFastForwardStepsAtItsPace" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.022"/>
+  <testcase name="aLongRecordingIsNoEpisode" classname="app.nagmedar.ui.playback.PlaybackServiceSkipTest" time="0.013"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

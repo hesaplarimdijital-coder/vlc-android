@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.audio.EqualizerScreenTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:29:21.639Z" hostname="runnervmee2he" time="1.107">
+  <properties/>
+  <testcase name="theInfoSignsAndTheArrowsAreOneColumn" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.066"/>
+  <testcase name="aNarrowCardsSlidersFillIt" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.119"/>
+  <testcase name="aGraphicBandMoves" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.088"/>
+  <testcase name="theExplanationIsBehindTheInfoButton" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.066"/>
+  <testcase name="aSectionOpensAndCloses" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.088"/>
+  <testcase name="aWideCardsSlidersStandSideBySide" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.095"/>
+  <testcase name="aBandIsAddedAndRemoved" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.12"/>
+  <testcase name="thePresetAndTheGraphicEqualiserComeFirst" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.081"/>
+  <testcase name="aProfileIsPasted" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.12"/>
+  <testcase name="vlcsPresetsAndTheBypass" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.172"/>
+  <testcase name="anEmptySectionTurnedOnOpens" classname="app.nagmedar.ui.audio.EqualizerScreenTest" time="0.087"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.DenseTableLeadingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:29:32.957Z" hostname="runnervmee2he" time="0.153">
+  <properties/>
+  <testcase name="aListTheUserHasScrolledStaysWhereItIs" classname="app.nagmedar.ui.components.DenseTableLeadingTest" time="0.053"/>
+  <testcase name="aLeadingItemThatComesAfterTheRowsIsShownOverTheTitles" classname="app.nagmedar.ui.components.DenseTableLeadingTest" time="0.046"/>
+  <testcase name="aLeadingItemThereFromTheStartIsTheFirstItem" classname="app.nagmedar.ui.components.DenseTableLeadingTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

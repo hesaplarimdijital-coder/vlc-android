@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:31:54.334Z" hostname="runnervmee2he" time="4.062">
+  <properties/>
+  <testcase name="shortcutsWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.11"/>
+  <testcase name="playbackWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.242"/>
+  <testcase name="shortcutsWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.102"/>
+  <testcase name="generalWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.251"/>
+  <testcase name="allSettingsPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.912"/>
+  <testcase name="filesWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.371"/>
+  <testcase name="filesPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.189"/>
+  <testcase name="allSettingsWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.137"/>
+  <testcase name="generalWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.261"/>
+  <testcase name="filesWideLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.302"/>
+  <testcase name="filesPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.178"/>
+  <testcase name="playbackPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.144"/>
+  <testcase name="shortcutsPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.078"/>
+  <testcase name="generalPhoneLight" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.15"/>
+  <testcase name="playbackPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.169"/>
+  <testcase name="playbackWideDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.249"/>
+  <testcase name="shortcutsPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.078"/>
+  <testcase name="generalPhoneDark" classname="app.nagmedar.ui.screenshots.SettingsPagesScreenshotTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

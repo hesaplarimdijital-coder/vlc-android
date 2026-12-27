@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.playback.SkipRuleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:26:08.863Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="aSkipStaysInsideWhatPlays" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <testcase name="aChainIsOneMedias" classname="app.nagmedar.playback.SkipRuleTest" time="0.001"/>
+  <testcase name="onceTheSeekIsDoneThePlayersWordCounts" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <testcase name="nothingIsSoughtBeforeTheLengthIsKnown" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <testcase name="forwardStopsShortOfASkippedOutro" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <testcase name="forwardNeverEndsIt" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <testcase name="quickPressesAddUpWhileTheStreamSeeks" classname="app.nagmedar.playback.SkipRuleTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

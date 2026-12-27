@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.backup.BackupCodecTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:29:30.157Z" hostname="runnervmee2he" time="0.247">
+  <properties/>
+  <testcase name="whatIsNotABackupIsSaidSo" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.017"/>
+  <testcase name="aBackupMadeBeforeTheTvInterfaceWentRestoresWithoutItsListsSort" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.022"/>
+  <testcase name="onlyChosenCoversAreTakenFromTheFile" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.029"/>
+  <testcase name="theParentalControlNeitherGoesOutNorComesBack" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.038"/>
+  <testcase name="aBackupGoesOutAndComesBack" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.025"/>
+  <testcase name="aBackupMadeBeforeTheTranscriptsWentRestoresWithoutTheirSettings" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.025"/>
+  <testcase name="theManifestAloneIsABackupWithoutCovers" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.02"/>
+  <testcase name="aTvsOwnSettingsNeitherGoOutNorComeBack" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.02"/>
+  <testcase name="theSettingsLeaveOutThisDevicesAndAnAccountsKeys" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.016"/>
+  <testcase name="onlyTheChosenParts" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.016"/>
+  <testcase name="unknownKeysAndBadEntriesArePassedOver" classname="app.nagmedar.ui.backup.BackupCodecTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

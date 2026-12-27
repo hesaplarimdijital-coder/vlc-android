@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.EpisodeListsTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:34.347Z" hostname="runnervmee2he" time="0.138">
+  <properties/>
+  <testcase name="theSearchReadsTheTitlesTheTurkishWay" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.018"/>
+  <testcase name="aDotIsForANewEpisodeNotBegun" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.013"/>
+  <testcase name="anEpisodeIsOnOneShelfAndNoneWithoutItsShow" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.011"/>
+  <testcase name="theYearIsLeftOutOfADate" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.01"/>
+  <testcase name="aShowIsKnownByAnyOfItsAddresses" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.02"/>
+  <testcase name="whatIsLeftInTheMiddleIsInTheOrderItWasHeard" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.013"/>
+  <testcase name="aRowSaysItsDateAndLengthOrWhatIsLeft" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.015"/>
+  <testcase name="whatWasHeardToItsEndIsNotLeftInTheMiddle" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.008"/>
+  <testcase name="aShowsEpisodesAreNarrowedAndTurnedRound" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.009"/>
+  <testcase name="aRowIsBroughtUnderTheToolsNotBehindThem" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.01"/>
+  <testcase name="thePlayersPlaceIsTheOnePausedAt" classname="app.nagmedar.ui.podcast.EpisodeListsTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

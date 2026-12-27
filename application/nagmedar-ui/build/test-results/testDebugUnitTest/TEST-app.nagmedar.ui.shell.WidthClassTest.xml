@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.WidthClassTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:32:17.432Z" hostname="runnervmee2he" time="0.001">
+  <properties/>
+  <testcase name="moreListsAPageWhereTheSidebarDoes" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <testcase name="everyDestinationIsReachableFromEveryChrome" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <testcase name="theRoutesOf150StillOpenTheirPages" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.001"/>
+  <testcase name="thresholds" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <testcase name="thePhonesBarIsMusicPodcastsRadioAndMore" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <testcase name="navigationChrome" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <testcase name="theRailHasTheWholeLibraryAndMoreTheRest" classname="app.nagmedar.ui.shell.WidthClassTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

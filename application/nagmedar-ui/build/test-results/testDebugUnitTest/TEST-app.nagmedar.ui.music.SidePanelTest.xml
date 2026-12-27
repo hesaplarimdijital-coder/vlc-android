@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.SidePanelTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:25.633Z" hostname="runnervmee2he" time="0.697">
+  <properties/>
+  <testcase name="theNextTracksHeadingLeadsToTheWholeQueue" classname="app.nagmedar.ui.music.SidePanelTest" time="0.034"/>
+  <testcase name="aStationHasPlayAloneInThePanelToo" classname="app.nagmedar.ui.music.SidePanelTest" time="0.029"/>
+  <testcase name="ctrlLTurnsThePanelToTheQueueAndBack" classname="app.nagmedar.ui.music.SidePanelTest" time="0.034"/>
+  <testcase name="aNarrowPanelsStripKeepsItsButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.033"/>
+  <testcase name="aNarrowHeaderKeepsItsButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.031"/>
+  <testcase name="aNarrowPanelsChapterHasTheRoomThereIs" classname="app.nagmedar.ui.music.SidePanelTest" time="0.038"/>
+  <testcase name="aNarrowPanelKeepsAPodcastsToo" classname="app.nagmedar.ui.music.SidePanelTest" time="0.038"/>
+  <testcase name="aPodcastHasItsOwnButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.039"/>
+  <testcase name="nextRestsAfterTheLastTrack" classname="app.nagmedar.ui.music.SidePanelTest" time="0.03"/>
+  <testcase name="whatPlaysStaysUnderEveryViewButItsOwn" classname="app.nagmedar.ui.music.SidePanelTest" time="0.05"/>
+  <testcase name="aNarrowPanelGoesWithoutItsHeading" classname="app.nagmedar.ui.music.SidePanelTest" time="0.028"/>
+  <testcase name="theLyricsAndTheQueueHaveTheirButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.036"/>
+  <testcase name="aNarrowPanelKeepsEveryButton" classname="app.nagmedar.ui.music.SidePanelTest" time="0.038"/>
+  <testcase name="theSleepTimerIsInTheMenuAndWhatIsLeftInTheHeader" classname="app.nagmedar.ui.music.SidePanelTest" time="0.065"/>
+  <testcase name="theDesignsPanelHasThemInOneRow" classname="app.nagmedar.ui.music.SidePanelTest" time="0.024"/>
+  <testcase name="withNothingPlayingThereIsNoStrip" classname="app.nagmedar.ui.music.SidePanelTest" time="0.029"/>
+  <testcase name="aPanelOfItsUsualWidthHasItsHeading" classname="app.nagmedar.ui.music.SidePanelTest" time="0.026"/>
+  <testcase name="byTouchTheTabletsKeysAreTheVolume" classname="app.nagmedar.ui.music.SidePanelTest" time="0.027"/>
+  <testcase name="aMouseHasTheVolumeAFingerHasNot" classname="app.nagmedar.ui.music.SidePanelTest" time="0.028"/>
+  <testcase name="aSelectedTracksTagsHaveTheStripTooAndItAsksForWhatPlays" classname="app.nagmedar.ui.music.SidePanelTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

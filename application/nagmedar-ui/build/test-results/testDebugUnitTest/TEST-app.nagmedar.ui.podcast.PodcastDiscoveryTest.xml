@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastDiscoveryTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:43.167Z" hostname="runnervmee2he" time="0.205">
+  <properties/>
+  <testcase name="theDevicesCountryIsTheFirstApplePublishesAListFor" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.011"/>
+  <testcase name="anAddressTypedWithoutItsSchemeIsTriedBothWays" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.014"/>
+  <testcase name="anEmptyAnswerIsAskedForAgain" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.014"/>
+  <testcase name="aKeptChartDoesNotWaitForAnotherCountrys" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.021"/>
+  <testcase name="applesListIsReadWithItsFeeds" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.012"/>
+  <testcase name="theCategoriesAreTheFullestFirstInTheAppsLanguage" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.013"/>
+  <testcase name="aFeedIsReadOnceForAWhile" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.012"/>
+  <testcase name="aFileThatIsNoChartIsNone" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.015"/>
+  <testcase name="aChartOutlivesTheApp" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.013"/>
+  <testcase name="onlyTheFeedsReadLastAreKept" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.013"/>
+  <testcase name="theLastChartIsThereWithoutANetwork" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.013"/>
+  <testcase name="aClockSetBackDoesNotKeepAChartForEver" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.01"/>
+  <testcase name="aChartIsAskedForOnceInSixHours" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.009"/>
+  <testcase name="theCountryChosenIsRemembered" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.02"/>
+  <testcase name="aFeedThatMovedGoesByBothAddresses" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.01"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

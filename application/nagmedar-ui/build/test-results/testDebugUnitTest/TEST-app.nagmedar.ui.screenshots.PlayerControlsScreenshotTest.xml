@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:31:39.402Z" hostname="runnervmee2he" time="1.391">
+  <properties/>
+  <testcase name="podcastSmallPhone" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.066"/>
+  <testcase name="podcastPhone" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.075"/>
+  <testcase name="podcastTablet" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.079"/>
+  <testcase name="panelNarrowPodcast" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.068"/>
+  <testcase name="podcastSideways" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.085"/>
+  <testcase name="panelNarrowLyrics" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.06"/>
+  <testcase name="podcastDex" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.078"/>
+  <testcase name="stationDex" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.071"/>
+  <testcase name="podcastCard" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.082"/>
+  <testcase name="podcastRail" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.089"/>
+  <testcase name="panelLyrics" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.078"/>
+  <testcase name="panelDex" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.101"/>
+  <testcase name="panelNarrow" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.061"/>
+  <testcase name="panelQueue" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.073"/>
+  <testcase name="lastTrackPhone" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.091"/>
+  <testcase name="panelPodcast" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.092"/>
+  <testcase name="sleepingPhone" classname="app.nagmedar.ui.screenshots.PlayerControlsScreenshotTest" time="0.14"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

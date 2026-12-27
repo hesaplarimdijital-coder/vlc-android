@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.StationPauseTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:33.442Z" hostname="runnervmee2he" time="0.075">
+  <properties/>
+  <testcase name="aPauseSilencesTheOtherEngineTooWhateverBecomesOfTheStation" classname="app.nagmedar.ui.playback.StationPauseTest" time="0.042"/>
+  <testcase name="playOpensItAgain" classname="app.nagmedar.ui.playback.StationPauseTest" time="0.017"/>
+  <testcase name="aStationThatCannotBePausedIsStoppedAndStaysShownAsPaused" classname="app.nagmedar.ui.playback.StationPauseTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+Intent = Intent { act=com.android.music.metachanged (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

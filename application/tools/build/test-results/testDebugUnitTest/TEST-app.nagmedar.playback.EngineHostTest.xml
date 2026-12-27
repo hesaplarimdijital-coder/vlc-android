@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.playback.EngineHostTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:26:08.781Z" hostname="runnervmee2he" time="0.01">
+  <properties/>
+  <testcase name="routesLocalMusicToTheAudioEngineAndTheRestToLibVlc" classname="app.nagmedar.playback.EngineHostTest" time="0.002"/>
+  <testcase name="aPauseSilencesTheOtherEngines" classname="app.nagmedar.playback.EngineHostTest" time="0.003"/>
+  <testcase name="handOverBetweenItems" classname="app.nagmedar.playback.EngineHostTest" time="0.002"/>
+  <testcase name="aStubEngineLeavesEverythingToLibVlc" classname="app.nagmedar.playback.EngineHostTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

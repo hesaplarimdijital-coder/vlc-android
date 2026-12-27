@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.scrobble.LastFmTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:32:03.180Z" hostname="runnervmee2he" time="0.096">
+  <properties/>
+  <testcase name="signInFailuresAreToldApart" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.02"/>
+  <testcase name="signingInSendsTheSignedMobileSessionCallAndKeepsTheSessionKey" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.009"/>
+  <testcase name="aSignatureIsTheMd5OfTheSortedNamesAndValuesAndTheSecret" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.007"/>
+  <testcase name="aBatchOfMoreThanFiftyIsNotSent" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.007"/>
+  <testcase name="aBatchIsOneIndexedSignedCall" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.018"/>
+  <testcase name="theAnswersToAScrobbleMeanWhatTheyShould" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.022"/>
+  <testcase name="nowPlayingIsSignedAndItsFailureIsNotWorthAWord" classname="app.nagmedar.ui.scrobble.LastFmTest" time="0.011"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

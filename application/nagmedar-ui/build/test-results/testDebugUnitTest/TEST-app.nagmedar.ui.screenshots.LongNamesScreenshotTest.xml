@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:31:31.173Z" hostname="runnervmee2he" time="1.177">
+  <properties/>
+  <testcase name="transportBar" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.07"/>
+  <testcase name="phonePlayerVeryLong" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.075"/>
+  <testcase name="phoneCardStation" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.086"/>
+  <testcase name="phonePlayer" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.083"/>
+  <testcase name="transportBarTouch" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.078"/>
+  <testcase name="signalPath" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.064"/>
+  <testcase name="phoneCard" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.075"/>
+  <testcase name="namesAtRest" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.051"/>
+  <testcase name="radioStrip" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.095"/>
+  <testcase name="queue" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.068"/>
+  <testcase name="namesOnTheirWay" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.051"/>
+  <testcase name="phonePlayerSideways" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.084"/>
+  <testcase name="railBar" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.058"/>
+  <testcase name="panelDex" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.1"/>
+  <testcase name="panelEmpty" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.036"/>
+  <testcase name="panelTouch" classname="app.nagmedar.ui.screenshots.LongNamesScreenshotTest" time="0.101"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

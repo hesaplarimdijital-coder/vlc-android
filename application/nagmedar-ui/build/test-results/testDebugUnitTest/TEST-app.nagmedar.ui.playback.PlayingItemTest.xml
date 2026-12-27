@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.playback.PlayingItemTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:31.872Z" hostname="runnervmee2he" time="0.433">
+  <properties/>
+  <testcase name="theSongIsReadFromTheQueuesOwnObject" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.024"/>
+  <testcase name="thePhonesCardFollowsThemToo" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.059"/>
+  <testcase name="theOwnersNameForTheStationWins" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.044"/>
+  <testcase name="aHeldSeekKeyStepsAtItsPace" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.033"/>
+  <testcase name="aTrackThatOpensDoesNotShowTheLastOnesLength" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.021"/>
+  <testcase name="aStreamInAQueueKeepsTheQueuesSteps" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.044"/>
+  <testcase name="aStationNotKeptHasTheNameItWasStartedWith" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.033"/>
+  <testcase name="aTrackOfTheNetworkHasItsButtonsAndThenItsLength" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.032"/>
+  <testcase name="theBarFollowsAStationsSongs" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.03"/>
+  <testcase name="theImportedNameComesFirst" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.03"/>
+  <testcase name="theVolumeFollowsTheKeys" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.024"/>
+  <testcase name="aWindowMadeWideOpensAnEpisodesShow" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.023"/>
+  <testcase name="theSpeakerBringsBackTheVolumeTheKeysSet" classname="app.nagmedar.ui.playback.PlayingItemTest" time="0.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

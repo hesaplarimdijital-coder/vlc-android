@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.LatencyScreenshotTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:31:30.492Z" hostname="runnervmee2he" time="0.487">
+  <properties/>
+  <testcase name="notHeardPhoneEnglish" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.069"/>
+  <testcase name="resultPhone" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.057"/>
+  <testcase name="measuringDex" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.063"/>
+  <testcase name="settingsDex" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.084"/>
+  <testcase name="introTablet" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.04"/>
+  <testcase name="resultOwnersPhone" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.106"/>
+  <testcase name="settingsPhoneEnglish" classname="app.nagmedar.ui.screenshots.LatencyScreenshotTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

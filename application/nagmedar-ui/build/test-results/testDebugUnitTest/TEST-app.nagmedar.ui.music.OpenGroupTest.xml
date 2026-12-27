@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.OpenGroupTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:15.755Z" hostname="runnervmee2he" time="8.231">
+  <properties/>
+  <testcase name="anAlbumWhoseLastTrackWasRetaggedCloses" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.263"/>
+  <testcase name="aTapUnderADeletedTrackPlaysItsRow" classname="app.nagmedar.ui.music.OpenGroupTest" time="1.656"/>
+  <testcase name="anArtistsPageFollowsTheLibrary" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.523"/>
+  <testcase name="aCoversTagsAreItsOwnTracksInTheGrid" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.277"/>
+  <testcase name="aCoversTagsAreItsOwnTracksOnAnArtistsPage" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.088"/>
+  <testcase name="theArtistOpenUnaskedFollowsTheLibraryToo" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.536"/>
+  <testcase name="theEditorFollowsTheUsersSelectionAndNotThePages" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.272"/>
+  <testcase name="anArtistWithNothingLeftClosesToTheArtists" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.475"/>
+  <testcase name="besideTheGroupsAFilterDoesNotCloseTheOpenOne" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.373"/>
+  <testcase name="aSortedAlbumOnAWideWindowFollowsTheLibrary" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.853"/>
+  <testcase name="theEditorStaysOnATrackSavedOutOfThePage" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.89"/>
+  <testcase name="aTrackRetaggedOutOfAnOpenAlbumIsNotDeletedWithIt" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.351"/>
+  <testcase name="anAlbumWithNothingLeftClosesToTheAlbums" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.243"/>
+  <testcase name="anAlbumOverItsArtistFollowsTheLibraryAndClosesToTheArtist" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.541"/>
+  <testcase name="anothersAlbumStaysOpenWhenTheGuestTrackGoes" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.578"/>
+  <testcase name="aRestoredPageWaitsForWhatIsNotKnownYet" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.05"/>
+  <testcase name="aYearsPageFollowsTheLibraryToo" classname="app.nagmedar.ui.music.OpenGroupTest" time="0.259"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

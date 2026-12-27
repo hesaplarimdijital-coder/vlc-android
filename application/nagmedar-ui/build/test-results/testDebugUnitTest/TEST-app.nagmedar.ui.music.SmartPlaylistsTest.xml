@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.SmartPlaylistsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:30:26.338Z" hostname="runnervmee2he" time="0.389">
+  <properties/>
+  <testcase name="itsRulesChangedThenDeletedAndBroughtBack" classname="app.nagmedar.ui.music.SmartPlaylistsTest" time="0.142"/>
+  <testcase name="theHeaderCountsBothKinds" classname="app.nagmedar.ui.music.SmartPlaylistsTest" time="0.038"/>
+  <testcase name="madeFromATemplateAndPlayed" classname="app.nagmedar.ui.music.SmartPlaylistsTest" time="0.155"/>
+  <testcase name="theHeaderCountsTheSmartListsToo" classname="app.nagmedar.ui.music.SmartPlaylistsTest" time="0.045"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
