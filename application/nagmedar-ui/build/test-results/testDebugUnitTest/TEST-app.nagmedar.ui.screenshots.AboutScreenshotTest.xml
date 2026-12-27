@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.AboutScreenshotTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:44:44.746Z" hostname="runnervmee2he" time="0.676">
+  <properties/>
+  <testcase name="tablet" classname="app.nagmedar.ui.screenshots.AboutScreenshotTest" time="0.197"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.AboutScreenshotTest" time="0.233"/>
+  <testcase name="phone" classname="app.nagmedar.ui.screenshots.AboutScreenshotTest" time="0.125"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.AboutScreenshotTest" time="0.118"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

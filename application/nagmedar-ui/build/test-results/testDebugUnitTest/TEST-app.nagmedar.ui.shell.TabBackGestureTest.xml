@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.TabBackGestureTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:45:54.475Z" hostname="runnervmee2he" time="0.219">
+  <properties/>
+  <testcase name="withReducedMotionNothingFollowsTheFinger" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.033"/>
+  <testcase name="withThreeButtonsBackGoesToMuzikAsBefore" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.04"/>
+  <testcase name="aTabletKeepsItsBack" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.033"/>
+  <testcase name="theRules" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.014"/>
+  <testcase name="fromTheRightEdgeItLeansLeft" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.035"/>
+  <testcase name="theTabShrinksWithTheFingerAndMuzikIsBehindIt" classname="app.nagmedar.ui.shell.TabBackGestureTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.tags.TagEditorScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:45:56.275Z" hostname="runnervmee2he" time="0.514">
+  <properties/>
+  <testcase name="aValueTypedIntoAFieldOfSeveralIsOneOfThem" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.053"/>
+  <testcase name="cancelLeavesTheEditorWithChangesOrWithout" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.07"/>
+  <testcase name="aTagIsAddedByItsName" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.086"/>
+  <testcase name="aSongsDetailsFoundAreChosenThenSavedWithTheRest" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.089"/>
+  <testcase name="aFieldTypedIsSavedAndTheFootSaysHowManyChangesWait" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.069"/>
+  <testcase name="nothingSelectedIsSaid" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.077"/>
+  <testcase name="severalFilesTakeWhatIsSetForAll" classname="app.nagmedar.ui.tags.TagEditorScreenTest" time="0.068"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

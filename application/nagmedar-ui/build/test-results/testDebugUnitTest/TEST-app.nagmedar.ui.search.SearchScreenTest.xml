@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.search.SearchScreenTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:45:42.469Z" hostname="runnervmee2he" time="0.248">
+  <properties/>
+  <testcase name="artistsAndAlbumsAreFoundAndOpen" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.045"/>
+  <testcase name="withoutAQueryTheSyntaxIsShown" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.041"/>
+  <testcase name="nothingFoundSaysSo" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.031"/>
+  <testcase name="thePalettesMediaAreMadeOnceOfAReadInALanguage" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.02"/>
+  <testcase name="aLibraryReadAgainIsTheOneKeptUntilItChanges" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.018"/>
+  <testcase name="tracksAreFoundTheTurkishWay" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.036"/>
+  <testcase name="networkSharesOnlyWhenAsked" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.031"/>
+  <testcase name="inEnglishTheSyntaxAndTheTitlesAreEnglish" classname="app.nagmedar.ui.search.SearchScreenTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

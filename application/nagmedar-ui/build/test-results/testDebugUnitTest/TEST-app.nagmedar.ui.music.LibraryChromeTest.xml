@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.LibraryChromeTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:44:20.783Z" hostname="runnervmee2he" time="1.105">
+  <properties/>
+  <testcase name="aPhonesQuickFiltersAreInTheFiltersPanel" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.144"/>
+  <testcase name="aWideRowSaysTheArtistAndTheYear" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.05"/>
+  <testcase name="aWideFilterButtonSaysWhatHoldsTheListAndLetsItGo" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.108"/>
+  <testcase name="theLastTabKeptIsOpenAndInSight" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.04"/>
+  <testcase name="aWideMastheadCountsTheOpenTabAlone" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.096"/>
+  <testcase name="withLargeTextAPhonesNamesAreWhole" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.087"/>
+  <testcase name="aLongAlbumNameTakesTwoLinesInTheGrid" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.036"/>
+  <testcase name="theTabsComeByUseAndEachWayInHasOne" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.038"/>
+  <testcase name="whatAPanelCoversOfAPage" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.019"/>
+  <testcase name="theWaveStaysAtTheLetterJumpedTo" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.097"/>
+  <testcase name="aPhonesHeaderIsLowAndCountsNothing" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.041"/>
+  <testcase name="theQueueBesideTheLibraryLeavesTheArtists" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.133"/>
+  <testcase name="theOrderButtonNamesItsField" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.083"/>
+  <testcase name="withLargeTextAWideTablesArtistStandsUnderTheName" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.044"/>
+  <testcase name="theCoversAreOneGridWhateverTheirLetters" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.034"/>
+  <testcase name="nothingPlayedYetIsSaidOnce" classname="app.nagmedar.ui.music.LibraryChromeTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

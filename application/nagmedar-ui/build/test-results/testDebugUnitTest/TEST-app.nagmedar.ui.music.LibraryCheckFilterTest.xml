@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.LibraryCheckFilterTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:44:20.625Z" hostname="runnervmee2he" time="0.153">
+  <properties/>
+  <testcase name="eachListHasWhatItsCheckFoundACueSheetsTrackByItsFile" classname="app.nagmedar.ui.music.LibraryCheckFilterTest" time="0.022"/>
+  <testcase name="aListWithNothingOnItSaysSoAndClearsTheFilters" classname="app.nagmedar.ui.music.LibraryCheckFilterTest" time="0.049"/>
+  <testcase name="theFiltersDenetimListsThemWithTheirCountsAndLetsThroughTheChosen" classname="app.nagmedar.ui.music.LibraryCheckFilterTest" time="0.079"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

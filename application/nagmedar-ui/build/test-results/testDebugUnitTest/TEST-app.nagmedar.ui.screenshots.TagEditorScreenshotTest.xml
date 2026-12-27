@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:45:37.368Z" hostname="runnervmee2he" time="0.955">
+  <properties/>
+  <testcase name="manyDexDark" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.157"/>
+  <testcase name="phonePage" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.096"/>
+  <testcase name="settingsDex" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.089"/>
+  <testcase name="losslessDex" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.168"/>
+  <testcase name="lookupComparisonDex" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.224"/>
+  <testcase name="batchToolsDex" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.113"/>
+  <testcase name="panelDex" classname="app.nagmedar.ui.screenshots.TagEditorScreenshotTest" time="0.105"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

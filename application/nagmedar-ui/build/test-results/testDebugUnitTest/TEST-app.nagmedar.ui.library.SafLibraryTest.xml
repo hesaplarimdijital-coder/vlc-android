@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.library.SafLibraryTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:43:51.116Z" hostname="runnervmee2he" time="0.017">
+  <properties/>
+  <testcase name="aProviderFailingWhileReadGivesNoMusicAndNoCrash" classname="app.nagmedar.ui.library.SafLibraryTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

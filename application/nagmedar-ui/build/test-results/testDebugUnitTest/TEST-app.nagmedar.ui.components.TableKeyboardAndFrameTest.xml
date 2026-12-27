@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.TableKeyboardAndFrameTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T02:43:43.521Z" hostname="runnervmee2he" time="0.336">
+  <properties/>
+  <testcase name="aSelectedRowDrawsNoFrame" classname="app.nagmedar.ui.components.TableKeyboardAndFrameTest" time="0.046"/>
+  <testcase name="aFrameSelectsTheRowsItTouchesAndEscPutsTheSelectionBack" classname="app.nagmedar.ui.components.TableKeyboardAndFrameTest" time="0.061"/>
+  <testcase name="tabLeavesALongTableAtOnceAndItsStarsAreNoStops" classname="app.nagmedar.ui.components.TableKeyboardAndFrameTest" time="0.072"/>
+  <testcase name="aFrameWithoutCtrlOrShiftReplacesTheSelection" classname="app.nagmedar.ui.components.TableKeyboardAndFrameTest" time="0.06"/>
+  <testcase name="theRowsAreOneTabStopAndTheKeysMoveAmongThem" classname="app.nagmedar.ui.components.TableKeyboardAndFrameTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
