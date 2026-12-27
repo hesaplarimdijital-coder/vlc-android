@@ -289,7 +289,12 @@ internal fun PageLine(group: MusicGroup, view: MusicView, onArtist: (() -> Unit)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints {
         val room = constraints.maxWidth
-        val together = remember(artist, rest, style, room) { measurer.measure("$artist · $rest", style, maxLines = 1, softWrap = false).size.width <= room }
+        // (a short name's link is a target's width all the same)
+        val least = if (onArtist == null) 0 else with(LocalDensity.current) { NagTheme.dimens.minTarget.roundToPx() }
+        val together = remember(artist, rest, style, room, least) {
+            fun wide(text: String) = measurer.measure(text, style, maxLines = 1, softWrap = false).size.width
+            maxOf(wide(artist), least) + wide(" · $rest") <= room
+        }
         if (together) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 link(1)
