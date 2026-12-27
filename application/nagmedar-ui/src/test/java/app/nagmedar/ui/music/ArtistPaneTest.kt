@@ -1,6 +1,7 @@
 package app.nagmedar.ui.music
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -650,5 +651,37 @@ class ArtistPaneTest {
         compose.runOnIdle { state.group = ArtistSamples.album("Itrî'nin İzinde") }
         compose.waitForIdle()
         whole("Kadri Erdem")
+    }
+
+    /** The same on a tablet, where the header's buttons leave the line little room (the emulator walk's "Na… · 2023 · 8 tracks"). */
+    @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi")
+    fun aWideAlbumsArtistIsWholeInItsHeader() {
+        val names = listOf("Çeşitli Sanatçılar ve Boğaziçi Oda Orkestrası", "Nağmedar Walk", "U2")
+        var name by mutableStateOf(names[0])
+        width = WidthClass.Expanded
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
+                CompositionLocalProvider(LocalWidthClass provides width) {
+                    // the page's width beside the docked panel
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(650.dp)) {
+                        WideGroupHeader(
+                            library.groups(MusicView.Albums).first { it.title == "Tuz ve Kül" }.copy(artist = name), MusicView.Albums, emptyMap(), null,
+                            onPlay = {}, onShuffle = {}, menu = { emptyList() }, onBack = {}, onArtist = {}, tools = { ColumnsIconButton(ada()) },
+                        )
+                    }
+                }
+            }
+        }
+        names.forEach {
+            name = it
+            compose.waitForIdle()
+            val laid = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            compose.onNode(hasText(it) and hasAnyAncestor(hasTestTag("link")), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { get -> get(laid) }
+            assertFalse(it, laid.first().isLineEllipsized(laid.first().lineCount - 1))
+            // the rest whole too, short of the buttons
+            val rest = compose.onNodeWithText("2023 · 10 parça", substring = true, useUnmergedTree = true).fetchSemanticsNode()
+            assertTrue(it, rest.boundsInRoot.right <= compose.onNodeWithTag("music-play").fetchSemanticsNode().boundsInRoot.left)
+        }
     }
 }

@@ -2720,6 +2720,7 @@
         <item quantity="one">%d track of a CUE sheet stays: its whole album is one file.</item>
         <item quantity="other">%d tracks of a CUE sheet stay: their whole album is one file.</item>
     </plurals>
+    <string name="nag_delete_nothing">Nothing here to delete</string>
     <string name="nag_delete_cancel">Cancel</string>
     <string name="nag_delete_confirm">Delete</string>
     <plurals name="nag_deleted">

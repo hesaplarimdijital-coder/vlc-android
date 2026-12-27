@@ -606,6 +606,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     val recentKeys = recent.value.orEmpty().let { list -> remember(list) { list.mapNotNull { it.uri?.toString() } } }
     val tech by TrackTechIndex.tech.collectAsState()
     val probing by TrackTechIndex.remaining.collectAsState()
+    val techKnown by TrackTechIndex.loaded.collectAsState()
     val locale = context.resources.locale()
     val library = remember(read, tech, locale) {
         // S-808: a CUE sheet's track has its file's technical side; made again only for new tracks or a new probe,
@@ -644,7 +645,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     // 1.1.2 (the design's tablet page): the panel 376 dp wide until it is dragged
     val inspectorState = rememberInspectorState(defaultWidth = MUSIC_PANEL_WIDTH)
     if (compact) {
-        PhoneMusicPage(library, scan, state, actions, inks, probing, stats, recentKeys, converting, onConverted = { converting = null }, onAddFolder, onSearch)
+        PhoneMusicPage(library, scan, state, actions, inks, probing, stats, recentKeys, converting, onConverted = { converting = null }, onAddFolder, onSearch, techKnown)
         adding?.let { tracks -> AddToPlaylistHost(tracks, scope) { adding = null } }
         rating?.let { tracks ->
             RatingDialog(tracks, stats, onRate = { stars -> actions.rate(tracks, stars) }, onDismiss = { rating = null })
@@ -654,7 +655,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     // 1.1.2 (the design's tablet page): the page as the design draws it on a tablet's and a DeX window
     WideMusicPage(
         library, scan, state, actions, inks, probing, stats, recentKeys, converting, onConverted = { converting = null },
-        onAddFolder, onSearch, inspector, inspectorState,
+        onAddFolder, onSearch, inspector, inspectorState, techKnown,
     )
     adding?.let { tracks -> AddToPlaylistHost(tracks, scope) { adding = null } }
     rating?.let { tracks ->
@@ -686,6 +687,8 @@ internal fun WideMusicPage(
     onSearch: (() -> Unit)?,
     inspector: MusicInspectorContent?,
     inspectorState: InspectorState,
+    /** 1.6.0: [MusicBrowser]'s. */
+    techKnown: Boolean = true,
 ) {
     val short = LocalHeightClass.current == HeightClass.Compact
     val band = wideBandHeight(LocalConfiguration.current.screenHeightDp, short)
@@ -723,7 +726,7 @@ internal fun WideMusicPage(
             library, state, actions, Modifier.fillMaxSize(), probing = probing, inspector = inspector, inspectorState = inspectorState,
             stats = stats, recent = recent, wideHeader = header,
             // 1.6.0: in a window too short for the band an open group's page has the search beside the tabs
-            wideSearch = bandSearch.takeIf { band == 0.dp },
+            wideSearch = bandSearch.takeIf { band == 0.dp }, techKnown = techKnown,
         )
     }
 }
@@ -782,6 +785,8 @@ internal fun PhoneMusicPage(
     onConverted: () -> Unit,
     onAddFolder: () -> Unit,
     onSearch: (() -> Unit)?,
+    /** 1.6.0: [MusicBrowser]'s. */
+    techKnown: Boolean = true,
 ) {
     val phoneTop = remember { PhoneTop() }
     val density = LocalDensity.current
@@ -825,7 +830,7 @@ internal fun PhoneMusicPage(
             } else {
                 MusicBrowser(
                     library, state, actions, Modifier.fillMaxSize(), probing = probing, stats = stats, recent = recent,
-                    phoneHeader = header, chipsRoom = chipsRoom,
+                    phoneHeader = header, chipsRoom = chipsRoom, techKnown = techKnown,
                 )
             }
             PhoneMusicChips(
@@ -1009,7 +1014,9 @@ internal class ServiceMusicActions(
 
     override fun deleteOf(view: MusicView, group: MusicGroup, tracks: List<Track>) {
         if (!canDelete) return
-        TrackDeleteRequest.ask(tracks, media(tracks)) { library()?.still(view, group, seen = TagCenter::asWritten)?.mapTo(HashSet()) { it.uri } }
+        val still = { library()?.still(view, group, seen = TagCenter::asWritten)?.mapTo(HashSet()) { it.uri } }
+        val now = still()
+        if (now != null && tracks.none { it.uri in now }) Notices.show(context, R.string.nag_delete_nothing) else TrackDeleteRequest.ask(tracks, media(tracks), still)
     }
 
     override val share: (List<Track>) -> Unit get() = { tracks -> MediaSharing.share(context, tracks.map { fileOf(it) }) }
@@ -1206,6 +1213,9 @@ private fun rememberOrder(library: MusicLibrary, asked: Any, source: Any, tracks
     return if (follow) remember(last, tracks) { last.orderOf(tracks) } else last
 }
 
+/** How long a new library stands before the artists' pages are prepared: while the probe runs one follows another. */
+private const val PREPARE_AFTER_MS = 250L
+
 /** So many tracks are put in order at once: a few milliseconds with the reader's collator. */
 private const val SORTED_AT_ONCE = 500
 
@@ -1286,6 +1296,11 @@ fun MusicBrowser(
     wideHeader: (@Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?, show: WideTop) -> Unit)? = null,
     /** 1.6.0: the search, beside the tabs over an open group's page where the band has no field for it; null elsewhere. */
     wideSearch: (() -> Unit)? = null,
+    /**
+     * 1.6.0: false right after a cold start, until what the engine read of the files is loaded: a group a depth, a rate or a
+     * composer makes is not known yet, not gone ([TrackTechIndex.loaded]).
+     */
+    techKnown: Boolean = true,
 ) {
     val dimens = NagTheme.dimens
     val width = currentWidthClass()
@@ -1346,13 +1361,19 @@ fun MusicBrowser(
     val first = if (!beside || asked != null) null else {
         remember(library, groups, made, state.view, state.filter) { groups.firstNotNullOfOrNull { library.now(state.view, it, state.filter) } }
     }
+    // what an artist's page is made from, ready before one is opened; a library the next one replaces at once is skipped
+    LaunchedEffect(library, state.filter) {
+        delay(PREPARE_AFTER_MS)
+        withContext(Dispatchers.Default) { library.prepareArtists(state.filter) }
+    }
     // an artist's page, and the album open over it
     val artistPage = askedPage ?: rememberArtistPage(library, first?.key.takeIf { artists }, state.filter)
     val open = if (!grouped) groups.firstOrNull() else asked ?: if (artists) artistPage?.artist else first
     // a group the library no longer has (its last track deleted, or filed elsewhere) closes, to where Back goes; beside the
     // groups one only a filter hides waits for it
-    LaunchedEffect(library, state.view, key, asked == null, beside) {
+    LaunchedEffect(library, state.view, key, asked == null, beside, techKnown) {
         if (key == null || asked != null) return@LaunchedEffect
+        if (!techKnown && (state.filter.active || state.view == MusicView.Composers)) return@LaunchedEffect
         val view = state.view
         val waits = beside && state.filter.active && withContext(Dispatchers.Default) { whole.find(MusicLink(view, listOf(key))) != null }
         if (!waits && state.view == view && state.group == key) state.group = null
@@ -1443,11 +1464,22 @@ fun MusicBrowser(
     }
     // 1.2.0: "Etiketleri düzenle…" from a menu: those tracks selected, the panel up on its "Düzenle". 1.6.0: the editor gets
     // the tracks asked for themselves until something else is selected or its view left: a cover's are not among the rows
-    // under it, and it was the track that plays the editor opened on
+    // under it, and it was the track that plays the editor opened on. The same for what is selected while "Düzenle" is shown.
+    // What the page lets go of itself is not another selection: a track saved into another album leaves the page once the
+    // library has read it, and the editor stays on its file (it went to the one that plays, under the user's hands)
     var editing by remember { mutableStateOf<AskedTracks?>(null) }
-    val edited = editing?.takeIf { it.chosen == selection.keys && inspectorState.selectedTab == MUSIC_EDIT_TAB }
-        ?.tracks?.filter { whole.track(it.uri) != null }?.takeIf { it.isNotEmpty() }
-    LaunchedEffect(editing, edited == null) { if (edited == null) editing = null }
+    val editShown = inspectorState.selectedTab == MUSIC_EDIT_TAB
+    val rows = remember(shown) { shown.mapTo(HashSet<Any>()) { it.uri } }
+    val edited = editing?.takeIf { asked -> editShown && (selection.keys == asked.chosen || selection.keys == asked.chosen.filterTo(HashSet()) { it in rows }) }
+    LaunchedEffect(edited, editShown, selection.keys, rows) {
+        val keys = selection.keys
+        when {
+            // from here on what is left of the selection: a track that comes back is not selected again
+            edited != null -> if (keys != edited.chosen) editing = AskedTracks(edited.tracks, keys)
+            editShown && keys.isNotEmpty() -> editing = shown.filter { it.uri in keys }.takeIf { it.isNotEmpty() }?.let { AskedTracks(it, keys) }
+            else -> editing = null
+        }
+    }
     val tagsAsked = TagEditRequest.inspector
     LaunchedEffect(tagsAsked, inspector != null) {
         val tracks = tagsAsked ?: return@LaunchedEffect
@@ -1455,7 +1487,7 @@ fun MusicBrowser(
         TagEditRequest.taken()
         val keys = tracks.map { it.uri }
         // selected where they are rows of the page; no selection of rows that are not there ("0 parça")
-        if (shown.mapTo(HashSet()) { it.uri }.containsAll(keys)) selection.restore(LinkedHashSet<Any>(keys), keys.firstOrNull()) else selection.clear()
+        if (rows.containsAll(keys)) selection.restore(LinkedHashSet<Any>(keys), keys.firstOrNull()) else selection.clear()
         editing = AskedTracks(tracks, selection.keys)
         inspectorState.selectedTab = MUSIC_EDIT_TAB
         if (inspectorState.collapsed) inspectorState.updateCollapsed(false)
@@ -1747,7 +1779,7 @@ fun MusicBrowser(
             val last = selection.anchor?.takeIf { it in chosen } ?: chosen.firstOrNull()
             // 1.2.0: the selected tracks themselves, for the tag editor
             val chosenTracks = remember(chosen, shown) { if (chosen.isEmpty()) emptyList() else shown.filter { it.uri in chosen } }
-            val subject = if (edited != null) InspectorSubject(edited.first(), edited.size, edited)
+            val subject = if (edited != null) InspectorSubject(edited.tracks.first(), edited.tracks.size, edited.tracks)
                 else InspectorSubject(last?.let { k -> shown.firstOrNull { it.uri == k } }, chosen.size, chosenTracks)
             // 1.1.2 (the design's tablet page): the panel beside the page shows the transport of what plays: the shell's
             // floating player stands aside meanwhile. 1.1.5 (the owner, 16 Nov: "Tablet ve Dex modunda altta oynatıcı

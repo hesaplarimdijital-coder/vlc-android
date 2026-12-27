@@ -162,6 +162,30 @@ class ArtistPageTest {
         assertEquals(listOf("Gece"), some.artistPage("deniz")!!.appearsOn.map { it.title }.distinct())
     }
 
+    /** Two albums of one title: only a loose track in the folder of the artist's own is on it, and "Sil…" takes no other. */
+    @Test
+    fun anotherAlbumOfTheSameTitleIsNotMerged() {
+        fun live(id: Long, artist: String, folder: String, year: Int) = track(id, "t$id", artist, "Live", year, id.toInt()).copy(folder = folder)
+        val some = MusicLibrary(
+            listOf(
+                live(1, "Ada", "/m/Ada/Live", 1995), live(2, "Ada feat. Deniz", "/m/Ada/Live", 1995), live(3, "Ada & Cem", "/m/Ada & Cem/Live", 2010),
+                live(4, "Ada & Cem", "/m/Ada & Cem/Live", 2010),
+            ),
+            tr,
+        )
+        val ada = some.artistPage("ada")!!
+        assertEquals(listOf("t1", "t2"), ada.albums.single().tracks.map { it.title })
+        assertEquals(listOf("t1", "t2"), ada.artist.tracks.map { it.title })
+        assertEquals("Ada & Cem", ada.appearsOn.single().artist)
+        assertEquals(listOf("t3", "t4"), ada.appearsOn.single().tracks.map { it.title })
+        // moved out of the folder under an open page: not hers any more
+        val moved = MusicLibrary(some.tracks.map { if (it.id == 2L) it.copy(folder = "/m/Deniz") else it }, tr)
+        assertEquals(listOf("t1"), moved.still(MusicView.Albums, ada.albums.single()).map { it.title })
+        assertEquals(listOf("t1"), moved.artistPage("ada")!!.albums.single().tracks.map { it.title })
+        // files whose folder is not known: apart
+        assertEquals(1, MusicLibrary(some.tracks.map { it.copy(folder = "") }, tr).artistPage("ada")!!.albums.single().tracks.size)
+    }
+
     @Test
     fun whoseANameIs() {
         assertEquals(listOf("Ada"), leads("Ada feat. Deniz"))
