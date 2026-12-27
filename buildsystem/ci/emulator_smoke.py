@@ -3123,7 +3123,7 @@ class Smoke:
             self.rotate(1)
             nodes = self.step("Playlists, the phone turned sideways", wait=1.5)
             self.check("turned sideways, Playlists is still open", bool(titled(nodes, s["nag_nav_playlists"])))
-            for label, there in ((s["nag_nav_music"], lambda ns: self.by_id(ns, "music-page")), (s["nag_nav_more"], lambda ns: self.by_id(ns, "more-page"))):
+            for label, there in ((s["nag_nav_music"], lambda ns: self.by_id(ns, "music-header")), (s["nag_nav_more"], lambda ns: self.by_id(ns, "more-page"))):
                 if not self.check("the rail has %s" % label, rail(label)):
                     continue
                 self.step("The rail's %s" % label, wait=1.0)
@@ -3160,6 +3160,11 @@ class Smoke:
         if not self.check("the sidebar's Search", search is not None):
             return
         self.step("The sidebar's Search", lambda: self.tap(search), wait=1.5)
+        # the page keeps its words: cleared first
+        clear = [n for n in self.app_nodes(self.nodes(self.dump())) if n.desc.strip() == s["nag_search_clear"]]
+        if clear:
+            self.tap(clear[0], record=False)
+            time.sleep(0.8)
         self.sh("input text nagmedar%sprofile")
         time.sleep(2.0)
         if self.keyboard_shown():
@@ -4093,7 +4098,8 @@ class Smoke:
 
     def rescan_button(self):
         """The library's "Rescan" button on the Settings page, scrolled to the page's middle, clear of where a notice
-        shows: (x, y) or None. Its row's title says the same words above it: the lower of the two is the button."""
+        shows: (x, y) or None. 1.6.0: the button alone says it (up to 1.5.0 its row's title said the
+        same words above it: the lower of the two)."""
         label = self.strings[self.lang]["nag_lib_rescan"]
         self.scroll_to_top()
         prev, still = None, 0
@@ -4101,12 +4107,12 @@ class Smoke:
             nodes = self.nodes(self.dump())
             w, h = self.screen_size(nodes)
             said = sorted((n for n in self.app_nodes(nodes) if n.text.strip() == label or n.desc.strip() == label), key=lambda n: n.center[1])
-            if len(said) >= 2 and said[-1].center[1] < h * 0.62:
+            if said and h * 0.2 < said[-1].center[1] < h * 0.62:
                 return said[-1].center
             sig = self.app_signature(nodes)
             still = still + 1 if sig == prev else 0
             if still >= 2:
-                return said[-1].center if len(said) >= 2 and said[-1].center[1] < h * 0.78 else None
+                return said[-1].center if said and said[-1].center[1] < h * 0.78 else None
             prev = sig
             # a third of the page at a time: the button must not pass the middle unseen
             self.sh("input swipe %d %d %d %d 400" % (w // 2, int(h * 0.62), w // 2, int(h * 0.34)))
@@ -4229,7 +4235,7 @@ class Smoke:
             button = self.rescan_button()
             nodes = self.step("Settings at the library's Rescan button", wait=0.8)
             if not self.check("Settings has the library's Rescan button", button is not None,
-                              "at %s" % (button,) if button else "its words were not found twice on the page"):
+                              "at %s" % (button,) if button else "its words were not found on the page"):
                 return
             # one notice to learn where it shows: its words' line is where the finger goes, their height the band read
             self.sh("input tap %d %d" % button)
