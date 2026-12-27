@@ -51,7 +51,7 @@ internal fun PathText(path: String, style: TextStyle, color: Color, modifier: Mo
         val measurer = rememberTextMeasurer()
         val width = constraints.maxWidth
         val text = remember(path, style, width, measurer) {
-            shortPath(path) { !measurer.measure(it, style, maxLines = PATH_LINES, constraints = Constraints(maxWidth = width)).hasVisualOverflow }
+            shortPath(path) { measurer.measure(it, style, constraints = Constraints(maxWidth = width)).lineCount <= PATH_LINES }
         }
         Text(text, style = style, color = color)
     }

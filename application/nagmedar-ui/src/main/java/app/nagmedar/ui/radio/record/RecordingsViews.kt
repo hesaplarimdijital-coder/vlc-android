@@ -796,7 +796,7 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row {
                         if (compact && badge != null) {
                             badge()
                             Spacer(Modifier.width(6.dp))

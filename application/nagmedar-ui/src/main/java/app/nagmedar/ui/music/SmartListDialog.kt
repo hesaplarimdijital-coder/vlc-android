@@ -129,12 +129,18 @@ fun SmartListSurface(
                 width = null,
                 modifier = Modifier.testTag("smart-name"),
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 1.6.0: the choice under its words where it does not fit beside them (a phone in Turkish), not on two rows of its own
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.nag_smart_match), style = NagTheme.type.label, color = colors.textSecondary)
                 SegmentedChoice(
                     options = listOf(true to stringResource(R.string.nag_smart_match_all), false to stringResource(R.string.nag_smart_match_any)),
                     selected = draft.matchAll,
                     onSelect = { draft = draft.copy(matchAll = it) },
+                    squeeze = true,
                 )
             }
             draft.rules.forEachIndexed { index, rule ->

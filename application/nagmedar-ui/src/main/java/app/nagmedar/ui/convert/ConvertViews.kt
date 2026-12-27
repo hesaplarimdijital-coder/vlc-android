@@ -177,6 +177,7 @@ fun ConvertSurface(
                     selected = options.preset.codec,
                     onSelect = { codec -> if (codec != options.preset.codec) onOptions(options.copy(preset = firstOf(codec))) },
                     modifier = Modifier.testTag("convert-codec"),
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_quality)) {
@@ -185,6 +186,7 @@ fun ConvertSurface(
                     selected = options.preset,
                     onSelect = { onOptions(options.copy(preset = it)) },
                     modifier = Modifier.testTag("convert-quality"),
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_rate)) {
@@ -196,6 +198,7 @@ fun ConvertSurface(
                     onSelect = { onOptions(options.copy(rate = it)) },
                     enabled = options.rateApplies,
                     modifier = Modifier.testTag("convert-rate"),
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_channels)) {
@@ -208,6 +211,7 @@ fun ConvertSurface(
                     onSelect = { onOptions(options.copy(channels = it)) },
                     enabled = options.channelsApply,
                     modifier = Modifier.testTag("convert-channels"),
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_naming)) {
@@ -219,6 +223,7 @@ fun ConvertSurface(
                     selected = options.naming,
                     onSelect = { onOptions(options.copy(naming = it)) },
                     modifier = Modifier.testTag("convert-naming"),
+                    squeeze = true,
                 )
                 val unknownArtist = stringResource(R.string.nag_unknown_artist)
                 val unknownAlbum = stringResource(R.string.nag_music_unknown_album)

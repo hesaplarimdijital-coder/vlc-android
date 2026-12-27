@@ -757,19 +757,30 @@ private fun SignInPanel(server: OpenServer, reason: SignInReason, onSignIn: (Cre
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StateIconTile(NagIcons.Lock, tone)
-                Text(
-                    stringResource(
-                        when (reason) {
-                            SignInReason.Needed -> R.string.nag_net_sign_in_needed
-                            SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
-                            SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
-                            SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
-                        },
-                    ),
-                    style = NagTheme.type.title,
-                    color = colors.text,
-                )
+                val words = @Composable {
+                    Text(
+                        stringResource(
+                            when (reason) {
+                                SignInReason.Needed -> R.string.nag_net_sign_in_needed
+                                SignInReason.Rejected -> R.string.nag_net_sign_in_rejected
+                                SignInReason.Forgotten -> R.string.nag_net_sign_in_lost
+                                SignInReason.Unavailable -> R.string.nag_net_sign_in_unavailable
+                            },
+                        ),
+                        style = NagTheme.type.title,
+                        color = colors.text,
+                    )
+                }
+                // 1.6.0: on a phone the sign beside the words: under it, the last choice of the form fell out of sight
+                if (currentWidthClass() == WidthClass.Compact) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        StateIconTile(NagIcons.Lock, tone)
+                        words()
+                    }
+                } else {
+                    StateIconTile(NagIcons.Lock, tone)
+                    words()
+                }
                 Text(
                     stringResource(
                         when (reason) {

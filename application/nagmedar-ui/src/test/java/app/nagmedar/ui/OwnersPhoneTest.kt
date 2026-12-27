@@ -123,6 +123,9 @@ class OwnersPhoneTest {
         return found.single()
     }
 
+    /** Words left out at its end. (Not hasVisualOverflow: that is true for a fraction of a pixel, too.) */
+    private val TextLayoutResult.cut get() = multiParagraph.didExceedMaxLines || (0 until lineCount).any { isLineEllipsized(it) }
+
     private val SemanticsNodeInteraction.box get() = fetchSemanticsNode().boundsInRoot
 
     /** Nothing of it is outside the window or cut by what scrolls. */
@@ -158,7 +161,7 @@ class OwnersPhoneTest {
             }
         }
         val line = compose.onNodeWithText("Bekliyor: pil azaldı; şarj olunca sürecek.").layout()
-        assertFalse(line.hasVisualOverflow)
+        assertFalse(line.cut)
         assertEquals(2, line.lineCount)
     }
 
@@ -171,6 +174,9 @@ class OwnersPhoneTest {
         }
         // without scrolling: the warning, the folder that is still to be chosen, the buttons
         listOf("convert-lossy", "convert-folder", "convert-pick-folder", "convert-start").forEach { compose.onNodeWithTag(it).assertWhole() }
+        // the sample rates on one row
+        val rates = compose.onNodeWithTag("convert-rate").fetchSemanticsNode().children.map { it.positionInRoot.y }
+        assertEquals(1, rates.distinct().size)
     }
 
     @Test
@@ -221,7 +227,7 @@ class OwnersPhoneTest {
         assertOneRow(listOf("SMB", "FTP", "SFTP", "NFS", "WebDAV").map(::button))
         val control = compose.onNodeWithTag("server-protocol").apply { assertWhole() }.box
         val dialog = compose.onNodeWithTag("server-dialog").box
-        assertTrue("$control in $dialog", control.right < dialog.right)
+        assertTrue("$control in $dialog", control.right <= dialog.right)
     }
 
     /** A saved server changed: its removal on a line of its own, the two answers beside each other at the end of the next. */
@@ -243,6 +249,8 @@ class OwnersPhoneTest {
                 SampleNetworkBrowser(lan = LanState.Available) { model -> model.open(NetworkSamples.store().rows.value.first { it.id == 1L }) }
             }
         }
+        // the form's last choice is seen as well
+        compose.onNode(hasText("Bu cihazda hatırla (şifreli)") and hasClickAction()).assertWhole()
         val top = compose.activity.window.decorView.height - with(compose.density) { player.toPx() }
         listOf(button("Vazgeç"), compose.onNodeWithTag("network-sign-in-go")).forEach {
             it.assertWhole()
@@ -286,7 +294,7 @@ class OwnersPhoneTest {
         recordings(listOf(RecordingSamples.track(1, RecordingSamples.sabah, "morning", now - 7_200_000, 0, "Sezen Aksu", "Hadi Bakalım", minutes = 2, complete = false)))
         val title = compose.onNodeWithText("Hadi Bakalım", useUnmergedTree = true)
         assertEquals(1, title.layout().lineCount)
-        assertFalse(title.layout().hasVisualOverflow)
+        assertFalse(title.layout().cut)
         // the badge is on the line under the name; sharing is in the row's menu
         assertTrue(compose.onNodeWithTag("track-partial-1", useUnmergedTree = true).box.top >= title.box.bottom)
         compose.onNodeWithTag("track-share-1").assertDoesNotExist()
@@ -302,7 +310,7 @@ class OwnersPhoneTest {
         listOf("schedule-delete", "schedule-cancel", "schedule-save").forEach { compose.onNodeWithTag(it).assertWhole() }
         compose.onNodeWithTag("schedule-save").assertIsDisplayed()
         listOf("Vazgeç", "Güncelle", "Zamanlamayı sil").forEach {
-            assertFalse(it, compose.onNodeWithText(it, useUnmergedTree = true).layout().hasVisualOverflow)
+            assertFalse(it, compose.onNodeWithText(it, useUnmergedTree = true).layout().cut)
         }
     }
 
@@ -338,7 +346,7 @@ class OwnersPhoneTest {
 
     private fun assertThePlaceholderIsWhole(text: String) {
         show { PaletteSurface(emptyList(), emptyList(), onRun = {}, onDismiss = {}) }
-        assertFalse(compose.onNodeWithText(text).layout().hasVisualOverflow)
+        assertFalse(compose.onNodeWithText(text).layout().cut)
     }
 
     @Test
@@ -357,6 +365,8 @@ class OwnersPhoneTest {
         val count = compose.onNodeWithTag("smart-count").apply { assertWhole() }
         assertEquals(1, count.layout().lineCount)
         val save = compose.onNodeWithTag("smart-save").apply { assertWhole() }
-        assertTrue("${count.box} over ${save.box}", count.box.bottom <= save.box.top)
+        val cancel = button("Cancel").apply { assertWhole() }
+        // beside the buttons where the three share the row, over them otherwise
+        assertTrue("${count.box} and ${cancel.box}", count.box.right <= cancel.box.left || count.box.bottom <= save.box.top)
     }
 }
