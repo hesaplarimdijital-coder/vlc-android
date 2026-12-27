@@ -58,10 +58,11 @@ import java.util.Locale
 enum class MusicColumn(val key: String, @StringRes val label: Int, val width: ColumnWidth, val alignEnd: Boolean = false, val mono: Boolean = false) {
     Title("title", R.string.nag_column_title, ColumnWidth.Weight(1.6f)),
     Artist("artist", R.string.nag_column_artist, ColumnWidth.Weight(1f)),
-    Album("album", R.string.nag_column_album, ColumnWidth.Weight(1f)),
+    /** 1.6.0: wider than an artist's: album names are longer, and were cut beside a title's empty room; the composers' too. */
+    Album("album", R.string.nag_column_album, ColumnWidth.Weight(1.4f)),
     AlbumArtist("album_artist", R.string.nag_column_album_artist, ColumnWidth.Weight(1f)),
     Genre("genre", R.string.nag_column_genre, ColumnWidth.Weight(0.7f)),
-    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1f)),
+    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.25f)),
     Year("year", R.string.nag_column_year, ColumnWidth.Fixed(64.dp), alignEnd = true, mono = true),
     Number("number", R.string.nag_column_track_number, ColumnWidth.Fixed(48.dp), alignEnd = true, mono = true),
     Duration("duration", R.string.nag_column_duration, ColumnWidth.Fixed(68.dp), alignEnd = true, mono = true),
@@ -167,7 +168,7 @@ object MusicColumns {
     /** The least a column has its values in. */
     private fun MusicColumn.least(scale: Float, name: Dp): Dp = when (val w = scaled(scale)) {
         is ColumnWidth.Fixed -> w.width
-        is ColumnWidth.Weight -> (if (this == MusicColumn.Title) name else WORDS_LEAST * w.weight) * scale.coerceAtLeast(1f)
+        is ColumnWidth.Weight -> (if (this == MusicColumn.Title) name else WORDS_LEAST * w.weight.coerceAtMost(1f)) * scale.coerceAtLeast(1f)
     }
 
     /** The width the name's column has at least before another column is hidden for it, and the other names' (at a share of 1). */
@@ -254,11 +255,13 @@ fun rememberMusicColumns(
     designed: Boolean = false,
     playing: String? = null,
     twoLines: Boolean = false,
+    /** 1.6.0: no room for a column of the lengths: each at the end of the line under the name. */
+    lengthUnder: Boolean = false,
 ): List<TableColumn<Track>> {
     val scale = LocalDensity.current.fontScale
     val artistUnder = twoLines && MusicColumn.Artist in columns
-    // large text: a long name on two lines
-    val nameLines = if (largeText()) 2 else 1
+    // large text, and a phone's narrow rows: a long name on two lines
+    val nameLines = if (largeText() || currentWidthClass() == WidthClass.Compact) 2 else 1
     val made = if (artistUnder) besideName(columns) else columns
     val resources = LocalContext.current.resources
     val locale = resources.locale()
@@ -266,7 +269,7 @@ fun rememberMusicColumns(
     val titles = made.map { stringResource(it.label) }
     val latestRate by rememberUpdatedState(onRate)
     val rates = onRate != null
-    return remember(made, locale, unknownArtist, titles, stats, rates, designed, playing, scale, artistUnder, nameLines) {
+    return remember(made, locale, unknownArtist, titles, stats, rates, designed, playing, scale, artistUnder, nameLines, lengthUnder) {
         val dates = DateFormat.getDateInstance(DateFormat.SHORT, locale)
         made.mapIndexed { i, column ->
             val stars: (@Composable (Track, Boolean) -> Unit)? = if (column != MusicColumn.Rating) null else { track, selected ->
@@ -288,7 +291,10 @@ fun rememberMusicColumns(
             }
             TableColumn<Track>(
                 titles[i], column.scaled(scale), alignEnd = column.alignEnd && !(designed && column == MusicColumn.Plays), mono = column.mono, content = drawn, id = column.key,
-                under = if (artistUnder && column == MusicColumn.Title) ({ track -> track.artist?.takeIf { it.isNotBlank() } ?: unknownArtist }) else null,
+                under = if (artistUnder && column == MusicColumn.Title) ({ track ->
+                    val artist = track.artist?.takeIf { it.isNotBlank() } ?: unknownArtist
+                    if (lengthUnder) "$artist · ${formatDuration(track.durationMs)}" else artist
+                }) else null,
                 lines = if (column == MusicColumn.Title) nameLines else 1,
             ) { track ->
                 when (column) {

@@ -287,6 +287,11 @@
         <item quantity="one">%d parça</item>
         <item quantity="other">%d parça</item>
     </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d çalınma</item>
+        <item quantity="other">%d çalınma</item>
+    </plurals>
     <string name="nag_library_loading">Kütüphane yükleniyor…</string>
     <string name="nag_unknown_artist">Bilinmeyen sanatçı</string>
     <string name="nag_column_title">Ad</string>

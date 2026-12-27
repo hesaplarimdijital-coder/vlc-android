@@ -70,6 +70,7 @@ import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.formatDuration
+import app.nagmedar.ui.shell.LocalDetailCovered
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.stats.TrackStats
@@ -287,11 +288,12 @@ private fun PhoneGroupRow(
                         group.title == null -> colors.textSecondary
                         else -> colors.text
                     },
-                    maxLines = if (largeText()) 2 else 1,
+                    // 1.6.0: a name takes two lines before it is cut, in every list of a phone; the line under it one
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val large = largeText()
-                Text(groupLine(group, view, brief = large), style = designText(13f, 18f), color = colors.textSecondary, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
+                ArtistFirstLine(groupLine(group, view, brief = large), group.artist, designText(13f, 18f), colors.textSecondary, maxLines = if (large) 2 else 1)
                 if (view == MusicView.Albums) ListeningTrace(group.tracks, stats, playing, Modifier.padding(top = 5.dp).fillMaxWidth(), tick = 7.dp, gap = 2.dp)
             }
         }
@@ -349,7 +351,7 @@ internal fun PhoneTrackList(
     val large = largeText()
     // 1.6.0: an album's tracks do not say its artist again, only another's
     val albumArtist = group.artist?.takeIf { state.view == MusicView.Albums }
-    val here = remember(group.key, state.view) { if (page && state.view == MusicView.Albums) setOf(group.key) else emptySet() }
+    val here = remember(group.key, group.tracks, state.view, page) { if (page && state.view == MusicView.Albums) MusicLibrary.albumKeys(group) else emptySet() }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().testTag("music-tracks"),
@@ -473,7 +475,7 @@ internal fun PhoneTrackItem(
 
 /**
  * A track's row: its cover (in the ink's ring while it plays), its title (in the ink while it plays) and [line]; "⋮" with
- * its menu. Selected, on the selection's colour. 1.6.0 (Y13): with large text its title takes a second line. 1.6.0 (the design's artist page): on a group's page its [number], its
+ * its menu. Selected, on the selection's colour. 1.6.0 (Y13): a long title takes a second line. 1.6.0 (the design's artist page): on a group's page its [number], its
  * title on two lines when it is long, [line] only where it says something the page does not, its length at the end; the
  * playing one's bars in place of its number, on the selection's colour.
  */
@@ -506,7 +508,7 @@ private fun PhoneTrackRow(
                 .background(stateBackground(state, lit))
                 .semantics { if (selecting || chosen) selected = chosen }
                 .nagClickable(interaction, onClick)
-                .padding(horizontal = 8.dp, vertical = if (paged || largeText()) 6.dp else 0.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -530,7 +532,7 @@ private fun PhoneTrackRow(
                         playing -> colors.accentText
                         else -> colors.text
                     },
-                    maxLines = if (paged || largeText()) 2 else 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (line != null) {
@@ -557,7 +559,7 @@ internal fun PhoneGroupPageHeader(group: MusicGroup, view: MusicView, shown: Lis
     val ready = shown.isNotEmpty()
     Column(Modifier.fillMaxWidth().testTag("music-group-header")) {
         if (band != null) {
-            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand())
+            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand(covered = LocalDetailCovered.current))
         } else {
             Spacer(Modifier.height(chipsRoom))
         }

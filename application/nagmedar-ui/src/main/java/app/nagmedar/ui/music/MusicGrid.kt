@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +53,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -204,7 +208,8 @@ internal fun ListeningTrace(
 @Composable
 internal fun GroupCover(group: MusicGroup, modifier: Modifier = Modifier, corner: Dp = 6.dp, read: Dp = 176.dp) {
     val colors = NagTheme.colors
-    val track = remember(group.key) { group.tracks.firstOrNull()?.let(CoverTrack::of) }
+    val first = group.tracks.firstOrNull()
+    val track = remember(first) { first?.let(CoverTrack::of) }
     val px = with(LocalDensity.current) { read.roundToPx() }
     val image = rememberCover(track, px)
     Box(modifier.clip(RoundedCornerShape(corner)).background(colors.surfaceRaised), contentAlignment = Alignment.Center) {
@@ -524,11 +529,29 @@ internal fun GroupCard(
         val align = if (round) TextAlign.Center else TextAlign.Start
         Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis,
             textAlign = align, modifier = words)
-        Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = if (largeText()) 2 else 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = words)
+        ArtistFirstLine(line, group.artist, designText(13f, 18f), colors.textSecondary, words, maxLines = if (largeText()) 2 else 1, align = align)
         if (trace) {
             Spacer(Modifier.height(8.dp))
             ListeningTrace(group.tracks, stats, playing, Modifier.fillMaxWidth())
         }
+    }
+}
+
+/**
+ * 1.6.0: a group's [line]; one that starts with its [artist] ("Çeşitli Sanatçılar · 2018") stays on one line where only the
+ * artist is cut short: what follows, the year first, is always whole. Any other line takes [maxLines].
+ */
+@Composable
+internal fun ArtistFirstLine(line: String, artist: String?, style: TextStyle, color: Color, modifier: Modifier = Modifier, maxLines: Int = 1, align: TextAlign = TextAlign.Start) {
+    val rest = if (artist.isNullOrEmpty() || !line.startsWith("$artist · ")) null else line.substring(artist.length)
+    if (rest == null) {
+        Text(line, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = modifier)
+        return
+    }
+    // one text to TalkBack
+    Row(modifier.clearAndSetSemantics { text = AnnotatedString(line) }) {
+        Text(artist.orEmpty(), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(rest, style = style, color = color, maxLines = 1, softWrap = false)
     }
 }
 

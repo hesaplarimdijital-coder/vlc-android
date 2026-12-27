@@ -122,6 +122,7 @@ import app.nagmedar.ui.components.pressScale
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.covers.rememberCover
+import app.nagmedar.ui.shell.LocalDetailCovered
 import app.nagmedar.ui.shell.LocalShellOverlayHost
 import app.nagmedar.ui.theme.Bricolage
 import app.nagmedar.ui.theme.BodoniHeadline
@@ -152,8 +153,8 @@ internal val PHONE_PAGE_BAND = 76.dp
 private val CHIPS_TOP = 8.dp
 private val CHIP = 48.dp
 
-/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than the band has under them, at rest. */
-private val CHIPS_FADE = 32.dp
+/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than a group's page's band has under them, at rest ([PHONE_PAGE_BAND]). */
+private val CHIPS_FADE = 20.dp
 
 /** What the chips keep clear above the list's first rows under them: the status bar, then this. */
 internal val PHONE_CHIPS_ROOM = CHIPS_TOP + CHIP + 8.dp
@@ -190,6 +191,9 @@ internal fun tickOff(): Color = NagTheme.colors.text.copy(alpha = 0.14f)
 internal class BandPlace {
     var bottom by mutableFloatStateOf(Float.MAX_VALUE)
     var gone: () -> Boolean = { false }
+
+    /** 1.6.0: a page lies over the list the band is on: it is not the band on screen, wherever it was last laid out. */
+    var covered: () -> Boolean = { false }
 }
 
 /**
@@ -204,19 +208,23 @@ internal class PhoneTop {
 
     /**
      * The band's bottom from the page's top (px); null while no band is composed (the list scrolled past its header) or
-     * it has folded away.
+     * it has folded away. 1.6.0: the list under an open page keeps its header composed, whose band does not count.
      */
-    fun bandBottom(): Float? = bands.lastOrNull()?.takeIf { !it.gone() }?.let { it.bottom - pageTop }
+    fun bandBottom(): Float? = bands.lastOrNull { !it.covered() }?.takeIf { !it.gone() }?.let { it.bottom - pageTop }
 }
 
 internal val LocalPhoneTop = staticCompositionLocalOf<PhoneTop?> { null }
 
-/** This band tells the page's [PhoneTop] where it is while it is composed; [gone]: while it has folded away. */
+/**
+ * This band tells the page's [PhoneTop] where it is while it is composed; [gone]: while it has folded away; [covered]:
+ * while a page lies over its list ([app.nagmedar.ui.shell.LocalDetailCovered]).
+ */
 @Composable
-internal fun Modifier.reportsBand(gone: (() -> Boolean)? = null): Modifier {
+internal fun Modifier.reportsBand(gone: (() -> Boolean)? = null, covered: () -> Boolean = NEVER_GONE): Modifier {
     val top = LocalPhoneTop.current ?: return this
     val place = remember { BandPlace() }
     place.gone = gone ?: NEVER_GONE
+    place.covered = covered
     DisposableEffect(top, place) {
         top.bands.add(place)
         onDispose { top.bands.remove(place) }
@@ -305,11 +313,12 @@ internal fun PhoneMusicChips(
                     // how far the band has gone from under the chips: 0 while it lies there, 1 once the rows pass beneath
                     val away = top?.bandBottom()?.let { ((rowBottom + fade - it) / fade).coerceIn(0f, 1f) } ?: 1f
                     if (away <= 0f) return@drawBehind
-                    val solid = ((statusPx + CHIPS_TOP.toPx() + CHIP.toPx() / 2f) / size.height).coerceIn(0.01f, 0.98f)
+                    // 1.6.0: whole down to the chips' foot (the rows were read through it, behind the page's name), gone under it
+                    val solid = (rowBottom / size.height).coerceIn(0.01f, 0.98f)
                     drawRect(
                         Brush.verticalGradient(
-                            0f to scrim.copy(alpha = 0.96f * away),
-                            solid to scrim.copy(alpha = 0.86f * away),
+                            0f to scrim.copy(alpha = away),
+                            solid to scrim.copy(alpha = away),
                             1f to scrim.copy(alpha = 0f),
                         ),
                     )
@@ -522,7 +531,7 @@ internal fun PhoneMusicHeader(
     below: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth().testTag("music-header")) {
-        EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand())
+        EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand(covered = LocalDetailCovered.current))
         Masthead(null)
         Spacer(Modifier.height(2.dp))
         ViewTabs(state)
@@ -604,7 +613,7 @@ internal fun ViewTabs(
     var room by remember { mutableIntStateOf(0) }
     val chosen = spans[state.view]
     val instant = NagTheme.motion.reduced
-    val past = with(LocalDensity.current) { TABS_FADE.roundToPx() }
+    val past = with(LocalDensity.current) { (if (fade) TABS_FADE else TABS_END).roundToPx() }
     val settled = remember { booleanArrayOf(false) }
     LaunchedEffect(chosen, room) {
         if (chosen == null || room <= 0) return@LaunchedEffect
@@ -630,7 +639,7 @@ internal fun ViewTabs(
                 .height(47.dp)
                 .onSizeChanged { room = it.width }
                 .horizontalScroll(scroll)
-                .padding(start = start, end = if (fade) TABS_FADE else 0.dp)
+                .padding(start = start, end = if (fade) TABS_END else 0.dp)
                 .selectableGroup()
                 .testTag("music-views"),
         ) {
@@ -645,22 +654,29 @@ internal fun ViewTabs(
                 ViewTab(stringResource(viewLabel(view)), view == state.view, place) { if (view == state.view) onAgain() else state.open(view) }
             }
         }
-        // more tabs past the end: the page's colour comes over them
-        if (fade && scroll.value < scroll.maxValue) Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .width(TABS_FADE)
-                .height(47.dp)
-                .drawBehind {
-                    val clear = page.copy(alpha = 0f)
-                    drawRect(if (rtl) Brush.horizontalGradient(0f to page, 0.28f to page, 1f to clear) else Brush.horizontalGradient(0f to clear, 0.72f to page, 1f to page))
-                },
-        )
+        // more tabs past an edge: the page's colour comes over the last in sight. 1.6.0: wide enough to fall on a tab's words
+        // (28 dp fell between two), and at the start too
+        val before by remember(scroll) { derivedStateOf { scroll.value > 0 } }
+        val after by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
+        if (fade && before) TabsFade(page, toLeft = !rtl, Modifier.align(Alignment.TopStart))
+        if (fade && after) TabsFade(page, toLeft = rtl, Modifier.align(Alignment.TopEnd))
     }
 }
 
-/** How wide the page's colour comes over the tabs past the strip's end. */
-private val TABS_FADE = 28.dp
+/** The tabs going under [page]'s colour at an edge, the left one or the right one. */
+@Composable
+private fun TabsFade(page: Color, toLeft: Boolean, modifier: Modifier) {
+    Box(
+        modifier.width(TABS_FADE).height(47.dp).drawBehind {
+            val clear = page.copy(alpha = 0f)
+            drawRect(if (toLeft) Brush.horizontalGradient(0f to page, 1f to clear) else Brush.horizontalGradient(0f to clear, 1f to page))
+        },
+    )
+}
+
+/** How wide the page's colour comes over the tabs at an edge with more past it, and the room after the last one. */
+private val TABS_FADE = 56.dp
+private val TABS_END = 28.dp
 
 @Composable
 private fun ViewTab(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
@@ -719,7 +735,8 @@ private fun PhoneToolbar(state: MusicBrowserState, shuffle: (() -> Unit)?) {
     ) {
         ShufflePill(shuffle, named = named)
         Spacer(Modifier.weight(1f))
-        SortButton(state)
+        // 1.6.0: the recently played are in the order they were played: no other to choose (as on a wide window)
+        if (state.view != MusicView.Recent) SortButton(state)
         if (state.view.grouped) LayoutSegment(state)
     }
 }

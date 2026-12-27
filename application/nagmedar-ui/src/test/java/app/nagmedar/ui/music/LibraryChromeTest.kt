@@ -3,6 +3,7 @@ package app.nagmedar.ui.music
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,9 +12,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
@@ -29,6 +33,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.components.MenuEntry
@@ -312,7 +320,7 @@ class LibraryChromeTest {
             assertTrue("$title lies under the queue", header(title).getUnclippedBoundsInRoot().right.value <= sheet)
         }
         val narrow = header("Ad").getUnclippedBoundsInRoot().width
-        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 180f)
+        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 160f)
         header("Yıl").assertDoesNotExist()
         // the choice is as it was, and comes back with the room
         assertEquals(MusicColumn.DEFAULT, state.columns)
@@ -360,5 +368,115 @@ class LibraryChromeTest {
         compose.onNodeWithTag("music-tracks").performScrollToNode(hasTestTag("music-header"))
         compose.onNode(hasContentDescription("Karıştır")).assertIsDisplayed()
         assertTrue(compose.onNodeWithTag("music-sort").getUnclippedBoundsInRoot().right.value <= 360f)
+    }
+
+    // ------------------------------------------------------------ the second sweep
+
+    /** The count under the title is of what the filter lets through; the whole tab's again without it. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
+    fun theCountIsOfWhatIsShown() {
+        val state = show(albums(), WidthClass.Large)
+        compose.onNodeWithText("5 albüm").assertIsDisplayed()
+        compose.runOnIdle { state.filter = TechFilter(depths = setOf(Depth.Bits24)) }
+        compose.waitForIdle()
+        compose.onNodeWithText("2 albüm").assertIsDisplayed()
+        compose.runOnIdle { state.clearFilters() }
+        compose.waitForIdle()
+        compose.onNodeWithText("5 albüm").assertIsDisplayed()
+    }
+
+    /** The recently played have an order of their own: no button that says "Ad". */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun theRecentlyPlayedHaveNoOrderButton() {
+        val state = show(MusicBrowserState(view = MusicView.Tracks))
+        compose.onNodeWithTag("music-sort").assertExists()
+        compose.runOnIdle { state.open(MusicView.Recent) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("music-sort").assertDoesNotExist()
+        compose.onNodeWithTag("music-shuffle").assertExists()
+    }
+
+    /** "Çeşitli Sanatçılar · 2004" where it does not fit: the artist is cut, the year whole, on one line; TalkBack hears all. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 2f)
+    fun aCardsYearIsNeverCut() {
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
+                Box(Modifier.width(150.dp)) {
+                    ArtistFirstLine("Çeşitli Sanatçılar · 2004", "Çeşitli Sanatçılar", TextStyle(fontSize = 13.sp), Color.White, Modifier.testTag("line"), maxLines = 2)
+                }
+            }
+        }
+        val line = compose.onNodeWithTag("line").assert(hasText("Çeşitli Sanatçılar · 2004")).getUnclippedBoundsInRoot()
+        assertTrue("${line.width}", line.width <= 150.dp)
+        assertTrue("one line: ${line.height}", line.height < 50.dp)
+    }
+
+    @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi", fontScale = 2f)
+    fun aNarrowSearchFieldSaysAra() {
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { Box(Modifier.width(300.dp)) { WideBand(EbruInks.Default, 168.dp, onSearch = {}) } }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Ara", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Albüm, sanatçı ya da parça", useUnmergedTree = true).assertDoesNotExist()
+    }
+
+    /** An album's name beside a title's room; the columns a narrow table keeps are those it kept. */
+    @Test
+    fun theAlbumsColumnIsWiderThanTheArtists() {
+        fun share(column: MusicColumn) = (column.width as app.nagmedar.ui.components.ColumnWidth.Weight).weight
+        val shown = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Duration)
+        // the tablet's table of the sweep: 480 dp for the cells
+        assertEquals(shown, MusicColumns.fitting(shown, 480.dp))
+        val unit = (480f - 68f) / (share(MusicColumn.Title) + share(MusicColumn.Artist) + share(MusicColumn.Album))
+        assertTrue("${unit * share(MusicColumn.Album)}", unit * share(MusicColumn.Album) >= 142f)
+        assertTrue(share(MusicColumn.Title) >= share(MusicColumn.Album))
+        // DeX's album table: a composer's name does not take the title's room (at 1.6 it cut "Nihâvend Saz Semâîsi")
+        assertTrue(349f * share(MusicColumn.Title) / (share(MusicColumn.Title) + share(MusicColumn.Composer)) >= 190f)
+    }
+
+    /** The owner's phone: a long title on two lines, whole, in the library's list as on an album's page. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aPhonesLongTitleIsWhole() {
+        val long = "Sabaha Kadar (Kadıköy, 2019)"
+        val some = MusicLibrary(MusicSamples.tracks.map { if (it.title == "Yağmur") it.copy(title = long) else it }, Locale.forLanguageTag("tr"))
+        val state = show(MusicBrowserState(view = MusicView.Tracks), shown = some)
+        compose.onNodeWithTag("music-tracks").performScrollToNode(hasText(long))
+        assertEquals(2, layoutOf(long).lineCount)
+        assertWhole(long)
+        compose.runOnIdle { state.show(MusicView.Albums, some.groups(MusicView.Albums).first { it.title == "Gece Yolcusu" }.key, clearFilter = false) }
+        compose.waitForIdle()
+        assertWhole(long)
+    }
+
+    /**
+     * In a card of the owner's phone (140 dp) two lines are the limit, by decision: a longer name ends in "…" there (its album's
+     * page has it whole), rather than a third line that would push the next row away. The year under it is whole at any size.
+     */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aNarrowCardsNameStopsAtTwoLines() {
+        val long = "Gece Yolcusu (Yeniden Düzenlenmiş Baskı)"
+        show(albums(), shown = MusicLibrary(MusicSamples.tracks.map { if (it.album == "Gece Yolcusu") it.copy(album = long) else it }, Locale.forLanguageTag("tr")))
+        val name = layoutOf(long)
+        assertEquals(2, name.lineCount)
+        assertTrue(name.isLineEllipsized(1))
+        compose.onNodeWithTag("music-grid").performScrollToNode(hasText("Çeşitli Sanatçılar · 2004", substring = true))
+        // the artist gives way, on one line
+        val line = compose.onNodeWithText("Çeşitli Sanatçılar · 2004", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("${line.width} × ${line.height}", line.width <= 142.dp && line.height < 24.dp)
+    }
+
+    /** The albums' and the artists' rows: a long name on two lines. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aPhonesRowsNamesTakeTwoLines() {
+        val long = "Gece Yolcusu (Yeniden Düzenlenmiş)"
+        val some = MusicLibrary(MusicSamples.tracks.map { if (it.album == "Gece Yolcusu") it.copy(album = long, artist = "Cemre Kaya ve Uzak Şehirler Orkestrası") else it }, Locale.forLanguageTag("tr"))
+        val state = show(albums(MusicLayout.List), shown = some)
+        compose.onNodeWithTag("music-groups").performScrollToNode(hasText(long))
+        assertEquals(2, layoutOf(long).lineCount)
+        assertWhole(long)
+        compose.runOnIdle { state.open(MusicView.Artists) }
+        compose.waitForIdle()
+        assertEquals(2, layoutOf("Cemre Kaya ve Uzak Şehirler Orkestrası").lineCount)
     }
 }
