@@ -463,7 +463,8 @@ class LibraryChromeTest {
         assertEquals(one.height.value, cut.height.value, 1f)
         assertTrue(cut.width <= 110.dp)
         // no room for the name on a line: the name on two, the year under it
-        assertEquals(one.height.value * 3, compose.onNodeWithTag("narrow").getUnclippedBoundsInRoot().height.value, 1f)
+        // (a text's first and last lines are a little lower than those between)
+        assertEquals(one.height.value * 3, compose.onNodeWithTag("narrow").getUnclippedBoundsInRoot().height.value, 6f)
     }
 
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi", fontScale = 2f)
