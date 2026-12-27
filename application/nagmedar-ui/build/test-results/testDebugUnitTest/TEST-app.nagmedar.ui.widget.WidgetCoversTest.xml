@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.widget.WidgetCoversTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:43:20.236Z" hostname="runnervmee2he" time="0.038">
+  <properties/>
+  <testcase name="aWideCoverIsCutToItsCentredSquare" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.013"/>
+  <testcase name="theBudgetIsSixBytesAScreenPixel" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.005"/>
+  <testcase name="aSmallCoverIsNotDrawnLarger" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.005"/>
+  <testcase name="theLargestCoverStaysFarBelowAnyScreensBudget" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.004"/>
+  <testcase name="anOpaqueCoverIsKeptAtTwoBytesAPixel" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.005"/>
+  <testcase name="theCoverIsDrawnAtItsPlacesSize" classname="app.nagmedar.ui.widget.WidgetCoversTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

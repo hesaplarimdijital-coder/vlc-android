@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastControllerTest" tests="40" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:42:32.383Z" hostname="runnervmee2he" time="5.686">
+  <properties/>
+  <testcase name="unsubscribingIsTakenBackWithItsEpisodes" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.074"/>
+  <testcase name="anAddressTypedInTheSearchOpensItsShow" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.027"/>
+  <testcase name="aNewEpisodeOpensOverItsShow" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.047"/>
+  <testcase name="theOrderIsRememberedForTheShowAlone" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.08"/>
+  <testcase name="oneTapOnAResultSubscribes" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.063"/>
+  <testcase name="twoLettersAreSearchedForOnEnterAlone" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.313"/>
+  <testcase name="aFileThatIsNoOpmlIsSaidSo" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.022"/>
+  <testcase name="theUndoStillWorksWhenTheScreenHasBeenLeft" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.026"/>
+  <testcase name="thePagesButtonPausesTheEpisodeThatPlaysAndGoesOnWithIt" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="2.019"/>
+  <testcase name="aFeedThatCannotBeReadSaysWhyAndIsTriedAgain" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.024"/>
+  <testcase name="aFileThatIsGoneIsUnreadable" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.018"/>
+  <testcase name="aRoundRunningInTheAppIsShownAndNotStartedAgain" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.015"/>
+  <testcase name="aResultReachedByAnOldAddressIsSubscribedAndOpensItsPage" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.029"/>
+  <testcase name="subscribingFromThePageKeepsItOpenAndAsksForNothingTwice" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.034"/>
+  <testcase name="aTabChosenEndsTheSearch" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.012"/>
+  <testcase name="beforeAboneOlTheOrderIsThePagesAndThenTheSubscriptions" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.037"/>
+  <testcase name="withNothingSubscribedToThePageOpensOnThePopularShows" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.045"/>
+  <testcase name="anOpmlFileIsImportedAndSummed" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.031"/>
+  <testcase name="anImportGoesOnAndKeepsItsSummaryWhenTheScreenIsLeft" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.019"/>
+  <testcase name="anotherCountryIsAnotherListAndIsRemembered" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.032"/>
+  <testcase name="aRefusedFeedWarnsAndSavesNothing" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.026"/>
+  <testcase name="subscriptionsAreExportedToTheChosenFile" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.037"/>
+  <testcase name="aSearchWithNoNetworkSaysOffline" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.055"/>
+  <testcase name="aPastedAddressOpensItsShowAndOneBeingTypedWaitsForEnter" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.161"/>
+  <testcase name="aCardGoesOnWithItsEpisodeAndPausesIt" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="1.214"/>
+  <testcase name="anExportToAFileThatCannotBeWrittenSaysSoAndLeavesNothing" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.087"/>
+  <testcase name="geriAlOnThePageGoesBackToThePageItWas" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.045"/>
+  <testcase name="whatIsTypedIsSearchedForOnceTheTypingPauses" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.263"/>
+  <testcase name="theShelvesFollowWhatIsHeardAndWhatIsNew" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.078"/>
+  <testcase name="aSubscriptionByAddressOutlivesTheScreenThatSentIt" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.015"/>
+  <testcase name="aSearchListsWhatWasFoundAndIsClearedAway" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.012"/>
+  <testcase name="aListThatCannotBeReadSaysWhyAndIsAskedForAgain" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.091"/>
+  <testcase name="aClosedAddWindowsSubscriptionGoesOnAndSaysHowItWent" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.016"/>
+  <testcase name="theAddWindowStaysWithTheReasonAndOpensTheNewPage" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.025"/>
+  <testcase name="theEpisodesAreFilteredAndSearchedInTheOpenPageAlone" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.056"/>
+  <testcase name="anEpisodePlaysAndIsMarkedPlayed" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.036"/>
+  <testcase name="anUnsubscribingUndoneAfterTheScreenWasLeftBringsEverythingBack" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.028"/>
+  <testcase name="anAddressThatIsNoFeedSaysWhyAndStaysToBeMended" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.014"/>
+  <testcase name="aShowOpensWithItsEpisodesAndIsNotSubscribedTo" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.416"/>
+  <testcase name="aShowSubscribedToOpensAsItsSubscription" classname="app.nagmedar.ui.podcast.PodcastControllerTest" time="0.037"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

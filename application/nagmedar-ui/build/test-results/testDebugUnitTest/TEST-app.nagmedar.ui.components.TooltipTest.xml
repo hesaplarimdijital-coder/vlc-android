@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.TooltipTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:42:05.491Z" hostname="runnervmee2he" time="0.316">
+  <properties/>
+  <testcase name="theDelayIsKept" classname="app.nagmedar.ui.components.TooltipTest" time="0.027"/>
+  <testcase name="theKeyboardsFocusShowsTheName" classname="app.nagmedar.ui.components.TooltipTest" time="0.05"/>
+  <testcase name="tooltipsCanBeTurnedOff" classname="app.nagmedar.ui.components.TooltipTest" time="0.03"/>
+  <testcase name="withoutAKeyboardTheNameAlone" classname="app.nagmedar.ui.components.TooltipTest" time="0.039"/>
+  <testcase name="aRestingMouseShowsTheNameAndTheKeys" classname="app.nagmedar.ui.components.TooltipTest" time="0.042"/>
+  <testcase name="itWaitsForTheDelay" classname="app.nagmedar.ui.components.TooltipTest" time="0.042"/>
+  <testcase name="touchShowsNone" classname="app.nagmedar.ui.components.TooltipTest" time="0.029"/>
+  <testcase name="theNextButtonAlongShowsItsNameAtOnce" classname="app.nagmedar.ui.components.TooltipTest" time="0.054"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

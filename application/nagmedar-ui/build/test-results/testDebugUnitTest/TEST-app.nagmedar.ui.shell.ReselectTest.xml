@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.ReselectTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:43:16.814Z" hostname="runnervmee2he" time="0.028">
+  <properties/>
+  <testcase name="theShownTabHearsItsEntryAgain" classname="app.nagmedar.ui.shell.ReselectTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.scrobble.ScrobbleWorkerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:43:08.798Z" hostname="runnervmee2he" time="0.147">
+  <properties/>
+  <testcase name="sendNowStartsOverInsteadOfWaiting" classname="app.nagmedar.ui.scrobble.ScrobbleWorkerTest" time="0.113"/>
+  <testcase name="theJobRunsTheFlusherAndSucceedsWhenNothingIsLeftToDo" classname="app.nagmedar.ui.scrobble.ScrobbleWorkerTest" time="0.02"/>
+  <testcase name="aScrobbleQueuedWhileAJobWaitsDoesNotMakeAnother" classname="app.nagmedar.ui.scrobble.ScrobbleWorkerTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
