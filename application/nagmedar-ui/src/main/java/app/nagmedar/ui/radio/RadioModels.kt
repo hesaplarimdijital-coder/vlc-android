@@ -64,6 +64,12 @@ data class StationFilters(
     /** How many filters are on. */
     val count: Int
         get() = listOf(countryCode != null, language != null, tag != null, codec != null, minBitrate > 0).count { it }
+
+    /** 1.6.0: whether one of Filtrele's (language, codec, bitrate) is on: the country and the genre have chips of their own. */
+    val refined: Boolean get() = language != null || codec != null || minBitrate > 0
+
+    /** 1.6.0: whether anything but the country narrows the list: what "Filtreleri temizle" clears. */
+    val narrowed: Boolean get() = refined || tag != null
 }
 
 /** A search of the directory: the words in the name, the filters, the order, and which page. */

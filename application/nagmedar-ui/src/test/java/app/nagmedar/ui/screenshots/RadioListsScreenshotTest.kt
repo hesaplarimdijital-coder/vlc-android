@@ -42,7 +42,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * S-1106, for approval: the radio screen's tabs (favourites, recent, search, imported) and the
+ * S-1106, for approval: the radio screen's tabs (favourites, Keşfet, recent) and its imported stations and the
  * now-playing strip with the title the stream sends, in DeX, on a phone and on a tablet, in both
  * themes and languages; and the lists while empty.
  */
@@ -84,7 +84,7 @@ class RadioListsScreenshotTest {
         val controller = remember {
             val directory = FakeDirectory().apply { onSearch = { RadioSamples.all + sabah } }
             val library = FakeLibrary().also { runBlocking { fill(it) } }
-            RadioController(directory, library, RadioPlayer(directory, library, RecordingSink(), clickScope = inlineClicks()), scope, debounceMs = 0, playingNow = flowOf(nowOnAir))
+            RadioController(directory, library, RadioPlayer(directory, library, RecordingSink(), clickScope = inlineClicks()), scope, debounceMs = 0, playingNow = flowOf(nowOnAir), home = "TR")
                 .also { it.select(tab) }
         }
         RadioPage(controller, now = { at })
@@ -106,7 +106,7 @@ class RadioListsScreenshotTest {
     fun dexSearchWithTheStrip() {
         capture("radio-dex-dark-strip", ThemeMode.Dark, InputMode.Pointer) {
             TestShell(WidthClass.Large, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
-                Radio(RadioTab.Search, air(RadioSamples.jazz, "Miles Davis - So What"))
+                Radio(RadioTab.Discover, air(RadioSamples.jazz, "Miles Davis - So What"))
             }
         }
     }
@@ -158,6 +158,39 @@ class RadioListsScreenshotTest {
     fun tabletNothingImportedEnglish() {
         capture("radio-tablet-light-imported-empty-en", ThemeMode.Light, InputMode.Touch) {
             TestShell(WidthClass.Expanded, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(RadioTab.Imported) }
+        }
+    }
+
+    // --- 1.6.0
+
+    /** Long names, as the directory has them. */
+    private val long = Station(
+        "h8-uzun", "TRT Radyo 3 — Klasik, Caz ve Dünya Müzikleri (İstanbul 88,2 FM)", "https://yayin.example/uzun", countryCode = "TR", country = "Turkey",
+        language = "turkish", tags = listOf("turkish", "klasik"), codec = "AAC", bitrate = 128, votes = 87,
+    )
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun phoneFavouritesWithALongName() {
+        capture("radio-phone-dark-favourites", ThemeMode.Dark, InputMode.Touch) {
+            TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
+                Radio(RadioTab.Favourites, air(sabah, null)) { favourites(it); it.favourite(long, true); it.favourite(RadioSamples.news, true) }
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun tabletFavouritesWithALongName() {
+        capture("radio-tablet-light-favourites", ThemeMode.Light, InputMode.Touch) {
+            TestShell(WidthClass.Expanded, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ ->
+                Radio(RadioTab.Favourites, air(RadioSamples.jazz, null).copy(playing = false)) { favourites(it); it.favourite(long, true) }
+            }
+        }
+    }
+
+    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    fun phoneNothingPlayedYet() {
+        capture("radio-phone-dark-recent-empty", ThemeMode.Dark, InputMode.Touch) {
+            TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(RadioTab.Recent) }
         }
     }
 }

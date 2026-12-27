@@ -46,8 +46,11 @@ sealed interface RadioNotice {
 /** Why a playlist file gave no stations. */
 enum class ImportProblem { NotAPlaylist, Empty, TooLarge, Unreadable }
 
-/** The radio screen's lists, and (S-207) the recordings made from its stations. */
-enum class RadioTab { Favourites, Recent, Search, Imported, Recordings }
+/**
+ * The radio screen's lists, and (S-207) the recordings made from its stations. 1.6.0: four of them are tabs; the imported
+ * stations ([inStrip] false) are opened from the page's menu.
+ */
+enum class RadioTab(val inStrip: Boolean = true) { Favourites, Discover, Recent, Recordings, Imported(inStrip = false) }
 
 /** S-1105: a vote is cast once a station a day, counted on this device. */
 object VoteRule {
@@ -61,11 +64,11 @@ object VoteRule {
 }
 
 /**
- * S-1105, S-1106: what the radio screen does: the lists (favourites, recent, the directory's search,
+ * S-1105, S-1106: what the radio screen does: the lists (favourites, recent, the directory's stations,
  * imported), playing a station, voting for one, favouriting, taking one out and importing a
  * playlist file. The screen reads the lists, [tab], [now] and [notice]; nothing here needs the
  * screen, so the tests drive it. [playingNow] is the station on the air with its title (the
- * playback service's, in the app).
+ * playback service's, in the app). 1.6.0: [home] is the country Keşfet starts with.
  */
 @Stable
 class RadioController(
@@ -77,12 +80,23 @@ class RadioController(
     debounceMs: Long = RadioSearch.DEBOUNCE_MS,
     playingNow: Flow<RadioNow?> = flowOf(null),
     private val work: CoroutineDispatcher = Dispatchers.Default,
+    home: String? = null,
 ) {
-    val search = RadioSearch(directory, library, scope, debounceMs)
+    val search = RadioSearch(directory, library, scope, debounceMs, home)
 
     /** The list on show. */
-    var tab by mutableStateOf(RadioTab.Search)
+    var tab by mutableStateOf(RadioTab.Discover)
         private set
+
+    /**
+     * 1.6.0: whether it is known which list the page opens on: the favourites when there is one, else Keşfet. Until the
+     * database has answered the page shows neither, so that Keşfet does not flash (and ask the directory) first.
+     */
+    var opened by mutableStateOf(false)
+        private set
+
+    /** 1.6.0: the tab the imported stations were opened from. */
+    private var under = RadioTab.Discover
 
     /** The favourite stations; null until the database has answered. */
     var favourites by mutableStateOf<List<Station>?>(null)
@@ -105,7 +119,16 @@ class RadioController(
         private set
 
     init {
-        scope.launch { library.favourites().collect { favourites = it } }
+        scope.launch {
+            library.favourites().collect {
+                favourites = it
+                // a tab chosen in the meantime stays
+                if (!opened) {
+                    opened = true
+                    if (it.isNotEmpty()) tab = RadioTab.Favourites
+                }
+            }
+        }
         scope.launch { library.recent().collect { recent = it } }
         scope.launch { library.imported().collect { imported = it } }
         scope.launch { playingNow.collect { now = it } }
@@ -128,7 +151,14 @@ class RadioController(
     }
 
     fun select(value: RadioTab) {
+        if (value == RadioTab.Imported && tab != RadioTab.Imported) under = tab
+        opened = true
         tab = value
+    }
+
+    /** 1.6.0: back from the imported stations to the tab they were opened from. */
+    fun closeImported() {
+        if (tab == RadioTab.Imported) tab = under
     }
 
     fun noticed() {
@@ -187,7 +217,7 @@ class RadioController(
                 RadioTab.Recent -> library.forget(station)
                 RadioTab.Imported -> library.remove(station)
                 // the recordings are not stations: their tab has its own controller
-                RadioTab.Search, RadioTab.Recordings -> return@guarded
+                RadioTab.Discover, RadioTab.Recordings -> return@guarded
             }
             notice = RadioNotice.Removed(station, from)
         }
@@ -209,7 +239,7 @@ class RadioController(
             notice = when (val result = read) {
                 is StationImport.Found -> {
                     val counts = library.import(result.stations)
-                    tab = RadioTab.Imported
+                    select(RadioTab.Imported)
                     RadioNotice.Imported(counts.added, result.skipped, counts.present)
                 }
                 StationImport.NotAPlaylist -> RadioNotice.ImportFailed(ImportProblem.NotAPlaylist)

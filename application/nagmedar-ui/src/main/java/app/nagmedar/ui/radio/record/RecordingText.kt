@@ -43,6 +43,15 @@ internal object RecordingText {
     /** "850 B", "4,2 MB", "1,8 GB": [bytes] as the rest of the app writes sizes (powers of 1000, [sizeLabel]). */
     fun size(bytes: Long, locale: Locale): String = if (bytes < 1000) "${bytes.coerceAtLeast(0)} B" else sizeLabel(bytes, locale)
 
+    /**
+     * 1.6.0: [parts] on one line, "Hafta içi · 07:30–09:00 · 1 sa 30 dk", which breaks between its parts only: a length, a
+     * size or a time is never split over two lines.
+     */
+    fun joined(parts: List<String>): String = parts.joinToString(" · ") { it.replace(' ', NO_BREAK_SPACE).replace("–", "$WORD_JOINER–$WORD_JOINER") }
+
+    private const val NO_BREAK_SPACE = '\u00A0'
+    private const val WORD_JOINER = '\u2060'
+
     /** How long a recording has gone on: "40 s", "23 min", "1 h 05 min". */
     fun elapsed(res: Resources, millis: Long): String {
         val seconds = (millis / 1000).coerceAtLeast(0)

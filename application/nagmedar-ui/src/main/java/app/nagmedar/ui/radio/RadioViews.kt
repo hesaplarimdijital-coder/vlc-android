@@ -1,6 +1,7 @@
 package app.nagmedar.ui.radio
 
 import android.content.res.Resources
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,12 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,38 +40,32 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntSize
 import app.nagmedar.ui.R
-import app.nagmedar.ui.components.ChipRow
-import app.nagmedar.ui.components.LoadingState
-import app.nagmedar.ui.components.MenuButton
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
-import app.nagmedar.ui.components.NoResultsState
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
+import app.nagmedar.ui.components.TooltipArea
 import app.nagmedar.ui.components.UndoBarState
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.fadingEdges
@@ -79,7 +73,6 @@ import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.lazyKeys
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.stateBackground
-import app.nagmedar.ui.components.tabMovesFocus
 import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.components.listAppear
 import app.nagmedar.ui.components.rememberListAppear
@@ -104,18 +97,20 @@ import kotlinx.coroutines.flow.first
 import org.videolan.tools.Notices
 
 /** The widest the radio screen's content grows. */
-private val ContentWidth = 960.dp
+internal val RadioContentWidth = 960.dp
+private val ContentWidth = RadioContentWidth
 
 /**
- * S-1105, S-1106: the radio screen: tabs for the favourites, the recent, the directory's search
- * (the box for the name's words, the filters for country, language, tag, codec and lowest bitrate,
- * the order) and the imported stations, under the strip that shows the station on the air with the
- * title its stream sends. A station shows its logo, name, place, codec and bitrate, votes and tags.
- * Enter on a station plays it; its menu (right click, the Menu key, the button at its end) plays,
- * favourites, votes, copies the stream's address and takes it out. [searchRequested] (the search
- * shortcut) opens the search and puts the keyboard in the box, and is answered with
- * [onSearchHandled]; what is taken out can be put back through [undo]. With [recordings] (S-1107, S-207)
- * a Recordings tab joins the lists, and each station's menu can record it.
+ * S-1105, S-1106: the radio screen: tabs for the favourites, the directory (Keşfet, [DiscoverTab]) and the recent,
+ * under the strip (on wide windows) that shows the station on the air with the title its stream sends. Enter on a station plays it; its
+ * menu (right click, the Menu key, the button at its end) plays, favourites, votes, copies the stream's address and
+ * takes it out. [searchRequested] (the search shortcut) opens Keşfet and puts the keyboard in the box, and is answered
+ * with [onSearchHandled]; what is taken out can be put back through [undo]. With [recordings] (S-1107, S-207) a
+ * Recordings tab joins the lists, and each station's menu can record it.
+ *
+ * 1.6.0: it opens on the favourites when there is one, else on Keşfet; the imported stations and the import are in the
+ * page's menu; the station on the air is marked in the lists, and a tap on it pauses it ([onTogglePlay]). On a phone the
+ * chip at the top searches the radios (Keşfet's box); [onSearch], the app's search, is the band's on wider windows.
  */
 @Composable
 fun RadioPage(
@@ -140,13 +135,16 @@ fun RadioPage(
     val compact = currentWidthClass() == WidthClass.Compact
     val tab = controller.tab
     val focus = remember { FocusRequester() }
-    LaunchedEffect(searchRequested, tab) {
-        if (!searchRequested) return@LaunchedEffect
-        if (tab != RadioTab.Search) {
-            controller.select(RadioTab.Search)
+    // the phone's search chip, answered as the shortcut is
+    var searchAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(searchRequested || searchAsked, tab, controller.opened) {
+        if (!searchRequested && !searchAsked) return@LaunchedEffect
+        if (tab != RadioTab.Discover || !controller.opened) {
+            controller.select(RadioTab.Discover)
         } else {
             focus.requestFocus()
-            onSearchHandled()
+            searchAsked = false
+            if (searchRequested) onSearchHandled()
         }
     }
     // S-207: the recordings asked for (Alt+Shift+R)
@@ -166,36 +164,67 @@ fun RadioPage(
         }
         controller.noticed()
     }
-    val onRecord: ((Station) -> Unit)? = recordings?.let { rec -> { station -> rec.record(station.toRecording()) } }
+    val rows = StationRows(
+        compact = compact,
+        now = now,
+        onCopyAddress = onCopyAddress,
+        onRecord = recordings?.let { rec -> { station -> rec.record(station.toRecording()) } },
+        onTogglePlay = onTogglePlay,
+    )
+    // 1.6.0: what was a tab of its own (the imported stations) and its button
+    val options: () -> List<MenuEntry> = {
+        buildList {
+            if (!controller.imported.isNullOrEmpty()) {
+                add(MenuEntry.Item(res.getString(R.string.nag_radio_tab_imported), { controller.select(RadioTab.Imported) }, icon = NagIcons.Radio))
+            }
+            add(MenuEntry.Item(res.getString(R.string.nag_radio_import), onImport, icon = NagIcons.FolderAdd))
+        }
+    }
+    BackHandler(enabled = tab == RadioTab.Imported) { controller.closeImported() }
     // 1.1.3: the Music page's ebru top: the band in the inks of what plays, the masthead, the station on the air under it,
     // folding away as the lists scroll; the tabs stay (a phone's chips name the one shown once the band has gone)
     EbruPage(
         title = stringResource(R.string.nag_nav_radio),
-        subtitle = stringResource(R.string.nag_radio_source),
+        subtitle = null,
         section = stringResource(tabName(tab)),
         modifier = modifier,
-        onSearch = onSearch,
-        header = { controller.now?.let { NowStrip(it, onTogglePlay) } },
+        // a phone's chip searches what the page is about; on Keşfet its box is there
+        onSearch = if (compact) ({ searchAsked = true }).takeIf { tab != RadioTab.Discover } else onSearch,
+        searchLabel = stringResource(R.string.nag_radio_search_stations),
+        options = options,
+        actions = {
+            MoreButton(
+                groups = { options().toActionGroups() },
+                contentDescription = stringResource(R.string.nag_music_options),
+                icon = NagIcons.MoreVertical,
+                modifier = Modifier.testTag("radio-options"),
+            )
+        },
+        // 1.6.0: not on a phone, where the mini player says the same a hand's width below, and the list's row too
+        header = { if (!compact) controller.now?.let { NowStrip(it, onTogglePlay) } },
         pinned = {
             RadioTabs(
-                tab,
-                mapOf(
-                    RadioTab.Favourites to controller.favourites?.size,
-                    RadioTab.Recent to controller.recent?.size,
-                    RadioTab.Imported to controller.imported?.size,
-                    RadioTab.Recordings to recordings?.live?.size?.takeIf { it > 0 },
-                ),
+                tab.takeIf { controller.opened },
+                // on a phone the four tabs' names fill the strip: only the recordings going on are counted there
+                buildMap {
+                    if (!compact) {
+                        put(RadioTab.Favourites, controller.favourites?.size)
+                        put(RadioTab.Recent, controller.recent?.size)
+                    }
+                    put(RadioTab.Recordings, recordings?.live?.size?.takeIf { it > 0 })
+                },
                 controller::select,
-                tabs = RadioTab.entries.filter { it != RadioTab.Recordings || recordings != null },
+                compact = compact,
+                tabs = RadioTab.entries.filter { it.inStrip && (it != RadioTab.Recordings || recordings != null) },
             )
         },
     ) {
         Box(Modifier.fillMaxSize()) {
-            when (tab) {
-                RadioTab.Search -> SearchTab(controller, focus, compact, now, onCopyAddress, onRecord)
-                RadioTab.Favourites -> SavedTab(tab, controller.favourites, controller, compact, now, onCopyAddress, onImport, onRecord)
-                RadioTab.Recent -> SavedTab(tab, controller.recent, controller, compact, now, onCopyAddress, onImport, onRecord)
-                RadioTab.Imported -> SavedTab(tab, controller.imported, controller, compact, now, onCopyAddress, onImport, onRecord)
+            if (controller.opened) when (tab) {
+                RadioTab.Discover -> DiscoverTab(controller, focus, rows)
+                RadioTab.Favourites -> SavedTab(tab, controller.favourites, controller, rows, onImport)
+                RadioTab.Recent -> SavedTab(tab, controller.recent, controller, rows, onImport)
+                RadioTab.Imported -> SavedTab(tab, controller.imported, controller, rows, onImport)
                 RadioTab.Recordings -> if (recordings != null) {
                     RecordingsTab(
                         recordings,
@@ -206,7 +235,7 @@ fun RadioPage(
                         onChooseFolder = recordingActions.onChooseFolder,
                         onUseDefaultFolder = recordingActions.onUseDefaultFolder,
                         onAllowExact = recordingActions.onAllowExact,
-                        onSearchStations = { controller.select(RadioTab.Search) },
+                        onSearchStations = { controller.select(RadioTab.Discover) },
                     )
                 }
             }
@@ -241,19 +270,20 @@ fun noticeText(res: Resources, notice: RadioNotice): String = when (notice) {
 private fun tabName(tab: RadioTab): Int = when (tab) {
     RadioTab.Favourites -> R.string.nag_radio_tab_favourites
     RadioTab.Recent -> R.string.nag_radio_tab_recent
-    RadioTab.Search -> R.string.nag_radio_tab_search
+    RadioTab.Discover -> R.string.nag_radio_tab_discover
     RadioTab.Imported -> R.string.nag_radio_tab_imported
     RadioTab.Recordings -> R.string.nag_radio_tab_recordings
 }
 
 /**
  * The lists' tabs, scrolled sideways when they do not fit: the end that goes on fades out, and the
- * chosen tab is scrolled into sight (on a phone İçe aktarılanlar and Kayıtlar are past the edge).
- * A count shows where the list has stations.
+ * chosen tab is scrolled into sight. A count shows where the list has stations. 1.6.0: four, which fit
+ * a phone ([compact]: closer together); no tab is chosen ([selected] null) on the imported stations.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun RadioTabs(selected: RadioTab, counts: Map<RadioTab, Int?>, onSelect: (RadioTab) -> Unit, tabs: List<RadioTab> = RadioTab.entries) {
+private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect: (RadioTab) -> Unit, compact: Boolean, tabs: List<RadioTab>) {
+    val inner = if (compact) 8.dp else 12.dp
     val scroll = rememberScrollState()
     Row(
         Modifier
@@ -262,7 +292,7 @@ private fun RadioTabs(selected: RadioTab, counts: Map<RadioTab, Int?>, onSelect:
             .horizontalScroll(scroll)
             .padding(horizontal = NagTheme.dimens.pagePadding - 8.dp, vertical = 2.dp)
             .testTag("radio-tabs"),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tabs.forEach { tab ->
@@ -278,7 +308,7 @@ private fun RadioTabs(selected: RadioTab, counts: Map<RadioTab, Int?>, onSelect:
                     }
                 }
                 Box(Modifier.bringIntoViewRequester(sight).onSizeChanged { size = it }.testTag("radio-tab-${tab.name.lowercase()}")) {
-                    PlaylistTab(stringResource(tabName(tab)), counts[tab]?.takeIf { it > 0 }, selected = tab == selected, onClick = { onSelect(tab) })
+                    PlaylistTab(stringResource(tabName(tab)), counts[tab]?.takeIf { it > 0 }, selected = tab == selected, padding = inner, onClick = { onSelect(tab) })
                 }
             }
         }
@@ -330,60 +360,54 @@ private fun NowStrip(now: RadioNow, onToggle: () -> Unit) {
     }
 }
 
-/** The directory's search: the box, the filters and what was found. */
-@Composable
-private fun SearchTab(controller: RadioController, focus: FocusRequester, compact: Boolean, now: () -> Long, onCopyAddress: (Station) -> Unit, onRecord: ((Station) -> Unit)?) {
-    val search = controller.search
-    LaunchedEffect(search) {
-        search.start()
-        search.loadOptions()
-    }
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.widthIn(max = ContentWidth).padding(horizontal = NagTheme.dimens.pagePadding)) {
-            RadioSearchField(search.text, search::type, search::search, focus)
-            Spacer(Modifier.size(NagTheme.dimens.gapS))
-            FilterBar(search)
-            Spacer(Modifier.size(NagTheme.dimens.gapXs))
-        }
-        Box(Modifier.fillMaxWidth().weight(1f)) {
-            Results(search, controller, compact, now, onCopyAddress, onRecord)
-        }
-    }
-}
-
 /** A list the user keeps (favourites, recent, imported): its stations, or what to do while it is empty. */
 @Composable
 private fun SavedTab(
     tab: RadioTab,
     stations: List<Station>?,
     controller: RadioController,
-    compact: Boolean,
-    now: () -> Long,
-    onCopyAddress: (Station) -> Unit,
+    rows: StationRows,
     onImport: () -> Unit,
-    onRecord: ((Station) -> Unit)?,
 ) {
     if (stations == null) return
     Column(Modifier.fillMaxSize()) {
-        if (tab == RadioTab.Imported && stations.isNotEmpty()) ImportBar(onImport)
+        if (tab == RadioTab.Imported) ImportedBar(controller::closeImported, onImport.takeIf { stations.isNotEmpty() })
         if (stations.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyList(tab, controller::select, onImport) }
         } else {
-            StationList(stations, tab, controller, compact, now, onCopyAddress, onRecord, footer = null, modifier = Modifier.weight(1f))
+            StationList(stations, tab, controller, rows, modifier = Modifier.weight(1f))
         }
     }
 }
 
-/** The import button over the imported stations, with the kinds of file it takes. */
+/**
+ * Over the imported stations: the way back to the tabs, what the list is, and [onImport]'s button (null: the empty list
+ * has it). 1.6.0: they are no tab of the strip; the kinds of file the button takes are its tooltip.
+ */
 @Composable
-private fun ImportBar(onImport: () -> Unit) {
+private fun ImportedBar(onBack: () -> Unit, onImport: (() -> Unit)?) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapXs),
+        Modifier
+            .widthIn(max = ContentWidth)
+            .fillMaxWidth()
+            .padding(start = NagTheme.dimens.pagePadding - 8.dp, end = NagTheme.dimens.pagePadding, top = NagTheme.dimens.gapXs, bottom = NagTheme.dimens.gapXs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NagButton(stringResource(R.string.nag_radio_import), onImport, icon = NagIcons.FolderAdd, modifier = Modifier.testTag("radio-import"))
-        Spacer(Modifier.width(12.dp))
-        Text(stringResource(R.string.nag_radio_import_hint), style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary, maxLines = 2)
+        NagIconButton(NagIcons.ChevronLeft, stringResource(R.string.nag_nav_back), onBack, modifier = Modifier.testTag("radio-imported-back"))
+        Spacer(Modifier.width(4.dp))
+        Text(
+            stringResource(R.string.nag_radio_tab_imported),
+            style = NagTheme.type.bodyStrong,
+            color = NagTheme.colors.text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (onImport != null) {
+            TooltipArea(stringResource(R.string.nag_radio_import_hint)) {
+                NagButton(stringResource(R.string.nag_radio_import), onImport, icon = NagIcons.FolderAdd, modifier = Modifier.testTag("radio-import"))
+            }
+        }
     }
 }
 
@@ -392,238 +416,40 @@ private fun ImportBar(onImport: () -> Unit) {
 private fun EmptyList(tab: RadioTab, onSelect: (RadioTab) -> Unit, onImport: () -> Unit) {
     val text = when (tab) {
         RadioTab.Favourites -> EmptyText(NagIcons.Star, R.string.nag_radio_fav_empty_title, R.string.nag_radio_fav_empty_desc, R.string.nag_radio_search_stations)
-        RadioTab.Recent -> EmptyText(NagIcons.Radio, R.string.nag_radio_recent_empty_title, R.string.nag_radio_recent_empty_desc, R.string.nag_radio_search_stations)
+        RadioTab.Recent -> EmptyText(NagIcons.Radio, R.string.nag_radio_recent_empty_title, null, R.string.nag_radio_search_stations)
         else -> EmptyText(NagIcons.FolderAdd, R.string.nag_radio_imported_empty_title, R.string.nag_radio_imported_empty_desc, R.string.nag_radio_import)
     }
     StatePanel(
         tone = StateTone.Neutral,
         icon = text.icon,
         title = stringResource(text.title),
-        description = stringResource(text.description),
-        primary = StateAction(stringResource(text.action)) { if (tab == RadioTab.Imported) onImport() else onSelect(RadioTab.Search) },
+        description = text.description?.let { stringResource(it) },
+        primary = StateAction(stringResource(text.action)) { if (tab == RadioTab.Imported) onImport() else onSelect(RadioTab.Discover) },
         modifier = Modifier.testTag("radio-empty-${tab.name.lowercase()}"),
     )
 }
 
-private class EmptyText(val icon: ImageVector, val title: Int, val description: Int, val action: Int)
+private class EmptyText(val icon: ImageVector, val title: Int, val description: Int?, val action: Int)
 
-@Composable
-private fun RadioSearchField(text: String, onChange: (String) -> Unit, onSearch: () -> Unit, focus: FocusRequester) {
-    val focusManager = LocalFocusManager.current
-    val colors = NagTheme.colors
-    val dimens = NagTheme.dimens
-    val shape = RoundedCornerShape(dimens.radiusControl)
-    val placeholder = stringResource(R.string.nag_radio_search_placeholder)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = dimens.minTarget.coerceAtLeast(44.dp))
-            .background(colors.surface, shape)
-            .border(1.dp, colors.controlBorder, shape)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(NagIcons.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f)) {
-            if (text.isEmpty()) Text(placeholder, style = NagTheme.type.body, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            BasicTextField(
-                value = text,
-                onValueChange = onChange,
-                singleLine = true,
-                textStyle = NagTheme.type.body.copy(color = colors.text),
-                cursorBrush = SolidColor(colors.accent),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focus)
-                    .tabMovesFocus(focusManager)
-                    .testTag("radio-search-field")
-                    .semantics { contentDescription = placeholder },
-            )
-        }
-        if (text.isNotEmpty()) NagIconButton(NagIcons.Close, stringResource(R.string.nag_search_clear), { onChange("") })
-    }
-}
-
-@Composable
-private fun FilterBar(search: RadioSearch) {
-    val res = LocalContext.current.resources
-    val locale = currentLocale()
-    val filters = search.filters
-    val options = search.options
-    val any = stringResource(R.string.nag_radio_any)
-    fun label(title: Int, value: String?): String =
-        if (value == null) res.getString(title) else res.getString(R.string.nag_radio_filter_value, res.getString(title), value)
-    val countryName = filters.countryCode?.let { code -> RadioLabels.country(code, options.countries.firstOrNull { it.code == code }?.name, locale) }
-    val languageName = filters.language?.let { name -> RadioLabels.language(name, options.languages.firstOrNull { it.name == name }?.code, locale) }
-    // menu buttons: on a tablet or DeX their wrapped lines need the space chips carry in themselves
-    ChipRow(Modifier.fillMaxWidth(), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 2.dp), lineSpacing = 8.dp) {
-        MenuButton(
-            label(R.string.nag_radio_filter_country, countryName),
-            entries = {
-                listEntries(res, options.phase, any, selected = filters.countryCode == null, onAny = { search.filter(filters.copy(countryCode = null)) },
-                    items = RadioLabels.countries(options.countries, locale).map { (country, name) ->
-                        Triple(name, filters.countryCode == country.code) { search.filter(filters.copy(countryCode = country.code)) }
-                    })
-            },
-            modifier = Modifier.testTag("radio-filter-country"),
-        )
-        MenuButton(
-            label(R.string.nag_radio_filter_language, languageName),
-            entries = {
-                listEntries(res, options.phase, any, selected = filters.language == null, onAny = { search.filter(filters.copy(language = null)) },
-                    items = RadioLabels.languages(options.languages, locale).map { (language, name) ->
-                        Triple(name, filters.language == language.name) { search.filter(filters.copy(language = language.name)) }
-                    })
-            },
-            modifier = Modifier.testTag("radio-filter-language"),
-        )
-        MenuButton(
-            label(R.string.nag_radio_filter_tag, filters.tag),
-            entries = {
-                listEntries(res, options.phase, any, selected = filters.tag == null, onAny = { search.filter(filters.copy(tag = null)) },
-                    items = options.tags.map { tag -> Triple(tag.name, filters.tag == tag.name) { search.filter(filters.copy(tag = tag.name)) } })
-            },
-            modifier = Modifier.testTag("radio-filter-tag"),
-        )
-        MenuButton(
-            label(R.string.nag_radio_filter_codec, filters.codec),
-            entries = {
-                listOf(MenuEntry.Item(any, { search.filter(filters.copy(codec = null)) }, checked = filters.codec == null), MenuEntry.Separator) +
-                    RadioLabels.CODECS.map { codec -> MenuEntry.Item(codec, { search.filter(filters.copy(codec = codec)) }, checked = filters.codec == codec) }
-            },
-            modifier = Modifier.testTag("radio-filter-codec"),
-        )
-        MenuButton(
-            label(R.string.nag_radio_filter_bitrate, filters.minBitrate.takeIf { it > 0 }?.let { res.getString(R.string.nag_radio_bitrate_at_least, it) }),
-            entries = {
-                listOf(MenuEntry.Item(any, { search.filter(filters.copy(minBitrate = 0)) }, checked = filters.minBitrate == 0), MenuEntry.Separator) +
-                    RadioLabels.BITRATES.map { rate ->
-                        MenuEntry.Item(res.getString(R.string.nag_radio_bitrate_at_least, rate), { search.filter(filters.copy(minBitrate = rate)) }, checked = filters.minBitrate == rate)
-                    }
-            },
-            modifier = Modifier.testTag("radio-filter-bitrate"),
-        )
-        MenuButton(
-            res.getString(R.string.nag_radio_sort, orderName(res, search.order)),
-            entries = {
-                StationOrder.entries.map { order -> MenuEntry.Item(orderName(res, order), { search.sort(order) }, checked = search.order == order) }
-            },
-            icon = NagIcons.Sort,
-            modifier = Modifier.testTag("radio-sort"),
-        )
-        if (filters.count > 0) {
-            NagButton(stringResource(R.string.nag_clear_filters), { search.filter(StationFilters()) }, modifier = Modifier.testTag("radio-filters-clear"))
-        }
-    }
-}
-
-/** A filter menu: "Any", then the directory's list, or a word on where the list is. */
-private fun listEntries(
-    res: Resources,
-    phase: OptionsPhase,
-    any: String,
-    selected: Boolean,
-    onAny: () -> Unit,
-    items: List<Triple<String, Boolean, () -> Unit>>,
-): List<MenuEntry> = buildList {
-    add(MenuEntry.Item(any, onAny, checked = selected))
-    when {
-        items.isNotEmpty() -> {
-            add(MenuEntry.Separator)
-            items.forEach { (name, checked, pick) -> add(MenuEntry.Item(name, pick, checked = checked)) }
-        }
-        phase == OptionsPhase.Failed -> add(MenuEntry.Item(res.getString(R.string.nag_radio_options_failed), {}, enabled = false))
-        else -> add(MenuEntry.Item(res.getString(R.string.nag_radio_options_loading), {}, enabled = false))
-    }
-}
-
-private fun orderName(res: Resources, order: StationOrder): String = res.getString(
-    when (order) {
-        StationOrder.Votes -> R.string.nag_radio_sort_votes
-        StationOrder.Popularity -> R.string.nag_radio_sort_popular
-        StationOrder.Name -> R.string.nag_radio_sort_name
-        StationOrder.Bitrate -> R.string.nag_radio_sort_bitrate
-    },
+/** What the lists' rows need of the page around them. */
+internal class StationRows(
+    val compact: Boolean,
+    val now: () -> Long,
+    val onCopyAddress: (Station) -> Unit,
+    val onRecord: ((Station) -> Unit)?,
+    val onTogglePlay: () -> Unit,
 )
 
 @Composable
-private fun Results(search: RadioSearch, controller: RadioController, compact: Boolean, now: () -> Long, onCopyAddress: (Station) -> Unit, onRecord: ((Station) -> Unit)?) {
-    val stations = search.stations
-    val failure = search.failure
-    when {
-        stations.isEmpty() && search.loading -> LoadingState(
-            title = stringResource(R.string.nag_radio_searching),
-            posters = 0,
-            modifier = Modifier.padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapL).testTag("radio-loading"),
-        )
-        stations.isEmpty() && failure != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { FailurePanel(failure, search::retry) }
-        stations.isEmpty() && search.searched -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            val filtered = search.filters.count > 0
-            NoResultsState(
-                title = stringResource(R.string.nag_radio_none_title),
-                detail = stringResource(R.string.nag_radio_none_desc),
-                suggestions = if (filtered) listOf(StateAction(stringResource(R.string.nag_clear_filters)) { search.filter(StationFilters()) }) else emptyList(),
-                modifier = Modifier.testTag("radio-none"),
-            )
-        }
-        stations.isNotEmpty() -> StationList(
-            stations, RadioTab.Search, controller, compact, now, onCopyAddress, onRecord,
-            footer = {
-                when {
-                    search.loading -> Text(stringResource(R.string.nag_radio_loading_more), style = NagTheme.type.label, color = NagTheme.colors.textSecondary)
-                    search.failure != null -> NagButton(stringResource(R.string.nag_radio_retry), search::retry, modifier = Modifier.testTag("radio-retry"))
-                    search.more -> NagButton(stringResource(R.string.nag_radio_more), search::loadMore, modifier = Modifier.testTag("radio-more"))
-                }
-            },
-        )
-    }
-}
-
-@Composable
-private fun FailurePanel(failure: RadioFailure, onRetry: () -> Unit) {
-    val retry = StateAction(stringResource(R.string.nag_radio_retry), onRetry)
-    when (failure) {
-        is RadioFailure.Offline -> StatePanel(
-            tone = StateTone.Warning,
-            icon = NagIcons.NetworkOff,
-            title = stringResource(R.string.nag_radio_offline_title),
-            description = stringResource(R.string.nag_radio_offline_desc),
-            primary = retry,
-            modifier = Modifier.testTag("radio-offline"),
-        )
-        is RadioFailure.Busy -> StatePanel(
-            tone = StateTone.Warning,
-            icon = NagIcons.Warning,
-            title = stringResource(R.string.nag_radio_busy_title),
-            description = stringResource(R.string.nag_radio_busy_desc),
-            primary = retry,
-            modifier = Modifier.testTag("radio-busy"),
-        )
-        is RadioFailure.Server -> StatePanel(
-            tone = StateTone.Error,
-            icon = NagIcons.ErrorCircle,
-            title = stringResource(R.string.nag_radio_error_title),
-            description = stringResource(R.string.nag_radio_error_desc, failure.status),
-            primary = retry,
-            modifier = Modifier.testTag("radio-error"),
-        )
-    }
-}
-
-@Composable
-private fun StationList(
+internal fun StationList(
     stations: List<Station>,
     tab: RadioTab,
     controller: RadioController,
-    compact: Boolean,
-    now: () -> Long,
-    onCopyAddress: (Station) -> Unit,
-    onRecord: ((Station) -> Unit)?,
-    footer: (@Composable () -> Unit)?,
+    rows: StationRows,
     modifier: Modifier = Modifier,
+    list: LazyListState = rememberLazyListState(),
+    showVotes: Boolean = false,
+    footer: (@Composable () -> Unit)? = null,
 ) {
     val res = LocalContext.current.resources
     val locale = currentLocale()
@@ -633,23 +459,26 @@ private fun StationList(
     val appear = rememberListAppear(tab)
     LazyColumn(
         modifier.fillMaxSize().testTag("radio-list"),
+        state = list,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = dimens.pagePadding - 8.dp, vertical = dimens.gapXs) + LocalShellBottomPadding.current,
     ) {
         // 1.0.1: one key each, though a list holds a station twice (two imported rows of one address, a directory's
         // page repeating one): a key used twice would end the app
         val keys = lazyKeys(stations.map { it.key })
         itemsIndexed(stations, key = { index, _ -> keys[index] }) { index, station ->
+            // 1.6.0: the station on the air is not started again but paused and resumed
+            val onAir = controller.now?.takeIf { it.station.key == station.key }
             val actions = StationActions(
-                onPlay = { controller.play(station) },
+                onPlay = { if (onAir != null) rows.onTogglePlay() else controller.play(station) },
                 onFavourite = { controller.toggleFavourite(station) },
                 onVote = { controller.vote(station) },
-                onCopy = { onCopyAddress(station) },
+                onCopy = { rows.onCopyAddress(station) },
                 onRemove = { controller.remove(station) },
-                onRecord = onRecord?.let { record -> { record(station) } },
+                onRecord = rows.onRecord?.let { record -> { record(station) } },
             )
-            val menu = { stationMenu(res, station, now(), tab, actions) }
+            val menu = { stationMenu(res, station, rows.now(), tab, actions, playing = onAir?.playing == true) }
             Box(Modifier.listAppear(appear, index).widthIn(max = ContentWidth)) {
-                StationRow(station, compact, locale, menu, moreActions, actions)
+                StationRow(station, rows.compact, locale, menu, moreActions, actions, onAir?.playing, showVotes)
             }
         }
         if (footer != null) {
@@ -681,10 +510,11 @@ class StationActions(
 
 /**
  * A station's menu: play, favourite, vote (once a day, directory stations only), copy the stream's
- * address, and, in the lists the user keeps, take it out (in favourites that is un-starring).
+ * address, and, in the lists the user keeps, take it out (in favourites that is un-starring). 1.6.0: the station that
+ * is [playing] is paused.
  */
-fun stationMenu(res: Resources, station: Station, now: Long, tab: RadioTab, actions: StationActions): List<MenuEntry> = buildList {
-    add(MenuEntry.Item(res.getString(R.string.nag_play), actions.onPlay, shortcut = "Enter", icon = NagIcons.Play))
+fun stationMenu(res: Resources, station: Station, now: Long, tab: RadioTab, actions: StationActions, playing: Boolean = false): List<MenuEntry> = buildList {
+    add(MenuEntry.Item(res.getString(if (playing) R.string.nag_pause else R.string.nag_play), actions.onPlay, shortcut = "Enter", icon = if (playing) NagIcons.Pause else NagIcons.Play))
     add(
         MenuEntry.Item(
             res.getString(if (station.favourite) R.string.nag_radio_unfavourite else R.string.nag_radio_favourite),
@@ -707,6 +537,12 @@ fun stationMenu(res: Resources, station: Station, now: Long, tab: RadioTab, acti
     if (remove != null) add(MenuEntry.Item(res.getString(remove), actions.onRemove, icon = NagIcons.Delete, destructive = true))
 }
 
+/**
+ * A station: its logo, its name (on two lines when it is long), its country and genre; on a wide window its codec and
+ * bitrate, and its votes where the list is ordered by them ([showVotes]). 1.6.0: the one on the air ([playing]: true,
+ * or false while it is paused; null for the others) lies on the selection's colour, its logo's tile a pause or play
+ * sign: the row does what the tile shows.
+ */
 @Composable
 private fun StationRow(
     station: Station,
@@ -715,17 +551,23 @@ private fun StationRow(
     menu: () -> List<MenuEntry>,
     moreActions: String,
     actions: StationActions,
+    playing: Boolean?,
+    showVotes: Boolean,
 ) {
+    val onAir = playing != null
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusControl)
     val numbers = remember(locale) { NumberFormat.getIntegerInstance(locale) }
-    val play = stringResource(R.string.nag_play)
+    val play = stringResource(if (playing == true) R.string.nag_pause else R.string.nag_play)
     val favourite = stringResource(if (station.favourite) R.string.nag_radio_unfavourite else R.string.nag_radio_favourite)
     ContextMenuArea(entries = menu, accessibilityLabel = moreActions, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().then(if (onAir) Modifier.background(colors.selection, shape) else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Row(
                 Modifier
                     .weight(1f)
@@ -737,33 +579,26 @@ private fun StationRow(
                     .testTag("station-${station.key}"),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StationLogo(station, 44.dp)
+                if (onAir) OnAirTile(playing == true) else StationLogo(station, 44.dp)
                 Spacer(Modifier.width(12.dp))
+                val votes = if (showVotes && station.votes > 0) pluralStringResource(R.plurals.nag_radio_votes, station.votes, numbers.format(station.votes)) else null
+                val said = if (onAir) colors.onSelection else colors.textSecondary
                 Column(Modifier.weight(1f)) {
-                    Text(station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val place = RadioLabels.place(station, locale)
-                    val tech = stationTech(station, LocalContext.current.resources)
-                    // on a narrow window the codec goes under the name with the place
-                    val line = if (compact) listOf(place, tech).filter { it.isNotEmpty() }.joinToString(" · ") else place
-                    if (line.isNotEmpty()) Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (station.tags.isNotEmpty()) {
-                        Text(station.tags.take(MAX_TAGS).joinToString(" · "), style = NagTheme.type.labelSmall, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(station.name, style = NagTheme.type.bodyStrong, color = if (onAir) colors.onSelection else colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val state = when (playing) {
+                        true -> stringResource(R.string.nag_widget_playing)
+                        false -> stringResource(R.string.nag_widget_paused)
+                        null -> null
                     }
+                    val line = listOfNotNull(state, RadioLabels.line(station, locale).ifEmpty { null }, votes.takeIf { compact }).joinToString(" · ")
+                    if (line.isNotEmpty()) Text(line, style = NagTheme.type.labelSmall, color = said, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (!compact) {
                     Spacer(Modifier.width(12.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         val tech = stationTech(station, LocalContext.current.resources)
-                        if (tech.isNotEmpty()) Text(tech, style = NagTheme.type.mono, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (station.votes > 0) {
-                            Text(
-                                pluralStringResource(R.plurals.nag_radio_votes, station.votes, numbers.format(station.votes)),
-                                style = NagTheme.type.labelSmall,
-                                color = colors.textTertiary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
+                        if (tech.isNotEmpty()) Text(tech, style = NagTheme.type.mono, color = said, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (votes != null) Text(votes, style = NagTheme.type.labelSmall, color = said, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -771,7 +606,7 @@ private fun StationRow(
                 if (station.favourite) NagIcons.StarFilled else NagIcons.Star,
                 favourite,
                 actions.onFavourite,
-                tint = if (station.favourite) colors.accent else colors.textSecondary,
+                tint = if (station.favourite) colors.accent else if (onAir) colors.onSelection else colors.textSecondary,
                 modifier = Modifier.testTag("favourite-${station.key}"),
             )
             // "⋯": a sheet on a phone, the menu on a wider window (Desktop Kit 1.0)
@@ -780,10 +615,17 @@ private fun StationRow(
     }
 }
 
+/** 1.6.0: in place of the logo of the station on the air: what a tap on its row does. */
+@Composable
+private fun OnAirTile(playing: Boolean) {
+    val colors = NagTheme.colors
+    Box(Modifier.size(44.dp).background(colors.accent, RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
+        Icon(if (playing) NagIcons.Pause else NagIcons.Play, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+    }
+}
+
 /** "MP3 · 128 kbps": the codec and the bitrate, whichever the directory knows. */
 fun stationTech(station: Station, res: Resources): String = listOfNotNull(
     station.codec,
     station.bitrate.takeIf { it > 0 }?.let { res.getString(R.string.nag_sp_kbps, it) },
 ).joinToString(" · ")
-
-private const val MAX_TAGS = 3

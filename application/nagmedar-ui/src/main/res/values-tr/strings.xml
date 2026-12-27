@@ -39,12 +39,11 @@
     <string name="nag_search">Ara ya da komut çalıştır</string>
 
     <!-- Radyo (S-1105) -->
-    <string name="nag_radio_source">Radio Browser · topluluk rehberi</string>
-    <string name="nag_radio_search_placeholder">Radyo adı yazın</string>
     <string name="nag_radio_any">Hepsi</string>
+    <string name="nag_radio_popular">Popüler</string>
     <string name="nag_radio_filter_country">Ülke</string>
     <string name="nag_radio_filter_language">Dil</string>
-    <string name="nag_radio_filter_tag">Etiket</string>
+    <string name="nag_radio_filter_tag">Tür</string>
     <string name="nag_radio_filter_codec">Kodek</string>
     <string name="nag_radio_filter_bitrate">Bit hızı</string>
     <string name="nag_radio_filter_value">%1$s: %2$s</string>
@@ -59,6 +58,7 @@
     <string name="nag_radio_searching">Radyo rehberinde aranıyor…</string>
     <string name="nag_radio_none_title">Radyo bulunamadı</string>
     <string name="nag_radio_none_desc">Başka sözcükler deneyin ya da filtreleri azaltın.</string>
+    <string name="nag_radio_search_world">Bütün dünyada ara</string>
     <string name="nag_radio_retry">Yeniden dene</string>
     <string name="nag_radio_offline_title">Bağlantı yok</string>
     <string name="nag_radio_offline_desc">Radyo rehberi için internet gerekir. Bağlantıyı denetleyin ve yeniden deneyin.</string>
@@ -82,8 +82,8 @@
     <string name="nag_radio_vote_offline">Oy gönderilemedi. Bağlantıyı denetleyin.</string>
     <string name="nag_sc_radio_search">Radyo rehberinde ara</string>
     <string name="nag_radio_tab_favourites">Favoriler</string>
+    <string name="nag_radio_tab_discover">Keşfet</string>
     <string name="nag_radio_tab_recent">Son çalınanlar</string>
-    <string name="nag_radio_tab_search">Ara</string>
     <string name="nag_radio_tab_imported">İçe aktarılanlar</string>
     <string name="nag_radio_live">Canlı yayın</string>
     <string name="nag_radio_favourite">Favorilere ekle</string>
@@ -95,7 +95,6 @@
     <string name="nag_radio_fav_empty_title">Henüz favori radyo yok</string>
     <string name="nag_radio_fav_empty_desc">Bir radyoyu yıldızlayın, burada beklesin.</string>
     <string name="nag_radio_recent_empty_title">Henüz bir şey çalınmadı</string>
-    <string name="nag_radio_recent_empty_desc">Dinlediğiniz radyolar burada, en yenisi üstte görünür.</string>
     <string name="nag_radio_imported_empty_title">İçe aktarılan radyo yok</string>
     <string name="nag_radio_imported_empty_desc">Bir M3U, M3U8 ya da PLS dosyası içe aktarın; radyoları burada saklanır.</string>
     <string name="nag_radio_import">Dosya içe aktar…</string>
@@ -141,8 +140,7 @@
     <string name="nag_radio_rec_folder_denied_desc">Nağmedar\'ın “%1$s” için izni kalmadı. Klasörü yeniden seçin ya da varsayılan klasörü kullanın.</string>
     <string name="nag_radio_rec_folder_default_use">Varsayılan klasörü kullan</string>
     <string name="nag_radio_rec_folder_choose">Klasör seç…</string>
-    <string name="nag_radio_rec_exact_title">Zamanlanmış kayıtlar geç başlayabilir</string>
-    <string name="nag_radio_rec_exact_desc">Android, Nağmedar\'ın tam dakikasında başlamasına izin vermiyor. Kaydın zamanında başlaması için tam alarma izin verin.</string>
+    <string name="nag_radio_rec_exact_title">Kayıtlar geç başlayabilir</string>
     <string name="nag_radio_rec_low_banner_title">Boş yer azalıyor</string>
     <string name="nag_radio_rec_low_banner_stop">%1$s boş. %2$s altına inilince kayıt durur.</string>
     <string name="nag_radio_rec_low_banner_prune">%1$s boş. %2$s altına inilince en eski kayıtlar silinir.</string>
@@ -248,8 +246,7 @@
     <string name="nag_radio_rec_today">Bugün</string>
     <string name="nag_radio_rec_yesterday">Dün</string>
     <string name="nag_radio_rec_empty_title">Henüz kayıt yok</string>
-    <string name="nag_radio_rec_empty_desc">Bir radyo çalarken %1$s tuşlarına basın ya da belli bir saate kayıt zamanlayın. Parçalar, radyonun yeni parça adını duyurduğu yerden kesilir; bu, örnek hassasiyetinde değildir.</string>
-    <string name="nag_radio_rec_empty_desc_menu">Bir radyonun menüsünden Kayda al\'ı seçin ya da belli bir saate kayıt zamanlayın. Parçalar, radyonun yeni parça adını duyurduğu yerden kesilir; bu, örnek hassasiyetinde değildir.</string>
+    <string name="nag_radio_rec_empty_desc">Çalan radyonun menüsünden Kayda al\'ı seçin.</string>
     <string name="nag_radio_rec_settings_hint">Kayıtlar, radyonun yeni parça adını duyurduğu yerden kesilir. Duyuru örnek hassasiyetinde olmadığından kesim bir iki saniye kayabilir.</string>
     <string name="nag_radio_rec_folder">Kayıt klasörü</string>
     <string name="nag_radio_rec_min_length">En kısa parça</string>
@@ -632,6 +629,8 @@
     <string name="nag_about_people_vlc_desc">VLC for Android, libVLC ve medialibrary: Nağmedar\'ın üzerine kurulduğu her şey</string>
     <string name="nag_about_people_nagmedar">Nağmedar katkıcıları</string>
     <string name="nag_about_people_nagmedar_desc">Bu çatalın arayüzü, laboratuvarı ve yerel eklentileri</string>
+    <string name="nag_about_people_radio">Radio Browser</string>
+    <string name="nag_about_people_radio_desc">Radyo sayfasındaki radyoların topluluk rehberi</string>
     <string name="nag_about_all_contributors">Tüm katkıcılar</string>
     <string name="nag_about_libraries_title">Üçüncü taraf yazılımlar</string>
     <plurals name="nag_about_libraries_count">

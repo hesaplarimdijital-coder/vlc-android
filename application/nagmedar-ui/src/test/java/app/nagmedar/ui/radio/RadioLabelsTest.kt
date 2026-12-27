@@ -47,12 +47,20 @@ class RadioLabelsTest {
     }
 
     @Test
-    fun aStationsPlace() {
-        assertEquals("Almanya · Almanca", RadioLabels.place(RadioSamples.classical, tr))
-        assertEquals("Germany · German", RadioLabels.place(RadioSamples.classical, en))
-        // no language: the country alone; nothing known: nothing
-        assertEquals("Fransa", RadioLabels.place(RadioSamples.oneVote.copy(language = null), tr))
-        assertEquals("", RadioLabels.place(Station(null, "Benim", "http://ev.example/s"), tr))
+    fun aStationsLineIsItsCountryAndOneGenre() {
+        assertEquals("Türkiye · jazz", RadioLabels.line(RadioSamples.jazz, tr))
+        assertEquals("Germany · classical", RadioLabels.line(RadioSamples.classical, en))
+        // no tag: the country alone; a tag alone; nothing known: nothing
+        assertEquals("Fransa", RadioLabels.line(RadioSamples.oneVote, tr))
+        assertEquals("Test", RadioLabels.line(Station(null, "Benim", "http://ev.example/s", tags = listOf("Test")), tr))
+        assertEquals("", RadioLabels.line(Station(null, "Benim", "http://ev.example/s"), tr))
+    }
+
+    @Test
+    fun aTagThatRepeatsTheCountryOrTheLanguageIsNoGenre() {
+        val station = RadioSamples.jazz.copy(tags = listOf("Turkey", "türkiye", "turkish", "türkçe", "TR", "türkü"))
+        assertEquals("Türkiye · türkü", RadioLabels.line(station, tr))
+        assertEquals("Türkiye", RadioLabels.line(station.copy(tags = listOf("turkish")), tr))
     }
 
     @Test

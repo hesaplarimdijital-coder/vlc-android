@@ -3,6 +3,7 @@ package app.nagmedar.ui.radio.record
 import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -36,12 +38,15 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
@@ -59,12 +64,13 @@ import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagPlayButton
 import app.nagmedar.ui.components.NagProgressBar
-import app.nagmedar.ui.components.NagSwitch
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
+import app.nagmedar.ui.components.SwitchTrack
 import app.nagmedar.ui.components.ToneBadge
 import app.nagmedar.ui.components.UndoBarState
+import app.nagmedar.ui.components.alertBackground
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.moreActionsLabel
@@ -74,7 +80,6 @@ import app.nagmedar.ui.components.toneColors
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.input.ShortcutId
 import app.nagmedar.ui.input.ShortcutRegistry
-import app.nagmedar.ui.input.keyHint
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.music.PlaylistNameDialog
@@ -85,6 +90,7 @@ import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.NagTheme
+import app.nagmedar.ui.theme.rememberNagHaptics
 import kotlinx.coroutines.delay
 import java.time.ZoneId
 import org.videolan.tools.Notices
@@ -313,14 +319,44 @@ private fun Banners(controller: RecordingsController, onChooseFolder: () -> Unit
         }
         if (storage != null) SpaceBanner(storage, res)
         if (!controller.exactAlarms && controller.schedules.any { it.schedule.enabled }) {
-            AlertBanner(
-                tone = StateTone.Warning,
-                title = stringResource(R.string.nag_radio_rec_exact_title),
-                message = stringResource(R.string.nag_radio_rec_exact_desc),
-                icon = NagIcons.Alarm,
-                actions = listOf(StateAction(stringResource(R.string.nag_alarm_exact_allow), onAllowExact)),
-                modifier = Modifier.testTag("recordings-exact"),
-            )
+            ExactLine(onAllowExact)
+        }
+    }
+}
+
+/** 1.6.0: the alarm permission's warning in one line, with the button that gives it (it was a card of five lines). */
+@Composable
+private fun ExactLine(onAllow: () -> Unit) {
+    val colors = NagTheme.colors
+    val tone = toneColors(StateTone.Warning)
+    val shape = RoundedCornerShape(16.dp)
+    val title = stringResource(R.string.nag_radio_rec_exact_title)
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val pill = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .widthIn(max = 480.dp)
+            .fillMaxWidth()
+            .background(colors.alertBackground(StateTone.Warning), shape)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 14.dp, end = 4.dp)
+            .testTag("recordings-exact"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(NagIcons.Alarm, contentDescription = null, tint = tone.content, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(title, style = NagTheme.type.label, color = tone.content, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+        Box(
+            Modifier
+                .heightIn(min = NagTheme.dimens.minTarget.coerceAtLeast(36.dp))
+                .focusRing(state, pill)
+                .background(stateBackground(state), pill)
+                .nagClickable(interaction, onAllow)
+                .padding(horizontal = 14.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(stringResource(R.string.nag_alarm_exact_allow), style = NagTheme.type.bodyStrong, color = tone.content, maxLines = 1)
         }
     }
 }
@@ -390,12 +426,14 @@ private fun LiveCard(live: LiveRecording, now: Long, controller: RecordingsContr
         else -> stringResource(R.string.nag_radio_rec_live_waiting)
     }
     val until = live.request.endAt?.let { stringResource(R.string.nag_radio_rec_live_until, RecordingText.time(it, ZoneId.systemDefault())) }
-    val stats = listOfNotNull(
-        elapsed,
-        RecordingText.size(state.bytes, locale),
-        stringResource(R.string.nag_radio_rec_live_saved, state.tracksSaved),
-        until,
-    ).joinToString(" · ")
+    val stats = RecordingText.joined(
+        listOfNotNull(
+            elapsed,
+            RecordingText.size(state.bytes, locale),
+            stringResource(R.string.nag_radio_rec_live_saved, state.tracksSaved),
+            until,
+        ),
+    )
     val stop = stringResource(R.string.nag_radio_rec_stop)
     Row(
         Modifier
@@ -413,7 +451,7 @@ private fun LiveCard(live: LiveRecording, now: Long, controller: RecordingsContr
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).background(Color(0xFFE5483B), CircleShape))
                 Spacer(Modifier.width(8.dp))
-                Text(station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             // a new title is said to a screen reader when it changes
             Text(
@@ -459,11 +497,13 @@ private fun ScheduleRowView(row: ScheduleRow, now: Long, zone: ZoneId, controlle
     val more = stringResource(R.string.nag_more_actions)
     val edit = stringResource(R.string.nag_radio_rec_edit)
     val menu = { scheduleMenu(res, schedule, controller) }
-    val line = listOf(
-        RecordingText.repeat(res, schedule, locale),
-        RecordingText.range(schedule.hour, schedule.minute, schedule.durationMinutes),
-        RecordingText.length(res, schedule.durationMinutes),
-    ).joinToString(" · ")
+    val line = RecordingText.joined(
+        listOf(
+            RecordingText.repeat(res, schedule, locale),
+            RecordingText.range(schedule.hour, schedule.minute, schedule.durationMinutes),
+            RecordingText.length(res, schedule.durationMinutes),
+        ),
+    )
     ContextMenuArea(entries = menu, accessibilityLabel = more, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -480,7 +520,7 @@ private fun ScheduleRowView(row: ScheduleRow, now: Long, zone: ZoneId, controlle
                 StationLogo(schedule.station.asStation(), 44.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(schedule.station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(schedule.station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         RecordingText.next(res, row, now, zone, locale),
@@ -508,15 +548,34 @@ private fun ScheduleRowView(row: ScheduleRow, now: Long, zone: ZoneId, controlle
                     }
                 }
             }
-            NagSwitch(
-                checked = schedule.enabled,
-                onCheckedChange = { controller.enable(schedule, it) },
-                label = stringResource(if (schedule.enabled) R.string.nag_alarm_on else R.string.nag_alarm_off),
-                modifier = Modifier.testTag("schedule-switch-${schedule.id}"),
-            )
+            ScheduleSwitch(schedule.enabled, schedule.station.name, { controller.enable(schedule, it) }, Modifier.testTag("schedule-switch-${schedule.id}"))
             IconMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(schedule.station.name), menu)
         }
     }
+}
+
+/** 1.6.0: the switch alone, without "Açık" beside it: it shows that itself, and says it to a screen reader with [name]. */
+@Composable
+private fun ScheduleSwitch(on: Boolean, name: String, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(NagTheme.dimens.radiusControl)
+    val haptics = rememberNagHaptics()
+    Box(
+        modifier
+            .heightIn(min = NagTheme.dimens.minTarget.coerceAtLeast(NagTheme.dimens.controlHeight))
+            .focusRing(state, shape)
+            .background(stateBackground(state), shape)
+            .pointerHoverIcon(PointerIcon.Hand)
+            .hoverable(interaction)
+            .toggleable(value = on, interactionSource = interaction, indication = null, role = Role.Switch) {
+                haptics.toggle(it)
+                onChange(it)
+            }
+            .semantics { contentDescription = name }
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) { SwitchTrack(on) }
 }
 
 private fun scheduleMenu(res: Resources, schedule: RecordingSchedule, controller: RecordingsController): List<MenuEntry> = listOf(
@@ -672,7 +731,7 @@ private fun Disclosure(
                 Spacer(Modifier.width(12.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = titleStyle, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = titleStyle, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -699,11 +758,9 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
     val play = stringResource(R.string.nag_play)
     val share = stringResource(R.string.nag_radio_rec_share)
     val menu = { trackMenu(res, session, track, gone, controller, onShare) }
-    val line = listOfNotNull(
-        track.artist?.takeIf { it.isNotBlank() },
-        formatDuration(track.durationMs).takeIf { track.durationMs > 0 },
-        RecordingText.size(track.sizeBytes, locale),
-    ).joinToString(" · ")
+    val about = listOfNotNull(formatDuration(track.durationMs).takeIf { track.durationMs > 0 }, RecordingText.size(track.sizeBytes, locale))
+    // the artist's name may break where it must; the length and the size may not
+    val line = listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, RecordingText.joined(about)).joinToString(" · ")
     ContextMenuArea(entries = menu, accessibilityLabel = more, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -731,10 +788,10 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                         track.displayTitle,
                         style = NagTheme.type.body,
                         color = if (gone) colors.textTertiary else colors.text,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
                 if (gone) {
                     Spacer(Modifier.width(8.dp))
@@ -768,17 +825,15 @@ private fun trackMenu(
 
 // ---------------------------------------------------------------- empty
 
-/** No recording, no schedule: what recording is for and the two ways to begin. */
+/** No recording, no schedule: the ways to begin. */
 @Composable
 private fun EmptyRecordings(controller: RecordingsController, onSearchStations: () -> Unit) {
-    val res = LocalContext.current.resources
-    // 1.0.1: by touch the station's menu, not keys to press
-    val keys = keyHint(ShortcutRegistry.chordLabel(ShortcutId.RadioRecord, res))
     StatePanel(
         tone = StateTone.Neutral,
         icon = NagIcons.Record,
         title = stringResource(R.string.nag_radio_rec_empty_title),
-        description = if (keys != null) stringResource(R.string.nag_radio_rec_empty_desc, keys) else stringResource(R.string.nag_radio_rec_empty_desc_menu),
+        // 1.6.0: how a recording is begun, and no more
+        description = stringResource(R.string.nag_radio_rec_empty_desc),
         primary = StateAction(stringResource(R.string.nag_radio_rec_schedule_add)) { controller.schedule() },
         secondary = StateAction(stringResource(R.string.nag_radio_search_stations), onSearchStations),
         modifier = Modifier.testTag("recordings-empty"),

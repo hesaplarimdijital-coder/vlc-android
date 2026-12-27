@@ -3,6 +3,7 @@ package app.nagmedar.ui.radio
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +31,9 @@ data class FilterOptions(
  * moment after the last key, or at once on Enter), the filters and the order, the stations found
  * with a "more" page, and why the search failed. Only the latest search counts; a station the
  * user marked (a vote) is shown as marked.
+ *
+ * 1.6.0 (Keşfet): it starts with what is most listened to in the device's country ([home]), not with the world's most
+ * voted for; [everywhere] is the world's list, [within] a country's.
  */
 @Stable
 class RadioSearch(
@@ -37,14 +41,20 @@ class RadioSearch(
     private val library: RadioLibrary,
     private val scope: CoroutineScope,
     private val debounceMs: Long = DEBOUNCE_MS,
+    /** 1.6.0: the device's country, as the directory codes it; null when the device names none. */
+    val home: String? = null,
 ) {
     var text by mutableStateOf("")
         private set
 
-    var filters by mutableStateOf(StationFilters())
+    var filters by mutableStateOf(StationFilters(countryCode = home))
         private set
 
-    var order by mutableStateOf(StationOrder.Votes)
+    var order by mutableStateOf(StationOrder.Popularity)
+        private set
+
+    /** 1.6.0: the country the page offers beside the world: the device's until another is chosen; null when none is known. */
+    var country by mutableStateOf(home)
         private set
 
     /** The stations found so far, pages together. */
@@ -67,6 +77,10 @@ class RadioSearch(
     var searched by mutableStateOf(false)
         private set
 
+    /** 1.6.0: counts the lists found from their first page: a new one is read from its top. */
+    var round by mutableIntStateOf(0)
+        private set
+
     var options by mutableStateOf(FilterOptions())
         private set
 
@@ -85,7 +99,7 @@ class RadioSearch(
         }
     }
 
-    /** The first search of a screen: the directory's best stations, unless one was made. */
+    /** The first search of a screen: the most listened to stations of the country, unless one was made. */
     fun start() {
         if (!searched && job?.isActive != true) search()
     }
@@ -99,8 +113,23 @@ class RadioSearch(
     fun filter(value: StationFilters) {
         if (value == filters) return
         filters = value
+        value.countryCode?.let { country = it }
         search()
     }
+
+    /** 1.6.0: "Popüler": what is most listened to in the world, with the words and the genre asked for. */
+    fun everywhere() {
+        if (filters.countryCode == null && order == StationOrder.Popularity) return
+        filters = filters.copy(countryCode = null)
+        order = StationOrder.Popularity
+        search()
+    }
+
+    /** 1.6.0: the stations of the country [code]; it is the one offered from now on. */
+    fun within(code: String) = filter(filters.copy(countryCode = code))
+
+    /** 1.6.0: everything that narrows the list goes but the country, which is chosen, not filtered. */
+    fun clearFilters() = filter(StationFilters(countryCode = filters.countryCode))
 
     fun sort(value: StationOrder) {
         if (value == order) return
@@ -117,6 +146,8 @@ class RadioSearch(
 
     /** Tries again what failed: the first page, or the next. */
     fun retry() {
+        // 1.6.0: the page may have opened offline: the menus' lists are asked for again too
+        if (options.phase == OptionsPhase.Failed) loadOptions()
         if (stations.isEmpty()) search() else loadMore()
     }
 
@@ -159,6 +190,7 @@ class RadioSearch(
             } else {
                 marked
             }
+            if (!append) round++
             more = found.size >= query.limit
             searched = true
         } catch (e: RadioFailure) {

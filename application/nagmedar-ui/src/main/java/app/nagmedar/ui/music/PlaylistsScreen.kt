@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nagmedar.audio.cue.CueUri
 import app.nagmedar.ui.R
@@ -558,7 +559,7 @@ private fun playlistMenu(
 }
 
 @Composable
-internal fun PlaylistTab(name: String, count: Int?, selected: Boolean, icon: ImageVector? = null, onClick: () -> Unit) {
+internal fun PlaylistTab(name: String, count: Int?, selected: Boolean, icon: ImageVector? = null, padding: Dp = 12.dp, onClick: () -> Unit) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val interaction = remember { MutableInteractionSource() }
@@ -577,7 +578,7 @@ internal fun PlaylistTab(name: String, count: Int?, selected: Boolean, icon: Ima
             .nagClickable(interaction, onClick, role = Role.Tab),
         verticalArrangement = Arrangement.Bottom,
     ) {
-        Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(horizontal = padding, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = if (selected) colors.accent else colors.textTertiary, modifier = Modifier.size(NagTheme.dimens.icon))
                 Spacer(Modifier.width(6.dp))

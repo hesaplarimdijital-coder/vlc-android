@@ -293,7 +293,7 @@ internal fun FilterPanel(state: MusicBrowserState, probing: Int, onDismiss: () -
 private val PANEL_WIDTH = 320.dp
 
 /** Under the anchor, its end edge flush with the anchor's, kept inside the window (above it near the bottom). */
-private class BelowEndPositionProvider(private val rtl: Boolean) : PopupPositionProvider {
+internal class BelowEndPositionProvider(private val rtl: Boolean) : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val gap = 4
         val x = if (rtl) anchorBounds.left else anchorBounds.right - popupContentSize.width

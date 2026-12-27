@@ -59,6 +59,8 @@ internal fun EbruPage(
     section: String,
     modifier: Modifier = Modifier,
     onSearch: (() -> Unit)? = null,
+    /** 1.6.0: what a phone's search chip is read as, where it searches the page (Radio's) and not the app. */
+    searchLabel: String? = null,
     options: (() -> List<MenuEntry>)? = null,
     covered: () -> Boolean = { false },
     actions: @Composable RowScope.() -> Unit = {},
@@ -132,6 +134,7 @@ internal fun EbruPage(
                     inks = inks,
                     onBack = null,
                     onSearch = onSearch,
+                    searchLabel = searchLabel,
                     options = options,
                     marked = false,
                     section = section,

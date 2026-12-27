@@ -4,7 +4,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,14 +37,65 @@ class RadioListsTest {
         checkNotNull(javaClass.getResourceAsStream("/radio/$name")) { "no test resource $name" }.use { it.readBytes() }
 
     @Test
-    fun theListsStartUnknownThenEmptyAndTheSearchIsShown() {
+    fun withNoFavouriteThePageOpensOnDiscover() {
         val controller = controller()
-        assertEquals(RadioTab.Search, controller.tab)
+        assertEquals(RadioTab.Discover, controller.tab)
         assertEquals(emptyList<Station>(), controller.favourites)
         assertEquals(emptyList<Station>(), controller.recent)
         assertEquals(emptyList<Station>(), controller.imported)
         controller.select(RadioTab.Recent)
         assertEquals(RadioTab.Recent, controller.tab)
+    }
+
+    @Test
+    fun withAFavouriteThePageOpensOnTheFavourites() = runBlocking {
+        library.favourite(RadioSamples.jazz, true)
+        val controller = controller()
+        assertEquals(RadioTab.Favourites, controller.tab)
+        // and stays on the tab chosen since, whatever becomes of the favourites
+        controller.select(RadioTab.Discover)
+        controller.toggleFavourite(controller.search.stations.last())
+        assertEquals(RadioTab.Discover, controller.tab)
+    }
+
+    @Test
+    fun aFirstFavouriteDoesNotMoveThePage() {
+        val controller = controller()
+        controller.toggleFavourite(controller.search.stations.first())
+        assertEquals(RadioTab.Discover, controller.tab)
+    }
+
+    @Test
+    fun untilTheFavouritesAreReadThePageWaitsAndATabAskedForStays() {
+        val answer = MutableSharedFlow<List<Station>>()
+        val slow = object : RadioLibrary by library {
+            override fun favourites(): Flow<List<Station>> = answer
+        }
+        val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        fun page() = RadioController(directory, slow, RadioPlayer(directory, slow, sink, { now }, clickScope = inlineClicks()), scope, { now }, debounceMs = 0)
+        val waiting = page()
+        val asked = page()
+        assertFalse(waiting.opened)
+        asked.select(RadioTab.Recent)
+        assertTrue(asked.opened)
+        runBlocking { answer.emit(listOf(RadioSamples.jazz)) }
+        assertTrue(waiting.opened)
+        assertEquals(RadioTab.Favourites, waiting.tab)
+        assertEquals(RadioTab.Recent, asked.tab)
+    }
+
+    @Test
+    fun theImportedStationsAreLeftForTheTabTheyWereOpenedFrom() {
+        val controller = controller()
+        controller.select(RadioTab.Recent)
+        controller.select(RadioTab.Imported)
+        controller.select(RadioTab.Imported)
+        controller.closeImported()
+        assertEquals(RadioTab.Recent, controller.tab)
+        // nothing to close
+        controller.closeImported()
+        assertEquals(RadioTab.Recent, controller.tab)
+        assertEquals(listOf(RadioTab.Favourites, RadioTab.Discover, RadioTab.Recent, RadioTab.Recordings), RadioTab.entries.filter { it.inStrip })
     }
 
     @Test
@@ -193,7 +247,7 @@ class RadioListsTest {
         assertEquals(RadioNotice.ImportFailed(ImportProblem.TooLarge), controller.notice)
         controller.importUnreadable()
         assertEquals(RadioNotice.ImportFailed(ImportProblem.Unreadable), controller.notice)
-        assertEquals(RadioTab.Search, controller.tab)
+        assertEquals(RadioTab.Discover, controller.tab)
         assertEquals(emptyList<Station>(), controller.imported)
         controller.noticed()
         assertNull(controller.notice)
