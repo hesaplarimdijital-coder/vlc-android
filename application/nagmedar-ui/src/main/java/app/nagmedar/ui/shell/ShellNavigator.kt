@@ -4,7 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -53,6 +55,13 @@ object NavRules {
         isTab(current, kind) -> current
         else -> tabs(kind).firstOrNull { it != Destination.Music && inStack(it) } ?: Destination.Music
     }
+
+    /**
+     * 1.6.0: what "Daha fazla" lists: every page [kind]'s chrome does not show. [rail]: the entries the rail has room for;
+     * a window too short for them all (a phone on its side) leaves the others to "Daha fazla".
+     */
+    fun overflow(kind: NavKind, rail: Collection<Destination> = Destination.rail): List<Destination> =
+        Destination.overflow(if (kind == NavKind.Rail) rail + Destination.railFooter else tabs(kind))
 
     /** The tab lit in the chrome: the one whose stack the page is in; none on the search page, which belongs to no tab. */
     fun highlighted(current: Destination, inStack: (Destination) -> Boolean, kind: NavKind): Destination? =
@@ -119,6 +128,10 @@ class ShellNavigator(private val navController: NavHostController) {
     /** The navigation chrome of the window; set by the shell. */
     var navKind: NavKind = NavKind.BottomBar
 
+    /** 1.6.0: the entries the rail shows in this window ([NavRules.overflow]); set by the shell. */
+    var railShown: List<Destination> by mutableStateOf(Destination.rail)
+        internal set
+
     /** How the last change was made; the shell's transitions read it. */
     var lastMove: NavMove = NavMove.Tab
         private set
@@ -158,6 +171,17 @@ class ShellNavigator(private val navController: NavHostController) {
     fun navigate(destination: Destination) {
         forwardRoutes.clear()
         go(destination)
+    }
+
+    /**
+     * 1.6.0: [destination]'s own page, for something asked to show there (a podcast, an artist or an album found): a tab
+     * comes back with the page left on it, perhaps the very search page this is asked from, which goes too. On screen
+     * already, nothing moves.
+     */
+    fun show(destination: Destination) {
+        if (currentRoute == destination.route) return
+        navigate(destination)
+        if (currentRoute != destination.route) navigate(destination)
     }
 
     /**

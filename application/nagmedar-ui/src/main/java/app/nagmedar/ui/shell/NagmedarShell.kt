@@ -478,6 +478,8 @@ fun NagmedarShell(
                         action = primary?.let { action -> { PrimaryActionButton(action, extended = false, height = 48.dp) } },
                         // 1.1.5: below a desktop window's caption bar, out from under the system's app chip
                         caption = caption,
+                        // 1.6.0: what has no room there is in "Daha fazla"
+                        onShown = { navigator.railShown = it },
                     )
                     NavKind.Sidebar -> Sidebar(
                         selected = selected,

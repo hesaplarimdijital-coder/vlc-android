@@ -470,7 +470,7 @@ private fun NagmedarMain(
             if (musicLink == null) return@LaunchedEffect
             closePlayer()
             // 1.6.0: asked for on the Music page itself (a menu's "Albüme git") it is no tap on its tab: the lists stay put
-            if (navigator.currentRoute != Destination.Music.route) navigator.navigate(Destination.Music)
+            navigator.show(Destination.Music)
         }
         // 1.6.0: a player's link to the show whose episode plays, or to the playlist the music plays from
         val showAsked = PlayerLinks.show
@@ -707,7 +707,7 @@ private fun NagmedarMain(
                                 // as a notification's tap: the Podcastler page opens the show
                                 onOpenShow = { feedId ->
                                     PodcastCenter.requestOpen(feedId)
-                                    shellNavigator.navigate(Destination.Podcasts)
+                                    shellNavigator.show(Destination.Podcasts)
                                 },
                                 // 1.6.0: the palette's commands behind the page's chip, but for this page itself
                                 commands = SearchCommands(prefs.recentCommands, { runPaletteItem(prefs, it) }) {
@@ -755,7 +755,7 @@ private fun NagmedarMain(
                             // 1.0.1: the phone's "⋯" tab, "Daha fazla" (and the rail's): the pages the chrome leaves out,
                             // each opened over it, then what playback has of its own
                             Destination.More -> MoreScreen(
-                                destinations = Destination.overflow(NavRules.tabs(NavKind.forWidth(widthClass))),
+                                destinations = NavRules.overflow(NavKind.forWidth(widthClass), shellNavigator.railShown),
                                 onSelect = shellNavigator::open,
                                 actions = listOf(
                                     MoreActionGroup(

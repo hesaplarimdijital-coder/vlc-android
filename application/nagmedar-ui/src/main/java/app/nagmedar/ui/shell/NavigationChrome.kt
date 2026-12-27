@@ -45,10 +45,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +67,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -78,8 +81,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -112,6 +117,7 @@ import app.nagmedar.ui.theme.BodoniHeadline
 import app.nagmedar.ui.theme.GlassMode
 import app.nagmedar.ui.theme.NagGlass
 import app.nagmedar.ui.theme.LocalMotionTier
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.SemiBoldPlus
@@ -360,7 +366,8 @@ private fun NavIndicator(selected: Boolean, state: InteractionState, shape: Roun
  * The rail of a medium or expanded window: the mark, the screen's main action, the entries. 1.1.5: where a desktop
  * window's [caption] bar has the system's app chip (the app's icon and name; DeX, Android's desktop windows) over the
  * rail's top, the rail's chrome reaches up under it and its mark and entries start below it (the two Nağmedar marks lay
- * one over the other there).
+ * one over the other there). 1.6.0: an entry the window has no room for (a phone on its side) is not cut at the foot or
+ * hidden under it: it is in "Daha fazla", which is told by [onShown] which entries the rail has, and lit for it.
  */
 @Composable
 fun NavRail(
@@ -372,6 +379,7 @@ fun NavRail(
     /** 1.0.8 (Desktop Kit 2.8.0): the screen's main action above the entries ([ShellPrimaryAction]). */
     action: (@Composable () -> Unit)? = null,
     caption: CaptionBar? = null,
+    onShown: (List<Destination>) -> Unit = {},
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
@@ -395,21 +403,59 @@ fun NavRail(
             if (action != null) {
                 Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
             }
-            Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Destination.rail.forEach { destination ->
-                    RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+            var shown by remember { mutableStateOf(Destination.rail) }
+            val heights = railItemHeights(Destination.rail, labelStyle)
+            BoxWithConstraints(Modifier.weight(1f)) {
+                val fitting = Destination.rail.take(railFit(heights, constraints.maxHeight))
+                SideEffect {
+                    if (shown != fitting) shown = fitting
+                    onShown(fitting)
+                }
+                Column(Modifier.selectableGroup(), horizontalAlignment = Alignment.CenterHorizontally) {
+                    fitting.forEach { destination ->
+                        RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                    }
                 }
             }
+            val lit = if (selected in Destination.rail && selected !in shown) Destination.More else selected
             Destination.railFooter.forEach { destination ->
-                RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                RailItem(destination, destination == lit, badgeOf(destination, iconBadges, shown + Destination.railFooter), labelStyle) { onSelect(destination) }
             }
         }
         VerticalRule(Modifier.fillMaxHeight())
     }
 }
+
+/** 1.6.0: how many of the rail's entries, [heights] high in order, are whole in [room]. */
+internal fun railFit(heights: List<Int>, room: Int): Int {
+    var used = 0
+    return heights.takeWhile { height ->
+        used += height
+        used <= room
+    }.size
+}
+
+/** 1.6.0: how high [RailItem] draws each of [entries], in pixels: the icon's pill over the name on its one or two lines. */
+@Composable
+private fun railItemHeights(entries: List<Destination>, labelStyle: TextStyle): List<Int> {
+    val dimens = NagTheme.dimens
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val names = entries.map { stringResource(it.label) }
+    // as the name's Text has it
+    val style = LocalTextStyle.current.merge(labelStyle)
+    return remember(names, style, dimens, density, measurer) {
+        with(density) {
+            val width = Constraints(maxWidth = (dimens.railWidth - RAIL_LABEL_PADDING * 2).roundToPx())
+            names.map { name ->
+                val words = measurer.measure(name, style, maxLines = 2, constraints = width, density = density).size.height
+                (RAIL_ITEM_PADDING.roundToPx() * 2 + RAIL_PILL_HEIGHT.roundToPx() + RAIL_LABEL_GAP.roundToPx() + words).coerceAtLeast(railItemMinHeight(dimens).roundToPx())
+            }
+        }
+    }
+}
+
+private fun railItemMinHeight(dimens: NagDimens): Dp = dimens.minTarget.coerceAtLeast(52.dp)
 
 @Composable
 private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, onClick: () -> Unit) {
@@ -421,14 +467,14 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
     Column(
         modifier = Modifier
             .width(dimens.railWidth)
-            .heightIn(min = dimens.minTarget.coerceAtLeast(52.dp))
+            .heightIn(min = railItemMinHeight(dimens))
             .semantics { this.selected = selected }
             .nagClickable(interaction, onClick, role = Role.Tab)
-            .padding(vertical = 4.dp),
+            .padding(vertical = RAIL_ITEM_PADDING),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        NavIndicator(selected, state, pill, Modifier.width(48.dp).height(28.dp)) {
+        NavIndicator(selected, state, pill, Modifier.width(48.dp).height(RAIL_PILL_HEIGHT)) {
             Icon(
                 destination.icon,
                 contentDescription = null,
@@ -437,7 +483,7 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
             )
             IconBadge(badge, dimens.icon, ring = colors.chrome)
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(RAIL_LABEL_GAP))
         val name = stringResource(destination.label)
         Text(
             text = name,
@@ -455,6 +501,11 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
 
 /** Beside a label of the rail. */
 private val RAIL_LABEL_PADDING = 4.dp
+
+/** Over and under an entry of the rail, its icon's pill, and between that and the name. */
+private val RAIL_ITEM_PADDING = 4.dp
+private val RAIL_PILL_HEIGHT = 28.dp
+private val RAIL_LABEL_GAP = 2.dp
 
 /** Widths the sidebar can be dragged to (S-303). */
 val SidebarWidthRange = 200f..360f

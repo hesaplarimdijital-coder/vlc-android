@@ -167,7 +167,7 @@ fun wayTo(destination: Destination, kind: NavKind): List<Destination> {
 fun SampleScreen(destination: Destination, navigator: ShellNavigator? = null, moreActions: List<MoreActionGroup> = emptyList()) {
     when (destination) {
         Destination.More -> MoreScreen(
-            destinations = Destination.overflow(NavRules.tabs(LocalNavKind.current)),
+            destinations = NavRules.overflow(LocalNavKind.current, navigator?.railShown ?: Destination.rail),
             onSelect = { navigator?.open(it) },
             actions = moreActions,
         )
