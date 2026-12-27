@@ -51,6 +51,13 @@ class DropoutHold(private val guard: () -> DropoutGuard?) {
         return true
     }
 
+    /** 1.6.0: the live stream at [location], which cannot be paused, is about to be stopped: true when it waits, paused, for play. */
+    fun park(location: String): Boolean {
+        if (guard()?.park(location) != true) return false
+        paused = true
+        return true
+    }
+
     /** The stream is being opened again: whether it opens paused. */
     fun opening(): Boolean = paused.also { paused = false }
 

@@ -100,11 +100,9 @@ class EngineHost(private val router: EngineRouter, private val onEngineChanged: 
         return current
     }
 
-    /** 1.6.0: a pause pauses what sounds: the current engine, and any other that plays though it should not. */
-    fun pause(): Boolean {
-        val paused = current.pause()
-        router.engines.forEach { if (it !== current && it.sounds) it.pause() }
-        return paused
+    /** 1.6.0: a pause silences every engine that sounds: any but the current one, which plays though it should not, here (stopped where it cannot be paused). */
+    fun pauseOthers() {
+        router.engines.forEach { if (it !== current && it.sounds && !it.pause()) it.stop() }
     }
 }
 

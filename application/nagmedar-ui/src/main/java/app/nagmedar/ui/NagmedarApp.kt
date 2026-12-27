@@ -1,5 +1,6 @@
 package app.nagmedar.ui
 
+import app.nagmedar.playback.HeldKeyPace
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -867,8 +868,10 @@ private fun runPaletteItem(prefs: NagmedarPreferences, item: PaletteItem) {
 private fun playerKey(event: KeyEvent, actions: AppActions): Boolean {
     if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isShiftPressed || event.isMetaPressed) return false
     return when (event.key) {
-        Key.DirectionLeft -> actions.seekBy(-PLAYER_KEY_STEP_MS)
-        Key.DirectionRight -> actions.seekBy(PLAYER_KEY_STEP_MS)
+        Key.DirectionLeft, Key.DirectionRight -> {
+            val held = !event.nativeKeyEvent.let { actions.heldSeek.steps(it.repeatCount, it.eventTime) }
+            held || actions.seekBy(if (event.key == Key.DirectionLeft) -PLAYER_KEY_STEP_MS else PLAYER_KEY_STEP_MS)
+        }
         else -> false
     }
 }
@@ -1154,10 +1157,13 @@ class AppActions(
         Notices.show(context, message)
     }
 
+    /** 1.6.0: the pace of the window's and the big player's seek keys while they are held. */
+    internal val heldSeek = HeldKeyPace()
+
     /** What plays [deltaMs] on (back when negative); false when nothing plays. */
     fun seekBy(deltaMs: Long): Boolean {
         val service = PlaybackService.instance ?: return false
-        // 1.6.0: as a podcast's buttons go: held or pressed again the steps add up, and none ends what plays
+        // 1.6.0: as a podcast's buttons go: the presses add up, and none ends what plays
         service.skip(deltaMs)
         return true
     }

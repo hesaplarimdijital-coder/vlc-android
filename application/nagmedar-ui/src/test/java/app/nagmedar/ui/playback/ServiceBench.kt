@@ -1,5 +1,7 @@
 package app.nagmedar.ui.playback
 
+import org.videolan.vlc.media.ResumeHook
+import app.nagmedar.ui.podcast.EpisodeOutro
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
@@ -47,12 +49,20 @@ class BenchEngine : PlaybackEngine {
 
     override val engineId = EngineId.LibVlc
     override var seekable = true
-    override val pausable = true
+    override var pausable = true
 
     override fun canPlay(media: EngineMedia) = true
     override fun play() = Unit
-    override fun pause() = true
-    override fun stop() = Unit
+    override fun pause(): Boolean {
+        if (pausable) paused = true
+        return pausable
+    }
+
+    var stops = 0
+
+    override fun stop() {
+        stops++
+    }
     override fun isPlaying() = !paused
     override fun isPaused() = paused
     override fun setTime(time: Long, fast: Boolean) {
@@ -118,6 +128,9 @@ class ServiceBench : ExternalResource() {
         PlaybackService.serviceFlow.value = null
         PlaybackService.userVolumeSet.value = null
         RadioHook.station = null
+        ResumeHook.outroStart = null
+        ResumeHook.dropout = null
+        EpisodeOutro.plays(null, 0)
         lookups.cancel()
         while (manager.getMediaListSize() > 0) manager.remove(0)
         manager.currentIndex = -1

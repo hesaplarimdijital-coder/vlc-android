@@ -63,7 +63,8 @@ internal data class PlayingItem(
                 nowPlaying = now.nowPlaying,
                 artist = now.artistName,
                 album = now.albumName,
-                lengthMs = if (own > 0L || playing == null) own else service.length.coerceAtLeast(0L),
+                // while it opens the player's length is still the one of what played before
+                lengthMs = if (own > 0L || playing == null || service.playlistManager.opening) own else service.length.coerceAtLeast(0L),
                 address = now.uri?.toString(),
                 from = if (playing != null) service.playlistManager.expandedFrom else null,
                 radio = playing != null && service.isRadioPlaying,

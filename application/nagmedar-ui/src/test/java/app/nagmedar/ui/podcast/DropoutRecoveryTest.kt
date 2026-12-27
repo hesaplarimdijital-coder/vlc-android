@@ -372,4 +372,27 @@ class DropoutRecoveryTest {
         const val RADIO = "https://radio.example.org/live"
         const val EPISODE = "https://example.org/episode.mp3"
     }
+
+    /** 1.6.0: a station that cannot be paused, stopped by the pause button: loaded and paused, and play opens it at its live edge. */
+    @Test
+    fun aParkedStationIsOpenedByPlay() {
+        for (address in listOf(RADIO, "rtsp://radio.example.org/live")) {
+            player.reopens.clear()
+            player.location = address
+            player.state = State.Playing
+            player.look(20_000)
+            player.look(21_000)
+            assertTrue(player.hold.park(address))
+            player.state = State.Paused
+            assertTrue("libVLC says its stop as an end: not the queue's", player.drop(error = false))
+            assertEquals(State.Paused, player.state)
+            player.look(0)
+            assertFalse("the service lets go", recovery.recovering)
+            assertEquals(emptyList<Pair<Long, Boolean>>(), player.reopens)
+            player.play()
+            assertEquals("once, playing", listOf(0L to false), player.reopens)
+            assertEquals(State.Playing, player.state)
+        }
+        assertEquals("nothing went wrong to be told", emptyList<Int>(), player.notices)
+    }
 }

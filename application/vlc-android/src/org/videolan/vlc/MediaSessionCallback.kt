@@ -22,6 +22,7 @@
  */
 package org.videolan.vlc
 
+import app.nagmedar.playback.HeldKeyPace
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothProfile
@@ -72,6 +73,7 @@ private const val ONE_SECOND = 1000L
 
 internal class MediaSessionCallback(private val playbackService: PlaybackService) : MediaSessionCompat.Callback() {
     private var prevActionSeek = false
+    private val heldKey = HeldKeyPace()
 
     override fun onPlay() {
         if (playbackService.hasMedia()) playbackService.play()
@@ -137,6 +139,10 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
             }
             return true
         }
+        // 1.6.0: held, a remote's fast forward or rewind steps at a held key's pace (its steps add up)
+        if (keyEvent.action == KeyEvent.ACTION_DOWN &&
+            (keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_REWIND) &&
+            !heldKey.steps(keyEvent.repeatCount, keyEvent.eventTime)) return true
         // 1.6.0: with nothing after the episode the session offers no "next" (its own 30 s button stands there), and Android
         // drops a headset's key for what is not offered: taken here
         if (keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT && !playbackService.hasNext() && playbackService.playingKind == PlayingKind.Episode) {
