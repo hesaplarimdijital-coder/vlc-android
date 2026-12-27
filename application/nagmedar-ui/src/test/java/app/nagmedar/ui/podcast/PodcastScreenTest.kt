@@ -228,6 +228,29 @@ class PodcastScreenTest {
         compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Zihin Haritası") and hasText(text(R.string.nag_pod_subscribed))).assertDoesNotExist()
     }
 
+    /** Asked for from a cover's menu, a subscription says on the cover how it goes, and why it could not be. */
+    @Test
+    fun aCoverSaysHowItsSubscriptionGoes() {
+        fun chart(state: SubscribeUi?) = PodcastSamples.model(
+            tab = PodcastTab.Discover,
+            subscribing = if (state == null) emptyMap() else mapOf(FeedUrl.key(PodcastSamples.popular[0].hit.feedUrl) to state),
+        )
+        model = chart(null)
+        show()
+        val cover = compose.onAllNodesWithTag("podcast-chart-tile")[0]
+        cover.performMouseInput { rightClick() }
+        compose.onNodeWithText(text(R.string.nag_pod_subscribe)).performClick()
+        assertEquals(listOf("subscribe:Gece Kuşları"), calls)
+        model = chart(SubscribeUi.Working)
+        compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Kuşları") and hasText(text(R.string.nag_pod_adding))).assertExists()
+        model = chart(SubscribeUi.Failed(FeedFailure.Server(404)))
+        compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Kuşları") and hasText(text(R.string.nag_pod_fail_gone))).assertExists()
+        compose.onNodeWithText(text(R.string.nag_pod_adding)).assertDoesNotExist()
+        // one there is by now a subscription of says that alone
+        model = chart(null).copy(subscribing = mapOf(FeedUrl.key(PodcastSamples.gece.feedUrl) to SubscribeUi.Failed(FeedFailure.Offline())))
+        compose.onNodeWithText(text(R.string.nag_pod_fail_offline)).assertDoesNotExist()
+    }
+
     @Test
     fun theChipsAreTheCategoriesWithSomeShows() {
         model = PodcastSamples.model(tab = PodcastTab.Discover)
@@ -388,6 +411,26 @@ class PodcastScreenTest {
         compose.waitForIdle()
         val first = compose.onNode(hasTestTag("podcast-episode") and hasText("Bölüm 1")).fetchSemanticsNode().boundsInRoot
         assertEquals("the oldest, right under them", tools.bottom, first.top, 2f)
+    }
+
+    /** Another show chosen while the page stood far down one: its page starts at its top, also with its episodes there at once. */
+    @Test
+    fun anotherShowsPageStartsAtItsTop() {
+        fun many(feed: PodcastFeed, name: String) = PodcastPage(
+            PodcastSamples.summaries.first { it.feed.id == feed.id },
+            List(40) { PodcastSamples.episodes[0].copy(id = feed.id * 100 + it, feedId = feed.id, guid = "$name-$it", title = "$name ${40 - it}") },
+        )
+        model = PodcastSamples.model(page = many(PodcastSamples.gece, "Gece"))
+        show()
+        compose.onNodeWithTag("podcast-page").performScrollToNode(hasText("Gece 5"))
+        compose.onNodeWithTag("podcast-page-close").assertDoesNotExist()
+        // the same show, moved to another address: where it was
+        val moved = PodcastSamples.gece.copy(feedUrl = "https://yeni.example.org/gece.xml", aliasKeys = FeedUrl.key(PodcastSamples.gece.feedUrl))
+        model = PodcastSamples.model(page = many(PodcastSamples.gece, "Gece").let { it.copy(summary = it.summary.copy(feed = moved)) })
+        compose.onNodeWithTag("podcast-page-close").assertDoesNotExist()
+        model = PodcastSamples.model(page = many(PodcastSamples.bilim, "Bilim"))
+        compose.onNodeWithTag("podcast-page-close").assertIsDisplayed()
+        compose.onNodeWithText("Bilim 40").assertIsDisplayed()
     }
 
     // ------------------------------------------------------------ 1.6.0: the shelves

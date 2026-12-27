@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -123,11 +124,14 @@ private fun PageList(
 ) {
     val dimens = NagTheme.dimens
     val feed = page.summary.feed
-    val list = rememberLazyListState()
+    // 1.6.0: a show's own, from its top: another chosen beside the list may have its episodes at once, with no frame between.
+    // By the first address it went by: subscribed to on its page, or moved, it is the same show where it was scrolled to
+    val show = feed.addressKeys().last()
+    val list = key(show) { rememberLazyListState() }
     val listing = page.listing
     // listed otherwise (a filter, the order, other words), the rows start again under their tools; the list would follow
     // the episode that was the first in sight to wherever it is now
-    val listed = remember { Listed(listing?.view) }
+    val listed = remember(show) { Listed(listing?.view) }
     SideEffect {
         if (listing != null && listed.view != listing.view) {
             if (listed.view != null && list.firstVisibleItemIndex > 0) list.requestScrollToItem(1)

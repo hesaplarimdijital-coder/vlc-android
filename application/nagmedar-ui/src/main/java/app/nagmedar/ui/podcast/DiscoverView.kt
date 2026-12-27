@@ -266,7 +266,10 @@ private fun ChartGrid(shows: List<ChartShow>, model: PodcastScreenModel, actions
     }
 }
 
-/** A popular show as a cover, its place and name under it; one subscribed to says so on it, the one whose page is open is ringed. */
+/**
+ * A popular show as a cover, its place and name under it; one subscribed to says so on it, the one whose page is open is
+ * ringed. Subscribed to from its menu, it says how that goes, and why it could not be, as a row does.
+ */
 @Composable
 private fun ChartTile(hit: PodcastHit, rank: Int, model: PodcastScreenModel, actions: PodcastActions, modifier: Modifier = Modifier) {
     val res = LocalContext.current.resources
@@ -277,6 +280,7 @@ private fun ChartTile(hit: PodcastHit, rank: Int, model: PodcastScreenModel, act
     val shape = RoundedCornerShape(dimens.radiusControl)
     val key = FeedUrl.key(hit.feedUrl)
     val subscribed = key in model.subscribedKeys
+    val adding = if (subscribed) null else model.subscribing[key]
     ContextMenuArea(entries = { showMenu(res, hit, subscribed, actions) }, accessibilityLabel = res.getString(R.string.nag_pod_actions), modifier = modifier) {
         BoxWithConstraints(
             Modifier
@@ -298,7 +302,9 @@ private fun ChartTile(hit: PodcastHit, rank: Int, model: PodcastScreenModel, act
                     Rank(rank, 26f)
                     Column(Modifier.weight(1f)) {
                         Text(hit.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        hit.author?.let { Text(it, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        val under = if (adding == SubscribeUi.Working) res.getString(R.string.nag_pod_adding) else hit.author
+                        if (under != null) Text(under, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (adding is SubscribeUi.Failed) Refused(adding.failure)
                     }
                 }
             }
@@ -389,15 +395,20 @@ internal fun ShowRow(hit: PodcastHit, model: PodcastScreenModel, actions: Podcas
                     hit.episodeCount?.takeIf { rank == null }?.let { res.getQuantityString(R.plurals.nag_pod_episodes, it, it) },
                 ).joinToString(" · ")
                 if (meta.isNotEmpty()) Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (!subscribed && state is SubscribeUi.Failed) {
-                    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(NagIcons.Warning, contentDescription = null, tint = toneColors(StateTone.Warning).icon, modifier = Modifier.size(14.dp).padding(top = 1.dp))
-                        Text(state.failure.describe(res), style = NagTheme.type.labelSmall, color = toneColors(StateTone.Warning).content, modifier = Modifier.testTag("podcast-result-warning"))
-                    }
-                }
+                if (!subscribed && state is SubscribeUi.Failed) Refused(state.failure)
             }
             SubscribeMark(hit, subscribed, state, actions)
         }
+    }
+}
+
+/** Why a show could not be subscribed to, under its name. */
+@Composable
+private fun Refused(failure: FeedFailure) {
+    val tone = toneColors(StateTone.Warning)
+    Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(NagIcons.Warning, contentDescription = null, tint = tone.icon, modifier = Modifier.size(14.dp).padding(top = 1.dp))
+        Text(failure.describe(LocalContext.current.resources), style = NagTheme.type.labelSmall, color = tone.content, modifier = Modifier.testTag("podcast-result-warning"))
     }
 }
 

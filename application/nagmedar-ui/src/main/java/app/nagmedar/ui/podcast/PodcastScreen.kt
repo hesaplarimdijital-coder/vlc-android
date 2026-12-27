@@ -158,14 +158,21 @@ private val FieldMinWidth = 260.dp
  */
 @Composable
 fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
+    val app = LocalContext.current.applicationContext
+    PodcastsScreen(undo, onSearch, remember(app) { PodcastCenter.repository(app) })
+}
+
+/** The screen over [repository]: the app's one, or a test's own. */
+@Composable
+internal fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)?, repository: PodcastRepository) {
     val context = LocalContext.current
     val app = context.applicationContext
     val scope = rememberCoroutineScope()
     // 1.6.0: the tab the page was left on, for as long as the app keeps the page's state
     var lastTab by rememberSaveable { mutableStateOf<PodcastTab?>(null) }
-    val controller = remember(context, scope, undo) {
+    val controller = remember(context, scope, undo, repository) {
         PodcastController(
-            PodcastCenter.repository(app), PodcastCenter.search(), scope, app, undo,
+            repository, PodcastCenter.search(), scope, app, undo,
             background = AppScope, imports = PodcastCenter.imports, player = ServiceEpisodePlayer(context),
             services = EpisodeServices(
                 downloads = PodcastCenter.downloads(app),
@@ -179,6 +186,7 @@ fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
                 refreshAll = { PodcastCenter.refreshNow(app) },
                 refreshing = PodcastCenter.refreshing,
                 heard = { ListenedEpisodes(app).order() },
+                orders = ShowOrderStore(app),
             ),
             discovery = PodcastCenter.discovery(app), chartCountry = PodcastCenter.chartCountry(app), firstTab = lastTab,
         )
@@ -707,7 +715,7 @@ private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, over: List
         ) {
             over.forEach { piece ->
                 item(key = piece.key, span = { GridItemSpan(maxLineSpan) }, contentType = "shelf") {
-                    Box(stops.lead) { piece.content() }
+                    Box(stops.lead(piece.key)) { piece.content() }
                 }
             }
             gridItemsIndexed(subscriptions, key = { _, summary -> summary.feed.id }) { index, summary ->

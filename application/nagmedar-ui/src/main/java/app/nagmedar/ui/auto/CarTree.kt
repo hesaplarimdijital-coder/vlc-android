@@ -22,6 +22,7 @@ import app.nagmedar.ui.podcast.ParsedEpisode
 import app.nagmedar.ui.podcast.ParsedFeed
 import app.nagmedar.ui.podcast.PodcastHit
 import app.nagmedar.ui.podcast.addressKeys
+import app.nagmedar.ui.podcast.leftAtItsEnd
 import app.nagmedar.ui.radio.DirectoryCountry
 import app.nagmedar.ui.radio.DirectoryLanguage
 import app.nagmedar.ui.radio.DirectoryTag
@@ -234,7 +235,7 @@ object CarDecades {
 object CarPodcasts {
     /**
      * The episodes left in the middle: not played, with a place the episode's page would offer to resume from
-     * ([PlaybackRules.shownPositionMs]); the one listened to last first. 1.0.3: [heard] is the order the app noted
+     * ([PlaybackRules.shownPositionMs]), 1.6.0: and not at its end ([leftAtItsEnd]); the one listened to last first. 1.0.3: [heard] is the order the app noted
      * (the episodes as they were last played, the latest first: [app.nagmedar.ui.podcast.ListenedEpisodes]); those it
      * does not know (played before 1.0.3) follow by [listened] (their place in the playback history, 0 the latest; null
      * when it is not there), then the newest.
@@ -242,7 +243,7 @@ object CarPodcasts {
     fun continuing(episodes: List<PodcastEpisode>, heard: List<Long> = emptyList(), listened: (PodcastEpisode) -> Int?): List<PodcastEpisode> {
         val rank = HashMap<Long, Int>()
         heard.forEachIndexed { i, id -> rank.putIfAbsent(id, i) }
-        return episodes.filter { !it.played && PlaybackRules.shownPositionMs(it.positionMs, it.played, null, durationMs = it.durationMs) > 0 }
+        return episodes.filter { !it.played && !it.leftAtItsEnd && PlaybackRules.shownPositionMs(it.positionMs, it.played, null, durationMs = it.durationMs) > 0 }
             .sortedWith(
                 compareBy<PodcastEpisode> { rank[it.id] ?: Int.MAX_VALUE }
                     .thenBy { listened(it) ?: Int.MAX_VALUE }

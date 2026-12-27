@@ -368,6 +368,22 @@ class PodcastScreenshotTest {
         shell(WidthClass.Large, PodcastSamples.model(tab = PodcastTab.Discover)),
     )
 
+    /** Subscribed to from their covers' menus: one is being added, one could not be. */
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun discoverRefusedTablet() = capture(
+        "podcasts-discover-refused-tablet-light", ThemeMode.Light, InputMode.Touch,
+        shell(
+            WidthClass.Expanded,
+            PodcastSamples.model(
+                tab = PodcastTab.Discover,
+                subscribing = mapOf(
+                    FeedUrl.key(PodcastSamples.popular[1].hit.feedUrl) to SubscribeUi.Working,
+                    FeedUrl.key(PodcastSamples.popular[2].hit.feedUrl) to SubscribeUi.Failed(FeedFailure.Invalid(InvalidReason.NotXml)),
+                ),
+            ),
+        ),
+    )
+
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun discoverLoadingTablet() = capture(
         "podcasts-discover-loading-tablet-light", ThemeMode.Light, InputMode.Touch,

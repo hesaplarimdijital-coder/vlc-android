@@ -111,13 +111,20 @@ data class PagePlaying(val episodeId: Long, val playing: Boolean, val positionMs
 }
 
 /**
+ * 1.6.0: whether the place kept of an episode is where one counts as played: one heard to its end by a version before,
+ * which took the mark away again, or marked unplayed since. A press starts it from its beginning
+ * ([PlaybackRules.startMs]), so it is not one left in the middle, nor a new one.
+ */
+internal val PodcastEpisode.leftAtItsEnd: Boolean get() = PlaybackRules.isPlayed(positionMs, durationMs, outroSeconds = 0)
+
+/**
  * 1.6.0: the episode a show's page offers with one button: the one the player has ([loaded]), else the one left in the
  * middle, the last listened to first ([heard]: ids in that order; those not in it after, the newest first), else the
  * newest. [episodes] are the newest first.
  */
 internal fun headEpisode(episodes: List<PodcastEpisode>, loaded: Long? = null, heard: List<Long> = emptyList()): PodcastEpisode? {
     if (loaded != null) episodes.firstOrNull { it.id == loaded }?.let { return it }
-    val left = episodes.filter { PlaybackRules.playButton(it.positionMs, it.played, now = null, durationMs = it.durationMs) is PlayButton.Resume }
+    val left = episodes.filter { !it.leftAtItsEnd && PlaybackRules.playButton(it.positionMs, it.played, now = null, durationMs = it.durationMs) is PlayButton.Resume }
     return left.minByOrNull { episode -> heard.indexOf(episode.id).let { if (it < 0) Int.MAX_VALUE else it } } ?: episodes.firstOrNull()
 }
 
