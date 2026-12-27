@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.audio.MusicSettingsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:10.115Z" hostname="runnervmee2he" time="0.207">
+  <properties/>
+  <testcase name="clippingIsNamedOnceAndItsSwitchSaysOnOrOff" classname="app.nagmedar.ui.audio.MusicSettingsTest" time="0.087"/>
+  <testcase name="whereItIsNotAndNobodyAskedForItNothingIsSaid" classname="app.nagmedar.ui.audio.MusicSettingsTest" time="0.054"/>
+  <testcase name="thePageSaysThatTheOutputIsBitPerfect" classname="app.nagmedar.ui.audio.MusicSettingsTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

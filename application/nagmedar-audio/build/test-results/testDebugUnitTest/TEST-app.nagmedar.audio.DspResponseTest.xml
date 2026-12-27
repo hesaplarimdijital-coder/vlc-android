@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.audio.DspResponseTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:18:09.412Z" hostname="runnervmee2he" time="0.16">
+  <properties/>
+  <testcase name="bandsBeyondTheOutputDoNothing" classname="app.nagmedar.audio.DspResponseTest" time="0.034"/>
+  <testcase name="theAutomaticPreamp" classname="app.nagmedar.audio.DspResponseTest" time="0.073"/>
+  <testcase name="vlcsPresetsOnTwentyBands" classname="app.nagmedar.audio.DspResponseTest" time="0.031"/>
+  <testcase name="theModelsResponse" classname="app.nagmedar.audio.DspResponseTest" time="0.012"/>
+  <testcase name="theGainsAndTheBypass" classname="app.nagmedar.audio.DspResponseTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

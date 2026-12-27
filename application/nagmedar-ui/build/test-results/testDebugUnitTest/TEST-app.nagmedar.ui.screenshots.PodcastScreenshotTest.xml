@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.PodcastScreenshotTest" tests="46" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:23:12.928Z" hostname="runnervmee2he" time="5.306">
+  <properties/>
+  <testcase name="importRunningPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.071"/>
+  <testcase name="previewEpisodePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.147"/>
+  <testcase name="offlinePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.105"/>
+  <testcase name="pagePlayingPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.147"/>
+  <testcase name="discoverLoadingTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.082"/>
+  <testcase name="resultsTabletEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.076"/>
+  <testcase name="discoverCategoryPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.11"/>
+  <testcase name="previewPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.145"/>
+  <testcase name="addRefused" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.059"/>
+  <testcase name="shelvesPhoneScrolledEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.13"/>
+  <testcase name="shelvesLargeTextPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.16"/>
+  <testcase name="shelvesTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.114"/>
+  <testcase name="discoverTabletBesideAShow" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.155"/>
+  <testcase name="pageDex" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.126"/>
+  <testcase name="pageResumeLargeTextPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.142"/>
+  <testcase name="resultsDex" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.107"/>
+  <testcase name="showSettingsPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.118"/>
+  <testcase name="addReadingPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.073"/>
+  <testcase name="discoverDex" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.115"/>
+  <testcase name="transcriptPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.119"/>
+  <testcase name="transcriptTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.092"/>
+  <testcase name="pageBesideAnEpisodeTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.105"/>
+  <testcase name="episodeNotesAlonePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.124"/>
+  <testcase name="gridDex" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.099"/>
+  <testcase name="listPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.112"/>
+  <testcase name="shelvesDex" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.12"/>
+  <testcase name="discoverLargeTextPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.155"/>
+  <testcase name="noResultsDexEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.093"/>
+  <testcase name="previewFailedPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.139"/>
+  <testcase name="discoverTabletUprightBesideAShow" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.125"/>
+  <testcase name="episodePhoneDarkEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.105"/>
+  <testcase name="pageSearchPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.143"/>
+  <testcase name="gridTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.075"/>
+  <testcase name="pagePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.104"/>
+  <testcase name="importUnusablePhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.067"/>
+  <testcase name="resultsPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.102"/>
+  <testcase name="pageResumePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.168"/>
+  <testcase name="emptyTablet" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.069"/>
+  <testcase name="episodePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.144"/>
+  <testcase name="pageNoneDownloadedPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.099"/>
+  <testcase name="shelvesPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.154"/>
+  <testcase name="previewLoadingPhoneEnglish" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.088"/>
+  <testcase name="pageScrolledPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.162"/>
+  <testcase name="discoverOfflinePhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.141"/>
+  <testcase name="importDone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.065"/>
+  <testcase name="discoverPhone" classname="app.nagmedar.ui.screenshots.PodcastScreenshotTest" time="0.15"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.RadioScreenshotTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:23:19.442Z" hostname="runnervmee2he" time="0.96">
+  <properties/>
+  <testcase name="phoneDiscover" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.105"/>
+  <testcase name="phoneFilterPanel" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.107"/>
+  <testcase name="dexLoadingEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.092"/>
+  <testcase name="tabletFiltered" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.072"/>
+  <testcase name="tabletNothingFound" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.1"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.097"/>
+  <testcase name="tabletByVotes" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.081"/>
+  <testcase name="smallPhoneOfflineInLargeText" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.098"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.102"/>
+  <testcase name="phoneOffline" classname="app.nagmedar.ui.screenshots.RadioScreenshotTest" time="0.102"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.i18n.StringsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:32.185Z" hostname="runnervmee2he" time="0.063">
+  <properties/>
+  <testcase name="theSamePlaceholdersInBothLanguages" classname="app.nagmedar.ui.i18n.StringsTest" time="0.013"/>
+  <testcase name="turkishSaysSiz" classname="app.nagmedar.ui.i18n.StringsTest" time="0.038"/>
+  <testcase name="typography" classname="app.nagmedar.ui.i18n.StringsTest" time="0.008"/>
+  <testcase name="everyTextIsInBothLanguages" classname="app.nagmedar.ui.i18n.StringsTest" time="0.001"/>
+  <testcase name="theEnglishPodcastCountHasItsPlural" classname="app.nagmedar.ui.i18n.StringsTest" time="0.002"/>
+  <testcase name="pluralsHaveOneAndOther" classname="app.nagmedar.ui.i18n.StringsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

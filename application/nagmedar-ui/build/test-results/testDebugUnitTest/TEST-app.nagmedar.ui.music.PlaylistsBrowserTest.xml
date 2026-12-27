@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.PlaylistsBrowserTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:22:05.122Z" hostname="runnervmee2he" time="0.473">
+  <properties/>
+  <testcase name="aPlaylistAskedForByAPlayerIsOpened" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.119"/>
+  <testcase name="theEmptyScreenSaysImportOnce" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.036"/>
+  <testcase name="keysMoveAndTakeOutWithTheUndoBar" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.081"/>
+  <testcase name="aPlaylistIsMadeFromTheEmptyScreen" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.085"/>
+  <testcase name="tabsOpenTheirPlaylists" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.05"/>
+  <testcase name="aNewPlaylistIsTheFirstRow" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.048"/>
+  <testcase name="withPlaylistsTheHeaderHasTheImport" classname="app.nagmedar.ui.music.PlaylistsBrowserTest" time="0.048"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

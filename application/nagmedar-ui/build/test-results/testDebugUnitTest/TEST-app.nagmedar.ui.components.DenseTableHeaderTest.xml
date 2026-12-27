@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.DenseTableHeaderTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:18.953Z" hostname="runnervmee2he" time="0.236">
+  <properties/>
+  <testcase name="aLongPressOnATitleOpensTheColumnChooser" classname="app.nagmedar.ui.components.DenseTableHeaderTest" time="0.099"/>
+  <testcase name="aFixedColumnIsAsWideAsItsTitle" classname="app.nagmedar.ui.components.DenseTableHeaderTest" time="0.058"/>
+  <testcase name="aLongPressBesideTheTitlesIsNoRowsPress" classname="app.nagmedar.ui.components.DenseTableHeaderTest" time="0.065"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

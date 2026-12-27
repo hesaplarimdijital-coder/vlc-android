@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.CoveredFocusTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:18.799Z" hostname="runnervmee2he" time="0.149">
+  <properties/>
+  <testcase name="uncoveredTabGoesThroughThePageAgain" classname="app.nagmedar.ui.components.CoveredFocusTest" time="0.039"/>
+  <testcase name="selectAllDoesNotReachTheCoveredScreen" classname="app.nagmedar.ui.components.CoveredFocusTest" time="0.03"/>
+  <testcase name="theFocusInThePageLeavesItWhenItIsCovered" classname="app.nagmedar.ui.components.CoveredFocusTest" time="0.032"/>
+  <testcase name="tabStaysOutOfTheCoveredPage" classname="app.nagmedar.ui.components.CoveredFocusTest" time="0.046"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

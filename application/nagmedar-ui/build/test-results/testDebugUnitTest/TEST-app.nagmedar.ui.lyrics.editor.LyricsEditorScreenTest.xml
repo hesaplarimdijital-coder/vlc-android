@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T05:21:35.836Z" hostname="runnervmee2he" time="1.141">
+  <properties/>
+  <testcase name="onAPhoneTheRestIsInTheMenu" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.226"/>
+  <testcase name="onlyTheTagIsExplained" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.059"/>
+  <testcase name="onAPhoneTheStampIsUnderTheThumb" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.04"/>
+  <testcase name="savingSaysWhatIsLeftThenWhereItWent" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.081"/>
+  <testcase name="closingACleanEditorClosesAtOnce" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.065"/>
+  <testcase name="spaceStaysPlayAndPause" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.034"/>
+  <testcase name="aClickOnALineGoesThere" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.049"/>
+  <testcase name="theKeysAreNotTheEditorsWhileAnImportBoxHasTheKeyboard" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.084"/>
+  <testcase name="onAPhoneThePreviewGivesTheLinesBack" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.056"/>
+  <testcase name="closingWithUnsavedStampsAsksFirst" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.061"/>
+  <testcase name="theOtherKeysMoveUndoAndNudge" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.064"/>
+  <testcase name="enterStampsTheLineAtTheTracksPositionAndTheCursorGoesOn" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.049"/>
+  <testcase name="aFolderTheAppCannotWriteToAsksForOne" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.059"/>
+  <testcase name="onAPhoneTheTagIsChosenInTheMenuAndTheSaveIsInTheHeader" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.066"/>
+  <testcase name="lrclibIsAskedAboutBeforeAnythingIsSent" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.089"/>
+  <testcase name="anEmptyEditorSaysSo" classname="app.nagmedar.ui.lyrics.editor.LyricsEditorScreenTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
