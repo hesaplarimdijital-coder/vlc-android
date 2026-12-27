@@ -133,7 +133,7 @@ class RadioPageTest {
         compose.onNodeWithText("Duraklat").performClick()
         assertEquals(2, toggles)
         // paused it stays marked, and a click resumes it
-        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = false)
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = false, paused = true)
         compose.waitForIdle()
         compose.onNodeWithText("Duraklatıldı · Türkiye · jazz").assertExists()
         compose.onNodeWithTag("station-a1-caz").performClick()
@@ -143,6 +143,18 @@ class RadioPageTest {
         compose.waitForIdle()
         assertEquals("b2-haber", sink.played.single().station.uuid)
         assertEquals(3, toggles)
+    }
+
+    /** 1.6.0: a station tapped is the one on the air before its sound comes: marked, but not "Duraklatıldı". */
+    @Test
+    fun aStationThatConnectsIsNotCalledPaused() {
+        directory.onSearch = { RadioSamples.all }
+        show()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = false)
+        compose.waitForIdle()
+        compose.onNodeWithText("Duraklatıldı", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Çalıyor", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Türkiye · jazz").assertExists()
     }
 
     @Test
@@ -298,12 +310,19 @@ class RadioPageTest {
 
     @Test
     fun theOrderIsChosen() {
-        show()
+        val controller = show()
+        val button = compose.onNodeWithTag("radio-filter")
+        button.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
         compose.onNodeWithTag("radio-filter").performClick()
         compose.onNodeWithTag("radio-sort").performClick()
         compose.onNodeWithText("En yüksek bit hızı").performClick()
         compose.waitForIdle()
         assertEquals(StationOrder.Bitrate, directory.searches.last().order)
+        // 1.6.0: the button is marked while the list is not in the page's own order, and says which it is
+        button.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Sıralama: En yüksek bit hızı"))
+        controller.search.sort(StationOrder.Popularity)
+        compose.waitForIdle()
+        button.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     @Test

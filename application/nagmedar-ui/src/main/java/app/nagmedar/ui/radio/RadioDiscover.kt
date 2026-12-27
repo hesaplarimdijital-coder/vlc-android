@@ -274,18 +274,25 @@ private fun RadioChip(
     }
 }
 
-/** The filter's button, a dot on it while one of its filters is on; [FilterPanel] opens under it. */
+/**
+ * The filter's button, a dot on it while one of its filters is on or (1.6.0) the list is in another order than the
+ * page's own: nothing else on the page says so; [FilterPanel] opens under it.
+ */
 @Composable
 private fun FilterButton(search: RadioSearch) {
     var open by remember { mutableStateOf(false) }
-    val on = stringResource(R.string.nag_music_filter_on)
-    val active = search.filters.refined
+    val res = LocalContext.current.resources
+    val state = listOfNotNull(
+        res.getString(R.string.nag_music_filter_on).takeIf { search.filters.refined },
+        res.getString(R.string.nag_radio_sort, orderName(res, search.order)).takeIf { search.order != StationOrder.Popularity },
+    ).joinToString(", ")
+    val active = state.isNotEmpty()
     Box {
         NagIconButton(
             NagIcons.Filter,
             stringResource(R.string.nag_music_filter),
             { open = !open },
-            modifier = Modifier.semantics { if (active) stateDescription = on }.testTag("radio-filter"),
+            modifier = Modifier.semantics { if (active) stateDescription = state }.testTag("radio-filter"),
             selected = open,
         )
         if (active) {

@@ -222,6 +222,7 @@ fun RadioPage(
         },
     ) {
         Box(Modifier.fillMaxSize()) {
+            if (compact) controller.now?.let { SongSaid(it) }
             if (controller.opened) when (tab) {
                 RadioTab.Discover -> DiscoverTab(controller, focus, rows)
                 RadioTab.Favourites -> SavedTab(tab, controller.favourites, controller, rows, onImport)
@@ -364,6 +365,22 @@ private fun NowStrip(now: RadioNow, onToggle: () -> Unit) {
     }
 }
 
+/**
+ * 1.6.0: a phone has no [NowStrip]; what it said to a screen reader (a station's new song, as it changes) is said by this,
+ * which shows nothing: the mini player has the words for the eye.
+ */
+@Composable
+private fun SongSaid(now: RadioNow) {
+    val words = listOf(now.display.title, now.display.artist).filter { it.isNotEmpty() }.joinToString(", ")
+    // a node without a size is no node to a screen reader
+    Box(
+        Modifier.size(1.dp).testTag("radio-now-said").semantics {
+            liveRegion = LiveRegionMode.Polite
+            contentDescription = words
+        },
+    )
+}
+
 /** A list the user keeps (favourites, recent, imported): its stations, or what to do while it is empty. */
 @Composable
 private fun SavedTab(
@@ -482,7 +499,7 @@ internal fun StationList(
             )
             val menu = { stationMenu(res, station, rows.now(), tab, actions, playing = onAir?.playing == true) }
             Box(Modifier.listAppear(appear, index).widthIn(max = ContentWidth)) {
-                StationRow(station, rows.compact, locale, menu, moreActions, actions, onAir?.playing, showVotes)
+                StationRow(station, rows.compact, locale, menu, moreActions, actions, onAir?.playing, onAir?.paused == true, showVotes)
             }
         }
         if (footer != null) {
@@ -544,8 +561,8 @@ fun stationMenu(res: Resources, station: Station, now: Long, tab: RadioTab, acti
 /**
  * A station: its logo, its name (on two lines when it is long), its country and genre; on a wide window its codec and
  * bitrate, and its votes where the list is ordered by them ([showVotes]). 1.6.0: the one on the air ([playing]: true,
- * or false while it is paused; null for the others) lies on the selection's colour, its logo's tile a pause or play
- * sign: the row does what the tile shows.
+ * or false while it is [paused] or still connects, which says neither; null for the others) lies on the selection's
+ * colour, its logo's tile a pause or play sign: the row does what the tile shows.
  */
 @Composable
 private fun StationRow(
@@ -556,6 +573,7 @@ private fun StationRow(
     moreActions: String,
     actions: StationActions,
     playing: Boolean?,
+    paused: Boolean,
     showVotes: Boolean,
 ) {
     val onAir = playing != null
@@ -589,10 +607,10 @@ private fun StationRow(
                 val said = if (onAir) colors.onSelection else colors.textSecondary
                 Column(Modifier.weight(1f)) {
                     Text(station.name, style = NagTheme.type.bodyStrong, color = if (onAir) colors.onSelection else colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    val state = when (playing) {
-                        true -> stringResource(R.string.nag_widget_playing)
-                        false -> stringResource(R.string.nag_widget_paused)
-                        null -> null
+                    val state = when {
+                        playing == true -> stringResource(R.string.nag_widget_playing)
+                        paused -> stringResource(R.string.nag_widget_paused)
+                        else -> null
                     }
                     val line = listOfNotNull(state, RadioLabels.line(station, locale).ifEmpty { null }, votes.takeIf { compact }).joinToString(" · ")
                     if (line.isNotEmpty()) Text(line, style = NagTheme.type.labelSmall, color = said, maxLines = 1, overflow = TextOverflow.Ellipsis)
