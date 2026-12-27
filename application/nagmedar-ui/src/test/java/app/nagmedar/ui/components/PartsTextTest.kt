@@ -27,6 +27,12 @@ class PartsTextTest {
     }
 
     @Test
+    fun aPartWithDotsOfItsOwnIsTakenApartOnlyWhereItMustBe() {
+        assertEquals(listOf("Sezen Aksu", "2:00 · 4 MB"), lines(17, "Sezen Aksu", "2:00 · 4 MB"))
+        assertEquals(listOf("Radyo", "1:30:00", "129 MB"), lines(12, "Radyo", "1:30:00 · 129 MB"))
+    }
+
+    @Test
     fun aPathLosesItsFoldersNeverItsName() {
         val path = "Şebnem Ağaoğlu/Gece Yolcusu/07 Şafak.opus"
         fun within(room: Int) = shortPath(path) { it.length <= room }

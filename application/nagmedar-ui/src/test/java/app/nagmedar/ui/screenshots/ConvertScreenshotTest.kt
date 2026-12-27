@@ -171,7 +171,7 @@ class ConvertScreenshotTest {
             listOf(
                 ConvertStatus.Running("a1", waits, queued = 0),
                 ConvertStatus.Running("a1", waits.copy(waiting = ConvertReason.Thermal), queued = 2),
-                ConvertStatus.Running("a1", ConvertProgress(0, 12, TITLES[0], 0.4, 0, 0, 0), queued = 1),
+                ConvertStatus.Running("a1", ConvertProgress(0, 12, "Bir Başka Tepeden Bakınca Görünen Şehir", 0.4, 0, 0, 0), queued = 1),
                 ConvertStatus.Finished("a1", converted = 9, skipped = 1, failed = 2, cancelled = false),
             ).forEach { ConvertStatusBar(it, onCancel = {}, onDetails = {}, onDismiss = {}) }
         }

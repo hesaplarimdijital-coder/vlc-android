@@ -63,6 +63,8 @@ import app.nagmedar.ui.music.Track
 import app.nagmedar.ui.components.DialogCard
 import app.nagmedar.ui.components.DialogFrame
 import app.nagmedar.ui.library.pickedFolderLabel
+import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.theme.NagTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -349,15 +351,19 @@ fun ConvertStatusBar(status: ConvertStatus?, onCancel: (String) -> Unit, onDetai
                             else -> stringResource(R.string.nag_convert_progress, p.index + 1, p.total, p.title)
                         }
                         val queued = status.queued.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_convert_queued, it, it) }
-                        // 1.6.0: what it waits for and what comes next is never cut; a long title may be
-                        val waits = status.resumes || p?.waiting != null
-                        PartsText(
-                            listOfNotNull(line, queued),
-                            style = NagTheme.type.labelSmall,
-                            color = colors.textSecondary,
-                            modifier = Modifier.testTag("convert-status-line"),
-                            maxLines = if (waits) Int.MAX_VALUE else 3,
-                        )
+                        val modifier = Modifier.testTag("convert-status-line")
+                        val style = NagTheme.type.labelSmall
+                        if (status.resumes || p?.waiting != null) {
+                            // 1.6.0: what it waits for and what comes next is never cut
+                            PartsText(listOfNotNull(line, queued), style, colors.textSecondary, modifier)
+                        } else {
+                            // as high for every title, so that the list under it does not move at each track: the title on one
+                            // line, on a phone what is queued under it, where a long title cannot push it out
+                            val compact = currentWidthClass() == WidthClass.Compact
+                            val shown = if (compact) line else listOfNotNull(line, queued).joinToString(" · ")
+                            Text(shown, style = style, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+                            if (compact && queued != null) Text(queued, style = style, color = colors.textSecondary, modifier = Modifier.testTag("convert-status-queued"))
+                        }
                     }
                     is ConvertStatus.Finished -> {
                         Text(

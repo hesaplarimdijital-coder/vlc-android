@@ -16,13 +16,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +42,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -50,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -723,6 +729,16 @@ private fun Connecting(view: FolderView, since: Long, clock: () -> Long, onCance
     }
 }
 
+/** Whether the on-screen keyboard takes room now (it reads as visible until the first insets arrive: the shell's rule). */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun keyboardUp(): Boolean {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    val takesRoom by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    return WindowInsets.isImeVisible && takesRoom
+}
+
 /**
  * The sign-in a folder asks for: needed, turned down (the user name stays) or lost on this device;
  * kept sealed when "remember" stays ticked (a server found on the network is saved for it).
@@ -750,10 +766,23 @@ private fun SignInPanel(server: OpenServer, reason: SignInReason, onSignIn: (Cre
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         // 1.6.0: the form scrolls where it is higher than the page (a phone with the mini player, the keyboard open) and
-        // fades out at its foot; the buttons stay under it, always in sight
+        // fades out at its foot; the buttons stay under it, always in sight. While the keyboard is up there is hardly room
+        // for a field: it has all of it, unfaded, and the buttons scroll with the form
+        val typing = keyboardUp()
+        val buttons = @Composable {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+                NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
+                // the Keystore may answer now: the kept password, not a typed one
+                if (reason == SignInReason.Unavailable) NagButton(stringResource(R.string.nag_net_try_again), onRetry)
+                NagButton(stringResource(R.string.nag_net_sign_in_action), { submit() }, primary = true, enabled = user.isNotBlank(), modifier = Modifier.testTag("network-sign-in-go"))
+            }
+        }
         val scroll = rememberScrollState()
         Column(
-            Modifier.weight(1f, fill = false).fadingFoot(scroll, 32.dp, colors.background).verticalScroll(scroll),
+            Modifier
+                .weight(1f, fill = false)
+                .then(if (typing) Modifier else Modifier.fadingFoot(scroll, 32.dp, colors.background))
+                .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -809,13 +838,9 @@ private fun SignInPanel(server: OpenServer, reason: SignInReason, onSignIn: (Cre
                 { keep = it },
                 stringResource(if (server.savedId != null) R.string.nag_net_remember else R.string.nag_net_remember_and_save),
             )
+            if (typing) buttons()
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            NagButton(stringResource(R.string.nag_sc_cancel), onCancel)
-            // the Keystore may answer now: the kept password, not a typed one
-            if (reason == SignInReason.Unavailable) NagButton(stringResource(R.string.nag_net_try_again), onRetry)
-            NagButton(stringResource(R.string.nag_net_sign_in_action), { submit() }, primary = true, enabled = user.isNotBlank(), modifier = Modifier.testTag("network-sign-in-go"))
-        }
+        if (!typing) buttons()
     }
 }
 

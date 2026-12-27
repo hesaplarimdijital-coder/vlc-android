@@ -757,7 +757,7 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
     val share = stringResource(R.string.nag_radio_rec_share)
     val menu = { trackMenu(res, session, track, gone, controller, onShare) }
     val about = listOfNotNull(formatDuration(track.durationMs).takeIf { track.durationMs > 0 }, RecordingText.size(track.sizeBytes, locale))
-    // the length and the size stay together; the line breaks after the artist's name
+    // the length and the size stay together where they fit; the line breaks after the artist's name first
     val line = listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, about.joinToString(" · "))
     // 1.6.0: a phone's row is its name's and its line's: the badge goes on the line, "Paylaş" is in the ⋯ menu
     val compact = currentWidthClass() == WidthClass.Compact
@@ -802,7 +802,7 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                             Box(Modifier.alignByBaseline()) { badge() }
                             Spacer(Modifier.width(6.dp))
                         }
-                        PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 3)
+                        PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 4)
                     }
                 }
                 if (!compact && badge != null) {

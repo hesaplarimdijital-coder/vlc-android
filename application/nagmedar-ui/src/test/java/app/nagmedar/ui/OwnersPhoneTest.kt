@@ -1,5 +1,6 @@
 package app.nagmedar.ui
 
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -27,9 +32,14 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.activity.ComponentActivity
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.convert.ConvertOptions
 import app.nagmedar.ui.convert.ConvertPreset
@@ -166,6 +176,23 @@ class OwnersPhoneTest {
         assertEquals(2, line.lineCount)
     }
 
+    /** The list under the line does not move at each track: as high for a long title as for a short one, the queue whole. */
+    @Test
+    fun aRunningJobsLineIsAsHighForEveryTitle() {
+        var title by mutableStateOf("Göç")
+        show {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                ConvertStatusBar(ConvertStatus.Running("a1", ConvertProgress(7, 12, title, 0.1, 6, 1, 0), queued = 2), onCancel = {}, onDetails = {}, onDismiss = {})
+            }
+        }
+        val height = compose.onNodeWithTag("convert-status").box.height
+        title = "Bir Başka Tepeden Bakınca Görünen Şehrin Uzun ve Kederli Akşamüstü Türküsü"
+        compose.waitForIdle()
+        assertEquals(height, compose.onNodeWithTag("convert-status").box.height, 0f)
+        assertEquals(1, compose.onNodeWithTag("convert-status-line").layout().lineCount)
+        assertFalse(compose.onNodeWithText("2 iş daha bekliyor").apply { assertWhole() }.layout().cut)
+    }
+
     private fun assertTheWarningIsSeen() {
         show {
             // the window without the phone's status and navigation bars
@@ -257,6 +284,40 @@ class OwnersPhoneTest {
             it.assertWhole()
             assertTrue("${it.box} under the player at $top", it.box.bottom <= top)
         }
+    }
+
+    /** About 154 dp for the form: the page's own top, the keyboard and the mini player take the rest. */
+    @Test
+    fun theFieldTypedInIsWholeOverTheKeyboard() {
+        lateinit var view: View
+        show {
+            view = LocalView.current
+            CompositionLocalProvider(LocalShellBottomPadding provides PaddingValues(bottom = 448.dp)) {
+                SampleNetworkBrowser(lan = LanState.Available) { model -> model.open(NetworkSamples.store().rows.value.first { it.id == 1L }) }
+            }
+        }
+        fun keyboard(height: Int) {
+            val insets = WindowInsetsCompat.Builder()
+                .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+                .setVisible(WindowInsetsCompat.Type.ime(), height > 0)
+                .build()
+            compose.runOnUiThread { ViewCompat.dispatchApplyWindowInsets(view, insets) }
+            compose.waitForIdle()
+        }
+        val go = compose.onNodeWithTag("network-sign-in-go")
+        // closed: the buttons are in sight
+        go.assertWhole()
+        keyboard(900)
+        // open: they scroll with the form, and both fields are whole when they are typed in
+        assertTrue(go.box.height < go.fetchSemanticsNode().size.height)
+        listOf("server-user", "server-password").forEach {
+            compose.onNodeWithTag(it).performScrollTo().performTextInput("arsiv")
+            compose.waitForIdle()
+            compose.onNodeWithTag(it).assertWhole()
+        }
+        go.performScrollTo().assertWhole()
+        keyboard(0)
+        go.assertWhole()
     }
 
     // ------------------------------------------------------------ Radyo › Kayıtlar
