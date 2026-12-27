@@ -57,6 +57,7 @@ import app.nagmedar.ui.R
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.PartsText
 import app.nagmedar.ui.components.SegmentedChoice
 import app.nagmedar.ui.components.SettingRow
 import app.nagmedar.ui.components.UndoBarState
@@ -74,6 +75,8 @@ import app.nagmedar.ui.input.ShortcutPreset
 import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.input.ShortcutScope
 import app.nagmedar.ui.input.reservedReason
+import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.theme.NagTheme
 import android.view.KeyEvent as AndroidKeyEvent
 import org.videolan.tools.Notices
@@ -283,25 +286,34 @@ private fun ShortcutRow(
     val dimens = NagTheme.dimens
     val changed = shortcut.chord != default
     val label = stringResource(shortcut.label)
+    // 1.6.0: a phone keeps no slot for a button that is not there: the name has its width. The way back to the default goes
+    // under the row, beside what the default is
+    val compact = currentWidthClass() == WidthClass.Compact
+    val slot = Modifier.size(dimens.minTarget.coerceAtLeast(32.dp))
+    val restore = @Composable { NagIconButton(NagIcons.History, stringResource(R.string.nag_sc_restore_label, label), onRestore) }
     Column(Modifier.fillMaxWidth().testTag("shortcut-${shortcut.id.name}")) {
+        val notes = listOfNotNull(
+            stringResource(R.string.nag_shortcuts_editor_only).takeIf { shortcut.scope == ShortcutScope.Editor },
+            stringResource(R.string.nag_sc_default, default?.label(res) ?: stringResource(R.string.nag_sc_none)).takeIf { changed },
+        )
         Row(Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                 Text(label, style = NagTheme.type.body, color = colors.text)
-                val notes = listOfNotNull(
-                    stringResource(R.string.nag_shortcuts_editor_only).takeIf { shortcut.scope == ShortcutScope.Editor },
-                    stringResource(R.string.nag_sc_default, default?.label(res) ?: stringResource(R.string.nag_sc_none)).takeIf { changed },
-                )
-                if (notes.isNotEmpty()) {
+                if (notes.isNotEmpty() && !(compact && changed)) {
                     Text(notes.joinToString(" · "), style = NagTheme.type.labelSmall, color = colors.textTertiary)
                 }
             }
             ChordButton(shortcut.chord, recording, label, onRecord, onKeys, onCancel, onRemove, Modifier.testTag("keys-${shortcut.id.name}"))
             // fixed slots, so the keys stay in one column
-            Box(Modifier.size(dimens.minTarget.coerceAtLeast(32.dp)), contentAlignment = Alignment.Center) {
-                if (changed) NagIconButton(NagIcons.History, stringResource(R.string.nag_sc_restore_label, label), onRestore)
-            }
-            Box(Modifier.size(dimens.minTarget.coerceAtLeast(32.dp)), contentAlignment = Alignment.Center) {
+            if (!compact) Box(slot, contentAlignment = Alignment.Center) { if (changed) restore() }
+            Box(slot, contentAlignment = Alignment.Center) {
                 if (shortcut.chord != null) NagIconButton(NagIcons.Close, stringResource(R.string.nag_sc_remove_label, label), onRemove)
+            }
+        }
+        if (compact && changed) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                PartsText(notes, style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                Box(slot, contentAlignment = Alignment.Center) { restore() }
             }
         }
         if (recording) {

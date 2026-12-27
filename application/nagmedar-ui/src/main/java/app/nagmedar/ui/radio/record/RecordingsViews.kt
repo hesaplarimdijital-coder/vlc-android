@@ -64,6 +64,7 @@ import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagPlayButton
 import app.nagmedar.ui.components.NagProgressBar
+import app.nagmedar.ui.components.PartsText
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
 import app.nagmedar.ui.components.StateTone
@@ -427,13 +428,11 @@ private fun LiveCard(live: LiveRecording, now: Long, controller: RecordingsContr
         else -> stringResource(R.string.nag_radio_rec_live_waiting)
     }
     val until = live.request.endAt?.let { stringResource(R.string.nag_radio_rec_live_until, RecordingText.time(it, ZoneId.systemDefault())) }
-    val stats = RecordingText.joined(
-        listOfNotNull(
-            elapsed,
-            RecordingText.size(state.bytes, locale),
-            stringResource(R.string.nag_radio_rec_live_saved, state.tracksSaved),
-            until,
-        ),
+    val stats = listOfNotNull(
+        elapsed,
+        RecordingText.size(state.bytes, locale),
+        stringResource(R.string.nag_radio_rec_live_saved, state.tracksSaved),
+        until,
     )
     val stop = stringResource(R.string.nag_radio_rec_stop)
     Row(
@@ -463,7 +462,7 @@ private fun LiveCard(live: LiveRecording, now: Long, controller: RecordingsContr
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("recording-live-track"),
             )
-            Text(stats, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("recording-live-stats"))
+            PartsText(stats, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.testTag("recording-live-stats"))
             state.warning?.let {
                 Spacer(Modifier.size(4.dp))
                 ToneBadge(
@@ -498,12 +497,10 @@ private fun ScheduleRowView(row: ScheduleRow, now: Long, zone: ZoneId, controlle
     val more = stringResource(R.string.nag_more_actions)
     val edit = stringResource(R.string.nag_radio_rec_edit)
     val menu = { scheduleMenu(res, schedule, controller) }
-    val line = RecordingText.joined(
-        listOf(
-            RecordingText.repeat(res, schedule, locale),
-            RecordingText.range(schedule.hour, schedule.minute, schedule.durationMinutes),
-            RecordingText.length(res, schedule.durationMinutes),
-        ),
+    val line = listOf(
+        RecordingText.repeat(res, schedule, locale),
+        RecordingText.range(schedule.hour, schedule.minute, schedule.durationMinutes),
+        RecordingText.length(res, schedule.durationMinutes),
     )
     ContextMenuArea(entries = menu, accessibilityLabel = more, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -522,7 +519,7 @@ private fun ScheduleRowView(row: ScheduleRow, now: Long, zone: ZoneId, controlle
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(schedule.station.name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.testTag("schedule-line-${schedule.id}"))
                     Text(
                         RecordingText.next(res, row, now, zone, locale),
                         style = NagTheme.type.labelSmall,
@@ -760,8 +757,15 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
     val share = stringResource(R.string.nag_radio_rec_share)
     val menu = { trackMenu(res, session, track, gone, controller, onShare) }
     val about = listOfNotNull(formatDuration(track.durationMs).takeIf { track.durationMs > 0 }, RecordingText.size(track.sizeBytes, locale))
-    // the artist's name may break where it must; the length and the size may not
-    val line = listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, RecordingText.joined(about)).joinToString(" · ")
+    // the length and the size stay together; the line breaks after the artist's name
+    val line = listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, about.joinToString(" · "))
+    // 1.6.0: a phone's row is its name's and its line's: the badge goes on the line, "Paylaş" is in the ⋯ menu
+    val compact = currentWidthClass() == WidthClass.Compact
+    val badge: (@Composable () -> Unit)? = when {
+        gone -> { { ToneBadge(stringResource(R.string.nag_radio_rec_missing), StateTone.Error) } }
+        !track.complete -> { { ToneBadge(stringResource(R.string.nag_radio_rec_partial), StateTone.Info, Modifier.testTag("track-partial-${track.id}")) } }
+        else -> null
+    }
     ContextMenuArea(entries = menu, accessibilityLabel = more, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -792,18 +796,22 @@ private fun TrackRow(session: SessionGroup, track: RecordedTrack, controller: Re
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Row {
+                        if (compact && badge != null) {
+                            // on the first line's baseline, however many lines there are
+                            Box(Modifier.alignByBaseline()) { badge() }
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        PartsText(line, style = NagTheme.type.labelSmall, color = colors.textSecondary, modifier = Modifier.weight(1f).alignByBaseline(), maxLines = 3)
+                    }
                 }
-                if (gone) {
+                if (!compact && badge != null) {
                     Spacer(Modifier.width(8.dp))
-                    ToneBadge(stringResource(R.string.nag_radio_rec_missing), StateTone.Error)
-                } else if (!track.complete) {
-                    Spacer(Modifier.width(8.dp))
-                    ToneBadge(stringResource(R.string.nag_radio_rec_partial), StateTone.Info, Modifier.testTag("track-partial-${track.id}"))
+                    badge()
                 }
             }
             NagPlayButton(play, { controller.play(session, track) }, enabled = !gone, modifier = Modifier.testTag("track-play-${track.id}"))
-            NagIconButton(NagIcons.Share, share, { onShare(track) }, enabled = !gone, modifier = Modifier.testTag("track-share-${track.id}"))
+            if (!compact) NagIconButton(NagIcons.Share, share, { onShare(track) }, enabled = !gone, modifier = Modifier.testTag("track-share-${track.id}"))
             IconMenuButton(NagIcons.MoreHorizontal, moreActionsLabel(track.displayTitle), menu)
         }
     }

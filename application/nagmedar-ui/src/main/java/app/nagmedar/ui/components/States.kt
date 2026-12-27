@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -532,17 +531,21 @@ fun AlertBanner(
     Row(
         modifier
             .widthIn(max = 480.dp)
-            .height(IntrinsicSize.Min)
             .shadow(12.dp, shape)
             .background(colors.alertBackground(tone), shape)
             .border(1.dp, mixSrgb(c.base, colors.surfaceRaised, 0.30f), shape)
+            // 1.6.0: drawn, not laid out: a stripe as high as the card needed the card's height beforehand, and that came
+            // out as if the two actions shared a row: where they do not (a 360 dp phone) the second was left out
+            .drawBehind {
+                val inset = 14.dp.toPx()
+                drawRoundRect(c.base, Offset(9.dp.toPx(), inset), Size(4.dp.toPx(), (size.height - 2 * inset).coerceAtLeast(0f)), CornerRadius(2.dp.toPx()))
+            }
             .semantics {
                 liveRegion = LiveRegionMode.Assertive
                 paneTitle = title
             },
     ) {
-        Box(Modifier.padding(start = 9.dp, top = 14.dp, bottom = 14.dp).width(4.dp).fillMaxHeight().background(c.base, RoundedCornerShape(50)))
-        Column(Modifier.weight(1f).padding(start = 11.dp, top = 14.dp, end = 14.dp, bottom = 12.dp)) {
+        Column(Modifier.weight(1f).padding(start = 24.dp, top = 14.dp, end = 14.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(icon, contentDescription = null, tint = c.content, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))

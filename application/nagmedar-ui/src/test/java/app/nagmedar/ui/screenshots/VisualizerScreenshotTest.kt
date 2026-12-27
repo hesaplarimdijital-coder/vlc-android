@@ -136,10 +136,9 @@ class VisualizerScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
-    fun phonePlayer() {
+    private fun onThePhone(name: String) {
         val state = still()
-        capture("visualizer-phone-dark-vu", ThemeMode.Dark, InputMode.Touch) {
+        capture(name, ThemeMode.Dark, InputMode.Touch) {
             PhonePlayer(
                 info = playing.copy(bitPerfect = false),
                 progress = { 0.42f },
@@ -153,6 +152,16 @@ class VisualizerScreenshotTest {
             )
         }
     }
+
+    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    fun phonePlayer() = onThePhone("visualizer-phone-dark-vu")
+
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhonePlayer() = onThePhone("visualizer-s24-dark-vu")
+
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun ownersPhonePlayerEnglish() = onThePhone("visualizer-s24-dark-vu-en")
 
     private fun fullScreen(name: String, theme: ThemeMode, input: InputMode, kind: VisualizerKind, cost: String) {
         val state = still()
