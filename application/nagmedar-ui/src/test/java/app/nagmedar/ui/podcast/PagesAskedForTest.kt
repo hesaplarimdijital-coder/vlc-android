@@ -24,12 +24,14 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * 1.6.0: a player's links to the Podcasts, from the link to the page: the show's name opens the show's page, of a show
  * not subscribed to as well, and "Bölüm notları" the playing episode's page over it.
  */
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class PagesAskedForTest {
 
     @get:Rule
@@ -95,10 +97,25 @@ class PagesAskedForTest {
         EpisodeAddresses.forget()
     }
 
-    private fun eventually(what: String, condition: () -> Boolean) = try {
-        compose.waitUntil(5_000) { condition() }
-    } catch (e: androidx.compose.ui.test.ComposeTimeoutException) {
-        throw AssertionError("timed out: $what", e)
+    /** Waits for [condition], the requests composed and their effects run meanwhile (compose.waitUntil alone runs no looper). */
+    private fun eventually(what: String, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + 5_000
+        compose.waitForIdle()
+        while (!condition()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("timed out: $what")
+            Thread.sleep(10)
+            compose.waitForIdle()
+        }
+    }
+
+    /** A player's link tapped while [location] plays, as the shell takes it: the show's name, or its episode's [notes]. */
+    private fun tap(location: String, notes: Boolean = false) {
+        compose.runOnIdle {
+            if (notes) PlayerLinks.openEpisode() else PlayerLinks.openShow()
+            PlayerLinks.showTaken()
+            PlayerLinks.openShowPage(location)
+        }
+        compose.waitForIdle()
     }
 
     /** The show opened from a directory, and its older episode started: where that plays from. The page is closed again. */
@@ -120,8 +137,7 @@ class PagesAskedForTest {
     @Test
     fun theNameOfAShowNotSubscribedToOpensItsPage() {
         val location = playPreviewed()
-        PlayerLinks.openShow()
-        PlayerLinks.openShowPage(location)
+        tap(location)
         eventually("the show's page") { controller.model.page?.episodes?.size == 2 }
         assertNotNull(controller.model.page!!.preview)
         assertNull("the show's, not the episode's", controller.model.episodeId)
@@ -135,8 +151,7 @@ class PagesAskedForTest {
         controller.onQueryChange("yok")
         controller.runSearch()
         eventually("searched") { controller.model.search is SearchUi.Found }
-        PlayerLinks.openShow()
-        PlayerLinks.openShowPage(location)
+        tap(location)
         eventually("the show's page") { controller.model.page != null }
         assertEquals("yok", controller.model.query)
         assertEquals("yok", (controller.model.search as SearchUi.Found).term)
@@ -148,8 +163,7 @@ class PagesAskedForTest {
         gate = CompletableDeferred()
         // the feed as it was read is not kept so long: it is on its way as the page opens
         now += PodcastDiscovery.FEED_KEEP_MS
-        PlayerLinks.openEpisode()
-        PlayerLinks.openShowPage(location)
+        tap(location, notes = true)
         eventually("the show's page, without its episodes") { controller.model.page.let { it != null && it.episodes == null } }
         assertNull(controller.model.episodeId)
         gate!!.complete(Unit)
@@ -168,13 +182,11 @@ class PagesAskedForTest {
         eventually("episodes") { controller.model.page?.episodes?.size == 2 }
         val location = EpisodeMedia.of(feed, controller.model.page!!.episodes!!.first { it.guid == "1" }).location
         controller.closePage()
-        PlayerLinks.openEpisode()
-        PlayerLinks.openShowPage(location)
+        tap(location, notes = true)
         eventually("the episode's page") { controller.model.episode?.episode?.guid == "1" }
         assertEquals(feed.id, controller.model.page!!.summary.feed.id)
         // from there the show's name leads to the show, whose page is open under it
-        PlayerLinks.openShow()
-        PlayerLinks.openShowPage(location)
+        tap(location)
         eventually("the show's page alone") { controller.model.episodeId == null }
         assertEquals(feed.id, controller.model.page!!.summary.feed.id)
         assertNull("taken", PodcastCenter.openRequest.value)
@@ -184,8 +196,7 @@ class PagesAskedForTest {
     fun whatWasPreviewedAndIsSubscribedToByNowOpensAsTheSubscription() {
         val location = playPreviewed()
         val feed = subscribe()
-        PlayerLinks.openEpisode()
-        PlayerLinks.openShowPage(location)
+        tap(location, notes = true)
         eventually("the episode's page") { controller.model.episode?.episode?.guid == "1" }
         assertEquals(feed.id, controller.model.page!!.summary.feed.id)
         assertNull(controller.model.page!!.preview)
