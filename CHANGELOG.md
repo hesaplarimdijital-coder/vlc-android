@@ -4,15 +4,15 @@ Nağmedar'ın sürümleri, en yenisi üstte. 1.0'dan beri sürüm yalnızca depo
 
 ## 1.6.0 (27 Aralık 2026)
 
-Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; popüler podcastler görünür, bir podcast'in bölümleri abone olmadan dinlenir; açıklamalar kalktı (26 Aralık'taki istekler: “sanatçıya tıkladığımda tek bir liste var ben sanatçıların albümlerini de görmeliyim”, “Yandaki playerda ya da mobildeki playerda isimler sığmayınca ... gözüküyor ama onu kayar şekilde yapalım. Tüm isimler gözüksün”, “Podcastlerde popüler olanları görmek istiyorum. Podcaste abone olmadan bölümleri göremiyorum”, “Gereksiz açıklamaları kaldıralım”). “Geriye kalanları sen bul. Araştır.” dediğiniz için uygulamanın kodu ve ekran görüntüleri tarandı, istediğiniz dört işle 47 bulgu bir belgede toplandı; 27 Aralık'ta “Tamam şimdi bunları yapıp bana yeni sürüm yayınla” dediniz. Bu sürüm o belgeyi uygular. Belgede kararınızı bekleyen on sorunun nasıl karara bağlandığı aşağıda, “Sizin yerinize verilen kararlar”da.
+Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; popüler podcastler görünür, bir podcast'in bölümleri abone olmadan dinlenir; açıklamalar kalktı (26 Aralık'taki istekler: “sanatçıya tıkladığımda tek bir liste var ben sanatçıların albümlerini de görmeliyim”, “Yandaki playerda ya da mobildeki playerda isimler sığmayınca ... gözüküyor ama onu kayar şekilde yapalım. Tüm isimler gözüksün”, “Podcastlerde popüler olanları görmek istiyorum. Podcaste abone olmadan bölümleri göremiyorum”, “Gereksiz açıklamaları kaldıralım”). “Geriye kalanları sen bul. Araştır.” dediğiniz için uygulamanın kodu ve ekran görüntüleri tarandı, istediğiniz dört işle 47 bulgu bir belgede toplandı; 27 Aralık'ta “Tamam şimdi bunları yapıp bana yeni sürüm yayınla” dediniz. Bu sürüm o belgeyi uygular; 1.0'dan beri duran bir oynatma hatası da (duraklatılamayan bölüm ya da radyo) bulundu ve düzeltildi. Belgede kararınızı bekleyen on sorunun nasıl karara bağlandığı aşağıda, “Sizin yerinize verilen kararlar”da.
 
 ### Sanatçının sayfası
 - Bir sanatçıya dokununca kendi sayfası açılır: yuvarlak resmi, adı, “4 albüm · 38 parça”, **Oynat**, **Karıştır** ve menüsü. Altında üç bölüm: **Albümler** (yeniden eskiye, yılı olmayanlar sonda; düğmesi sırayı çevirir), **Yer aldığı albümler**, **Parçalar**. 1.5.0'da albüm adına göre dizilmiş tek bir parça listesi vardı, telefonda albümün adı hiç yazmıyordu.
 - Albüme dokununca albüm sanatçının üstüne açılır, Geri sanatçıya döner. Parçalar'daki albüm başlıkları da albümü açar.
-- “Yer aldığı albümler”: başka bir adla kayıtlı olup bir parçasında sanatçının adı geçen albümler (“A feat. B”, “A & B”, “A ve B” gibi). Böyle albüm yoksa bölüm de yok.
-- Parçalar'ın üç sırası var: “Albüme göre”, “En çok çalınan”, “Ada göre”. Son seçtiğiniz bütün sanatçılarda geçerli kalır.
+- “Yer aldığı albümler”: başka bir adla kayıtlı olup bir parçasında sanatçının adı geçen albümler (“A feat. B”, “A & B”, “A ve B” gibi). Böyle albüm yoksa bölüm de yok. Kendi albümündeki konuklu bir parça (“A feat. B”), albüm sanatçısı etiketi olmasa da, albümün öteki parçalarıyla aynı klasördeyse o albümde sayılır.
+- Parçalar'ın üç sırası var: “Albüme göre”, “En çok çalınan”, “Ada göre”. Son seçtiğiniz bütün sanatçılarda geçerli kalır. “En çok çalınan”da satır kaç kez çalındığını da yazar (“34 çalınma · Tuz ve Kül · 3:36”).
 - Çok albümü olan sanatçıda telefonda ilk altı albüm, geniş pencerede ilk iki sıra görünür; “Tümünü göster (N)” gerisini açar.
-- Parçanın menüsünde “Albüme git” ve “Sanatçıya git”, albümün menüsünde “Sanatçıya git” var. Albümün sayfasında sanatçının adına dokunmak da onun sayfasını açar.
+- Parçanın menüsünde “Albüme git” ve “Sanatçıya git”, albümün menüsünde “Sanatçıya git” var. Albümün sayfasında sanatçının adına dokunmak da onun sayfasını açar. “A feat. B” bir parçadan A'nın sayfasına gidilir.
 
 ### Kayan adlar
 - Çalanın adı sığmıyorsa “…” ile kesilmez, kayar: telefonun küçük oynatıcısında ve tam oynatıcısında, rayın oynatıcısında, alttaki oynatıcıda, sağdaki panelde ve geniş pencerede Radyo'nun çalan istasyon şeridinde. Altındaki satır da (sanatçı ve albüm) sığmıyorsa sırası gelince kayar. Sığan ad yerinden oynamaz.
@@ -26,7 +26,7 @@ Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; pop�
 - Bir podcast'e dokununca (Keşfet'te, arama sonucunda ya da yapıştırılan adreste) sayfası açılır; 1.5.0'da arama sonucuna dokunmak doğrudan abone ediyordu. Bölümler listelenir ve oynatılır, bölümün kendi sayfası (notlar, kısımlar, döküm) da açılır. “Abone ol” deyince sayfa yerinde kalır, aboneliğin sayfasına dönüşür. Satırın sonundaki “+” listeden çıkmadan abone eder.
 - Abone olmadan dinlenen bölümden iz kalmaz: kaldığı yer, dinlendi işareti ve indirme aboneliklerindir. Bölüm çalarken abone olursanız kaldığı yer o andan sonra tutulur.
 - Podcast'in sayfası: dört düğme yerine tek satır. “Abone” (dokununca “Abonelikten çık”), yanında ana düğme (“Devam et · 12:40”, “Son bölümü oynat”, çalarken “Duraklat”); ayarlar, web sayfası, destek ve RSS adresini kopyalamak ⋮'de.
-- Bölümlerin üstünde, kaydırınca yerinde kalan bir satır: “Tümü · Dinlenmemiş · İndirilen”, “En yeni” ya da “En eski”, büyüteçle “Bölümlerde ara”. Sıra her podcast için ayrı hatırlanır; arama bölümlerin adlarına bakar.
+- Bölümlerin üstünde, kaydırınca yerinde kalan bir satır: “Tümü · Dinlenmemiş · İndirilen”, “En yeni” ya da “En eski”, büyüteçle “Bölümlerde ara”. Sıra her podcast için ayrı hatırlanır, uygulama kapanıp açılsa da; arama bölümlerin adlarına bakar.
 - Bölümün satırında adı, altında “11 Eki · 1 sa 2 dk” ya da yarım kaldıysa “23 dk kaldı” ve ince bir ilerleme çizgisi. “Yeni” yazısı kalktı; başlanmamış yeni bölümün önünde bir nokta durur. Çalan bölümün adı vurgu renginde, düğmesi dolu; düğme artık duraklatır (1.5.0'da bölümü yeniden başlatıyordu).
 - Aboneliklerin üstünde **Devam et** (yarım kalanlar, en çok on kart) ve **Yeni bölümler** (telefonda üç, geniş pencerede beş satır; “Tümü” gerisini açar). Boş olan görünmez.
 - Arama yazdıkça arar: üçüncü harften sonra, yazmaya 0,7 saniye ara verince; Enter hemen arar. “Ara” düğmesi kalktı. Arama kutusuna yapıştırılan RSS adresi podcast'in sayfasını açar. “RSS adresiyle ekle…”, OPML dosyaları ve görünüm düğmesi tek bir ⋮'de.
@@ -38,61 +38,105 @@ Sanatçının sayfasında albümleri var; oynatıcıda sığmayan ad kayar; pop�
 - Hata metinleri, izin uyarıları ve internete ne gönderildiğini söyleyen satırlar kaldı.
 
 ### Müzik
-- Geniş pencerede bir albüm ya da sanatçı açılınca başlık katlanır, sekmeler kalır; Geri'de başlık yeniden açılır. Liste görünümünde albümler ya da sanatçılar yanda durduğu için başlık yerinde kalır. Açık albümün kendi Oynat'ı ve Karıştır'ı var: 1.5.0'da başlıktaki düğmeler açık albümü değil, listedeki her şeyi çalıyordu.
+- Geniş pencerede bir albüm ya da sanatçı açılınca başlık katlanır, sekmeler kalır; Geri'de başlık yeniden açılır. Liste görünümünde hep bir albüm ya da sanatçı açık olduğu için başlık baştan katlıdır, araç çubuğu kalır. Açık albümün kendi Oynat'ı ve Karıştır'ı var: 1.5.0'da başlıktaki düğmeler açık albümü değil, listedeki her şeyi çalıyordu.
 - Albüm ya da sanatçı açıkken ⋮ onun menüsüdür (sıraya ekle, listeye ekle, etiketler, kapak, dönüştür, paylaş, sil); 1.5.0'da telefonda kütüphanenin filtrelerini gösteriyordu.
 - Seçili sekmeye yeniden dokunmak açık albümü ya da sanatçıyı kapatır, açık bir şey yoksa listeyi başına götürür.
 - Sanatçıların resimleri ızgarada yuvarlak. Telefonda albümün parçalarında yalnızca süre yazar; sanatçı, albümünkinden farklıysa eklenir.
-- Telefonda ebru şeridi 136 dp'den 88 dp'ye indi, parça, albüm ve sanatçı sayısı kalktı: albümler daha yukarıdan başlar. Radyo'nun ve Podcastler'in şeridi de aynı ölçüde. ⟦music-2⟧
-- Izgarada harfler yeni sıra başlatmaz, kapaklar boşluksuz dizilir; harf dalgası yerinde. Harf başlıkları liste görünümünde kaldı. Kapağın altındaki ad iki satıra sarılır. ⟦music-2⟧
-- Sekmelerin sırası: Albümler, Sanatçılar, Parçalar, Son çalınanlar, Türler, Besteciler, Yıllar, Klasörler. ⟦music-2⟧
-- Telefonun sıralama düğmesi neye göre dizildiğini yazar (“Ad”, “Sanatçı”, “Albüm”…); 1.5.0'da hepsi “A–Z”ydi. ⟦music-2⟧
-- Tabloda ad sütunu en az 196 dp kalır; yer daralınca önce en önemsiz sütunlar gizlenir. Kaydettiğiniz sütunlar değişmez; sütun menüsünde o an yer bulamayan “Yıl (sığmıyor)” diye yazar. ⟦music-2⟧
-- DeX'te “Sıradaki” açılınca Müzik'in üstünü örtmez, tablo kalan genişliğe göre dizilir. ⟦music-2⟧
-- Hızlı filtreler (Yarım kalanlar, Hiç çalınmayanlar, Bu yıl eklenenler) Filtrele'nin panelinde. Geniş pencerede düğme açık filtreyi yazar, yanındaki ✕ temizler. ⟦music-2⟧
-- Yazı boyutu büyükken satırlar iki katlı: ad üstte, sanatçı altta. ⟦music-2⟧
+- Telefonda ebru şeridi 136 dp'den 88 dp'ye indi, parça, albüm ve sanatçı sayısı kalktı: albümler daha yukarıdan başlar. Radyo'nun ve Podcastler'in şeridi de aynı ölçüde. Geniş pencerede başlığın altında yalnızca açık sekmenin sayısı yazar (“5 albüm”); filtre açıkken filtreden geçenlerinki.
+- Izgarada harfler yeni sıra başlatmaz, kapaklar boşluksuz dizilir; harf dalgası yerinde. Harf başlıkları liste görünümünde kaldı. Kapağın altındaki ad iki satıra sarılır; onun altında yıl hiç kesilmez, sığmayınca sanatçının adı kısalır.
+- Sekmelerin sırası: Albümler, Sanatçılar, Parçalar, Son çalınanlar, Türler, Besteciler, Yıllar, Klasörler. Şeridin devam ettiği kenar solar.
+- Telefonun sıralama düğmesi neye göre dizildiğini yazar: “Ad”, “Sanatçı”, “Albüm”, “Yıl”, “Eklenme”, “Süre”; 1.5.0'da hepsi “A–Z”ydi. Yönü menüsünde. Son çalınanlar'da sıralama düğmesi yok: sırası belli.
+- Tabloda ad sütunu en az 196 dp kalır; yer daralınca önce en önemsiz sütunlar gizlenir, en son Albüm, No ve Süre. Dar tabloda (yaklaşık 560 dp'nin altında; paneli açık, 1000 dp'lik bir tablet penceresinde olduğu gibi) Albüm de gizlenir. Kaydettiğiniz sütunlar değişmez; sütun menüsünde o an yer bulamayan “Yıl (sığmıyor)” diye yazar.
+- DeX'te “Sıradaki” açılınca Müzik'in üstünü örtmez, tablo kalan genişliğe göre dizilir.
+- Hızlı filtreler (Yarım kalanlar, Hiç çalınmayanlar, Bu yıl eklenenler) Filtrele'nin panelinde. Geniş pencerede düğme açık filtreyi yazar, yanındaki ✕ temizler.
+- Telefonda satırlar iki katlı, yazı boyutu büyükken her pencerede: ad üstte, sanatçı altta.
 
 ### Oynatıcı
-- “Sonraki parça” çalmayı bitirmez. 1.5.0'da sırada başka bir şey yokken oynatma duruyordu; tek bölümlük podcastte hep böyleydi. Artık arkasında parça yoksa düğme kapalıdır, kaydırma geri yaylanır; podcastte 30 saniye ileri gider, son 30 saniyede bir şey yapmaz. Kulaklığın, bildirimin, ana ekran bileşeninin, Android Auto'nun ve uzaktan erişimin “sonraki”si de aynı kurala uyar.
-- Podcastin kendi düğmeleri var: hız, geri, oynat, ileri, uyku zamanlayıcısı (saniyeler Ayarlar'daki değerler, değiştirmediyseniz 15 ve 30). Üstte “Podcastten çalınıyor” yazar, podcast'in adı sayfasını açar. Telefonun küçük oynatıcısında yalnızca oynat ve ileri var. Radyoda yalnızca oynat/duraklat.
-- Tablette ve DeX'te bölüm çalarken “Oynatıcıyı aç” Müzik'e değil, podcast'in sayfasına gider. ⟦integrate-3: abone olunmamış podcast'in sayfası da açılıyor mu⟧
+- “Sonraki parça” çalmayı bitirmez. 1.5.0'da sırada başka bir şey yokken oynatma duruyordu; tek bölümlük podcastte hep böyleydi. Artık arkasında parça yoksa düğme kapalıdır, kaydırma geri yaylanır; podcastte 30 saniye ileri gider, son 30 saniyede bir şey yapmaz. Radyoda da bir şey yapmaz. Kulaklığın, bildirimin, ana ekran bileşeninin, Android Auto'nun ve uzaktan erişimin “sonraki”si de aynı kurala uyar.
+- İleri sarma düğmeleri ve tuşları da çalanı bitirmez: sonuna ya da atlanan kapanışına varacak bir basış bir şey yapmaz (1.5.0'da bir sonraki parçaya geçiyor ya da oynatma duruyordu). Art arda basışlar toplanır: akıştan çalan bölümde üç kez +30, 90 saniye ileri gider. Bölüm daha açılırken, süresi bilinmeden basmak onu sonuna göndermez. Basılı tutulan sarma tuşu saniyede en çok dört adım atar.
+- Podcastin kendi düğmeleri var: hız, geri, oynat, ileri, uyku zamanlayıcısı (saniyeler Ayarlar'daki değerler, değiştirmediyseniz 15 ve 30). Üstte “Podcastten çalınıyor” yazar, podcast'in adı sayfasını, telefonda “Bölüm notları” düğmesi bölümün sayfasını açar. Telefonun küçük oynatıcısında yalnızca oynat ve ileri var. Radyoda yalnızca oynat/duraklat; sırada başka parçalar da varsa sıranın düğmeleri durur.
+- Tablette ve DeX'te bölüm çalarken “Oynatıcıyı aç” Müzik'e değil, podcast'in sayfasına gider; abone olmadığınız podcast'inkine de.
 - Sağdaki panel başka bir şey gösterirken (Sözler, Sıra, Sinyal yolu, etiketler) altında bir şerit durur: kapak, kayan ad, önceki, oynat, sonraki. Dokununca “Şimdi çalıyor”a döner. 1.5.0'da o görünümlerde Müzik'te oynat düğmesi kalmıyordu.
 - Panelde “Sözler” ve “Sıra” kendi düğmelerinde, ⋯'nin yanında; “Sıradaki”nin sağındaki “Tümü” bütün sırayı açar. Müzik'te panel açıkken Ctrl+L paneli Sıra'ya çevirir ve geri alır. Uyku zamanlayıcısı ⋯'de, kalan süre başlıkta. Fare varken panelde ses düzeyi de var.
-- Radyo çalarken oynatıcı parçanın adını, altında sanatçıyı ve istasyonu yazar; yayın parçanın adını göndermiyorsa istasyonun adını ve “Canlı yayın”ı. 1.5.0'da parçanın adı gelince istasyonunki kayboluyordu.
+- Radyo çalarken oynatıcı parçanın adını, altında sanatçıyı ve istasyonu yazar, yeni parça duyurulunca değişir; yayın parçanın adını göndermiyorsa istasyonun adını ve “Canlı yayın”ı. 1.5.0'da parçanın adı gelince istasyonunki kayboluyordu.
 - Telefonun tam oynatıcısında sözler alt sırada bir düğme, “Paylaş…” ⋮'de. “Albümden çalınıyor”un altındaki ad o albümü, sanatçıyı ya da çalma listesini açar.
 - Küçük oynatıcının dalga biçimi yalnızca gösterir: üstünde kaydırmak da parça değiştirir, sarma tam oynatıcıda. Alttaki oynatıcının sarma satırı dokunmatikte 48 dp; çubuk bu yüzden 72 dp'den 108 dp'ye çıktı. Paneldeki yıldızlara dokunmak (klavyede Enter) “Puan ver” penceresini açar.
 
 ### Radyo
 - Dört sekme: Favoriler, Keşfet, Son çalınanlar, Kayıtlar. Favoriniz varsa sayfa Favoriler'le, yoksa Keşfet'le açılır. İçe aktarılanlar ⋮'de.
 - Keşfet cihazın ülkesindeki radyolarla başlar, en çok dinlenenler üstte; arama kutusunun altında “Popüler” (bütün dünya), ülke, “Tür” ve “Filtrele” (sıralama, dil, kodek, bit hızı). Ülkede bulunamayan ad için “Bütün dünyada ara” çıkar.
-- Çalan istasyonun satırı işaretli; dokununca duraklar. Satırda ad ve “Türkiye · jazz” yazar; kodek ve bit hızı yalnızca geniş pencerede, oy yalnızca oya göre sıralarken. Uzun adlar iki satıra sarılır.
+- Çalan istasyonun satırı işaretli; dokununca duraklar (duraklatılamayan bir yayınsa durur, yeniden dokununca baştan bağlanır). Satırda ad ve “Türkiye · jazz” yazar; kodek ve bit hızı yalnızca geniş pencerede, oy yalnızca oya göre sıralarken. Uzun adlar iki satıra sarılır.
 - Telefonda çalan istasyonun şeridi kalktı: küçük oynatıcı ve işaretli satır aynı şeyi söylüyor. Üstteki arama çipi uygulamanın aramasını değil, Keşfet'in arama kutusunu açar.
-- Kayıtlar: boş sayfada tek cümle, izin uyarısı tek satır ve “İzin ver”; anahtarların yanındaki “Açık” kalktı, süreler bölünmüyor.
+- Kayıtlar: boş sayfada tek cümle, izin uyarısı tek satır ve “İzin ver”; anahtarların yanındaki “Açık” kalktı, süreler bölünmüyor. Kesimin bir iki saniye kayabileceği Ayarlar › Radyo'da, ⓘ'nin arkasında yazar.
 
 ### Arama ve gezinme
 - Dokunmatikte tek arama sayfası: Sanatçılar, Albümler, Parçalar, Podcastler (abonelikleriniz), Radyo (favorileriniz). Komutlar “Komutlar” çipinde, arama sözdizimi ⓘ'de. Ctrl+K komut paletini eskisi gibi açar.
-- Her sayfanın her cihazda tek adı var: Müzik, Podcastler, Radyo, Çalma listeleri (“Müzikler” ve “Podcast” kalktı; Android Auto'da da). Çalma listeleri rayda.
-- Daha fazla: yalnızca adlarıyla iki sütunlu karolar; Oynatma (Sıradaki, Ekolayzer, Uyku zamanlayıcısı) Kütüphane'nin hemen altında.
-- Büyük yazı boyutunda alt çubuğun ve rayın etiketleri kesilmez.
-- ⟦integrate-3: tablette Podcastler'in ve Radyo'nun üstünde tek arama alanı; Müzik'teki alanın metni⟧
+- Her sayfanın her cihazda tek adı var: Müzik, Podcastler, Radyo, Çalma listeleri (“Müzikler” ve “Podcast” kalktı; Android Auto'da da). Rayda Çalma listeleri ve “Ara” da var; alçak pencerede (telefon yan dönünce) raya sığmayanlar “Daha fazla”dadır.
+- Daha fazla: yalnızca adlarıyla iki sütunlu karolar; Oynatma (Sıradaki, Ekolayzer, Uyku zamanlayıcısı) Kütüphane'nin hemen altında. Telefonda Ayarlar başlıktaki dişlide de var: karosu küçük oynatıcının altında kalabiliyor.
+- Büyük yazı boyutunda alt çubuğun ve rayın etiketleri kesilmez; kenar çubuğunda sığmayan ad ikinci satıra geçer.
+- Dokunmatikte her sayfada tek arama alanı var. Müzik'teki “Müzik, podcast ya da radyo ara” der ve arama sayfasını açar; Podcastler ve Radyo'nun kendi arama kutusu olduğu için şeritlerinin üstündeki alan kalktı.
 
 ### Öteki sayfalar
 - Ekolayzer: başta ön ayar, sonra grafik ekolayzer, frekans yanıtı ve ön kazanç. Parametrik ekolayzer, Kulaklık profili, Sınırlayıcı, Sinyal yolu ve A/B dinleme testi kapalı gelir; kapalıyken de anahtarları ve tek satırlık durumları görünür.
 - Söz düzenleyici, telefonda: altta büyük “Damgala” ve oynat, “Kaydet” başlıkta; içe aktarma, önizleme, gecikme ve LRCLIB'e gönderme ⋮'de.
 - Yayın seçici: önce cihazlar. Cihaz yoksa “Yeniden ara” ve açılan “Neden görünmüyor?”.
 - Walkman'e aktar: kartta yalnızca adı ve klasörü; dosya yolları ayrıntı bölmesinde.
-- Çalma listeleri: “Yeni liste” Listeye ekle penceresinin ilk satırı; akıllı listede kaç parçanın uyduğu “Kaydet”in yanında. Bilgi ara'da MusicBrainz kimlikleri tek bir “MusicBrainz kaydı” satırı. Sunucu eklerken bağlantı noktasının hatası tam genişlikte.
+- Çalma listeleri: “Yeni liste” Listeye ekle penceresinin ilk satırı; akıllı listede kaç parçanın uyduğu “Kaydet”in yanında. Bilgi ara'da MusicBrainz kimlikleri tek satır, kaç tane yazılacağıyla (“MusicBrainz kaydı: 3 kimlik”); dosyadakini eksiltecek olan yazılmaz. Sunucu eklerken bağlantı noktasının hatası tam genişlikte.
+- Ayarlar › Müzik'te gürlük taramasının satırı “Dosyalara ReplayGain etiketi yazar” der. “Kulaklık düğmesine basma yok sayılsın”ın adı kısaldı: “Kulaklık düğmesini yok say”.
 - İlk açılışın ikinci adımında klasör seçimi yok: Ayarlar › Kütüphane'de.
+
+### Telefonunuzun ekranı
+Galaxy S24'ünüzün ekranı 360 × 780 dp; telefon testleri ise 411 dp genişlikte bir ekrana göreydi. Bu yüzden telefonunuzda kesilen yazılar testlerin görüntülerinde görünmüyordu. Bütün telefon görüntüleri bir kez sizin ölçünüzde çizildi, sığmayanlar düzeltildi. Çoğu bu sürümden eski.
+- Listelerde ad kesilmeden önce iki satıra sarılır: parçalar, albümler, sanatçılar, çalma listeleri, sanatçının sayfasındaki başlıklar. Altındaki satır tek satır kalır, kısalan odur.
+- Albümün başlığında sanatçının adı bütün (“Kadri Erde…” diye kesiliyordu); yıl, parça sayısı ve süre sığmazsa altına iner. Tablette de öyle.
+- Tam oynatıcıda “FLAC 24/96” hiç kesilmez: yer yetmezse önce “Bit-perfect” işareti gider (Sinyal yolu'nda yazar), sonra düğmeler alt satıra iner.
+- Radyo › Kayıtlar'daki “Kayıt klasörüne erişim yok” uyarısında “Klasör seç…” düğmesi yoktu; yalnızca “Varsayılan klasörü kullan” görünüyordu. İki düğme de yerinde; iki düğmeli bütün uyarılarda.
+- Ağ'da sunucuda oturum açma formunun düğmeleri küçük oynatıcının altında kalıyordu; artık formun altında sabit. Kayıt zamanlama penceresinde de seçenekler kayar, düğmeler yerinde durur.
+- Kayda alınan parçanın adı, “Eksik” işaretinin ve üç düğmenin yanında 55 dp'ye sıkışıyordu. Telefonda “Paylaş” ⋯'de, “Eksik” işareti alt satırda.
+- Dönüştürürken “Bekliyor: pil azaldı; şarj olunca sürecek” sonuna kadar okunur; bitince dosyanın adı uzantısıyla bütün, uzun yolun başı kısalır. Kayıplı parça uyarısı ve hedef klasör kaydırmadan görünür.
+- Podcastlerin listesinde bölüm sayısı, çalma listelerinde son çalınma tarihi kesilmez; tarih, bölüm numarası ve “+180 ms” ortasından bölünmez.
+- Sunucu eklerken protokoller, görselleştiricinin türleri, dönüştürmenin örnekleme hızları tek sırada durur. Radyo'nun dört sekmesi yazı normal boydayken ekrana sığar.
+- Ayarlar'da ⓘ'si olan satırın anahtarı alta düşmez, sağda kalır. Klavye kısayollarında komutun adı üç satıra bölünmez.
+- Arama kutularındaki yazı sığmıyorsa kısası gelir (“Ara”, “Podcast ara”); komut paletininki “Komut ya da ayar ara” oldu, aradıkları aynı.
+
+### Duraklatılamayan bölüm ya da radyo: eski bir hata
+- **Neydi:** duraklatılmış bir şeyin yerine başkasını açınca yenisi çalıyor, ama uygulama “duraklatıldı” sanabiliyordu. Oynatıcı, bildirim ve kulaklık hep Oynat gösteriyor, duraklatmak bir işe yaramıyordu; sonra açılanlar da öyle sürüyor, çalmayı tamamen durdurana kadar geçmiyordu.
+- **Nedeni:** libVLC yeni parçayı kendiliğinden başlatıyor ve “çalıyor” diye bir kez haber veriyor; uygulama tam o anda dinlemiyorsa haber kayboluyordu. 1.0'dan beri bütün sürümlerde var, 1.6.0'ın getirdiği bir şey değil.
+- **Sizin cihazlarınızda:** kütüphanenizdeki müziği Nağmedar'ın kendi motoru çalar, o etkilenmez. libVLC'nin çaldıkları etkilenir: podcast bölümleri, radyo, ağdaki dosyalar, yayınlama ve motorun çalamadığı dosyalar; Ayarlar'dan motoru kapattıysanız bütün müzik.
+- **Ne yapıldı:** her başlangıçtan sonra uygulama libVLC'nin gerçekte ne yaptığına bakar, kaybolan haberi yerine koyar. Ayrıca duraklatmak artık uygulamanın ne sandığına değil, ses çıkıp çıkmadığına göre çalışır; gelen arama ve kulaklığın çıkması da.
+- **Ölçülen:** emülatörde, her şeyi libVLC'nin çaldığı yerde, düzeltmesiz 800 başlatmanın 10'u takıldı; düzeltmeyle 800'de hiçbiri. Haber düzeltmeyle de 10 kez kayboldu, 10'unda da hemen onarıldı.
+- **Ölçülemeyen:** emülatörde Nağmedar'ın motoru yok. Sizin cihazlarınızda libVLC'yle motor arasındaki geçişler denenmedi; aşağıdaki listede ilk sıralarda.
+- **Değişen bir davranış:** akıştan bir bölüm ya da radyo açıkken kütüphaneden bir parçaya dokunursanız artık dokunduğunuz parça çalar. Koda göre önceki sürümlerde onun yerine sıradaki parçaya geçilebiliyordu. Bunu çalışırken gören olmadı; başınıza geldiyse nedeni buydu.
+
+### Bağımsız incelemelerin bulduğu
+Kod, onu yazmayanlarca ayrıca incelendi; Müzik'in, oynatıcının ve Podcastler'in düzeltmeleri bir kez daha. Bilmeniz gerekenler:
+- **Yanlış dosya silinebilirdi (yayımdan önce bulundu).** Açık bir albüm ya da sanatçı, bir parça silinince ya da etiketi değişince eski listesiyle kalıyordu. Bu sürümde sayfanın menüsüne gelen “Sil…” o listeden sileceği için, başka albüme aldığınız bir parçayı da silebilirdi. Artık açık sayfa hep kütüphanenin son halini gösterir; “Sil…” kaç dosya sileceğine soru açıkken ve siz onaylarken yeniden bakar; az önce kaydettiğiniz etiketi dosyanın kendisinden okur. Boşalan sayfa kapanır, silinecek bir şey kalmadıysa “Burada silinecek parça yok” der.
+- **Dinlenen bölüm “dinlenmedi”ye dönüyordu (bu sürümden eski).** Sonuna gelen bölüm işaretleniyor, işaret beş saniye sonra siliniyordu. Artık kalır; siz “Dinlenmedi olarak işaretle” derseniz ya da bölümü baştan başlatırsanız kalkar. Sonuna yalnızca bir göz atıp geri dönmek de bölümü dinlenmiş yapmaz.
+  - 1.6.0'dan önce bitirdikleriniz veritabanında hâlâ “dinlenmedi”; kayıtlarınıza dokunulmadı. Bunun yerine bir kural var: kaldığı yer sürenin %95'ini geçmişse bölüm dinlenmiş sayılır ve “Devam et”te, “Yeni bölümler”de, “Dinlenmemiş”te, “yeni” sayısında ve Android Auto'nun listelerinde çıkmaz. Kurunca “yeni” sayılarının düşmesi bundan.
+  - İndirmeleri silen ayarlar bu kurala bakmaz, yalnızca kayıtlı işarete bakar: eski bölümlerin indirmeleri bu yüzden silinmez. Ama işaret artık kaldığı için “Dinlenenleri sil” ve depolama sınırı bundan sonra bitirdiğiniz indirmeleri gerçekten siler; önceden çoğunu silemiyordu. İkisi de siz açmadıkça kapalı.
+- **Aramada tek dokunuş.** Bulunan podcast'e dokununca bazen yine arama sayfası geliyor, ikinci kez dokunmak gerekiyordu; sanatçıda ve albümde 1.5.0'da da böyleydi. Artık ilk dokunuş açar.
+- Ötekiler:
+  - Tablette bir albüm kapağının menüsündeki “Etiketleri düzenle…” albümü değil, çalan parçayı açabiliyordu (1.5.0'da da). Artık albümü açar; kaydedince parça sayfadan çıksa da düzenleyici aynı dosyada kalır.
+  - Telefonda açık albümün menüsünden “Dönüştür…” çoğu zaman bir şey açmıyordu.
+  - Müzik'te kaydırılmış bir listeden albüm açınca başlık bir an açılıp kapanmaz; telefonda satırlar çiplerin altından okunmaz.
+  - Podcast ararken bir adresin üstüne yenisini yapıştırmak da sayfayı açar; Apple boş yanıt verirse eldeki popüler liste kalır, “Yeniden dene” gerçekten yeniden sorar.
+  - Bölüm çalarken abonelikten çıkıp geri alınca kaldığı yer tutulmaya devam eder.
+  - Radyo: bağlanmakta olan istasyon “Duraklatıldı” demez; Filtrele'nin noktası sıralama değişince de yanar.
+  - Tüm ayarlar'da varsayılan uyku zamanlayıcısının değeri ⓘ'nin arkasında kalmaz.
 
 ### Düzeltilen hatalar
 - Panel daralınca “Şimdi çalıyor”un tekrar düğmesi kayboluyordu (emülatörde, 1280 dp'lik tablet penceresinde görüldü). Artık dar panelde iki uçtaki düğmeler ikinci satıra iner.
 - DeX'te Çalınma sütununun sayısı kesiliyordu: 34 çalınma “3” görünüyordu.
 - Podcast aramasının kutusunda yalnızca yazının satırı dokunuşu alıyordu; şimdi kutunun tamamı.
-- Müzik açılırken ve her taramadan sonra kütüphane denetimi diski ana iş parçacığında okuyordu (1.4.0'dan beri). ⟦music-2⟧
-- Walkman'e aktar açılırken seçili kartlar ana iş parçacığında okunuyordu (1.5.0'dan beri). ⟦fix-1⟧
-- Bu cihaz başka bir sayfaya gidip dönünce açık klasörü unutuyordu; klasör ve listedeki yer artık kalır. ⟦fix-1⟧
-- Radyo çevrimdışıyken “Yeniden dene” yarı yarıya küçük oynatıcının altındaydı. ⟦fix-1⟧
-- Büyük yazıda kenar çubuğunun son girişi görünmüyor, listenin kaydığı anlaşılmıyordu; altı artık solar. ⟦fix-1⟧
-- Laboratuvar'ın USB testinde telefonda süre seçimi ekranın dışındaydı. ⟦fix-1⟧
+- Müzik açılırken ve her taramadan sonra kütüphane denetimi diski ana iş parçacığında okuyordu (1.4.0'dan beri).
+- Walkman'e aktar açılırken seçili kartlar ana iş parçacığında okunuyordu (1.5.0'dan beri).
+- Bu cihaz başka bir sayfaya gidip dönünce açık klasörü unutuyordu; klasör ve listedeki yer artık kalır.
+- Radyo çevrimdışıyken “Yeniden dene” yarı yarıya küçük oynatıcının altındaydı.
+- Büyük yazıda kenar çubuğunun son girişi görünmüyor, listenin kaydığı anlaşılmıyordu; altı artık solar.
+- Telefonda açık bir çalma listesinin iki geri oku vardı.
+- 1280 dp'lik tablet penceresinde açık albümün satırında sanatçının adı kesiliyordu (“Na…”).
+- Dar panelde sözlerin gecikme düğmesi (“+0,1”) kesiliyordu; artık alt satıra iner. Sözlerin üstündeki ve altındaki solma panelin renginde.
+- Laboratuvar'ın USB testinde telefonda süre seçimi ekranın dışındaydı.
 
 ### Sizin yerinize verilen kararlar
 Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
@@ -109,56 +153,92 @@ Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
 
 ### Belgeden farklı olanlar, bilinen sınırlar
 - Sıradaki'de çalan parçanın adı taslakta kayıyordu; burada iki satıra sarılır. Tam ekran sözlerin ve görselleştiricinin başlıkları da kaymaz, “…” ile biter.
-- “Yer aldığı albümler” dosyaların albüm sanatçısı etiketleri kadar doğru: bu etiketi olmayan bir derleme, sanatçı sayısınca küçük albüme bölünür.
+- Listelerde iki satıra da sığmayan ad “…” ile biter: telefonda 140 dp'lik kapağın altındaki çok uzun albüm adı, iki satırdan uzun istasyon adı.
+- “Yer aldığı albümler” dosyaların albüm sanatçısı etiketleri kadar doğru: bu etiketi olmayan bir derleme, sanatçı sayısınca küçük albüme bölünür. Konuklu parçayı kendi albümünde saymak yalnızca sanatçının sayfasında geçerli; Albümler ve Sanatçılar sekmelerinde o parça hâlâ “A feat. B”nin altındadır, sayılar bu yüzden bir iki parça ayrılabilir.
+- Başka bir uygulamada değiştirdiğiniz etiketi Nağmedar ancak dosyayı yeniden tarayınca bilir; “Sil…” o zamana kadar eski etikete göre sorar.
 - Müzik'te bir filtre açıkken bir albümü ya da sanatçıyı açarsanız filtre sürer, ama o sayfada yazmaz.
 - Keşfet'te (Podcastler) Apple'ın RSS adresini vermediği podcastler yok, çünkü açılamıyorlar. 27 Aralık'ta Türkiye'nin yüz podcastinden ikisi böyleydi: “Mesut Süre ile Rabarba” ve “Aragaz - Metro FM”.
 - “RSS adresiyle ekle…” önce sayfayı göstermez, doğrudan abone eder.
 - Aboneliğin “3 yeni” rozeti yarım bıraktığınız yeni bölümü de sayar; satırında nokta yoktur.
+- Araya reklam eklenmiş bir bölüm yayının yazdığı süreden uzunsa, son dakikalarında bırakınca listelerde dinlenmiş sayılabilir; kaldığı yer kaybolmaz. “Kapanışı atla” açık podcastlerde eski sürümle bitirdiğiniz bir bölüm “Devam et”te kalabilir.
 - Radyo'nun Keşfet'i, belgedeki gibi “Popüler”le değil, cihazın ülkesiyle açılır; seçtiğiniz ülke uygulama kapanınca unutulur.
-- Telefonda iki satıra sığmayan radyo adı yine “…” ile biter.
+- Birden çok adresi olan bir istasyonda ya da tekrar açıkken bildirim, kilit ekranı ve Android Auto “sonraki”yi yine gösterir; basınca bir şey olmaz.
+- Bir bölüm ya da istasyon daha açılırken duraklatmak tutmayabilir: açılınca yine çalar ya da sıradakine geçer. Koddan okundu, bu sürümden eski.
+- Bir parça çalarken dışarıdan açılan dosya ilk saniyelerde etiketindeki adla değil, dosya adıyla görünebilir (emülatörde altı yürüyüşün üçünde görüldü, düzeltilmedi).
 - Kenar çubuğu açık tablette, dokunmatikte, alttaki oynatıcıda “FLAC 24/96” yazmaz: yeri sıra ve “Oynatıcıyı aç” düğmelerine kaldı.
-- “Sıradaki” Radyo'da, Podcastler'de ve çalma listelerinde açılınca sayfanın sonunu yine örter. ⟦music-2⟧
-- Taslaktaki “Bölüm notları” düğmesi podcast oynatıcısında ⟦integrate-3: var / yok⟧.
-- Dar panelde sözlerin gecikme düğmesi (“+0,1”) ⟦integrate-3: düzeldi / kesiliyor⟧.
-- 1280 dp'lik tablet penceresinde açık albümün satırında sanatçının adı kesiliyor (“Na…”). ⟦walk-2, integrate-3: hâlâ öyle mi⟧
+- “Sıradaki” Radyo'da, Podcastler'de ve çalma listelerinde açılınca sayfanın sonunu yine örter.
 
 ### Kaynak
 - `basicMarquee` “Animasyonları kaldır”a bakmadığı için kayan adın hareketi uygulamanın kendisinde (`PlayingName`).
-- “Sonraki”nin kuralı tek yerde (`NextRule`); bütün düğmeler, tuşlar ve uzaktan komutlar oradan geçer.
+- “Sonraki”nin ve sarmanın kuralı tek yerde (`NextRule`, `SkipRule`, çalanın türü için `PlayingKind`); bütün düğmeler, tuşlar ve uzaktan komutlar oradan geçer.
+- libVLC'nin kaybolan haberini `PlayerController` onarır; onardığında, yalnızca o zaman, günlüğe “put right” yazar.
 - Popüler podcastleri Podcastler sayfası da Android Auto da aynı okuyucudan alır: liste altı saat saklanır, bir ülke için iki istek yeter.
-- Bir podcast'in bölüm sırası uygulamanın tercihlerinde tutulur; veritabanına yalnızca iki sorgu eklendi.
+- Bir podcast'in bölüm sırası uygulamanın ayarlarında tutulur. Veritabanının yapısı değişmedi, yalnızca sorguları değişti.
 
 ### Test
 - ⟦Birleşik dalın son koşusu: kaç test, hepsi geçti mi, koşu numarası⟧
-- Müzik: `ArtistPageTest` ve `ArtistPaneTest` (albümlerin ve parçaların sırası, yer aldığı albümler, sanatçıdan albüme ve geri, açık albümün kendi Oynat'ı ve menüsü, seçili sekmenin grubu kapatması), `MusicBrowserStateTest` (Geri'nin basamakları, pencere yeniden kurulunca aynı yer), `TrackMenuLinksTest`.
+- Müzik: `ArtistPageTest` ve `ArtistPaneTest` (albümlerin ve parçaların sırası, yer aldığı albümler, sanatçıdan albüme ve geri, açık albümün kendi Oynat'ı ve menüsü, seçili sekmenin grubu kapatması), `OpenGroupTest` ve `TrackDeletionTest` (kütüphane değişince açık sayfa, “Sil…”in yeniden bakması), `LibraryChromeTest`, `MusicBrowserStateTest` (Geri'nin basamakları, pencere yeniden kurulunca aynı yer), `TrackMenuLinksTest`.
 - Kayan adlar: `PlayingNameTest` (iki saniye bekler, üç tur atar, durur; sığan ad kıpırdamaz; duraklatınca başa döner; fareyle başlar; “Animasyonları kaldır”da kaymaz; ekran okuyucu tamamını okur).
-- Oynatıcı: `NextRuleTest`, `PlayingTransportTest` ve `PlayingEpisodeTest` (parçanın, bölümün ve istasyonun düğmeleri; abone olunmamış podcast'in bölümü de bölüm sayılır), `SidePanelTest`, `PhonePlayerTest`, `StationWordsTest`.
-- Podcastler: `PodcastControllerTest`'e abone olmadan açılan sayfa eklendi (veritabanına hiçbir şey yazılmadığı denetlenir); `PodcastDiscoveryTest` Apple'ın 27 Aralık'ta verdiği yanıtları okur; `FeedPreviewTest`, `EpisodeListsTest`.
-- Radyo, arama ve ayarlar: `RecordingsTabTest`, `DeviceCountriesTest`, `SavedMediaTest`, `NavLabelsTest`, `InfoRowTest`, `AllSettingsRowsTest` (ⓘ'nin arkasındaki metin ayarlar aramasında bulunur).
-- ⟦music-2: `LibraryChromeTest`, `LibraryChecksTest`; fix-1: `MusicSettingsTest`, `WalkmanCardsReadTest`⟧
+- Oynatıcı: `LibVlcStateTest` (kaybolan “çalıyor” haberi: uygulamanın kendi oynatıcısı, libVLC'nin yaptığını yapan bir taklidin üstünde; düzeltmesiz on iki testinden sekizi başarısız), `NextRuleTest`, `SkipRuleTest`, `PlayingKindTest`, `PlaybackServiceSkipTest` (gerçek oynatma hizmeti, taklit bir motorla), `PlayingTransportTest`, `PlayingEpisodeTest`, `PlayingItemTest`, `SidePanelTest`, `PhonePlayerTest`, `StationWordsTest`.
+- Podcastler: `PodcastControllerTest`'e abone olmadan açılan sayfa eklendi (veritabanına hiçbir şey yazılmadığı denetlenir); `PodcastDiscoveryTest` Apple'ın 27 Aralık'ta verdiği yanıtları okur; `EpisodeMarkTest` (dinlendi işareti, veritabanının kendi sorgularıyla), `PodcastOrderKeptTest`, `FeedPreviewTest`, `EpisodeListsTest`.
+- Radyo, arama ve ayarlar: `RecordingsTabTest`, `DeviceCountriesTest`, `SavedMediaTest`, `NavLabelsTest`, `ShortRailTest`, `InfoRowTest`, `MusicSettingsTest`, `AllSettingsRowsTest` (ⓘ'nin arkasındaki metin ayarlar aramasında bulunur).
+- Diski ana iş parçacığında okumama: `LibraryChecksTest`, `WalkmanCardsReadTest`.
+- Telefonunuzun ölçüsü: `OwnersPhoneTest` ve 360 × 780 dp'lik yeni görüntüler (`…-s24-…`).
 - Davranışı değişen yerlerin eski testleri yeni davranışa göre yeniden yazıldı (küçük oynatıcıda sarma, arama sonucuna dokununca abonelik, Radyo'nun sekmeleri ve ilk listesi, kalkan metinler).
 - Ekran görüntüleri: ⟦kaç yeni, kaç değişen, kaç kalkan⟧. Kalkanlar: `first-run-2-sources-folders`, `first-run-2-sources-folders-en`, `podcasts-transcript-none-phone-light`.
-- Emülatör yürüyüşünün adımları 1.1.1 ve 1.1.5'te değişen sayfaların gerisinde kalmıştı; önce 1.5.0'a uyarlandı. 1.5.0 kişisel derlemeyle Android 15 ve 17'de geçti (koşu 52034766175; tablette 91, telefonda 86 denetim, uygulamada çökme ya da donma yok). Yukarıdaki tekrar düğmesi, diski ana iş parçacığında okuma ve unutulan klasör bu yürüyüşlerde bulundu; debug derlemenin yürüyüşü yalnızca o disk okumaları yüzünden kırmızıydı.
-- 1.6.0'ın yürüyüşü: ⟦API 35 ve 37.0, kişisel derleme: sonuç, denetim sayıları, koşu numarası; debug derlemede disk okuması uyarısı kaldı mı⟧; istenince yürüyen geçişler: ⟦page-opens, search, notice-swipe, auto-shots: sonuçlar⟧. Yürüyüşe yeni bir geçiş eklendi (`features`): Keşfet, abone olmadan dinleme, sanatçıdan albüme ve geri, dokunmatikte arama, bir ayarın ⓘ'si, kayan ad.
+- Emülatör yürüyüşünün adımları 1.1.1 ve 1.1.5'te değişen sayfaların gerisinde kalmıştı; önce 1.5.0'a uyarlandı. 1.5.0 kişisel derlemeyle Android 15 ve 17'de geçti (koşu 52034766175; tablette 91, telefonda 86 denetim, uygulamada çökme ya da donma yok). Panelin kaybolan tekrar düğmesi, diski ana iş parçacığında okuma ve unutulan klasör bu yürüyüşlerde, duraklatılamayan çalma 1.6.0'ınkinde bulundu.
+- Yürüyüşe iki geçiş eklendi. `features`: Keşfet, abone olmadan dinleme, sanatçıdan albüme ve geri, dokunmatikte arama, bir ayarın ⓘ'si, kayan ad. `play-state`: duraklatılmışın yerine başkasını açmak, yüzlerce kez; sesin gerçekten çıkıp çıkmadığı sisteme sorulur (düzeltme koşuları 52059727399, 52059733891; düzeltmesiz karşılıkları 52057959990, 52057964744).
+- 1.6.0'ın yürüyüşü: ⟦son sürümde API 35 ve 37.0, kişisel derleme: sonuç, denetim sayıları, koşu numarası; debug derlemede disk okuması uyarısı; `play-state`in son sürümdeki sonucu; istenince yürüyen page-opens, search, notice-swipe, auto-shots⟧.
 
-### Cihazda bakılacaklar
-Emülatörde Samsung'un arayüzü, DeX ve müzik motoru yok; bu sürüm Galaxy S24'te ve Tab S11 Ultra'da denenmedi. Kurduktan sonra:
-- [ ] Uzun adlı bir parça çalın: ad düzgün kayıyor mu, hızı iyi mi? DeX'te fareyi üstüne getirin.
+### Yalnızca cihazlarınızda görülebilecekler
+Emülatörde Samsung'un arayüzü, DeX ve Nağmedar'ın müzik motoru yok; bu sürüm Galaxy S24'te ve Tab S11 Ultra'da denenmedi. Kurduktan sonra, önce dosyalarınıza ve çalmaya dokunanlar:
+
+**Dosyalar**
+- [ ] “Dinlenenleri sil” ya da depolama sınırı açıksa: bitirdiğiniz indirmelerin artık silinmesini istiyor musunuz?
+- [ ] Bir albüm açıkken bir parçasını başka albüme alıp kaydedin: birkaç saniyede listeden çıkmalı. Sonra albümün “Sil…”ine basıp sayıyı okuyun (parça sayılmamalı), “Vazgeç” deyin.
+- [ ] Tablette aynı kayıttan sonra “Düzenle” o dosyada kalmalı, çalana geçmemeli.
+
+**Çalma**
+- [ ] Bir bölümü ya da radyoyu duraklatın, başka bir bölüm ya da radyo açın, sonra duraklatın: uygulamadan, bildirimden, kulaklıktan, Android Auto'dan.
+- [ ] Akıştan bölüm ya da radyo çalarken kütüphaneden bir parçaya dokunun: çalan o olmalı, ardındaki değil.
+- [ ] Bir bölümü sonuna kadar dinleyin (tekrar açıkken ve kapanışı atlanırken de): dinlendi kalmalı, “Devam et”ten ve Android Auto'nun listesinden çıkmalı.
+- [ ] Tek bölüm çalarken “sonraki”: kulaklık (ekran kapalıyken de), bildirim, kilit ekranı, ana ekran bileşeni, Android Auto; 30 saniye ileri gitmeli. Radyoda basınca çalma durmamalı.
+- [ ] Akıştan çalan bölümde art arda üç kez +30; bir de bölüme dokunur dokunmaz +30.
+- [ ] Duraklatılmışken ana ekran bileşeninden “sonraki”: yeni parça sesli başlamalı.
+- [ ] Ağdaki bir klasörden çalın: süre ve sonraki, önceki düğmeleri gelmeli.
+- [ ] Podcast çalarken hızı değiştirin.
+
+**Telefonda**
+- [ ] Uzun adlı bir parça: ad düzgün kayıyor mu, hızı iyi mi?
+- [ ] Kendi yazı boyutunuzla Müzik'in listeleri, alt çubuk, Daha fazla; tam oynatıcıda “FLAC 24/96”.
+- [ ] Son parçada kapağı kaydırın: geri yaylanmalı.
+- [ ] Söz düzenleyicide müzik çalarken başparmakla “Damgala”.
+
+**Tablette ve DeX'te**
+- [ ] Fareyi kayan adın üstüne getirin; panelde ses düzeyi (Ctrl+↑/↓ ve sessiz tuşuyla da); Müzik'te Ctrl+L.
+- [ ] “Sıradaki” açıkken kendi kütüphanenizin tablosu.
+- [ ] Bölümün oynatıcısı açıkken DeX penceresini genişletin; Podcastler'in raflarında Tab ile gezin.
+
+**Müzik**
 - [ ] Sanatçı, albüm, Geri, Geri: geçişler temiz mi? Kaydırarak Geri'yi de deneyin.
 - [ ] “Yer aldığı albümler” sizin etiketlerinizle doğru albümleri mi gösteriyor?
-- [ ] Podcastler › Keşfet: ülke doğru mu? Tablette SIM yoksa ülke dil bölgesinden gelir.
+- [ ] Gerçek kapaklarla ızgara; harf dalgasında parmakla atlamak.
+
+**Podcastler**
+- [ ] Keşfet'in ülkesi doğru mu? Tablette SIM yoksa ülke dil bölgesinden gelir.
 - [ ] Abone olmadığınız bir podcast'in bölümünü oynatın; bildirime ve kilit ekranına bakın, “Kaldığınız yerden devam edilsin mi?” sorulmamalı. Çalarken abone olun, kapatıp “Devam et”ten açın: kaldığı yerden sürmeli.
-- [ ] Tek bölüm çalarken kulaklıktan, bildirimden, kilit ekranından, ana ekran bileşeninden ve Android Auto'dan “sonraki”ne basın: 30 saniye ileri gitmeli. Radyo çalarken de basın: çalma durmamalı.
-- [ ] Podcast çalarken hızı değiştirin; oynatıcıda podcast'in adına dokunun.
-- [ ] Müzik'te Ctrl+L; panelde fareyle ses düzeyi; telefonda son parçada kapağı kaydırın, geri yaylanmalı.
-- [ ] Radyo: Keşfet'in ülkesi; çalan satıra dokunup duraklatmak ve sürdürmek; arama çipi klavyeyi açıyor mu?
-- [ ] Arama: bir aboneliğiniz ve bir favori radyonuz sonuçlarda çıkıyor mu, dokununca açılıyor ve çalıyor mu?
-- [ ] Telefonda kendi yazı boyutunuzla alt çubuk ve Daha fazla.
-- [ ] Söz düzenleyicide müzik çalarken başparmakla “Damgala”.
+- [ ] Oynatıcıda podcast'in adı ve “Bölüm notları” doğru sayfayı açıyor mu?
+- [ ] Telefonun klavyesiyle bir adresin üstüne yenisini yapıştırın.
 - [ ] Çok bölümlü bir podcast'te kaydırmak, filtrelemek ve aramak akıcı mı?
-- [ ] Ekran okuyucu kullanıyorsanız: ⓘ, ekolayzerin kapalı bölümleri ve kayan adlar.
-- [ ] Android Auto: sekmenin adı Podcastler, altındaki Keşfet eskisi gibi mi?
-- [ ] Müzik'te gerçek kapaklarla ızgara ve harf dalgası; DeX'te “Sıradaki” açıkken tablo. ⟦music-2⟧
+
+**Radyo ve arama**
+- [ ] Keşfet'in ülkesi; çalan satıra dokunup duraklatmak ve sürdürmek (TRT gibi HLS yayınında da); arama çipi klavyeyi açıyor mu?
+- [ ] Parça değişince oynatıcıdaki ad değişiyor mu?
+- [ ] Bir aboneliğiniz ve bir favori radyonuz arama sonuçlarında çıkıyor, ilk dokunuşta açılıyor ve çalıyor mu?
+
+**Android Auto ve ekran okuyucu**
+- [ ] Sekmenin adı Podcastler; altındaki Keşfet eskisi gibi mi, yavaş ağda da?
+- [ ] Ekran okuyucu kullanıyorsanız: ⓘ, ekolayzerin kapalı bölümleri, kayan adlar, radyoda yeni parçanın okunması.
 
 ### Sürüm
 - `versionCode` 4010600; kişisel arm64 APK'sı 14010606 (1.5.0'ın 14010506'sının üzerine güncelleme olarak kurulur; 1.1.0'ın 14010106'sından bu yana her sürümün üzerine de). Veritabanı değişmedi.
