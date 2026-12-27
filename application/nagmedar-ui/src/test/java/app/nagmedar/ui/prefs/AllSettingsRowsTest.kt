@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.theme.InputMode
@@ -105,9 +106,13 @@ class AllSettingsRowsTest {
         show()
         compose.onNode(hasSetTextAction()).performTextInput("bozuk kulaklık")
         compose.waitForIdle()
-        val title = "Kulaklık düğmesine basma yok sayılsın"
+        val title = "Kulaklık düğmesini yok say"
         val summary = "Düğmeleri bozuk bir kulaklık kullanıyorsanız işe yarayabilir"
         compose.onNode(hasText(title)).assertExists()
+        // four lines on the phone before 1.6.0's shorter name
+        val layout = mutableListOf<TextLayoutResult>()
+        compose.onNode(hasText(title)).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(layout)
+        assertTrue("${layout.single().lineCount} lines", layout.single().lineCount <= 2)
         compose.onNode(hasText(summary)).assertDoesNotExist()
         compose.onNodeWithContentDescription("$title: açıklama").performSemanticsAction(SemanticsActions.OnClick)
         compose.onNode(hasText(summary)).assertExists()

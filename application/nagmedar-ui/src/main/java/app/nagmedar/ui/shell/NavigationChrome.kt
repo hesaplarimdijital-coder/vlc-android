@@ -817,7 +817,8 @@ private fun SidebarRow(
                     text = label,
                     style = base.copy(fontWeight = if (selected) SemiBoldPlus else FontWeight.Medium),
                     color = animateStateColor(if (selected) colors.onSelection else colors.textSecondary, "sidebarLabel"),
-                    maxLines = 1,
+                    // 1.6.0: in large text on two lines before it is cut; on one while the sidebar moves, so that no row jumps
+                    maxLines = if (open < 1f) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
