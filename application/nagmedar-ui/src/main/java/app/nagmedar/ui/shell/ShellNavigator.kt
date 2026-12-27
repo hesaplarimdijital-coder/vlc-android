@@ -222,6 +222,9 @@ class ShellNavigator(private val navController: NavHostController) {
             launchSingleTop = true
             restoreState = true
         }
+        // 1.6.0: a page pushed on this tab in a narrower window (a phone turned sideways since) can be a tab of its own in
+        // this one: it comes back with the tab, which would then never be reached
+        if (tab != destination) navController.popBackStack(destination.route, inclusive = false)
     }
 
     private fun openPage(destination: Destination) {

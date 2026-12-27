@@ -7,6 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -55,15 +58,19 @@ class ShortRailTest {
 
     private lateinit var navigator: ShellNavigator
     private var searches = 0
+    private var width by mutableStateOf(WidthClass.Compact)
 
     private fun shell(widthClass: WidthClass, height: HeightClass) {
+        width = widthClass
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
                 CompositionLocalProvider(LocalHeightClass provides height) {
                     Box(Modifier.fillMaxSize().background(NagTheme.colors.background)) {
-                        TestShell(widthClass, onSearch = { searches++ }, screen = { destination, nav ->
+                        TestShell(width, onSearch = { searches++ }, screen = { destination, nav ->
                             navigator = nav
+                            // as the app's page has it
+                            if (destination == Destination.Playlists) ShellPrimaryAction("Yeni liste", NagIcons.Plus) {}
                             SampleScreen(
                                 destination, nav,
                                 listOf(MoreActionGroup("Oynatma", listOf("Sıradaki", "Ekolayzer", "Uyku zamanlayıcısı").map { MoreAction(it, NagIcons.Sleep, {}) })),
@@ -127,6 +134,46 @@ class ShortRailTest {
         compose.onNode(tab and hasText("Daha fazla")).assertIsSelected().performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("more-page").assertIsDisplayed()
+    }
+
+    /** The playlists' own button takes the mark's place: it costs the rail no entry, under a status bar neither. */
+    @Test @Config(qualifiers = "tr-w780dp-h336dp-land-xxhdpi")
+    fun aScreensActionCostsTheRailNoEntry() {
+        shell(WidthClass.fromWidth(780f), HeightClass.Compact)
+        val before = entries()
+        assertEquals(listOf("Müzik", "Podcastler", "Radyo", "Daha fazla", "Ayarlar"), before)
+        compose.runOnIdle { navigator.show(Destination.Playlists) }
+        compose.waitForIdle()
+        assertEquals(before, entries())
+        compose.onNodeWithTag("rail-mark", useUnmergedTree = true).assertDoesNotExist()
+        val button = compose.onNodeWithTag("primary-action").assertIsDisplayed().getBoundsInRoot()
+        assertTrue("$button", button.top >= 0.dp && button.bottom - button.top >= 47.5.dp)
+        assertTrue("$button", button.bottom <= compose.onNode(tab and hasText("Müzik")).getBoundsInRoot().top + 0.5.dp)
+        save("medium-phone-sideways-playlists-dark")
+    }
+
+    /** The window changes its kind with a page open: a phone turned sideways on the playlists of "Daha fazla". */
+    @Test @Config(qualifiers = "tr-w780dp-h360dp-land-xxhdpi")
+    fun aPageOpenWhileThePhoneTurnsLeadsBack() {
+        shell(WidthClass.Compact, HeightClass.Compact)
+        compose.onNode(tab and hasText("Daha fazla")).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("more-page").performScrollToNode(hasText("Çalma listeleri"))
+        compose.onNode(hasText("Çalma listeleri") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        assertEquals(Destination.Playlists.route, navigator.currentRoute)
+        width = WidthClass.fromWidth(780f)
+        compose.waitForIdle()
+        compose.onNode(tab and hasText("Daha fazla")).assertIsSelected().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("more-page").performScrollToNode(hasText("Walkman'e aktar"))
+        // and upright again
+        width = WidthClass.Compact
+        compose.waitForIdle()
+        assertEquals(Destination.More.route, navigator.currentRoute)
+        compose.onNode(tab and hasText("Müzik")).performClick()
+        compose.waitForIdle()
+        assertEquals(Destination.Music.route, navigator.currentRoute)
     }
 
     /** A tablet's window has room for all: "Daha fazla" does not list what the rail has. */

@@ -96,6 +96,77 @@ class ShellNavigatorTest {
         on(Destination.Music)
     }
 
+    /** A phone turned sideways, a window widened: what was a page is a tab there; the tab under it and Back still answer. */
+    private fun turned(to: NavKind) = compose.runOnIdle { navigator.navKind = to }
+
+    @Test
+    fun thePlaylistsOpenedFromThePlayerThenThePhoneTurned() {
+        for (away in listOf<() -> Unit>({ navigator.back() }, { navigator.selectTab(Destination.Music) }, { navigator.show(Destination.Music) })) {
+            if (!::navigator.isInitialized) shell()
+            turned(NavKind.BottomBar)
+            compose.runOnIdle { navigator.show(Destination.Playlists) }
+            on(Destination.Playlists)
+            turned(NavKind.Rail)
+            compose.runOnIdle { away() }
+            on(Destination.Music)
+            // and Müzik does not bring them again from another tab
+            compose.runOnIdle { navigator.selectTab(Destination.Podcasts) }
+            compose.runOnIdle { navigator.selectTab(Destination.Music) }
+            on(Destination.Music)
+        }
+    }
+
+    @Test
+    fun aPageOfMoreThenThePhoneTurned() {
+        shell()
+        for (page in listOf(Destination.Playlists, Destination.Settings)) {
+            turned(NavKind.BottomBar)
+            compose.runOnIdle { navigator.selectTab(Destination.More) }
+            compose.runOnIdle { navigator.open(page) }
+            on(page)
+            turned(NavKind.Rail)
+            compose.runOnIdle { navigator.selectTab(Destination.More) }
+            on(Destination.More)
+            // the same after Back
+            turned(NavKind.BottomBar)
+            compose.runOnIdle { navigator.open(page) }
+            turned(NavKind.Rail)
+            compose.runOnIdle { navigator.back() }
+            on(Destination.Music)
+            compose.runOnIdle { navigator.selectTab(Destination.More) }
+            on(Destination.More)
+        }
+    }
+
+    /** The other way: the rail's tab is a page over Müzik on the phone upright; a page that is no tab stays where it was left. */
+    @Test
+    fun aTabOfTheRailThenThePhoneTurnedUpright() {
+        shell()
+        turned(NavKind.Rail)
+        for (page in listOf(Destination.Playlists, Destination.Settings)) {
+            turned(NavKind.Rail)
+            compose.runOnIdle { navigator.selectTab(page) }
+            on(page)
+            turned(NavKind.BottomBar)
+            compose.runOnIdle { navigator.selectTab(Destination.More) }
+            on(Destination.More)
+            compose.runOnIdle { navigator.selectTab(Destination.Music) }
+            compose.runOnIdle { if (navigator.currentRoute != Destination.Music.route) navigator.selectTab(Destination.Music) }
+            on(Destination.Music)
+            turned(NavKind.Rail)
+            compose.runOnIdle { navigator.selectTab(page) }
+            turned(NavKind.BottomBar)
+            compose.runOnIdle { assertTrue(navigator.back()) }
+            on(Destination.Music)
+        }
+        compose.runOnIdle { navigator.selectTab(Destination.More) }
+        compose.runOnIdle { navigator.open(Destination.Network) }
+        turned(NavKind.Rail)
+        compose.runOnIdle { navigator.selectTab(Destination.Radio) }
+        compose.runOnIdle { navigator.selectTab(Destination.More) }
+        on(Destination.Network)
+    }
+
     /** From the tab's own search page it goes back to the page under it; on that page already nothing moves, its list neither. */
     @Test
     fun aPageShownFromItsOwnTab() {

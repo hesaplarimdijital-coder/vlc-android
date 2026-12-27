@@ -290,9 +290,9 @@ private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: ()
                 pluralStringResource(R.plurals.nag_tag_mb_record, newRecords.size, newRecords.size),
                 modifier = Modifier.testTag("tag-lookup-field-musicbrainz"),
             )
-            if (keptRecords > 0) {
-                Text(pluralStringResource(R.plurals.nag_tag_mb_kept, keptRecords, keptRecords), style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.padding(start = 4.dp))
-            }
+        }
+        if (keptRecords > 0) {
+            Text(pluralStringResource(R.plurals.nag_tag_mb_kept, keptRecords, keptRecords), style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.padding(start = 4.dp))
         }
         if (found.artworkUrl != null) {
             NagCheckbox(withCover, { withCover = it }, stringResource(R.string.nag_tag_lookup_cover), modifier = Modifier.testTag("tag-lookup-cover"))
