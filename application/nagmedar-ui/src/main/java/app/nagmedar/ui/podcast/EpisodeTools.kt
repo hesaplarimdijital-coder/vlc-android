@@ -135,7 +135,7 @@ internal fun EpisodeTools(page: PodcastPage, actions: PodcastActions) {
                         buttons()
                     }
                 }
-                chips?.invoke(Modifier.fillMaxWidth(), PaddingValues(horizontal = margin))
+                chips?.invoke(Modifier.fillMaxWidth().padding(top = if (view.searching) dimens.gapXs else 0.dp), PaddingValues(horizontal = margin))
             }
         }
     }

@@ -21,6 +21,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.input.PhysicalKeys
 import app.nagmedar.ui.playback.FakeQueue
 import app.nagmedar.ui.playback.QueuePanel
+import app.nagmedar.ui.podcast.PodcastActions
+import app.nagmedar.ui.podcast.PodcastSamples
+import app.nagmedar.ui.podcast.PodcastsContent
 import app.nagmedar.ui.screens.AppearanceSection
 import app.nagmedar.ui.screens.InputSection
 import app.nagmedar.ui.screens.KeyboardMap
@@ -97,6 +100,13 @@ class TouchTargetTest {
         val queue = FakeQueue(FakeQueue.sample, current = 0)
         touch { QueuePanel(queue.entries, queue.current, queue, onClose = {}, modifier = Modifier.fillMaxSize()) }
         assertTargets("up next")
+    }
+
+    /** 1.6.0: what stands over the subscriptions. */
+    @Test @Config(qualifiers = "tr-w411dp-h2400dp-mdpi")
+    fun podcastShelves() {
+        touch { PodcastsContent(PodcastSamples.model(shelves = PodcastSamples.shelves), PodcastActions()) }
+        assertTargets("podcast shelves")
     }
 
     @Test @Config(qualifiers = "tr-w411dp-h2400dp-mdpi")

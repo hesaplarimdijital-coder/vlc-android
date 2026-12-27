@@ -358,6 +358,7 @@ class PodcastScreenTest {
         model = PodcastSamples.model(page = PodcastSamples.page)
         show()
         compose.onNodeWithTag("podcast-episode-search-open").performClick()
+        compose.onNodeWithTag("podcast-episode-search").assertExists()
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()
         assertEquals(listOf("find:", "find:null"), calls)

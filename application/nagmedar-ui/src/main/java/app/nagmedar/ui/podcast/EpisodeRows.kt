@@ -202,6 +202,7 @@ internal fun EpisodeRow(
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusControl)
+    val compact = currentWidthClass() == WidthClass.Compact
     val play = rowPlay(res, episode, page.playing, page.startingId)
     val open = { actions.onOpenEpisode(episode.id) }
     val menu = { episodeMenu(context, feed, episode, play, download, actions, open) }
@@ -217,7 +218,7 @@ internal fun EpisodeRow(
                 .focusRing(state, shape)
                 .background(stateBackground(state, selected), shape)
                 .nagClickable(interaction, open, onClickLabel = res.getString(R.string.nag_pod_open_episode))
-                .padding(start = ROW_PAD, top = 6.dp, bottom = 6.dp)
+                .padding(start = ROW_PAD, end = if (compact) 0.dp else ROW_PAD - PLAY_ROOM, top = 6.dp, bottom = 6.dp)
                 .testTag("podcast-episode"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -248,7 +249,7 @@ internal fun EpisodeRow(
             DownloadMark(download)
             RowPlayButton(play) { actions.onTogglePlay(feed, episode) }
             // a phone's episode ends with "⋯": the same menu as the long press, as a sheet (Desktop Kit 1.0)
-            if (currentWidthClass() == WidthClass.Compact) {
+            if (compact) {
                 MoreButton(groups = { menu().toActionGroups() }, title = episode.title)
             }
         }
@@ -257,6 +258,9 @@ internal fun EpisodeRow(
 
 /** A row's own room before its words, for its hover and focus; the words stand on the page's margin. */
 internal val ROW_PAD = 8.dp
+
+/** A play button's own room around its circle: the circle is what stands on the margin at a row's end. */
+internal val PLAY_ROOM = 3.dp
 
 @Composable
 private fun FreshMark() {

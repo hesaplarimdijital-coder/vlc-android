@@ -318,6 +318,8 @@ class PodcastControllerTest {
         controller.togglePlay(page.summary.feed, other)
         eventually("plays") { controller.model.page?.playing?.playing == true }
         assertEquals(other.id, controller.model.page!!.head!!.id)
+        // (a press while the player opens it is no pause)
+        eventually("opened") { controller.model.page?.startingId == null }
         player.positionMs = 760_000
         controller.togglePlay(page.summary.feed, controller.model.page!!.head!!)
         eventually("paused, where it was") { controller.model.page?.playing == PagePlaying(other.id, false, 760_000, 3_600_000) }
@@ -760,9 +762,12 @@ class PodcastControllerTest {
         eventually("on the shelf") { controller.model.shelves?.continuing?.size == 1 }
         val card = controller.model.shelves!!.continuing.single()
         assertNull(controller.model.shelves!!.playing)
+        // the player opens it where it was left
+        player.positionMs = 757_000
         controller.togglePlay(card.feed, card.episode)
         assertEquals(listOf("Gece Yayını/Bölüm 2"), played)
-        eventually("it plays") { controller.model.shelves!!.playing == PagePlaying(row.id, playing = true) }
+        assertEquals("its card waits meanwhile", row.id, controller.model.shelves!!.startingId)
+        eventually("it plays") { controller.model.shelves!!.let { it.playing == PagePlaying(row.id, playing = true) && it.startingId == null } }
         controller.togglePlay(card.feed, card.episode)
         eventually("paused") { controller.model.shelves!!.playing?.playing == false }
         assertEquals("not started again", 1, played.size)

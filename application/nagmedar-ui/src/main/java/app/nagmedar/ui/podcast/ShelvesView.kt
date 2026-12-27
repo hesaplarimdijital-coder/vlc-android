@@ -83,7 +83,7 @@ internal fun shelfPieces(shelves: PodcastShelves, downloads: Map<Long, DownloadP
                     ShelfPiece("shelf-new-$index") {
                         Column {
                             if (index == 0) {
-                                ShelfHead(stringResource(R.string.nag_pod_shelf_new), pad) {
+                                ShelfHead(stringResource(R.string.nag_pod_shelf_new), pad, Modifier.widthIn(max = ShelfWidth)) {
                                     if (shelves.fresh.size > few) {
                                         ShelfLink(stringResource(if (all) R.string.nag_pod_less else R.string.nag_pod_shelf_all), { onAll(!all) }, Modifier.testTag("podcast-shelf-all"))
                                     }
@@ -104,9 +104,9 @@ private val ShelfWidth = 960.dp
 
 /** A shelf's name, on the page's margin as its rows' words are, and what is at its end. */
 @Composable
-private fun ShelfHead(title: String, pad: Dp, end: @Composable () -> Unit) {
+private fun ShelfHead(title: String, pad: Dp, modifier: Modifier = Modifier, end: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().widthIn(max = ShelfWidth).heightIn(min = NagTheme.dimens.minTarget.coerceAtLeast(40.dp)).padding(start = pad),
+        modifier.fillMaxWidth().heightIn(min = NagTheme.dimens.minTarget.coerceAtLeast(40.dp)).padding(start = pad),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(title, style = NagTheme.type.title, color = NagTheme.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
@@ -246,7 +246,7 @@ private fun ShelfRow(item: ShelfEpisode, shelves: PodcastShelves, downloads: Map
                 .focusRing(state, shape)
                 .background(stateBackground(state), shape)
                 .nagClickable(interaction, { actions.onOpenShelved(feed.id, episode.id) }, onClickLabel = res.getString(R.string.nag_pod_open_episode))
-                .padding(start = pad, top = 6.dp, bottom = 6.dp)
+                .padding(start = pad, end = (pad - PLAY_ROOM).coerceAtLeast(0.dp), top = 6.dp, bottom = 6.dp)
                 .testTag("podcast-shelf-new"),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),

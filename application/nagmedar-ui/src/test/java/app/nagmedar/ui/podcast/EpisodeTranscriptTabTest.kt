@@ -65,10 +65,10 @@ class EpisodeTranscriptTabTest {
     fun aTabWithNothingInItIsNotThere() {
         show()
         tab("Notlar").assertExists()
-        tab("4 kısım").assertExists()
+        tab("Kısımlar (4)").assertExists()
         compose.onNodeWithText("Döküm").assertDoesNotExist()
         // the chapters looked at go: what is left is on show, alone under its name
-        tab("4 kısım").performClick()
+        tab("Kısımlar (4)").performClick()
         ui = ui.copy(chapters = ExtraUi.None)
         compose.onNodeWithTag("episode-tabs").assertTextEquals("Notlar")
         compose.onNodeWithTag("episode-detail").performScrollToNode(hasTestTag("episode-note"))
