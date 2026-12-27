@@ -412,6 +412,7 @@ class MusicEngineController(
         send(MediaPlayer.Event.SeekableChanged, 1L)
         send(MediaPlayer.Event.PausableChanged, 1L)
         engine.play()
+        checkState()
         return true
     }
 
@@ -482,6 +483,20 @@ class MusicEngineController(
 
     override fun play() {
         engine?.play()
+        checkState()
+    }
+
+    /** 1.6.0: it plays and the app says that it does not, whatever lost the event or wrote over it: put right, as for libVLC ([PlayerController]). */
+    private fun correctState() {
+        if (PlayerController.playbackState != PlaybackStateCompat.STATE_PLAYING && isPlaying()) engineListener.onStateChanged(EngineState.Playing)
+    }
+
+    /** [correctState] when the engine has had the time to say it itself; from then on the ticker looks. */
+    private fun checkState() {
+        launch {
+            delay(TICK_MS)
+            correctState()
+        }
     }
 
     override fun pause(): Boolean {
@@ -562,6 +577,7 @@ class MusicEngineController(
                 val engine = engine ?: break
                 val time = engine.clockMs
                 val length = engine.lengthMs
+                correctState()
                 if (time != lastTime) {
                     lastTime = time
                     updateProgress(time, length)
@@ -583,12 +599,6 @@ class MusicEngineController(
             this.time = time
             this.length = length
         } ?: Progress(time, length)
-    }
-
-    /** A libVLC player event as the engine raises it; the constructors are the parent's. */
-    private class EngineEvent : MediaPlayer.Event {
-        constructor(type: Int, arg1: Long) : super(type, arg1)
-        constructor(type: Int, argf: Float) : super(type, argf)
     }
 
     companion object {
