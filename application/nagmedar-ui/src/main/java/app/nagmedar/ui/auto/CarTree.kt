@@ -255,7 +255,7 @@ object CarPodcasts {
     fun pick(episodes: List<PodcastEpisode>, continuing: List<PodcastEpisode>): PodcastEpisode? {
         val ids = episodes.mapTo(HashSet()) { it.id }
         return continuing.firstOrNull { it.id in ids }
-            ?: episodes.filter { !it.played }.maxByOrNull { it.publishedAt }
+            ?: episodes.filter { !it.played && !it.leftAtItsEnd }.maxByOrNull { it.publishedAt }
             ?: episodes.maxByOrNull { it.publishedAt }
     }
 
