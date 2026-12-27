@@ -261,7 +261,7 @@ class LyricsEditorScreenTest {
         compose.onNodeWithTag("lrc-import-dialog").assertExists()
     }
 
-    @Test @Config(qualifiers = "tr-w360dp-h740dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
     fun onAPhoneTheTagIsChosenInTheMenuAndTheSaveIsInTheHeader() {
         show()
         for (ms in listOf(1_000L, 2_000L, 3_000L, 4_000L)) {
@@ -270,7 +270,10 @@ class LyricsEditorScreenTest {
         }
         menu("Etikete kaydet (.lrc yerine)")
         assertEquals(SaveTarget.Tag, controller.target)
-        controller.save()
+        val save = compose.onNode(hasText("Kaydet") and hasClickAction())
+        // in the header, over the lines
+        assertTrue(save.getBoundsInRoot().bottom <= compose.onNodeWithTag("lrc-lines").getBoundsInRoot().top)
+        save.performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Etikete yazıldı. Değiştirdiği sözler saklandı.").assertExists()
         assertTrue(sidecar.written == null)
