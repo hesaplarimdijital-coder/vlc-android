@@ -304,7 +304,8 @@ internal fun PageLine(group: MusicGroup, view: MusicView, onArtist: (() -> Unit)
             // the link is a finger's height: the line under it comes up to the name, not to the target's foot
             val air = if (onArtist == null) 0.dp else ((NagTheme.dimens.minTarget - line.dp) / 2 - 2.dp).coerceAtLeast(0.dp)
             Column(verticalArrangement = Arrangement.spacedBy(-air)) {
-                link(2)
+                // as many lines as it takes: beside a wide header's buttons there may be 120 dp
+                link(Int.MAX_VALUE)
                 Text(rest, style = style, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
