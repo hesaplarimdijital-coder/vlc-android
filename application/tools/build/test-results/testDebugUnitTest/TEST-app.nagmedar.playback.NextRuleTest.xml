@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.playback.NextRuleTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:32:17.641Z" hostname="ip-10-0-142-74" time="0.008">
+  <properties/>
+  <testcase name="withSomethingAfterItNextGoesThere" classname="app.nagmedar.playback.NextRuleTest" time="0.001"/>
+  <testcase name="theLastTrackPlaysOn" classname="app.nagmedar.playback.NextRuleTest" time="0.0"/>
+  <testcase name="aStationPlaysOn" classname="app.nagmedar.playback.NextRuleTest" time="0.0"/>
+  <testcase name="anEpisodeAloneGoesForwardButNeverPastItsEnd" classname="app.nagmedar.playback.NextRuleTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

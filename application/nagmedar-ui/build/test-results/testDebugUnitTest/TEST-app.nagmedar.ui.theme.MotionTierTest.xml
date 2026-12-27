@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.theme.MotionTierTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:35:02.153Z" hostname="ip-10-0-142-74" time="0.015">
+  <properties/>
+  <testcase name="fadesStayTimedAndSnapWithReducedMotion" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.002"/>
+  <testcase name="theGestureSpringArrivesInTimeWithAThreshold" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.006"/>
+  <testcase name="aDetailArrivesOnceNothingMoves" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.001"/>
+  <testcase name="phonesGetSpringsWiderWindowsKeepTheTimedCurves" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.0"/>
+  <testcase name="spatialSpecFollowsTheTier" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.0"/>
+  <testcase name="screenTransitionsByTier" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.004"/>
+  <testcase name="reducedMotionSettlesAtOnce" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.001"/>
+  <testcase name="aPageLandsWithoutPassingItsPlace" classname="app.nagmedar.ui.theme.MotionTierTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

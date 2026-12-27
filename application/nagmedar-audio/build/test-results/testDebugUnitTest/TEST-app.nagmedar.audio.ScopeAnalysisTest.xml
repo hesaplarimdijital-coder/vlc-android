@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.audio.ScopeAnalysisTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T01:32:49.225Z" hostname="ip-10-0-142-74" time="0.058">
+  <properties/>
+  <testcase name="silenceIsTheFloor" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.014"/>
+  <testcase name="theFftFollowsTheRate" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.0"/>
+  <testcase name="aSineIsItsBinAtItsLevel" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.03"/>
+  <testcase name="theWaveStartsOnARisingZeroCrossing" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.002"/>
+  <testcase name="eachChannelHasItsLevels" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.002"/>
+  <testcase name="theNativeLayoutComesBack" classname="app.nagmedar.audio.ScopeAnalysisTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
