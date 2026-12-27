@@ -7,8 +7,10 @@ import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.ui.BuildConfig as UiBuildConfig
+import app.nagmedar.ui.deviceCountries
 import app.nagmedar.ui.playback.PlaybackActions
 import app.nagmedar.ui.playback.PlaybackRules
+import app.nagmedar.ui.playback.PlayingShows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +32,7 @@ import java.util.Locale
 /**
  * S-1101: the app's one podcast repository and one search, built on first use: Room's database, OkHttp,
  * and Podcast Index's key and secret from the build (`NAGMEDAR_PODCASTINDEX_KEY` and
- * `NAGMEDAR_PODCASTINDEX_SECRET`; without them iTunes answers alone, and the search says so).
+ * `NAGMEDAR_PODCASTINDEX_SECRET`; without them iTunes answers alone).
  * S-1103, S-1104: and what the background work and the playback share: the settings, the downloads and the
  * storage rules, the refresh, the chapters and transcripts, the show a notification asked to open and the episode that plays.
  */
@@ -46,6 +48,9 @@ object PodcastCenter {
 
     @Volatile
     private var itunes: ITunesDirectory? = null
+
+    @Volatile
+    private var discovery: PodcastDiscovery? = null
 
     private val focusPending = MutableStateFlow(false)
 
@@ -197,6 +202,24 @@ object PodcastCenter {
         itunes ?: ITunesDirectory(userAgent(), Locale.getDefault().country).also { itunes = it }
     }
 
+    /**
+     * 1.6.0: the popular shows and the feeds of shows not subscribed to, the one reader of the Podcasts page and of Android
+     * Auto (1.0.3): what one read a moment ago the other does not ask for again.
+     */
+    fun discovery(context: Context): PodcastDiscovery = discovery ?: synchronized(this) {
+        discovery ?: PodcastDiscovery(
+            source = OkHttpFeedSource(userAgent()),
+            top = { country -> itunes().top(country) },
+            files = context.applicationContext.let { app -> ChartFiles { java.io.File(app.cacheDir, "podcast-charts") } },
+        ).also { discovery = it }
+    }
+
+    /** 1.6.0: the country of Keşfet's popular shows: the one chosen on the page, else the device's, as Android Auto's. */
+    fun chartCountry(context: Context): ChartCountry {
+        val app = context.applicationContext
+        return ChartCountryStore(Settings.getInstance(app)) { ApplePodcasts.deviceStorefront(deviceCountries(app)) }
+    }
+
     private fun podcastIndex(): PodcastIndexDirectory = index ?: synchronized(this) {
         index ?: PodcastIndexDirectory(UiBuildConfig.PODCASTINDEX_KEY, UiBuildConfig.PODCASTINDEX_SECRET, userAgent()).also { index = it }
     }
@@ -213,10 +236,17 @@ fun interface EpisodePlayer {
     fun playFrom(feed: PodcastFeed, episode: PodcastEpisode, startMs: Long) = play(feed, episode)
 }
 
+/** Whether [location], a media's address as the player reports it, is this episode's: its enclosure's or its downloaded file's. */
+internal fun PodcastEpisode.playsFrom(location: String): Boolean =
+    location == audioUrl || (downloadPath != null && location == DownloadFiles.locationOf(downloadPath!!))
+
 /** S-205: the player's own controls, as the episode pages use them: where the episode is, play and pause, a seek. */
 interface EpisodeControl {
     /** The place of [episode] when the player has it loaded, else null. */
     fun listening(episode: PodcastEpisode): Listening?
+
+    /** 1.6.0: the address of what the player has loaded ([playsFrom] tells whose it is); null for nothing. */
+    fun loaded(): String? = null
 
     fun togglePlay()
 
@@ -240,10 +270,11 @@ object ServiceEpisodeControl : EpisodeControl {
     override fun listening(episode: PodcastEpisode): Listening? {
         val service = org.videolan.vlc.PlaybackService.instance ?: return null
         val location = service.currentMediaLocation ?: return null
-        val downloaded = episode.downloadPath?.let(DownloadFiles::locationOf)
-        if (location != episode.audioUrl && location != downloaded) return null
+        if (!episode.playsFrom(location)) return null
         return Listening(service.getTime(), service.length, service.isPlaying)
     }
+
+    override fun loaded(): String? = org.videolan.vlc.PlaybackService.instance?.currentMediaLocation
 
     override fun togglePlay() = PlaybackActions.togglePlayPause()
 
@@ -342,6 +373,8 @@ object EpisodeMedia {
         if (start > 0) media.time = start
         // 1.0.4: what plays from this address is an episode, from its first frame in the bars (never a station on the air)
         EpisodeAddresses.started(media.location, episode.durationMs)
+        // 1.6.0: and whose it is: the players' name of the show opens its page
+        PlayingShows.started(media.location, feed)
         return media
     }
 

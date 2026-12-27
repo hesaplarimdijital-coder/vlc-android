@@ -22,7 +22,6 @@ import app.nagmedar.walkman.model.BindResult
 import app.nagmedar.walkman.model.RemovableVolume
 import app.nagmedar.walkman.model.SkipReason
 import app.nagmedar.walkman.model.SyncState
-import app.nagmedar.walkman.model.TargetFileSystem
 import app.nagmedar.walkman.model.VolumeId
 import app.nagmedar.walkman.model.VolumeRole
 import app.nagmedar.walkman.workflow.VolumeSnapshot
@@ -54,13 +53,6 @@ sealed interface UiMessage {
     data object Failure : UiMessage
 }
 
-/** The target card as the last scan saw it (its file system and free space are known from a plan only). */
-data class TargetInfo(
-    val volume: VolumeId,
-    val fileSystem: TargetFileSystem,
-    val freeBytes: Long?,
-)
-
 /**
  * The page's state; it sees the [SyncController] only. The checks, the filters and the order are kept in the
  * [SavedStateHandle]: they outlive a DeX window made again and the process's death.
@@ -80,16 +72,12 @@ class WalkmanViewModel(
     private val focusId = MutableStateFlow(saved.get<String>(KEY_FOCUS))
     private val cancelDialogState = MutableStateFlow(saved.get<Boolean>(KEY_CANCEL_DIALOG) ?: false)
     private val messageState = MutableStateFlow<UiMessage?>(null)
-    private val targetInfoState = MutableStateFlow<TargetInfo?>(null)
 
     /** What a choice of card came to and the like (shown until closed). */
     val message: StateFlow<UiMessage?> = messageState.asStateFlow()
 
     /** Whether the "cancel the copy?" question is up. */
     val cancelDialog: StateFlow<Boolean> = cancelDialogState.asStateFlow()
-
-    /** The target card from the last scan with a plan; null before any. */
-    val targetInfo: StateFlow<TargetInfo?> = targetInfoState.asStateFlow()
 
     @Volatile
     private var latest: Visible = Visible.Empty
@@ -125,13 +113,6 @@ class WalkmanViewModel(
             )
         }.flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.Eagerly, DiffUiState.Empty)
-
-        viewModelScope.launch {
-            state.collect { s ->
-                val plan = s.readyPlan() ?: return@collect
-                targetInfoState.value = TargetInfo(plan.pair.target, plan.targetFileSystem, plan.targetFreeBytes)
-            }
-        }
     }
 
     // ------------------------------------------------------------------ komutlar

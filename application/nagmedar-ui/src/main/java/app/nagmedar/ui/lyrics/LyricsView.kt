@@ -1,5 +1,8 @@
 package app.nagmedar.ui.lyrics
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.geometry.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -91,16 +95,14 @@ internal fun delayNumber(ms: Long, locale: Locale): String {
     return (if (ms > 0) "+" else "−") + format.format(abs(ms) / 1_000.0)
 }
 
-/** Where the lyrics came from, under them. */
+/** Where the lyrics came from, under them; null for the file's own tags, where they are expected (1.6.0). */
 @Composable
-internal fun lyricsOriginLabel(origin: LyricsOrigin): String = stringResource(
-    when (origin) {
-        LyricsOrigin.User -> R.string.nag_lyrics_from_user
-        LyricsOrigin.Embedded -> R.string.nag_lyrics_from_tags
-        LyricsOrigin.File -> R.string.nag_lyrics_from_lrc
-        LyricsOrigin.Online -> R.string.nag_lyrics_from_lrclib
-    },
-)
+internal fun lyricsOriginLabel(origin: LyricsOrigin): String? = when (origin) {
+    LyricsOrigin.User -> stringResource(R.string.nag_lyrics_from_user)
+    LyricsOrigin.Embedded -> null
+    LyricsOrigin.File -> stringResource(R.string.nag_lyrics_from_lrc)
+    LyricsOrigin.Online -> stringResource(R.string.nag_lyrics_from_lrclib)
+}
 
 /**
  * S-1004: a track's lyrics as they are sung, or what is said when there are none. Synced lines:
@@ -221,7 +223,7 @@ private fun SyncedLines(lyrics: Lyrics, timeMs: () -> Long, onSeek: ((Long) -> U
         LazyColumn(
             state = list,
             contentPadding = PaddingValues(top = maxHeight * 0.3f, bottom = maxHeight * 0.6f),
-            modifier = Modifier.fillMaxSize().fadingEdges(FADE, NagTheme.colors.background).testTag("lyrics-lines"),
+            modifier = Modifier.fillMaxSize().fadingEdges(FADE).testTag("lyrics-lines"),
         ) {
             itemsIndexed(lyrics.lines) { index, line ->
                 LyricRow(
@@ -285,15 +287,7 @@ private fun LyricRow(
 private fun PlainLines(lyrics: Lyrics, large: Boolean) {
     val colors = NagTheme.colors
     val style = if (large) lineStyle(true).copy(fontWeight = FontWeight.Normal) else NagTheme.type.body
-    LazyColumn(Modifier.fillMaxSize().fadingEdges(FADE, colors.background).testTag("lyrics-lines"), contentPadding = PaddingValues(vertical = NagTheme.dimens.gapS)) {
-        item {
-            Text(
-                stringResource(R.string.nag_lyrics_plain),
-                style = NagTheme.type.labelSmall,
-                color = colors.textTertiary,
-                modifier = Modifier.padding(horizontal = 8.dp).padding(bottom = NagTheme.dimens.gapS),
-            )
-        }
+    LazyColumn(Modifier.fillMaxSize().fadingEdges(FADE).testTag("lyrics-lines"), contentPadding = PaddingValues(vertical = NagTheme.dimens.gapS)) {
         itemsIndexed(lyrics.lines) { index, line ->
             if (line.text.isEmpty()) {
                 Spacer(Modifier.height(NagTheme.dimens.gapM))
@@ -316,27 +310,35 @@ private fun LyricsFooter(lyrics: Lyrics?, onDelay: ((Long) -> Unit)?, onFullScre
             val stepText = stringResource(R.string.nag_lyrics_delay_value, delayNumber(step, locale).removePrefix("+"))
             val earlier = stringResource(R.string.nag_lyrics_earlier, stepText)
             val later = stringResource(R.string.nag_lyrics_later, stepText)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
-                Text(stringResource(R.string.nag_lyrics_delay), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                NagButton(
-                    delayNumber(-step, locale),
-                    { onDelay(lyrics.offsetMs - step) },
-                    modifier = Modifier.semantics { contentDescription = earlier }.testTag("lyrics-earlier"),
-                )
+            // 1.6.0: in a side panel too narrow for all of it the buttons go under their name, whole
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapXs), verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
                 Text(
-                    stringResource(R.string.nag_lyrics_delay_value, delayNumber(lyrics.offsetMs, locale)),
-                    style = NagTheme.type.mono,
-                    color = if (lyrics.offsetMs == 0L) colors.textTertiary else colors.text,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 56.dp).testTag("lyrics-delay"),
+                    stringResource(R.string.nag_lyrics_delay),
+                    style = NagTheme.type.labelSmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.align(Alignment.CenterVertically),
                 )
-                NagButton(
-                    delayNumber(step, locale),
-                    { onDelay(lyrics.offsetMs + step) },
-                    modifier = Modifier.semantics { contentDescription = later }.testTag("lyrics-later"),
-                )
-                if (lyrics.offsetMs != 0L) {
-                    NagIconButton(NagIcons.Close, stringResource(R.string.nag_lyrics_delay_reset), { onDelay(0) }, size = 28.dp, iconSize = 14.dp, modifier = Modifier.testTag("lyrics-delay-reset"))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
+                    NagButton(
+                        delayNumber(-step, locale),
+                        { onDelay(lyrics.offsetMs - step) },
+                        modifier = Modifier.semantics { contentDescription = earlier }.testTag("lyrics-earlier"),
+                    )
+                    Text(
+                        stringResource(R.string.nag_lyrics_delay_value, delayNumber(lyrics.offsetMs, locale)),
+                        style = NagTheme.type.mono,
+                        color = if (lyrics.offsetMs == 0L) colors.textTertiary else colors.text,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(min = 56.dp).testTag("lyrics-delay"),
+                    )
+                    NagButton(
+                        delayNumber(step, locale),
+                        { onDelay(lyrics.offsetMs + step) },
+                        modifier = Modifier.semantics { contentDescription = later }.testTag("lyrics-later"),
+                    )
+                    if (lyrics.offsetMs != 0L) {
+                        NagIconButton(NagIcons.Close, stringResource(R.string.nag_lyrics_delay_reset), { onDelay(0) }, size = 28.dp, iconSize = 14.dp, modifier = Modifier.testTag("lyrics-delay-reset"))
+                    }
                 }
             }
         }
@@ -533,20 +535,22 @@ private fun rememberPlayingLyrics(): PlayingLyricsState {
 }
 
 /**
- * The lists' ends fade into [color] over [edge]: the lines come and go rather than being cut. A
- * veil of the background over the lines, which every renderer draws alike.
+ * The lists' ends fade out over [edge]: the lines come and go rather than being cut. 1.6.0: cut out of the lines
+ * themselves, as the scrolling names' ends are; the veil of the page's colour showed on the side panel's ground.
  */
-private fun Modifier.fadingEdges(edge: Dp, color: Color): Modifier = drawWithContent {
-    drawContent()
+private fun Modifier.fadingEdges(edge: Dp): Modifier = drawWithContent {
     val height = edge.toPx()
-    if (height * 2 < size.height) {
-        drawRect(Brush.verticalGradient(0f to color, 1f to color.copy(alpha = 0f), startY = 0f, endY = height), size = Size(size.width, height))
-        drawRect(
-            Brush.verticalGradient(0f to color.copy(alpha = 0f), 1f to color, startY = size.height - height, endY = size.height),
-            topLeft = Offset(0f, size.height - height),
-            size = Size(size.width, height),
-        )
+    if (height * 2 >= size.height) {
+        drawContent()
+        return@drawWithContent
     }
+    val canvas = drawContext.canvas
+    canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+    drawContent()
+    val end = size.height - height
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = height), size = Size(size.width, height), blendMode = BlendMode.DstIn)
+    drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = end, endY = size.height), Offset(0f, end), Size(size.width, height), blendMode = BlendMode.DstIn)
+    canvas.restore()
 }
 
 /** How far the lists' ends fade. */

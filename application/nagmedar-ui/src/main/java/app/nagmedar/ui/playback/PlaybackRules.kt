@@ -16,7 +16,7 @@ object PlaybackRules {
     const val MAX_SKIP_S = 600
 
     /** From this percent of its length an episode counts as played. */
-    const val PLAYED_PERCENT = 95
+    const val PLAYED_PERCENT = app.nagmedar.data.PLAYED_PERCENT
 
     /** A saved place nearer the start than this is no place to resume from. */
     const val RESUME_MIN_MS = 5_000L

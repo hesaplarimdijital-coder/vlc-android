@@ -9,9 +9,14 @@ import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,12 +27,14 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.UndoBarState
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.shell.LocalWidthClass
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -60,7 +67,7 @@ class PlaylistsBrowserTest {
     private val undo = UndoBarState()
     private lateinit var inputModes: InputModeManager
 
-    private fun show(store: FakePlaylistStore, input: InputMode = InputMode.Pointer): PlaylistsState {
+    private fun show(store: FakePlaylistStore, input: InputMode = InputMode.Pointer, width: WidthClass = WidthClass.Large): PlaylistsState {
         lateinit var state: PlaylistsState
         compose.setContent {
             val scope = rememberCoroutineScope()
@@ -68,7 +75,7 @@ class PlaylistsBrowserTest {
             LaunchedEffect(Unit) { state.reload() }
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
                 inputModes = LocalInputModeManager.current
-                CompositionLocalProvider(LocalWidthClass provides WidthClass.Large) {
+                CompositionLocalProvider(LocalWidthClass provides width) {
                     PlaylistsBrowser(state, actions, undo = undo)
                 }
             }
@@ -92,6 +99,22 @@ class PlaylistsBrowserTest {
         // Oynat plays the open playlist from its start
         compose.onNode(hasText("Oynat") and hasClickAction()).performClick()
         assertEquals(listOf(listOf("Gece Yolcusu", "Yağmur") to 0), played)
+    }
+
+    /** 1.6.0 (D4): the phone's player names the playlist it plays from; tapped, that list is open, whichever was. */
+    @Test
+    fun aPlaylistAskedForByAPlayerIsOpened() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1, 2), "Yol" to listOf(3, 4)))
+        row("Yağmur").assertDoesNotExist()
+        compose.runOnIdle { PlayerLinks.openPlaylist("Yol") }
+        compose.waitForIdle()
+        row("Yağmur").assertExists()
+        assertEquals(null, PlayerLinks.playlist)
+        // one that is gone: nothing changes, and it is not asked for again
+        compose.runOnIdle { PlayerLinks.openPlaylist("Silinen") }
+        compose.waitForIdle()
+        row("Yağmur").assertExists()
+        assertEquals(null, PlayerLinks.playlist)
     }
 
     @Test
@@ -128,5 +151,56 @@ class PlaylistsBrowserTest {
         compose.waitForIdle()
         assertEquals(listOf("Yeni liste"), store.kept.values.map { it.first })
         compose.onNodeWithText("Bu liste boş").assertExists()
+    }
+
+    /** 1.6.0: the empty screen offers the import once, and does not explain its two buttons. */
+    @Test
+    fun theEmptyScreenSaysImportOnce() {
+        show(FakePlaylistStore())
+        compose.onAllNodesWithText("İçe aktar…").assertCountEquals(1)
+        compose.onNodeWithText("M3U8", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun withPlaylistsTheHeaderHasTheImport() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1, 2)))
+        compose.onAllNodesWithText("İçe aktar…").assertCountEquals(1)
+    }
+
+    /** 1.6.0: "Listeye ekle": a new playlist is the first row, by mouse and by keyboard. */
+    @Test
+    fun aNewPlaylistIsTheFirstRow() {
+        val made = mutableListOf<String>()
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                inputModes = LocalInputModeManager.current
+                AddToPlaylistSurface(3, listOf(PlaylistSummary(1, "Akşam", 5, 1_401_000), PlaylistSummary(2, "Yeni liste", 4, 970_000)), {}, { made += it }, {})
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnIdle { inputModes.requestInputMode(ComposeInputMode.Keyboard) }
+        val new = compose.onNodeWithTag("playlist-add-new")
+        assertTrue(new.fetchSemanticsNode().boundsInRoot.bottom <= row("Akşam").fetchSemanticsNode().boundsInRoot.top)
+        new.requestFocus()
+        new.performKeyInput { pressKey(Key.Enter) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("playlist-name-save").performClick()
+        assertEquals(listOf("Yeni liste 2"), made)
+    }
+
+    /** 1.6.0 (the second sweep): on a phone with large text the lengths stand under the names; one way back, the title bar's. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 2f)
+    fun aPhonesOpenListKeepsItsLengths() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1)), InputMode.Touch, WidthClass.Compact)
+        compose.onNode(hasText("Akşam") and hasClickAction()).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Süre").assertDoesNotExist()
+        compose.onNodeWithText("Kadri Erdem · 5:12", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("list-back").assertDoesNotExist()
+        // in line with the rows, and all the buttons in the window
+        val play = compose.onNode(hasText("Oynat") and hasClickAction() and hasAnyAncestor(hasTestTag("list-header"))).getUnclippedBoundsInRoot()
+        assertEquals(24f, play.left.value, 1f)
+        val shuffle = compose.onNode(hasText("Karıştır") and hasClickAction()).getUnclippedBoundsInRoot()
+        assertTrue("${shuffle.right}", shuffle.right.value <= 360f - 48f)
     }
 }

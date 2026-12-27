@@ -1,5 +1,7 @@
 package org.videolan.vlc.media
 
+import app.nagmedar.playback.PauseRule
+import app.nagmedar.playback.PausePress
 import android.support.v4.media.session.PlaybackStateCompat
 import android.os.SystemClock
 import android.util.Log
@@ -133,6 +135,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         fun hasMedia() = mediaList.size() != 0
         val repeating = MutableStateFlow(PlaybackStateCompat.REPEAT_MODE_NONE)
         val shuffling = MutableStateFlow(false)
+
+        /** Nağmedar 1.6.0: whether something follows what plays: the players' "next" is there to be pressed. */
+        val nextAvailable = MutableStateFlow(true)
     }
 
     private val medialibrary by lazy(LazyThreadSafetyMode.NONE) { Medialibrary.getInstance() }
@@ -182,6 +187,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      * playback stops after this item.
      */
     private fun syncEngineNext() {
+        nextAvailable.value = nextIndex != -1
         if (engine !== musicEngine) return
         val next = when {
             stopAfter == currentIndex -> null
@@ -226,6 +232,11 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     private var parsed = false
     var savedTime = 0L
 
+    /** Nağmedar 1.6.0: an item is being opened and has not said a length yet: the engine's is still the last one's. */
+    @Volatile
+    var opening = false
+        private set
+
     /** S-1302: the item handed over between the music engine and libVLC, to go on where it was. */
     private class CastResume(val index: Int, val uri: Uri, val positionMs: Long, val paused: Boolean)
 
@@ -260,6 +271,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      */
     val expandedFrom: String?
         get() = expansion?.takeIf { getCurrentMedia()?.uri?.toString() in it.children }?.from
+
+    /** Nağmedar 1.6.0: the queue is the last expansion's entries and nothing else (a station whose playlist names several addresses). */
+    fun holdsExpansionAlone(): Boolean = expansion?.let { from -> mediaList.copy.all { it.uri?.toString() in from.children } } == true
     val abRepeat by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<ABRepeat>().apply { value = ABRepeat() } }
     val abRepeatOn by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<Boolean>().apply { value = false } }
     val waitForConfirmationAudio by lazy(LazyThreadSafetyMode.NONE) { MutableLiveData<WaitConfirmation?>().apply { value = null } }
@@ -456,9 +470,22 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     }
 
     fun pause() {
+        // Nağmedar 1.6.0: whatever becomes of the current item's own pause below, no other engine sounds after it
+        engines.pauseOthers()
         // Nağmedar: paused while it waits (by the listener, a call, headphones unplugged): it opens paused
         if (reopenPending() && dropoutHold.pause()) {
             setDropoutState(PlaybackStateCompat.STATE_PAUSED)
+            return
+        }
+        // Nağmedar 1.6.0: a station that cannot be paused is stopped, and stays in the queue for play to open again
+        if (engine.isPlaying() && PauseRule.of(engine.pausable, service.isOnAir) == PausePress.Stops) {
+            val location = getCurrentMedia()?.location
+            if (location != null && dropoutHold.park(location)) {
+                engine.stop()
+                setDropoutState(PlaybackStateCompat.STATE_PAUSED)
+            } else {
+                service.stop()
+            }
             return
         }
         if (engine.pause()) {
@@ -655,6 +682,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         // Nağmedar (S-1104): a podcast show's volume boost never reaches the next media: the volume is given back before
         // anything is prepared (the engines carry it over), and the boost waits until the new media is playing
         ResumeHook.mediaChanging()
+        opening = true
         try {
             startIndex(index, flags, forceResume, forceRestart)
         } finally {
@@ -782,6 +810,8 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         NetworkMediaHook.options?.let { hook -> withContext(Dispatchers.IO) { runCatching { hook.optionsFor(uri) }.getOrDefault(emptyList()) } }
             ?.forEach { media.addOption(it) }
         media.setEventListener(this@PlaylistManager)
+        // 1.6.0: another item took the music engine while this one was made ready: libVLC does not play under it
+        if (engine !== player) return media.release()
         player.startPlayback(media, mediaplayerEventListener, start)
         player.setSlaves(media, mw)
         if (browserAudioActive) player.setVolume(0)
@@ -815,6 +845,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     fun hasPrevious() = prevIndex != -1
 
     fun hasNext() = nextIndex != -1
+
+    /** Nağmedar 1.6.0: what follows is what plays, again (a queue of one that repeats). */
+    fun nextIsCurrent() = nextIndex != -1 && nextIndex == currentIndex
 
     @MainThread
     override fun onItemAdded(index: Int, mrl: String) {
@@ -1351,6 +1384,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         private var lastTimeMetaSaved = 0L
 
         override suspend fun onEvent(event: MediaPlayer.Event) {
+            if (event.type == MediaPlayer.Event.Playing || event.type == MediaPlayer.Event.LengthChanged) opening = false
             // Nağmedar: the play and pause buttons of every surface follow the engine, either one
             when (event.type) {
                 MediaPlayer.Event.Playing -> enginePlaying.value = true

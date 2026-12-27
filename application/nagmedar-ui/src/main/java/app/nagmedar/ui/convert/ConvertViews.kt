@@ -53,13 +53,18 @@ import app.nagmedar.ui.components.NagCheckbox
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagProgressBar
+import app.nagmedar.ui.components.PartsText
+import app.nagmedar.ui.components.PathText
 import app.nagmedar.ui.components.SectionCaption
 import app.nagmedar.ui.components.SegmentedChoice
+import app.nagmedar.ui.components.fadingFoot
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.music.Track
 import app.nagmedar.ui.components.DialogCard
 import app.nagmedar.ui.components.DialogFrame
 import app.nagmedar.ui.library.pickedFolderLabel
+import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.theme.NagTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -122,7 +127,7 @@ private fun keepFolder(context: Context, prefs: SharedPreferences, before: Strin
     return folder
 }
 
-/** The window's content: what is converted, the choices, the folder, Vazgeç and Dönüştür. */
+/** The window's content: what is converted, the choices, the folder, Vazgeç and Dönüştür. 1.6.0: the only words under a choice are an example of a file's name. */
 @Composable
 fun ConvertSurface(
     tracks: List<Track>,
@@ -136,9 +141,10 @@ fun ConvertSurface(
     val colors = NagTheme.colors
     val locale = currentLocale()
     DialogCard(stringResource(R.string.nag_convert_title), Modifier.testTag("convert-dialog"), cardWidth = 520.dp) {
-        // the choices scroll on a short window; the title and the buttons stay
+        // the choices scroll on a short window, and fade out where there is more below; the title and the buttons stay
+        val scroll = rememberScrollState()
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            Modifier.weight(1f, fill = false).fadingFoot(scroll, FOOT_FADE, colors.surfaceRaised).verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
@@ -148,6 +154,24 @@ fun ConvertSurface(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            // warnings about these tracks, not explanations: 1.6.0: here, where they are seen without scrolling
+            val lossy = remember(tracks) { tracks.count { it.tech?.lossless == false } }
+            if (lossy > 0) {
+                Text(
+                    pluralStringResource(R.plurals.nag_convert_lossy, lossy, lossy),
+                    style = NagTheme.type.labelSmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.testTag("convert-lossy"),
+                )
+            }
+            if (!engineAvailable) {
+                Text(
+                    stringResource(R.string.nag_convert_no_engine),
+                    style = NagTheme.type.labelSmall,
+                    color = colors.danger,
+                    modifier = Modifier.testTag("convert-no-engine"),
+                )
+            }
             // the format, then its qualities
             Labelled(stringResource(R.string.nag_convert_format)) {
                 SegmentedChoice(
@@ -155,8 +179,8 @@ fun ConvertSurface(
                     selected = options.preset.codec,
                     onSelect = { codec -> if (codec != options.preset.codec) onOptions(options.copy(preset = firstOf(codec))) },
                     modifier = Modifier.testTag("convert-codec"),
+                    squeeze = true,
                 )
-                Text(stringResource(codecHint(options.preset.codec)), style = NagTheme.type.labelSmall, color = colors.textSecondary)
             }
             Labelled(stringResource(R.string.nag_convert_quality)) {
                 SegmentedChoice(
@@ -164,6 +188,7 @@ fun ConvertSurface(
                     selected = options.preset,
                     onSelect = { onOptions(options.copy(preset = it)) },
                     modifier = Modifier.testTag("convert-quality"),
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_rate)) {
@@ -175,12 +200,8 @@ fun ConvertSurface(
                     onSelect = { onOptions(options.copy(rate = it)) },
                     enabled = options.rateApplies,
                     modifier = Modifier.testTag("convert-rate"),
+                    squeeze = true,
                 )
-                when (options.preset.codec) {
-                    ConvertCodec.Opus -> Text(stringResource(R.string.nag_convert_rate_opus), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                    ConvertCodec.Mp3 -> Text(stringResource(R.string.nag_convert_rate_mp3), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                    ConvertCodec.Aac -> Unit
-                }
             }
             Labelled(stringResource(R.string.nag_convert_channels)) {
                 SegmentedChoice(
@@ -192,11 +213,7 @@ fun ConvertSurface(
                     onSelect = { onOptions(options.copy(channels = it)) },
                     enabled = options.channelsApply,
                     modifier = Modifier.testTag("convert-channels"),
-                )
-                Text(
-                    stringResource(if (options.channelsApply) R.string.nag_convert_channels_hint else R.string.nag_convert_channels_mp3),
-                    style = NagTheme.type.labelSmall,
-                    color = colors.textSecondary,
+                    squeeze = true,
                 )
             }
             Labelled(stringResource(R.string.nag_convert_naming)) {
@@ -208,6 +225,7 @@ fun ConvertSurface(
                     selected = options.naming,
                     onSelect = { onOptions(options.copy(naming = it)) },
                     modifier = Modifier.testTag("convert-naming"),
+                    squeeze = true,
                 )
                 val unknownArtist = stringResource(R.string.nag_unknown_artist)
                 val unknownAlbum = stringResource(R.string.nag_music_unknown_album)
@@ -231,37 +249,24 @@ fun ConvertSurface(
                     modifier = Modifier.testTag("convert-skip"),
                 )
             }
-            Labelled(stringResource(R.string.nag_convert_folder)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    val none = stringResource(R.string.nag_convert_folder_none)
-                    Text(
-                        if (options.folder.isEmpty()) none else pickedFolderLabel(options.folder, none),
-                        style = NagTheme.type.body,
-                        color = if (options.folder.isEmpty()) colors.textSecondary else colors.text,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).testTag("convert-folder"),
-                    )
-                    NagButton(
-                        stringResource(if (options.folder.isEmpty()) R.string.nag_snap_choose_folder else R.string.nag_snap_change_folder),
-                        onPickFolder,
-                        icon = NagIcons.Folder,
-                        modifier = Modifier.testTag("convert-pick-folder"),
-                    )
-                }
-            }
-            val lossy = remember(tracks) { tracks.count { it.tech?.lossless == false } }
-            val notes = listOfNotNull(
-                stringResource(R.string.nag_convert_originals),
-                lossy.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_convert_lossy, it, it) },
-            )
-            notes.forEach { note -> Text(note, style = NagTheme.type.labelSmall, color = colors.textSecondary) }
-            if (!engineAvailable) {
+        }
+        // 1.6.0: under what scrolls, always in sight: without a folder "Dönüştür" cannot be pressed
+        Labelled(stringResource(R.string.nag_convert_folder)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val none = stringResource(R.string.nag_convert_folder_none)
                 Text(
-                    stringResource(R.string.nag_convert_no_engine),
-                    style = NagTheme.type.labelSmall,
-                    color = colors.danger,
-                    modifier = Modifier.testTag("convert-no-engine"),
+                    if (options.folder.isEmpty()) none else pickedFolderLabel(options.folder, none),
+                    style = NagTheme.type.body,
+                    color = if (options.folder.isEmpty()) colors.textSecondary else colors.text,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).testTag("convert-folder"),
+                )
+                NagButton(
+                    stringResource(if (options.folder.isEmpty()) R.string.nag_snap_choose_folder else R.string.nag_snap_change_folder),
+                    onPickFolder,
+                    icon = NagIcons.Folder,
+                    modifier = Modifier.testTag("convert-pick-folder"),
                 )
             }
         }
@@ -278,6 +283,9 @@ fun ConvertSurface(
         }
     }
 }
+
+/** How high the choices fade out at their foot while there is more below. */
+private val FOOT_FADE = 32.dp
 
 /** A choice's caption above it. */
 @Composable
@@ -297,12 +305,6 @@ internal fun codecName(codec: ConvertCodec): String = when (codec) {
     ConvertCodec.Opus -> "Opus"
     ConvertCodec.Mp3 -> "MP3"
     ConvertCodec.Aac -> "AAC"
-}
-
-private fun codecHint(codec: ConvertCodec): Int = when (codec) {
-    ConvertCodec.Opus -> R.string.nag_convert_hint_opus
-    ConvertCodec.Mp3 -> R.string.nag_convert_hint_mp3
-    ConvertCodec.Aac -> R.string.nag_convert_hint_aac
 }
 
 /** "160 kbps", "V0 (değişken)". */
@@ -349,29 +351,32 @@ fun ConvertStatusBar(status: ConvertStatus?, onCancel: (String) -> Unit, onDetai
                             else -> stringResource(R.string.nag_convert_progress, p.index + 1, p.total, p.title)
                         }
                         val queued = status.queued.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.nag_convert_queued, it, it) }
-                        Text(
-                            listOfNotNull(line, queued).joinToString(" · "),
-                            style = NagTheme.type.labelSmall,
-                            color = colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.testTag("convert-status-line"),
-                        )
+                        val modifier = Modifier.testTag("convert-status-line")
+                        val style = NagTheme.type.labelSmall
+                        if (status.resumes || p?.waiting != null) {
+                            // 1.6.0: what it waits for and what comes next is never cut
+                            PartsText(listOfNotNull(line, queued), style, colors.textSecondary, modifier)
+                        } else {
+                            // as high for every title, so that the list under it does not move at each track: the title on one
+                            // line, on a phone what is queued under it, where a long title cannot push it out
+                            val compact = currentWidthClass() == WidthClass.Compact
+                            val shown = if (compact) line else listOfNotNull(line, queued).joinToString(" · ")
+                            Text(shown, style = style, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+                            if (compact && queued != null) Text(queued, style = style, color = colors.textSecondary, modifier = Modifier.testTag("convert-status-queued"))
+                        }
                     }
                     is ConvertStatus.Finished -> {
                         Text(
                             stringResource(if (status.cancelled) R.string.nag_convert_stopped_title else R.string.nag_convert_done_title),
                             style = NagTheme.type.bodyStrong,
                             color = colors.text,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
-                        Text(
-                            countsLine(res, status.converted, status.skipped, status.failed),
+                        PartsText(
+                            counts(res, status.converted, status.skipped, status.failed),
                             style = NagTheme.type.labelSmall,
                             color = if (status.failed > 0) colors.danger else colors.textSecondary,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.testTag("convert-status-line"),
                         )
                     }
@@ -393,12 +398,15 @@ fun ConvertStatusBar(status: ConvertStatus?, onCancel: (String) -> Unit, onDetai
     }
 }
 
-/** "11 dönüştürüldü · 1 atlandı · 2 başarısız": what is not nought, the converted always. */
-internal fun countsLine(res: Resources, converted: Int, skipped: Int, failed: Int): String = listOfNotNull(
+/** "11 dönüştürüldü · 1 atlandı · 2 başarısız" on one line: the notification's. */
+internal fun countsLine(res: Resources, converted: Int, skipped: Int, failed: Int): String = counts(res, converted, skipped, failed).joinToString(" · ")
+
+/** "11 dönüştürüldü", "1 atlandı", "2 başarısız": what is not nought, the converted always. */
+private fun counts(res: Resources, converted: Int, skipped: Int, failed: Int): List<String> = listOfNotNull(
     res.getQuantityString(R.plurals.nag_convert_done_converted, converted, converted),
     skipped.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.nag_convert_done_skipped, it, it) },
     failed.takeIf { it > 0 }?.let { res.getQuantityString(R.plurals.nag_convert_done_failed, it, it) },
-).joinToString(" · ")
+)
 
 /** S-1010: the summary of job [jobId] in a window: the counts, then the files left alone and those not made, each with why. */
 @Composable
@@ -430,8 +438,8 @@ fun ConvertSummarySurface(summary: ConvertSummary?, onDismiss: () -> Unit) {
         } else {
             val failed = summary.failed
             val skipped = summary.outcomes.filterIsInstance<ItemOutcome.Skipped>()
-            Text(
-                countsLine(res, summary.converted, summary.skipped, failed.count { it.reason != ConvertReason.Cancelled }),
+            PartsText(
+                counts(res, summary.converted, summary.skipped, failed.count { it.reason != ConvertReason.Cancelled }),
                 style = NagTheme.type.body,
                 color = colors.text,
                 modifier = Modifier.testTag("convert-summary-counts"),
@@ -461,7 +469,7 @@ private fun OutcomeRow(item: ConvertItem, reason: String, detail: String, danger
     val colors = NagTheme.colors
     Column(Modifier.fillMaxWidth()) {
         Text(item.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(item.path, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        PathText(item.path, style = NagTheme.type.labelSmall, color = colors.textSecondary)
         Text(reason, style = NagTheme.type.labelSmall, color = if (danger) colors.danger else colors.textSecondary)
         if (detail.isNotBlank()) Text(detail, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }

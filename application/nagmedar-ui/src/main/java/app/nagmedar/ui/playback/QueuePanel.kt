@@ -61,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
@@ -95,6 +96,7 @@ import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.shell.DetailBackHandler
 import app.nagmedar.ui.shell.WindowPage
 import app.nagmedar.ui.shell.rememberDetailMotion
+import app.nagmedar.ui.shell.tellsSideSheet
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagTheme
@@ -190,12 +192,8 @@ fun QueuePanel(
         }
         HorizontalRule()
         if (playing != null) {
-            Text(
-                stringResource(R.string.nag_now_playing),
-                style = NagTheme.type.labelSmall,
-                color = colors.textTertiary,
-                modifier = Modifier.padding(start = dimens.gapL, top = dimens.gapS, bottom = 2.dp),
-            )
+            // 1.6.0: the lit row says by itself that it plays (a screen reader hears it from the row)
+            Spacer(Modifier.size(dimens.gapXs))
             QueueRow(playing, isPlaying = true, onPlay = { actions.play(current) }, menu = null, handle = null)
             HorizontalRule(Modifier.padding(top = dimens.gapXs))
         }
@@ -208,7 +206,6 @@ fun QueuePanel(
                 Icon(NagIcons.Queue, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(28.dp))
                 Spacer(Modifier.size(dimens.gapS))
                 Text(stringResource(R.string.nag_queue_empty_title), style = NagTheme.type.bodyStrong, color = colors.text, textAlign = TextAlign.Center)
-                Text(stringResource(R.string.nag_queue_empty_desc), style = NagTheme.type.labelSmall, color = colors.textSecondary, textAlign = TextAlign.Center)
             }
         } else {
             val list = rememberLazyListState()
@@ -272,18 +269,6 @@ fun QueuePanel(
                 }
             }
         }
-        if (touch && upcoming.isNotEmpty()) {
-            Text(
-                stringResource(R.string.nag_queue_hint_touch),
-                style = NagTheme.type.labelSmall,
-                color = colors.textSecondary,
-                modifier = Modifier
-                    .padding(dimens.gapM)
-                    .fillMaxWidth()
-                    .background(colors.surfaceRaised, RoundedCornerShape(dimens.radiusControl))
-                    .padding(horizontal = dimens.gapM, vertical = dimens.gapS),
-            )
-        }
     }
 }
 
@@ -314,7 +299,10 @@ private fun summary(upcoming: List<QueueEntry>): String {
     return if (length > 0) count + " · " + durationWords(length) else count
 }
 
-/** A row of the queue: the artwork, the title, the artist and length; the handle at the end. */
+/**
+ * A row of the queue: the artwork, the title, the artist and length; the handle at the end. 1.6.0: the playing one's
+ * title takes a second line where one does not hold it (it stands above the list, whose rows keep their height).
+ */
 @Composable
 private fun QueueRow(entry: QueueEntry, isPlaying: Boolean, onPlay: () -> Unit, menu: (() -> List<MenuEntry>)?, handle: Modifier?) {
     val colors = NagTheme.colors
@@ -322,6 +310,7 @@ private fun QueueRow(entry: QueueEntry, isPlaying: Boolean, onPlay: () -> Unit, 
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val shape = RoundedCornerShape(dimens.radiusControl)
+    val playing = stringResource(R.string.nag_now_playing)
     Row(
         Modifier.fillMaxWidth().heightIn(min = dimens.minTarget.coerceAtLeast(52.dp)).padding(horizontal = dimens.gapS),
         verticalAlignment = Alignment.CenterVertically,
@@ -335,6 +324,7 @@ private fun QueueRow(entry: QueueEntry, isPlaying: Boolean, onPlay: () -> Unit, 
                     .focusRing(state, shape)
                     .background(if (isPlaying) colors.selection else stateBackground(state), shape)
                     .nagClickable(interaction, onPlay, onClickLabel = entry.title)
+                    .then(if (isPlaying) Modifier.semantics { stateDescription = playing } else Modifier)
                     .padding(horizontal = dimens.gapS, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -345,7 +335,7 @@ private fun QueueRow(entry: QueueEntry, isPlaying: Boolean, onPlay: () -> Unit, 
                         entry.title,
                         style = NagTheme.type.bodyStrong,
                         color = if (isPlaying) colors.onSelection else colors.text,
-                        maxLines = 1,
+                        maxLines = if (isPlaying) 2 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -403,7 +393,7 @@ fun rememberQueuePanelState(): QueuePanelState = rememberSaveable(saver = QueueP
  * (the page shrinks with the finger, as a detail does) and its back arrow close it. While it is
  * open nothing under it reacts to a touch, a scroll or a key ([blockInputBelow]), and once it is
  * up a screen reader reads only it. 1.0.2: dragged down while its list is at its top (or on its
- * title, what plays now, its hint) it follows the finger and closes past a third of the window or
+ * title, what plays now) it follows the finger and closes past a third of the window or
  * on a fling down, as the sheets do; short of that it springs back. A row's handle still moves the
  * row and a row swiped toward the start still goes. 1.0.3: its colour reaches behind the system's
  * navigation bar (the three buttons), its rows end above it. Let go to close, it carries on down at
@@ -473,8 +463,10 @@ fun QueueSheet(
     undo: UndoBarState? = null,
 ) {
     val colors = NagTheme.colors
+    // 1.6.0 (O18): the page beside it keeps its columns clear of it
+    val sheet = if (compact) Modifier else Modifier.tellsSideSheet()
     // 1.0.1: its empty places (the empty state, under the last row) keep the page beneath it still
-    Row(modifier.fillMaxHeight().then(if (compact) Modifier.fillMaxWidth() else Modifier.width(380.dp)).blockPointerBelow()) {
+    Row(modifier.then(sheet).fillMaxHeight().then(if (compact) Modifier.fillMaxWidth() else Modifier.width(380.dp)).blockPointerBelow()) {
         // a hairline between the screen and the panel
         if (!compact) Box(Modifier.width(1.dp).fillMaxHeight().background(colors.border))
         QueuePanel(entries, current, actions, onClose, Modifier.weight(1f).fillMaxHeight(), undo)

@@ -23,13 +23,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.NagmedarPreferences
 import app.nagmedar.ui.library.LibraryAccess
 import app.nagmedar.ui.library.LibraryContent
-import app.nagmedar.ui.library.LibraryScopes
-import app.nagmedar.ui.library.LibrarySection
 import app.nagmedar.ui.library.LocalLibraryAccess
 import app.nagmedar.ui.library.ScanState
 import app.nagmedar.ui.library.SafLibrary
-import app.nagmedar.ui.library.SourceActions
-import app.nagmedar.ui.library.SourceFolder
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
@@ -47,8 +43,8 @@ import org.videolan.medialibrary.interfaces.media.MediaWrapper
 /**
  * S-309: four steps, each skippable; refused media access leaves the app working with chosen
  * folders; the library asks for access when it may read nothing; a permission that is given says
- * so on its card, also when it was given while the window was away; the Sources step offers the
- * folders of Films, Series, Videos and Music, and asks for none of them.
+ * so on its card, also when it was given while the window was away; 1.6.0: the Sources step ends at
+ * its sources (the music's folders are Settings' alone).
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -206,90 +202,17 @@ class FirstRunTest {
         compose.onNodeWithText("İzin ver").assertDoesNotExist()
     }
 
-    private val device = StorageSource("/storage/emulated/0", "", removable = false, totalBytes = 0)
-
-    /** What the section rows ask of the app, written down: no picker, no preferences. */
-    private fun sourceActions() = SourceActions(
-        suggestions = emptyList(),
-        storages = listOf(device, drive),
-        pick = { calls += "pick:${it.key}" },
-        add = { section, folder -> calls += "add:${section.key}:${folder.location}" },
-        toggleExclude = { section, folder -> calls += "leaveOut:${section.key}:${folder.location}" },
-        remove = { section, folder -> calls += "take:${section.key}:${folder.location}" },
-    )
-
-    /** The Sources step the way the host builds it, over [scopes] as the library's store keeps them. */
-    private fun renderSources(scopes: LibraryScopes) {
-        compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
-                FirstRunFlow(FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true }, listOf(device, drive), emptyList(), actions) {
-                    SectionFolders(scopes, sourceActions())
-                }
-            }
-        }
-        compose.waitForIdle()
-    }
-
+    /** 1.6.0 (D12): the music's folders are chosen in Settings › Library alone; the step ends at its sources. */
     @Test
-    fun theSourcesStepOffersFoldersForEverySectionAndAsksForNone() {
-        renderSources(LibraryScopes.Empty)
-        compose.onNodeWithText("Müziğin klasörleri").performScrollTo().assertExists()
-        compose.onNodeWithText("Müzik").performScrollTo().assertExists()
-        // none chosen: the music shows all of the library
-        assertEquals(1, compose.onAllNodesWithTextCount("Kütüphanenin tümü"))
-        LibrarySection.entries.forEach { compose.onNodeWithTag("library-sources-add-${it.key}").performScrollTo().assertExists() }
-        // choosing is optional: the step goes on as it did
+    fun theSourcesStepOffersNoFolderSection() {
+        render(FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true })
+        compose.onNodeWithText("Müziğin klasörleri").assertDoesNotExist()
+        compose.onNodeWithTag("library-sources-add-music").assertDoesNotExist()
+        // nor says what the next step is: its words come with it
+        compose.onNodeWithText("ses çıkışı", substring = true, ignoreCase = true).assertDoesNotExist()
         compose.onNodeWithText("Devam · 3 kaynak").performClick()
         compose.onNodeWithText("Adım 3 / 4 · Ses çıkışı").assertExists()
         assertEquals(listOf("sources"), calls)
-    }
-
-    @Test
-    fun aFolderChosenForASectionShowsInItsRow() {
-        renderSources(
-            LibraryScopes.Empty
-                .plus(LibrarySection.Music, SourceFolder("/storage/emulated/0/Music/Plaklar"))
-                .plus(LibrarySection.Music, SourceFolder("/storage/1A2B-3C4D/Konserler")),
-        )
-        compose.onNodeWithText("Plaklar").performScrollTo().assertExists()
-        compose.onNodeWithText("Bu cihaz › Music › Plaklar").assertExists()
-        compose.onNodeWithText("Konserler").performScrollTo().assertExists()
-        compose.onNodeWithText("SAMSUNG T7 › Konserler").assertExists()
-        // the music shows its two folders, no more all of the library
-        assertEquals(1, compose.onAllNodesWithTextCount("2 klasör"))
-        assertEquals(0, compose.onAllNodesWithTextCount("Kütüphanenin tümü"))
-        compose.onNodeWithText("Devam · 3 kaynak").assertExists()
-    }
-
-    @Test
-    fun aFolderPickedLaterShowsInItsRowAtOnce() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val prefs = NagmedarPreferences(app.getSharedPreferences("first-run-sections", Context.MODE_PRIVATE))
-        compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
-                FirstRunFlow(FirstRunState(FirstRunStep.Sources).apply { mediaAccess = true }, listOf(device, drive), emptyList(), actions) {
-                    SectionFolders(prefs, sourceActions())
-                }
-            }
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText("Plaklar").assertDoesNotExist()
-        assertEquals(1, compose.onAllNodesWithTextCount("Kütüphanenin tümü"))
-
-        // the picker's answer goes to the library's own store, which the rows follow
-        compose.runOnUiThread {
-            prefs.updateLibrarySources(prefs.librarySources.plus(LibrarySection.Music, SourceFolder("/storage/emulated/0/Music/Plaklar")))
-        }
-        compose.waitForIdle()
-        compose.onNodeWithText("Plaklar").performScrollTo().assertExists()
-        assertEquals(0, compose.onAllNodesWithTextCount("Kütüphanenin tümü"))
-        assertEquals(listOf(LibrarySection.Music), LibrarySection.entries.filter { prefs.librarySources.constrained(it) })
-    }
-
-    @Test
-    fun theSectionRowsKeepTheTargetsBigAndNamed() {
-        renderSources(LibraryScopes.Empty.plus(LibrarySection.Music, SourceFolder("/storage/emulated/0/Music/Plaklar")))
-        checkTargets()
     }
 
     @Test

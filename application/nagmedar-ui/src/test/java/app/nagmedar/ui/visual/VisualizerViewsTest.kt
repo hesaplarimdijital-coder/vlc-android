@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.NagmedarPreferences
+import app.nagmedar.ui.R
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
@@ -120,7 +122,16 @@ class VisualizerViewsTest {
             NagmedarTheme(themeMode = ThemeMode.Light, inputMode = InputMode.Touch) { VisualizerSection(prefs, batteryWh = 44.66) }
         }
         compose.onNodeWithTag("visualizer-battery-warning").assertExists()
-        compose.onNodeWithText("projectM bu sürümde yok").assertExists()
+        // 1.6.0: a row says its name and its state; nothing about what this version does not have
+        val said = compose.onAllNodes(hasText("", substring = true) and hasClickAction().not()).fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].joinToString("") }
+        val res = ApplicationProvider.getApplicationContext<Context>().resources
+        val rows = listOf(
+            R.string.nag_vis_title, R.string.nag_vis_music, R.string.nag_vis_kind, R.string.nag_vis_fps,
+            R.string.nag_vis_battery_saver_title, R.string.nag_vis_battery_saver_hint, R.string.nag_vis_battery_warning,
+        ).map(res::getString)
+        assertEquals("one more line, the battery's share: $said", rows.size + 1, said.size)
+        assertTrue("$said", said.containsAll(rows))
         compose.onAllNodes(hasText("Açık") and hasClickAction())[0].performClick()
         compose.onNode(hasText("Osiloskop") and hasClickAction()).performClick()
         compose.onNode(hasText("60 fps") and hasClickAction()).performClick()

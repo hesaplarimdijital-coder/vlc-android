@@ -103,7 +103,7 @@ internal fun MusicSection(
     val vlcSettings = settings ?: remember(context) { Settings.getInstance(context) }
     var nagmedarEngine by remember { mutableStateOf(vlcSettings.getBoolean(NAGMEDAR_MUSIC_ENGINE, true)) }
     SettingsSection(stringResource(R.string.nag_settings_music)) {
-        SettingRow(stringResource(R.string.nag_settings_music_engine), subtitle = stringResource(R.string.nag_settings_music_engine_hint)) {
+        SettingRow(stringResource(R.string.nag_settings_music_engine), info = stringResource(R.string.nag_settings_music_engine_hint)) {
             SegmentedChoice(
                 options = listOf(true to stringResource(R.string.nag_music_engine_nagmedar), false to stringResource(R.string.nag_music_engine_libvlc)),
                 selected = nagmedarEngine && engineAvailable,
@@ -140,7 +140,11 @@ private fun OutputRows(settings: SharedPreferences, usbDacs: List<UsbDac>?, sign
     var output by remember { mutableStateOf(settings.getString(NAGMEDAR_MUSIC_OUTPUT, NAGMEDAR_OUTPUT_AUTO) ?: NAGMEDAR_OUTPUT_AUTO) }
     var refresh by remember { mutableIntStateOf(0) }
     var denied by remember { mutableStateOf(false) }
-    SettingRow(stringResource(R.string.nag_settings_output), subtitle = stringResource(R.string.nag_settings_output_hint)) {
+    // 1.6.0: why the signal is not bit-perfect is read with the explanation, unless bit-perfect was asked for ([OutputNow])
+    val asked = output == NAGMEDAR_OUTPUT_BIT_PERFECT || output == NAGMEDAR_OUTPUT_USB
+    val why = signalPath?.takeIf { !asked && it.output != null && !it.bitPerfect }?.let { stringResource(R.string.nag_sp_not_bit_perfect, reasonLabel(it.reason)) }
+    val hint = stringResource(R.string.nag_settings_output_hint)
+    SettingRow(stringResource(R.string.nag_settings_output), info = if (why == null) hint else "$hint\n\n$why") {
         SegmentedChoice(
             options = listOf(NAGMEDAR_OUTPUT_AUTO, NAGMEDAR_OUTPUT_AAUDIO, NAGMEDAR_OUTPUT_BIT_PERFECT, NAGMEDAR_OUTPUT_USB).map { it to outputLabel(it) },
             selected = output,
@@ -177,12 +181,15 @@ private fun OutputRows(settings: SharedPreferences, usbDacs: List<UsbDac>?, sign
             }
         }
     }
-    if (signalPath != null) OutputNow(signalPath, outputDevice)
+    if (signalPath != null) OutputNow(signalPath, outputDevice, asked)
 }
 
-/** "Now: Bit-perfect · Topping D90 · 96 kHz · 32 bit", and why it is not bit-perfect when it is not. */
+/**
+ * "Now: Bit-perfect · Topping D90 · 96 kHz · 32 bit". 1.6.0: and one word under it where it is
+ * bit-perfect; where the user asked for that (or the USB DAC) and does not get it, why.
+ */
 @Composable
-private fun OutputNow(path: SignalPath, device: String?) {
+private fun OutputNow(path: SignalPath, device: String?, asked: Boolean) {
     val context = LocalContext.current
     val output = path.output ?: return
     val locale = context.resources.locale()
@@ -195,11 +202,11 @@ private fun OutputNow(path: SignalPath, device: String?) {
     val colors = NagTheme.colors
     Column(Modifier.padding(top = NagTheme.dimens.gapXs)) {
         Text(stringResource(R.string.nag_output_now, parts.joinToString(" · ")), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-        Text(
-            if (path.bitPerfect) stringResource(R.string.nag_sp_bit_perfect) else stringResource(R.string.nag_sp_not_bit_perfect, reasonLabel(path.reason)),
-            style = NagTheme.type.labelSmall,
-            color = if (path.bitPerfect) colors.success else colors.textTertiary,
-        )
+        if (path.bitPerfect) {
+            Text(stringResource(R.string.nag_sp_bit_perfect), style = NagTheme.type.labelSmall, color = colors.success)
+        } else if (asked) {
+            Text(stringResource(R.string.nag_sp_not_bit_perfect, reasonLabel(path.reason)), style = NagTheme.type.labelSmall, color = colors.warning)
+        }
     }
 }
 
@@ -210,7 +217,7 @@ private fun CrossfadeRows(settings: SharedPreferences) {
     var crossfadeMs by remember { mutableStateOf(settings.getInt(NAGMEDAR_CROSSFADE_MS, 0)) }
     var curve by remember { mutableStateOf(settings.getString(NAGMEDAR_CROSSFADE_CURVE, NAGMEDAR_CROSSFADE_EQUAL_POWER) ?: NAGMEDAR_CROSSFADE_EQUAL_POWER) }
     var skipAlbum by remember { mutableStateOf(settings.getBoolean(NAGMEDAR_CROSSFADE_SKIP_ALBUM, true)) }
-    SettingRow(stringResource(R.string.nag_settings_crossfade), subtitle = stringResource(R.string.nag_settings_crossfade_hint)) {
+    SettingRow(stringResource(R.string.nag_settings_crossfade), info = stringResource(R.string.nag_settings_crossfade_hint)) {
         SegmentedChoice(
             options = listOf(0 to stringResource(R.string.nag_crossfade_off)) + CROSSFADE_STEPS_MS.map { it to stringResource(R.string.nag_crossfade_seconds, it / 1000) },
             selected = CROSSFADE_STEPS_MS.firstOrNull { it == crossfadeMs } ?: 0,
@@ -234,7 +241,7 @@ private fun CrossfadeRows(settings: SharedPreferences) {
                 },
             )
         }
-        SettingRow(stringResource(R.string.nag_settings_crossfade_album), subtitle = stringResource(R.string.nag_settings_crossfade_album_hint)) {
+        SettingRow(stringResource(R.string.nag_settings_crossfade_album), info = stringResource(R.string.nag_settings_crossfade_album_hint)) {
             SegmentedChoice(
                 options = listOf(true to stringResource(R.string.nag_crossfade_album_gapless), false to stringResource(R.string.nag_crossfade_album_fade)),
                 selected = skipAlbum,
@@ -262,7 +269,7 @@ private fun ReplayGainRows(settings: SharedPreferences, scanOverride: ReplayGain
     var mode by remember { mutableStateOf(settings.getString(NAGMEDAR_REPLAYGAIN_MODE, NAGMEDAR_REPLAYGAIN_OFF) ?: NAGMEDAR_REPLAYGAIN_OFF) }
     var preamp by remember { mutableStateOf(settings.getFloat(NAGMEDAR_REPLAYGAIN_PREAMP, 0f)) }
     var clip by remember { mutableStateOf(settings.getBoolean(NAGMEDAR_REPLAYGAIN_CLIP, true)) }
-    SettingRow(stringResource(R.string.nag_settings_replaygain), subtitle = stringResource(R.string.nag_settings_replaygain_hint)) {
+    SettingRow(stringResource(R.string.nag_settings_replaygain), info = stringResource(R.string.nag_settings_replaygain_hint)) {
         SegmentedChoice(
             options = listOf(
                 NAGMEDAR_REPLAYGAIN_OFF to stringResource(R.string.nag_replaygain_off),
@@ -287,11 +294,11 @@ private fun ReplayGainRows(settings: SharedPreferences, scanOverride: ReplayGain
                 },
             )
         }
-        SettingRow(stringResource(R.string.nag_settings_replaygain_clip), subtitle = stringResource(R.string.nag_settings_replaygain_clip_hint)) {
+        SettingRow(stringResource(R.string.nag_settings_replaygain_clip), info = stringResource(R.string.nag_settings_replaygain_clip_hint)) {
             NagSwitch(checked = clip, onCheckedChange = { on ->
                 clip = on
                 settings.edit().putBoolean(NAGMEDAR_REPLAYGAIN_CLIP, on).apply()
-            }, label = stringResource(R.string.nag_settings_replaygain_clip))
+            }, label = stringResource(if (clip) R.string.nag_prefs_on else R.string.nag_prefs_off))
         }
     }
     LoudnessScanRow(scanOverride)
@@ -304,7 +311,8 @@ private fun LoudnessScanRow(scanOverride: ReplayGainScan.Progress?) {
     val scan = scanOverride ?: live
     var redo by remember { mutableStateOf(false) }
     val colors = NagTheme.colors
-    SettingRow(stringResource(R.string.nag_rg_scan), subtitle = stringResource(R.string.nag_rg_scan_hint)) {
+    // 1.6.0: that it writes into the music files is said on the line, not only behind its ⓘ
+    SettingRow(stringResource(R.string.nag_rg_scan), subtitle = stringResource(R.string.nag_rg_scan_writes), info = stringResource(R.string.nag_rg_scan_hint)) {
         if (scan.running) {
             NagButton(stringResource(R.string.nag_rg_scan_stop), { ReplayGainScan.cancel() })
         } else {
@@ -336,7 +344,7 @@ private fun LoudnessScanRow(scanOverride: ReplayGainScan.Progress?) {
 @Composable
 private fun DsdRow(settings: SharedPreferences) {
     var dsd by remember { mutableStateOf(settings.getString(NAGMEDAR_DSD_MODE, NAGMEDAR_DSD_PCM) ?: NAGMEDAR_DSD_PCM) }
-    SettingRow(stringResource(R.string.nag_settings_dsd), subtitle = stringResource(R.string.nag_settings_dsd_hint)) {
+    SettingRow(stringResource(R.string.nag_settings_dsd), info = stringResource(R.string.nag_settings_dsd_hint)) {
         SegmentedChoice(
             options = listOf(NAGMEDAR_DSD_PCM to stringResource(R.string.nag_dsd_pcm), NAGMEDAR_DSD_DOP to stringResource(R.string.nag_dsd_dop)),
             selected = dsd,
@@ -366,7 +374,7 @@ private fun SoundRows(settings: SharedPreferences) {
     }
     val pitchText = pluralStringResource(R.plurals.nag_pitch_semitones, abs(pitch), signed)
     val pitchTitle = stringResource(R.string.nag_settings_pitch)
-    SettingRow(pitchTitle, subtitle = stringResource(R.string.nag_settings_pitch_hint)) {
+    SettingRow(pitchTitle, info = stringResource(R.string.nag_settings_pitch_hint)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             NagSlider(
                 value = (pitch + PITCH_RANGE) / (2f * PITCH_RANGE),

@@ -5,9 +5,17 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -19,6 +27,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.nagmedar.playback.RadioMetadata
 import app.nagmedar.ui.shell.LocalWidthClass
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.theme.InputMode
@@ -28,6 +37,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -37,7 +47,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowToast
 
-/** S-1105: the radio screen's search page: stations listed and played with a click or Enter, the filters, the menu, and its states. */
+/** S-1105, 1.6.0: the radio screen's Keşfet: stations listed and played with a click or Enter, the row of lists, the filters, the menu, and its states. */
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -54,10 +64,12 @@ class RadioPageTest {
     private val copied = mutableListOf<Station>()
     private var searchHandled = 0
     private lateinit var inputModes: InputModeManager
+    private val onAir = MutableStateFlow<RadioNow?>(null)
+    private var toggles = 0
 
-    private fun show(searchRequested: Boolean = false, width: WidthClass = WidthClass.Large): RadioController {
+    private fun show(searchRequested: Boolean = false, width: WidthClass = WidthClass.Large, home: String? = null): RadioController {
         val scope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
-        val controller = RadioController(directory, library, RadioPlayer(directory, library, sink, { now }, clickScope = inlineClicks()), scope, { now }, debounceMs = 0)
+        val controller = RadioController(directory, library, RadioPlayer(directory, library, sink, { now }, clickScope = inlineClicks()), scope, { now }, debounceMs = 0, playingNow = onAir, home = home)
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
                 CompositionLocalProvider(LocalWidthClass provides width) {
@@ -67,6 +79,7 @@ class RadioPageTest {
                         searchRequested = searchRequested,
                         onSearchHandled = { searchHandled++ },
                         onCopyAddress = { copied += it },
+                        onTogglePlay = { toggles++ },
                         now = { now },
                     )
                 }
@@ -77,17 +90,104 @@ class RadioPageTest {
     }
 
     @Test
-    fun theBestStationsAreListedWithWhatIsKnownOfThem() {
+    fun theStationsAreListedWithTheirCountryAndGenre() {
         directory.onSearch = { RadioSamples.all }
-        show()
+        val controller = show()
         compose.onNodeWithTag("station-a1-caz").assertExists()
         compose.onNodeWithText("Gece Cazı").assertExists()
         compose.onNodeWithText("Haber Hattı").assertExists()
-        // place, codec and bitrate, votes, tags
-        compose.onNodeWithText("Almanya · Almanca").assertExists()
+        compose.onNodeWithText("Türkiye · jazz").assertExists()
+        compose.onNodeWithText("Almanya · classical").assertExists()
+        // the codec and the bitrate on a wide window; the votes only where the list is ordered by them
         compose.onNodeWithText("MP3 · 128 kbps").assertExists()
+        compose.onNodeWithText("18.402 oy").assertDoesNotExist()
+        controller.search.sort(StationOrder.Votes)
+        compose.waitForIdle()
         compose.onNodeWithText("18.402 oy").assertExists()
-        compose.onNodeWithText("jazz · gece · enstrümantal").assertExists()
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun aPhonesRowHasNoCodecAndSaysTheVotesOnItsLine() {
+        directory.onSearch = { RadioSamples.all }
+        val controller = show(width = WidthClass.Compact)
+        compose.onNodeWithText("Türkiye · jazz").assertExists()
+        compose.onNodeWithText("MP3", substring = true).assertDoesNotExist()
+        controller.search.sort(StationOrder.Votes)
+        compose.waitForIdle()
+        compose.onNodeWithText("Türkiye · jazz · 18.402 oy").assertExists()
+    }
+
+    @Test
+    fun theStationOnTheAirIsMarkedAndAClickPausesIt() {
+        directory.onSearch = { RadioSamples.all }
+        show()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = true)
+        compose.waitForIdle()
+        compose.onNodeWithText("Çalıyor · Türkiye · jazz").assertExists()
+        compose.onNodeWithTag("station-a1-caz").performClick()
+        compose.waitForIdle()
+        assertEquals(1, toggles)
+        assertTrue("not started again", sink.played.isEmpty())
+        // its menu says the same
+        compose.onAllNodesWithContentDescription("Gece Cazı için diğer işlemler")[0].performClick()
+        compose.onNodeWithText("Duraklat").performClick()
+        assertEquals(2, toggles)
+        // paused it stays marked, and a click resumes it
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = false, paused = true)
+        compose.waitForIdle()
+        compose.onNodeWithText("Duraklatıldı · Türkiye · jazz").assertExists()
+        compose.onNodeWithTag("station-a1-caz").performClick()
+        assertEquals(3, toggles)
+        // another one is started
+        compose.onNodeWithTag("station-b2-haber").performClick()
+        compose.waitForIdle()
+        assertEquals("b2-haber", sink.played.single().station.uuid)
+        assertEquals(3, toggles)
+    }
+
+    /** 1.6.0: a station tapped is the one on the air before its sound comes: marked, but not "Duraklatıldı". */
+    @Test
+    fun aStationThatConnectsIsNotCalledPaused() {
+        directory.onSearch = { RadioSamples.all }
+        show()
+        onAir.value = RadioNow(RadioSamples.jazz, RadioMetadata.display("Gece Cazı", null), playing = false)
+        compose.waitForIdle()
+        compose.onNodeWithText("Duraklatıldı", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Çalıyor", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Türkiye · jazz").assertExists()
+    }
+
+    @Test
+    fun itOpensOnTheDevicesCountryWithTheWorldOneTapAway() {
+        show(home = "TR")
+        assertEquals(StationQuery(filters = StationFilters(countryCode = "TR"), order = StationOrder.Popularity), directory.searches.single())
+        chip("radio-filter-country", "Türkiye").assertIsSelected()
+        chip("radio-popular", "Popüler").assertIsNotSelected().performClick()
+        compose.waitForIdle()
+        assertEquals(null, directory.searches.last().filters.countryCode)
+        chip("radio-popular", "Popüler").assertIsSelected()
+        // and the country one tap back
+        chip("radio-filter-country", "Türkiye").assertIsNotSelected().performClick()
+        compose.waitForIdle()
+        assertEquals("TR", directory.searches.last().filters.countryCode)
+        chip("radio-filter-country", "Türkiye").assertIsSelected()
+    }
+
+    /** The control with [text] in the element tagged [tag]. */
+    private fun chip(tag: String, text: String) = compose.onNode(hasText(text) and hasClickAction() and hasAnyAncestor(hasTestTag(tag)))
+
+    @Test
+    fun aForeignNameNotFoundInTheCountryIsSearchedInTheWorld() {
+        directory.onSearch = { query -> if (query.filters.countryCode == null) listOf(RadioSamples.classical) else emptyList() }
+        show(home = "TR")
+        compose.onNodeWithTag("radio-search-field").performTextInput("klasik")
+        compose.waitForIdle()
+        compose.onNodeWithTag("radio-none").assertExists()
+        compose.onNodeWithText("Filtreleri temizle").assertDoesNotExist()
+        compose.onNodeWithText("Bütün dünyada ara").performClick()
+        compose.waitForIdle()
+        assertEquals("klasik", directory.searches.last().text)
+        compose.onNodeWithTag("station-c3-klasik").assertExists()
     }
 
     @Test
@@ -118,7 +218,8 @@ class RadioPageTest {
     @Test
     fun theMenuVotesAndCopiesTheAddress() {
         directory.onSearch = { listOf(RadioSamples.jazz) }
-        show()
+        show().search.sort(StationOrder.Votes)
+        compose.waitForIdle()
         compose.onAllNodesWithContentDescription("Gece Cazı için diğer işlemler")[0].performClick()
         compose.onNodeWithText("Akış adresini kopyala").performClick()
         compose.waitForIdle()
@@ -151,22 +252,49 @@ class RadioPageTest {
     }
 
     @Test
-    fun aFilterIsPickedFromTheDirectorysList() {
-        directory.countriesList = listOf(DirectoryCountry("Germany", "DE", 600), DirectoryCountry("Turkey", "TR", 800))
-        val controller = show()
-        compose.onNodeWithTag("radio-filter-country").performClick()
+    fun aCountryIsPickedFromTheDirectorysListWithTheDevicesFirst() {
+        directory.countriesList = listOf(DirectoryCountry("Germany", "DE", 600), DirectoryCountry("Turkey", "TR", 800), DirectoryCountry("Austria", "AT", 300))
+        val controller = show(home = "TR")
+        chip("radio-filter-country", "Türkiye").performClick()
+        compose.onNodeWithText("Avusturya").assertExists()
         compose.onNodeWithText("Almanya").performClick()
         compose.waitForIdle()
         assertEquals("DE", directory.searches.last().filters.countryCode)
-        assertEquals(1, controller.search.filters.count)
+        assertEquals("DE", controller.search.country)
+        chip("radio-filter-country", "Almanya").assertIsSelected()
+    }
+
+    @Test
+    fun withNoCountryKnownTheChipOffersTheList() {
+        directory.countriesList = listOf(DirectoryCountry("Germany", "DE", 600))
+        show()
+        chip("radio-popular", "Popüler").assertIsSelected()
+        chip("radio-filter-country", "Ülke").performClick()
+        compose.onNodeWithText("Almanya").performClick()
+        compose.waitForIdle()
+        assertEquals("DE", directory.searches.last().filters.countryCode)
+    }
+
+    @Test
+    fun aGenreIsPickedAndTheFiltersPanelClearsIt() {
+        directory.tagsList = listOf(DirectoryTag("jazz", 400), DirectoryTag("pop", 900))
+        show(home = "TR")
+        chip("radio-filter-tag", "Tür").performClick()
+        compose.onNodeWithText("jazz").performClick()
+        compose.waitForIdle()
+        assertEquals(StationFilters(countryCode = "TR", tag = "jazz"), directory.searches.last().filters)
+        chip("radio-filter-tag", "jazz").assertIsSelected()
+        compose.onNodeWithTag("radio-filter").performClick()
         compose.onNodeWithTag("radio-filters-clear").performClick()
         compose.waitForIdle()
-        assertEquals(0, directory.searches.last().filters.count)
+        assertEquals(StationFilters(countryCode = "TR"), directory.searches.last().filters)
     }
 
     @Test
     fun aCodecAndABitrateAreFilters() {
         show()
+        compose.onNodeWithTag("radio-filter-codec").assertDoesNotExist()
+        compose.onNodeWithTag("radio-filter").performClick()
         compose.onNodeWithTag("radio-filter-codec").performClick()
         compose.onNodeWithText("FLAC").performClick()
         compose.waitForIdle()
@@ -176,15 +304,25 @@ class RadioPageTest {
         val filters = directory.searches.last().filters
         assertEquals("FLAC", filters.codec)
         assertEquals(192, filters.minBitrate)
+        // the button says that a filter is on
+        compose.onNodeWithTag("radio-filter").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Filtre açık"))
     }
 
     @Test
     fun theOrderIsChosen() {
-        show()
+        val controller = show()
+        val button = compose.onNodeWithTag("radio-filter")
+        button.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        compose.onNodeWithTag("radio-filter").performClick()
         compose.onNodeWithTag("radio-sort").performClick()
         compose.onNodeWithText("En yüksek bit hızı").performClick()
         compose.waitForIdle()
         assertEquals(StationOrder.Bitrate, directory.searches.last().order)
+        // 1.6.0: the button is marked while the list is not in the page's own order, and says which it is
+        button.assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Sıralama: En yüksek bit hızı"))
+        controller.search.sort(StationOrder.Popularity)
+        compose.waitForIdle()
+        button.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
     }
 
     @Test
@@ -221,8 +359,8 @@ class RadioPageTest {
         controller.search.filter(StationFilters(tag = "yok"))
         compose.waitForIdle()
         compose.onNodeWithTag("radio-none").assertExists()
-        // the filters can be cleared from the bar
-        compose.onNodeWithTag("radio-filters-clear").performClick()
+        // there is one "Filtreleri temizle" on the page (D10)
+        compose.onNodeWithText("Filtreleri temizle").performClick()
         compose.waitForIdle()
         assertEquals(0, directory.searches.last().filters.count)
     }

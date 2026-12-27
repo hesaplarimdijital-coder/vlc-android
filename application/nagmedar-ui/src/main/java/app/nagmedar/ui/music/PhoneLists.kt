@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
+import app.nagmedar.ui.components.ClickPlays
 import app.nagmedar.ui.components.ListAppear
 import app.nagmedar.ui.components.LocalClickModifiers
 import app.nagmedar.ui.components.rememberClickPlays
@@ -55,7 +58,6 @@ import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.MultiSelection
 import app.nagmedar.ui.components.NagButton
-import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.SelectionBar
 import app.nagmedar.ui.components.collectState
@@ -68,8 +70,8 @@ import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.formatDuration
+import app.nagmedar.ui.shell.LocalDetailCovered
 import app.nagmedar.ui.shell.LocalShellBottomPadding
-import app.nagmedar.ui.shell.OnReselect
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.stats.TrackStats
 import app.nagmedar.ui.theme.InputMode
@@ -192,7 +194,7 @@ internal fun PhoneGroupList(
     val letters = remember(entries, alphabet) { if (words.letters) waveLetters(runsOf(entries, first), alphabet) else emptyList() }
     val wave = letters.count { it.count > 0 } >= 2
     // 1.0.8 (Desktop Kit 2.8.0): Müzik's entry tapped again: the groups go to their top
-    OnReselect { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
+    OnAgain(state.tops) { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
     // 1.0.3: on a phone the first groups arrive in turn, again for another way in, not when a group's tracks close
     val appear = rememberListAppear(state.view)
     LaunchedEffect(state.reveal, entries) {
@@ -217,7 +219,7 @@ internal fun PhoneGroupList(
                         val group = entry.item
                         val title = phoneGroupTitle(group, state.view)
                         // the menu plays the group's tracks, as the table's rows do one track
-                        val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group))) }
+                        val menu = { groupMenu(res, group, actions.playingFrom(groupSource(state.view, group)), state.view) }
                         ContextMenuArea(
                             entries = menu,
                             modifier = Modifier.listAppear(appear, index).padding(start = 8.dp, end = end, bottom = 4.dp),
@@ -263,12 +265,12 @@ private fun PhoneGroupRow(
         Row(
             Modifier
                 .weight(1f)
-                .height(64.dp)
+                .heightIn(min = 64.dp)
                 .focusRing(state, shape)
                 .clip(shape)
                 .background(stateBackground(state))
                 .nagClickable(interaction, onOpen)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -286,10 +288,12 @@ private fun PhoneGroupRow(
                         group.title == null -> colors.textSecondary
                         else -> colors.text
                     },
-                    maxLines = 1,
+                    // 1.6.0: a name takes two lines before it is cut, in every list of a phone; the line under it one
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(groupLine(group, view), style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val large = largeText()
+                ArtistFirstLine(groupLine(group, view, brief = large), group.artist, designText(13f, 18f), colors.textSecondary, maxLines = if (large) 2 else 1)
                 if (view == MusicView.Albums) ListeningTrace(group.tracks, stats, playing, Modifier.padding(top = 5.dp).fillMaxWidth(), tick = 7.dp, gap = 2.dp)
             }
         }
@@ -320,7 +324,6 @@ internal fun PhoneTrackList(
     shown: List<Track>,
     state: MusicBrowserState,
     actions: MusicActions,
-    stats: Map<String, TrackStats>,
     selection: MultiSelection,
     listState: LazyListState,
     leading: (@Composable () -> Unit)?,
@@ -329,11 +332,7 @@ internal fun PhoneTrackList(
     page: Boolean,
     appear: ListAppear,
 ) {
-    val colors = NagTheme.colors
-    val res = LocalContext.current.resources
     val locale = currentLocale()
-    val pointer = NagTheme.inputMode == InputMode.Pointer
-    val modifiers = LocalClickModifiers.current
     val plays = rememberClickPlays()
     val reduced = NagTheme.motion.reduced
     val room = with(LocalDensity.current) { chipsRoom.roundToPx() }
@@ -347,8 +346,12 @@ internal fun PhoneTrackList(
     val alphabet = rememberAlphabet()
     val letters = remember(entries, alphabet) { if (name != null) waveLetters(runsOf(entries, first), alphabet) else emptyList() }
     val wave = letters.count { it.count > 0 } >= 2
-    OnReselect { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
+    OnAgain(state.tops) { if (reduced) listState.scrollToItem(0) else listState.animateScrollToItem(0) }
     val end = if (wave) WAVE_ROOM else 8.dp
+    val large = largeText()
+    // 1.6.0: an album's tracks do not say its artist again, only another's
+    val albumArtist = group.artist?.takeIf { state.view == MusicView.Albums }
+    val here = remember(group.key, group.tracks, state.view, page) { if (page && state.view == MusicView.Albums) MusicLibrary.albumKeys(group) else emptySet() }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().testTag("music-tracks"),
@@ -364,71 +367,123 @@ internal fun PhoneTrackList(
                     )
                     is Lettered.Item -> {
                         val track = entry.item
-                        val index = entry.index
-                        val chosen = track.uri in selection.keys
-                        val menu: () -> List<MenuEntry> = {
-                            // on one of several selected rows, the menu is the selection's (Desktop Kit 1.0)
-                            if (chosen && selection.count > 1) {
-                                tracksMenu(res, shown.filter { it.uri in selection }, actions, rate = true)
-                            } else {
-                                actions.menu(track, play = { actions.play(shown, index) }, select = if (pointer) null else ({ selection.startSelecting(track.uri) }))
-                            }
-                        }
-                        ContextMenuArea(
-                            entries = menu,
+                        val artist = track.artist?.takeIf { it.isNotBlank() }
+                        PhoneTrackItem(
+                            track, entry.index, shown, keys, actions, selection, plays, playing,
                             modifier = Modifier.listAppear(appear, row).padding(start = 8.dp, end = end),
-                            accessibilityLabel = stringResource(R.string.nag_more_actions),
-                            asSheet = true,
-                            sheetTitle = track.title,
-                        ) {
-                            PhoneTrackRow(
-                                track, number = if (page) index + 1 else null, playing = track.uri == playing, chosen = chosen,
-                                selecting = selection.selecting, menu = menu,
-                                modifier = actions.rowModifier(track, atOnce = { track.uri in selection }) {
-                                    if (track.uri in selection && selection.count > 1) shown.filter { it.uri in selection } else listOf(track)
-                                },
-                            ) {
-                                selection.trackClick(track.uri, keys, modifiers, touchLayout = !pointer, plays) { actions.play(shown, index) }
-                            }
-                        }
+                            number = if (page) (entry.index + 1).toString() else null,
+                            line = if (page) {
+                                artist.takeIf { albumArtist == null || !it.equals(albumArtist, ignoreCase = true) }
+                            } else {
+                                // 1.6.0 (Y13): with large text the artist alone: beside the album neither was whole
+                                val album = track.album?.takeIf { it.isNotBlank() }
+                                if (large) artist ?: album else listOfNotNull(artist, album).joinToString(" · ")
+                            },
+                            here = here,
+                        )
                     }
                 }
             }
         }
         if (wave) ListWave(letters, listState, room, header != null, Modifier.align(Alignment.TopEnd))
-        // a selection being made: what it is and what can be done with it, under the chips
-        if (selection.count > 1 || selection.selecting) {
-            val chosen = shown.filter { it.uri in selection }
-            SelectionBar(
-                text = pluralStringResource(R.plurals.nag_selected_tracks, chosen.size, chosen.size),
-                onClear = selection::clear,
-                clearLabel = stringResource(R.string.nag_selection_clear),
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = chipsRoom, start = 8.dp, end = 8.dp)
-                    .background(colors.surfaceRaised, RoundedCornerShape(16.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            ) {
-                NagButton(stringResource(R.string.nag_selection_play), { actions.play(chosen, 0) }, primary = true)
-                NagButton(stringResource(R.string.nag_play_next), { actions.playNext(chosen) })
-                NagButton(stringResource(R.string.nag_add_to_queue), { actions.queue(chosen) })
-                actions.addToPlaylist?.let { add -> NagButton(stringResource(R.string.nag_pl_add), { add(chosen) }) }
-                actions.askRating?.let { ask -> NagButton(stringResource(R.string.nag_rate), { ask(chosen) }) }
-                actions.convert?.let { convert -> NagButton(stringResource(R.string.nag_convert), { convert(chosen) }) }
-                actions.share?.let { share -> NagButton(stringResource(R.string.nag_media_share), { share(chosen) }) }
-            }
+        PhoneSelectionBar(shown, selection, actions, chipsRoom)
+    }
+}
+
+/** A selection being made on a phone: what it is and what can be done with it, under the chips; nothing without one. */
+@Composable
+internal fun BoxScope.PhoneSelectionBar(shown: List<Track>, selection: MultiSelection, actions: MusicActions, chipsRoom: Dp) {
+    if (selection.count <= 1 && !selection.selecting) return
+    TrackSelectionBar(
+        shown, selection, actions,
+        Modifier
+            .align(Alignment.TopCenter)
+            .padding(top = chipsRoom, start = 8.dp, end = 8.dp)
+            .background(NagTheme.colors.surfaceRaised, RoundedCornerShape(16.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    )
+}
+
+/** The selected tracks of [shown] and what can be done with them together. */
+@Composable
+internal fun TrackSelectionBar(shown: List<Track>, selection: MultiSelection, actions: MusicActions, modifier: Modifier) {
+    val chosen = shown.filter { it.uri in selection }
+    SelectionBar(
+        text = pluralStringResource(R.plurals.nag_selected_tracks, chosen.size, chosen.size),
+        onClear = selection::clear,
+        clearLabel = stringResource(R.string.nag_selection_clear),
+        modifier = modifier,
+    ) {
+        NagButton(stringResource(R.string.nag_selection_play), { actions.play(chosen, 0) }, primary = true)
+        NagButton(stringResource(R.string.nag_play_next), { actions.playNext(chosen) })
+        NagButton(stringResource(R.string.nag_add_to_queue), { actions.queue(chosen) })
+        actions.addToPlaylist?.let { add -> NagButton(stringResource(R.string.nag_pl_add), { add(chosen) }) }
+        actions.askRating?.let { ask -> NagButton(stringResource(R.string.nag_rate), { ask(chosen) }) }
+        actions.convert?.let { convert -> NagButton(stringResource(R.string.nag_convert), { convert(chosen) }) }
+        actions.share?.let { share -> NagButton(stringResource(R.string.nag_media_share), { share(chosen) }) }
+    }
+}
+
+/**
+ * A track of a phone's list with what a tap, a long press and "⋮" do with it: the [index]th of [shown] ([keys]: their
+ * uris), which play from it. [number], [line]: [PhoneTrackRow]'s; [here]: the page's keys, for the menu's ways to others.
+ */
+@Composable
+internal fun PhoneTrackItem(
+    track: Track,
+    index: Int,
+    shown: List<Track>,
+    keys: List<Any>,
+    actions: MusicActions,
+    selection: MultiSelection,
+    plays: ClickPlays,
+    playing: String?,
+    modifier: Modifier = Modifier,
+    number: String? = null,
+    line: String? = null,
+    here: Set<String> = emptySet(),
+) {
+    val res = LocalContext.current.resources
+    val pointer = NagTheme.inputMode == InputMode.Pointer
+    val modifiers = LocalClickModifiers.current
+    val chosen = track.uri in selection.keys
+    val menu: () -> List<MenuEntry> = {
+        // on one of several selected rows, the menu is the selection's (Desktop Kit 1.0)
+        if (chosen && selection.count > 1) {
+            tracksMenu(res, shown.filter { it.uri in selection }, actions, rate = true)
+        } else {
+            actions.menu(track, play = { actions.play(shown, index) }, select = if (pointer) null else ({ selection.startSelecting(track.uri) }), here = here)
+        }
+    }
+    ContextMenuArea(
+        entries = menu,
+        modifier = modifier,
+        accessibilityLabel = stringResource(R.string.nag_more_actions),
+        asSheet = true,
+        sheetTitle = track.title,
+    ) {
+        PhoneTrackRow(
+            track, number, line?.takeIf { it.isNotEmpty() }, playing = track.uri == playing, chosen = chosen, selecting = selection.selecting, menu = menu,
+            modifier = actions.rowModifier(track, atOnce = { track.uri in selection }) {
+                if (track.uri in selection && selection.count > 1) shown.filter { it.uri in selection } else listOf(track)
+            },
+        ) {
+            selection.trackClick(track.uri, keys, modifiers, touchLayout = !pointer, plays) { actions.play(shown, index) }
         }
     }
 }
 
 /**
- * A track's row: its cover (in the ink's ring while it plays) or, on a group's page, its number; its title (in the ink
- * while it plays) and its artist and album; "⋮" with its menu. Selected, on the selection's colour.
+ * A track's row: its cover (in the ink's ring while it plays), its title (in the ink while it plays) and [line]; "⋮" with
+ * its menu. Selected, on the selection's colour. 1.6.0 (Y13): a long title takes a second line. 1.6.0 (the design's artist page): on a group's page its [number], its
+ * title on two lines when it is long, [line] only where it says something the page does not, its length at the end; the
+ * playing one's bars in place of its number, on the selection's colour.
  */
 @Composable
 private fun PhoneTrackRow(
     track: Track,
-    number: Int?,
+    number: String?,
+    line: String?,
     playing: Boolean,
     chosen: Boolean,
     selecting: Boolean,
@@ -440,52 +495,51 @@ private fun PhoneTrackRow(
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val shape = RoundedCornerShape(12.dp)
-    val line = if (number != null) {
-        listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, formatDuration(track.durationMs)).joinToString(" · ")
-    } else {
-        listOfNotNull(track.artist?.takeIf { it.isNotBlank() }, track.album?.takeIf { it.isNotBlank() }).joinToString(" · ")
-    }
+    val paged = number != null
+    // while a selection is being made its colour is the selection's alone
+    val lit = chosen || (paged && playing && !selecting)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
                 .weight(1f)
-                .height(64.dp)
+                .heightIn(min = if (paged && line == null) 52.dp else 64.dp)
                 .focusRing(state, shape)
                 .clip(shape)
-                .background(stateBackground(state, chosen))
+                .background(stateBackground(state, lit))
                 .semantics { if (selecting || chosen) selected = chosen }
                 .nagClickable(interaction, onClick)
-                .padding(horizontal = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (number != null) {
-                Text(
-                    number.toString(),
-                    style = designText(14f, 20f, if (playing) SemiBoldPlus else FontWeight.Normal),
-                    color = if (playing) colors.accentText else colors.textTertiary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 28.dp),
-                )
+                Box(Modifier.widthIn(min = 28.dp), contentAlignment = Alignment.Center) {
+                    if (playing) {
+                        PlayingBars(side = 18.dp)
+                    } else {
+                        Text(number, style = NagTheme.type.mono, color = if (lit) colors.onSelection else colors.textTertiary, textAlign = TextAlign.Center, maxLines = 1)
+                    }
+                }
             } else {
                 TrackCover(track, 48.dp, Modifier.coverRing(playing, colors.accent, 5.dp, gap = 2.dp))
             }
             Column(Modifier.weight(1f)) {
                 Text(
                     track.title,
-                    style = designText(15f, 20f, SemiBoldPlus),
+                    style = designText(15f, 20f, if (!paged || playing) SemiBoldPlus else FontWeight.Normal),
                     color = when {
-                        chosen -> colors.onSelection
+                        lit -> colors.onSelection
                         playing -> colors.accentText
                         else -> colors.text
                     },
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (line.isNotEmpty()) {
-                    Text(line, style = designText(13f, 18f), color = if (chosen) colors.onSelection else colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (line != null) {
+                    Text(line, style = designText(13f, 18f), color = if (lit) colors.onSelection else colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
+            if (paged) Text(formatDuration(track.durationMs), style = NagTheme.type.mono, color = if (lit) colors.onSelection else colors.textSecondary, maxLines = 1)
         }
         MoreButton(groups = { menu().toActionGroups() }, title = track.title, icon = NagIcons.MoreVertical)
     }
@@ -493,45 +547,37 @@ private fun PhoneTrackRow(
 
 /**
  * A group's page's header on a phone: the band under the chips (the page's own, [LocalPhoneBand]), the album's cover
- * (its menu changes it) or the group's sign, its name in Bodoni's italic and its line, then Oynat and Karıştır and the
- * converter.
+ * (its menu changes it), an artist's round picture (1.6.0) or the group's sign, its name in Bodoni's italic and its line,
+ * an album's artist in it a link to their page; then Oynat and Karıştır across the page. What else can be done with the
+ * group is in the chips' "⋮" (1.6.0: the converter too).
  */
 @Composable
-private fun PhoneGroupPageHeader(group: MusicGroup, view: MusicView, shown: List<Track>, actions: MusicActions, chipsRoom: Dp) {
+internal fun PhoneGroupPageHeader(group: MusicGroup, view: MusicView, shown: List<Track>, actions: MusicActions, chipsRoom: Dp) {
     val colors = NagTheme.colors
     val band = LocalPhoneBand.current
     val title = groupTitle(group, view)
     val ready = shown.isNotEmpty()
     Column(Modifier.fillMaxWidth().testTag("music-group-header")) {
         if (band != null) {
-            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand())
+            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand(covered = LocalDetailCovered.current))
         } else {
             Spacer(Modifier.height(chipsRoom))
         }
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (view == MusicView.Albums) {
-                AlbumCover(group, side = 88.dp)
-            } else {
-                GroupSign(view, group.title, 72.dp)
-            }
+            GroupPicture(group, view, if (view == MusicView.Albums) 88.dp else 72.dp)
             Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(Modifier.weight(1f)) {
                 Text(title, style = NagTheme.type.display, color = colors.text, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
-                Text(groupLine(group, view), style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                PageLine(group, view, onArtist = MusicLinks.artistOf(group)?.let { link -> { MusicLinks.open(link) } })
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            PlayPill(if (ready) ({ actions.play(shown, 0) }) else null)
-            ShufflePill(if (ready) ({ actions.play(shown.shuffled(), 0) }) else null)
-            Spacer(Modifier.weight(1f))
-            // S-1010: an album's, an artist's, a folder's tracks converted
-            actions.convert?.let { convert ->
-                NagIconButton(NagIcons.Convert, stringResource(R.string.nag_convert), { convert(shown) }, modifier = Modifier.testTag("music-convert"))
-            }
+            PlayPill(if (ready) ({ actions.play(shown, 0) }) else null, Modifier.weight(1f))
+            ShufflePill(if (ready) ({ actions.play(shown.shuffled(), 0) }) else null, Modifier.weight(1f))
         }
     }
 }

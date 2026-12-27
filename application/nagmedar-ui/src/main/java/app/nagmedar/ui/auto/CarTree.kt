@@ -3,6 +3,7 @@ package app.nagmedar.ui.auto
 import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.music.MusicGroup
 import app.nagmedar.ui.music.MusicLibrary
 import app.nagmedar.ui.music.MusicView
@@ -234,7 +235,7 @@ object CarDecades {
 object CarPodcasts {
     /**
      * The episodes left in the middle: not played, with a place the episode's page would offer to resume from
-     * ([PlaybackRules.shownPositionMs]); the one listened to last first. 1.0.3: [heard] is the order the app noted
+     * ([PlaybackRules.shownPositionMs]), 1.6.0: and not at its end ([leftAtItsEnd]); the one listened to last first. 1.0.3: [heard] is the order the app noted
      * (the episodes as they were last played, the latest first: [app.nagmedar.ui.podcast.ListenedEpisodes]); those it
      * does not know (played before 1.0.3) follow by [listened] (their place in the playback history, 0 the latest; null
      * when it is not there), then the newest.
@@ -242,7 +243,7 @@ object CarPodcasts {
     fun continuing(episodes: List<PodcastEpisode>, heard: List<Long> = emptyList(), listened: (PodcastEpisode) -> Int?): List<PodcastEpisode> {
         val rank = HashMap<Long, Int>()
         heard.forEachIndexed { i, id -> rank.putIfAbsent(id, i) }
-        return episodes.filter { !it.played && PlaybackRules.shownPositionMs(it.positionMs, it.played, null, durationMs = it.durationMs) > 0 }
+        return episodes.filter { !it.played && !it.leftAtItsEnd && PlaybackRules.shownPositionMs(it.positionMs, it.played, null, durationMs = it.durationMs) > 0 }
             .sortedWith(
                 compareBy<PodcastEpisode> { rank[it.id] ?: Int.MAX_VALUE }
                     .thenBy { listened(it) ?: Int.MAX_VALUE }
@@ -254,7 +255,7 @@ object CarPodcasts {
     fun pick(episodes: List<PodcastEpisode>, continuing: List<PodcastEpisode>): PodcastEpisode? {
         val ids = episodes.mapTo(HashSet()) { it.id }
         return continuing.firstOrNull { it.id in ids }
-            ?: episodes.filter { !it.played }.maxByOrNull { it.publishedAt }
+            ?: episodes.filter { !it.played && !it.leftAtItsEnd }.maxByOrNull { it.publishedAt }
             ?: episodes.maxByOrNull { it.publishedAt }
     }
 
@@ -602,36 +603,21 @@ class CarTree(private val data: CarData, private val look: CarLook, private val 
      * 1.0.3: the categories of [country]'s popular shows ([chart]), those with the most shows first (then by name); each
      * opens on its shows in the chart's order, its tile the cover of its first.
      */
-    private fun categories(country: String, chart: List<ChartShow>): List<CarItem> {
-        val shows = LinkedHashMap<Int, MutableList<ChartShow>>()
-        val names = HashMap<Int, String>()
-        chart.forEach { show ->
-            show.genres.forEach { genre ->
-                shows.getOrPut(genre.id) { ArrayList() } += show
-                names.getOrPut(genre.id) { look.category(genre) }
-            }
-        }
-        val collator = Collator.getInstance(look.locale)
-        val order = compareByDescending<Map.Entry<Int, List<ChartShow>>> { it.value.size }
-            .then { a, b -> collator.compare(names[a.key].orEmpty(), names[b.key].orEmpty()) }
-        return shows.entries.sortedWith(order).map { (genre, list) ->
+    private fun categories(country: String, chart: List<ChartShow>): List<CarItem> =
+        ApplePodcasts.categories(chart, look.locale, look::category).map { category ->
             CarItem(
-                id = CarIds.category(country, genre),
-                title = names[genre].orEmpty(),
-                subtitle = look.count(CarCount.Shows, list.size),
-                iconUri = look.webImage(list.first().hit.imageUrl),
+                id = CarIds.category(country, category.genre.id),
+                title = category.name,
+                subtitle = look.count(CarCount.Shows, category.shows.size),
+                iconUri = look.webImage(category.shows.first().hit.imageUrl),
                 browsable = true,
                 children = CarStyle.Grid,
             )
         }
-    }
 
     /** 1.0.3: the countries whose popular shows Keşfet lists: the device's first, then the others by name in the app's language. */
     private fun countries(): List<CarItem> {
-        val home = data.country()
-        val collator = Collator.getInstance(look.locale)
-        val others = ApplePodcasts.COUNTRIES.filter { it != home }.map { it to look.country(it) }.sortedWith { a, b -> collator.compare(a.second, b.second) }
-        return (listOf(home to look.country(home)) + others).map { (code, name) ->
+        return ApplePodcasts.countries(data.country(), look.locale) { look.country(it) }.map { (code, name) ->
             CarItem(id = CarIds.chart(code), title = name, iconUri = look.icon(CarIcon.Countries), browsable = true, children = CarStyle.Grid)
         }
     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +49,35 @@ class EqualizerSideTest {
             }
         }
         compose.waitForIdle()
+        // 1.6.0: the two come closed (a blind test under way opens its own)
+        open("Sinyal yolu")
+        if (ab.phase == AbTestState.Phase.Open) open("A/B dinleme testi")
         return ab
+    }
+
+    private fun open(section: String) = compose.onNode(hasText(section) and hasClickAction()).performScrollTo().performClick()
+
+    /** 1.6.0: closed, the path still shows its badge and the test what still plays. */
+    @Test
+    fun closedTheyStillSayWhatMatters() {
+        val ab = AbTestState(engine = { sent += it }, random = Random(3))
+        ab.listen(AbChoice.B)
+        show(samplePath(abSide = AbSide.B), ab)
+        open("Sinyal yolu")
+        open("A/B dinleme testi")
+        compose.onNodeWithText("Kör testi başlat").assertDoesNotExist()
+        compose.onNodeWithText("Kaynak").assertDoesNotExist()
+        compose.onNodeWithText("Bit-perfect değil", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("B çalıyor: A'yı seçene dek zincir atlanır.", useUnmergedTree = true).assertExists()
+    }
+
+    /** 1.6.0: what A, B and X are is behind the card's ⓘ. */
+    @Test
+    fun theTestIsExplainedBehindItsInfoButton() {
+        show(samplePath())
+        compose.onNodeWithText("Her turda X rastgele", substring = true).assertDoesNotExist()
+        compose.onNode(hasContentDescription("A/B dinleme testi: açıklama") and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithText("Her turda X rastgele", substring = true).assertExists()
     }
 
     @Test

@@ -118,4 +118,93 @@ class MusicLibraryTest {
         assertNull(releaseYearOf(0))
         assertNull(releaseYearOf(-1))
     }
+
+    // ------------------------------------------------------------ 1.6.0: a group of an older library, in a new one
+
+    private fun MusicLibrary.uris(view: MusicView, key: String): List<String> = groups(view).firstOrNull { it.key == key }?.tracks.orEmpty().map { it.uri }
+
+    /**
+     * What an open group shows and deletes while the new library's groups are made: never a track the new library does not
+     * have in it. Every group of every way in, over libraries changed at random (deleted, retagged, added).
+     */
+    @Test
+    fun nothingThatLeftAGroupIsStillInIt() {
+        val random = java.util.Random(16)
+        val artists = listOf("Ada", "Ada feat. Deniz", "Deniz", "Ada & Cem", "Cem", null)
+        val albums = listOf("Gece", "Tek", "gece", null)
+        fun one(id: Long) = track(
+            id, "t$id", artists[random.nextInt(artists.size)], albums[random.nextInt(albums.size)], albumArtist = artists[random.nextInt(artists.size)].takeIf { random.nextInt(3) == 0 },
+            folder = listOf("/a", "/b")[random.nextInt(2)], genre = listOf("Pop", "Rock", null)[random.nextInt(3)], year = listOf(1999, 2004, null)[random.nextInt(3)], tech = listOf(flac24, mp3, null)[random.nextInt(3)],
+        )
+        var left = 0
+        repeat(60) {
+            val before = MusicLibrary((1L..24L).map(::one), turkish)
+            fun changed() = MusicLibrary(before.tracks.mapNotNull { t -> when (random.nextInt(4)) { 0 -> null; 1 -> one(t.id); else -> t } } + (30L..33L).map(::one), turkish)
+            MusicView.entries.filter { it.grouped }.forEach { view ->
+                before.groups(view).forEach { group ->
+                    val after = changed()
+                    val still = after.still(view, group).map { it.uri }
+                    val now = after.now(view, group)
+                    assertTrue(after.uris(view, group.key).containsAll(still))
+                    assertEquals(after.uris(view, group.key).isEmpty(), now == null)
+                    // nor one more lost: those in both are kept
+                    assertEquals(group.tracks.map { it.uri }.filter { it in after.uris(view, group.key) }, still)
+                    left += group.tracks.size - still.size
+                }
+            }
+            listOf("ada", "deniz", "cem", "ada & cem", "").forEach { artist ->
+                val page = before.artistPage(artist) ?: return@forEach
+                val after = changed()
+                val cut = after.still(page) ?: return@forEach
+                // (named on a track without an album alone: no page, the cut one goes when that is known)
+                val exact = after.artistPage(artist) ?: return@forEach
+                val its = exact.artist.tracks.map { it.uri }.toSet()
+                if (exact.artist.by == cut.artist.by) assertTrue("$artist", its.containsAll(cut.artist.tracks.map { it.uri }))
+                cut.albums.forEach { album ->
+                    val same = exact.albums.firstOrNull { it.key == album.key }
+                    assertTrue(same != null && same.tracks.map { it.uri }.containsAll(album.tracks.map { it.uri }))
+                }
+            }
+        }
+        assertTrue(left > 100)
+    }
+
+    /** A tap plays the row tapped though tracks before it are gone. */
+    @Test
+    fun theTrackTappedPlaysWhateverIsGoneBeforeIt() {
+        fun there(gone: Set<Long>) = { t: Track -> t.title.takeIf { t.id !in gone } }
+        assertEquals(listOf("Neva Kâr", "Yağmur", "Uzak") to 1, playable(tracks.take(5), 3, there(setOf(2L, 3L))))
+        assertEquals("Uzak", playable(tracks.take(5), 3, there(setOf(4L))).let { (list, at) -> list[at] })
+        assertEquals(1, playable(tracks.take(3), 2, there(setOf(3L))).second)
+        assertEquals(emptyList<String>() to 0, playable(tracks.take(1), 0, there(setOf(1L))))
+    }
+
+    @Test
+    fun anOldOrderOfNewTracks() {
+        val old = listOf(tracks[2], tracks[0], tracks[1])
+        val now = listOf(tracks[0].copy(title = "Yeni"), tracks[2], tracks[4])
+        assertEquals(listOf("Gece", "Yeni", "Uzak"), old.orderOf(now).map { it.title })
+    }
+
+    /** An artist's page while the library is made ready: the artist's own albums at once, the whole page after; the small library's at once. */
+    @Test
+    fun aLargeLibrarysArtistIsNotMadeInTheTap() {
+        val large = MusicLibrary(
+            (1L..2_400L).map { i -> track(i, "t$i", "Sanatçı ${i / 12}", "Albüm ${i / 6}", number = (i % 6).toInt()) } + track(9_999, "konuk", "Başka feat. Sanatçı 7", "Konuk", albumArtist = "Başka"),
+            turkish,
+        )
+        large.groups(MusicView.Artists)
+        assertFalse(large.artistsReady())
+        val key = MusicLibrary.artistKey("Sanatçı 7")
+        val own = large.ownPage(key)!!
+        assertEquals(12, own.artist.tracks.size)
+        // nothing of the library was grouped for it
+        assertNull(large.madeGroups(MusicView.Albums))
+        large.prepareArtists()
+        assertTrue(large.artistsReady())
+        val whole = large.artistPage(key)!!
+        assertEquals(whole.albums.map { a -> a.key to a.tracks.map { it.uri } }, own.albums.map { a -> a.key to a.tracks.map { it.uri } })
+        assertEquals(listOf("Konuk"), whole.appearsOn.map { it.title })
+        assertTrue(library.artistsReady())
+    }
 }

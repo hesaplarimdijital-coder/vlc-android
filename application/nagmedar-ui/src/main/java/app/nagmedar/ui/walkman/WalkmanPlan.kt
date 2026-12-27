@@ -334,8 +334,8 @@ private fun rowMenu(
 
 /**
  * The table's columns by the rows' own (logical) numbers, the ViewModel's sort's: the transfer's 0 title, 1 artist,
- * 2 album, 3 format, 4 size, 5 target path; the skipped's 0 name, 1 reason, 2 format, 3 size, 4 source path. The check
- * box is none of them (-1).
+ * 2 album, 3 format, 4 size; the skipped's 0 name, 1 reason, 2 format, 3 size. The check box is none of them (-1).
+ * 1.6.0: the paths, which a column cut in the middle of a word, are whole in a row's details.
  */
 private fun columns(
     res: Resources,
@@ -364,7 +364,6 @@ private fun columns(
             if (!compact) add(2 to TableColumn<DiffRow>(res.getString(R.string.nag_walkman_col_album), ColumnWidth.Weight(1.1f)) { it.album })
             add(3 to format)
             add(4 to size)
-            if (!compact) add(5 to TableColumn<DiffRow>(res.getString(R.string.nag_walkman_col_target), ColumnWidth.Weight(2f), ellipsis = TextOverflow.MiddleEllipsis) { it.targetPath })
         }
     } else {
         buildList {
@@ -373,7 +372,6 @@ private fun columns(
             add(1 to TableColumn<DiffRow>(res.getString(R.string.nag_walkman_col_reason), ColumnWidth.Weight(1.5f)) { row -> row.skipped?.reason?.let { res.skipReasonLabel(it) } ?: DASH })
             add(2 to format)
             add(3 to size)
-            if (!compact) add(4 to TableColumn<DiffRow>(res.getString(R.string.nag_walkman_col_source), ColumnWidth.Weight(2f), ellipsis = TextOverflow.MiddleEllipsis) { it.sourcePath })
         }
     }
 }

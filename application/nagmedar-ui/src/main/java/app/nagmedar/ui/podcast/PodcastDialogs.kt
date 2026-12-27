@@ -93,7 +93,6 @@ internal fun AddAddressSurface(add: AddUi, onSubmit: (String) -> Unit, onDismiss
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
         val label = stringResource(R.string.nag_pod_add_label)
-        Text(stringResource(R.string.nag_pod_add_hint), style = NagTheme.type.label, color = colors.textSecondary)
         BasicTextField(
             value = value,
             onValueChange = { value = it },

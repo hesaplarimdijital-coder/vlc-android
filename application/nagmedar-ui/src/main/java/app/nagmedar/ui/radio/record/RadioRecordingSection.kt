@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -29,7 +28,7 @@ import app.nagmedar.ui.theme.NagTheme
  * S-1107: Settings › Radio: where the recordings of radio stations go (a folder chosen once with
  * the system's picker, else the app's own music folder), how short a track may be to be kept, a
  * little padding for the cuts, and how much room recording may take and what it does at the limit.
- * Cuts follow the titles a station sends, which are not sample-accurate: the hint says so.
+ * Cuts follow the titles a station sends, which are not sample-accurate: 1.6.0: said here alone, behind the card's ⓘ.
  */
 @Composable
 internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
@@ -40,8 +39,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
         if (uri != null) keepRadioRecordingFolder(context, prefs, uri)
     }
     fun change(edit: (RecordingSettings) -> RecordingSettings) = prefs.updateRadioRecording(edit(prefs.radioRecording))
-    SettingsSection(stringResource(R.string.nag_nav_radio)) {
-        Text(stringResource(R.string.nag_radio_rec_settings_hint), style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary)
+    SettingsSection(stringResource(R.string.nag_nav_radio), info = stringResource(R.string.nag_radio_rec_cuts_hint)) {
         val label = pickedFolderLabel(settings.folder, stringResource(R.string.nag_radio_rec_folder_default))
         SettingRow(stringResource(R.string.nag_radio_rec_folder), subtitle = label) {
             Row(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {
@@ -49,7 +47,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
                 NagButton(stringResource(R.string.nag_snap_change_folder), { runCatching { picker.launch(null) } }, modifier = Modifier.testTag("radio-rec-folder-change"))
             }
         }
-        SettingRow(stringResource(R.string.nag_radio_rec_min_length), subtitle = stringResource(R.string.nag_radio_rec_min_length_hint)) {
+        SettingRow(stringResource(R.string.nag_radio_rec_min_length)) {
             MenuButton(
                 seconds(res, settings.minSeconds, none = R.string.nag_radio_rec_no_minimum),
                 entries = {
@@ -66,7 +64,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
             label = stringResource(R.string.nag_radio_rec_keep_short),
             modifier = Modifier.testTag("radio-rec-keep-short"),
         )
-        SettingRow(stringResource(R.string.nag_radio_rec_pad_before), subtitle = stringResource(R.string.nag_radio_rec_pad_hint)) {
+        SettingRow(stringResource(R.string.nag_radio_rec_pad_before)) {
             MenuButton(
                 seconds(res, settings.padBeforeSeconds, none = R.string.nag_radio_rec_no_padding),
                 entries = {
@@ -89,7 +87,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
             )
         }
         Spacer(Modifier.height(NagTheme.dimens.gapS))
-        SettingRow(stringResource(R.string.nag_radio_rec_min_free), subtitle = stringResource(R.string.nag_radio_rec_min_free_hint)) {
+        SettingRow(stringResource(R.string.nag_radio_rec_min_free)) {
             val current = (settings.limits.minFreeBytes / StorageLimits.MB).toInt()
             val options = (StorageLimits.MIN_FREE_MB + current).distinct().sorted()
             MenuButton(
@@ -102,7 +100,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
                 modifier = Modifier.testTag("radio-rec-min-free"),
             )
         }
-        SettingRow(stringResource(R.string.nag_radio_rec_max_total), subtitle = stringResource(R.string.nag_radio_rec_max_total_hint)) {
+        SettingRow(stringResource(R.string.nag_radio_rec_max_total)) {
             val current = (settings.limits.maxTotalBytes / StorageLimits.GB).toInt()
             val options = (StorageLimits.MAX_TOTAL_GB + current).distinct().sortedWith(compareBy({ it == 0 }, { it }))
             MenuButton(
@@ -115,7 +113,7 @@ internal fun RadioRecordingSection(prefs: NagmedarPreferences) {
                 modifier = Modifier.testTag("radio-rec-max-total"),
             )
         }
-        SettingRow(stringResource(R.string.nag_radio_rec_on_limit), subtitle = stringResource(R.string.nag_radio_rec_on_limit_hint)) {
+        SettingRow(stringResource(R.string.nag_radio_rec_on_limit)) {
             SegmentedChoice(
                 options = listOf(
                     LimitAction.Stop to stringResource(R.string.nag_radio_rec_on_limit_stop),

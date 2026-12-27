@@ -81,6 +81,10 @@ class SmartPlaylistsTest {
         compose.onNodeWithTag("smart-new").performClick()
         compose.onNodeWithText("En sevilenler").performClick()
         compose.onNodeWithTag("smart-count").assertTextEquals("3 parça uyuyor")
+        // 1.6.0: on the line of the button that keeps them
+        val count = compose.onNodeWithTag("smart-count").fetchSemanticsNode().boundsInRoot
+        val save = compose.onNodeWithTag("smart-save").fetchSemanticsNode().boundsInRoot
+        assertTrue(count.center.y in save.top..save.bottom)
         compose.onNodeWithTag("smart-save").performClick()
         compose.waitForIdle()
         assertEquals(listOf("En sevilenler"), smartStore.kept.map { it.name })
@@ -117,5 +121,19 @@ class SmartPlaylistsTest {
         compose.waitForIdle()
         assertEquals(listOf("En çok çalınanlar"), smartStore.kept.map { it.name })
         assertEquals(listOf(SmartRule(SmartField.Plays, SmartOp.AtLeast, "20")), smartStore.kept.single().rules)
+    }
+
+    /** The page's count is of the lists it shows, with smart ones alone and beside a playlist. */
+    @Test
+    fun theHeaderCountsTheSmartListsToo() {
+        show(FakeSmartListStore(SmartTemplate.MostPlayed.build("En çok çalınanlar"), SmartTemplate.MostPlayed.build("Bu ay")), FakePlaylistStore())
+        compose.onNodeWithText("2 liste", substring = true).assertExists()
+        compose.onNodeWithText("0 liste", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun theHeaderCountsBothKinds() {
+        show(FakeSmartListStore(SmartTemplate.MostPlayed.build("En çok çalınanlar")))
+        compose.onNodeWithText("2 liste", substring = true).assertExists()
     }
 }

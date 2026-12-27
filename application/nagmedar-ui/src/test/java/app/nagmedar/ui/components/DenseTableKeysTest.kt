@@ -2,6 +2,8 @@ package app.nagmedar.ui.components
 
 import android.net.Uri
 import android.os.Parcelable
+import androidx.compose.ui.test.performClick
+import androidx.compose.material3.Text
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -103,5 +105,30 @@ class DenseTableKeysTest {
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("/Podcasts").assertIsSelected()
         assertNotEquals(0, compose.onAllNodesWithText("/Music").fetchSemanticsNodes().size)
+    }
+
+    /** 1.6.0: a heading over the row it starts with (an artist's tracks under their albums): the rows count as before. */
+    @Test
+    fun aHeadingStandsOverItsRow() {
+        val clicked = mutableListOf<Int>()
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                DenseTable(
+                    columns = listOf(TableColumn<String>("Ad", ColumnWidth.Weight(1f)) { it }),
+                    rows = listOf("Fener", "Kuyu", "Sis"),
+                    key = { it },
+                    onRowClick = { _, index -> clicked += index },
+                    leading = { Text("Albümler") },
+                    rowHeading = { row, _ -> if (row == "Kuyu") ({ Text("Gece Mavisi") }) else null },
+                )
+            }
+        }
+        compose.waitForIdle()
+        fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+        assertTrue(top("Albümler") < top("Ad"))
+        assertTrue(top("Fener") < top("Gece Mavisi") && top("Gece Mavisi") < top("Kuyu") && top("Kuyu") < top("Sis"))
+        compose.onNodeWithText("Kuyu").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf(1), clicked)
     }
 }

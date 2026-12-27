@@ -42,6 +42,8 @@ class GridStops internal constructor(private val state: LazyGridState, private v
             if (state.isFocused) {
                 focused = key
                 last = key
+                // one that went out of sight with the focus says nothing more
+                leading.clear()
             } else if (focused == key) {
                 focused = null
             }
@@ -50,10 +52,22 @@ class GridStops internal constructor(private val state: LazyGridState, private v
     /** On a cover's own buttons: reached from the cover (and with the mouse), not by Tab. */
     val buttons: Modifier = Modifier.focusProperties { canFocus = !TabNavigation.active }
 
-    /** On the grid itself: Tab from anywhere in it leaves it. */
+    /** Which of what stands over the covers has the focus: each speaks for itself alone, also as it comes into view without it. */
+    private val leading = HashSet<Any>()
+
+    /**
+     * 1.6.0: on what stands over the covers within the same grid (the Podcasts' shelves), each by its [key] there: its
+     * controls are stops of their own, one after another, and Tab goes on from the last of them to the covers.
+     */
+    fun lead(key: Any): Modifier = Modifier.onFocusChanged { if (it.hasFocus) leading += key else leading -= key }
+
+    /** On the grid itself: Tab from anywhere among its covers leaves it. */
     val grid: Modifier = Modifier
-        .onFocusChanged { hop.inside = it.hasFocus }
-        .onPreviewKeyEvent { hop.handle(it, focusManager) }
+        .onFocusChanged {
+            hop.inside = it.hasFocus
+            if (!it.hasFocus) leading.clear()
+        }
+        .onPreviewKeyEvent { leading.isEmpty() && hop.handle(it, focusManager) }
 }
 
 /** [GridStops] for the grid of [state] whose covers have [keys] (as the grid's item keys), [selected] the one selected. */

@@ -4,13 +4,17 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,6 +27,7 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -84,7 +89,9 @@ class CastPickerTest {
         show(CastPickerView.Devices(listOf(salon, kitchen), searching = true))
         compose.onNodeWithText("Chromecast").assertExists()
         compose.onNodeWithText("DLNA cihazı").assertExists()
-        compose.onNodeWithText("Cihazlar yanıt verdikçe görünür").assertExists()
+        // 1.6.0: a bar alone says it is still looking; its words are for a screen reader
+        compose.onNodeWithContentDescription("Cihazlar yanıt verdikçe görünür").assertExists()
+        compose.onNodeWithText("Cihazlar yanıt verdikçe görünür").assertDoesNotExist()
         row("Bu cihaz").assertIsSelected()
         row("Mutfak").performClick()
         assertEquals(listOf(kitchen), chosen)
@@ -125,9 +132,28 @@ class CastPickerTest {
     fun nothingFoundSaysWhatToCheck() {
         show(CastPickerView.Empty)
         compose.onNodeWithText("Cihaz bulunamadı").assertExists()
-        compose.onNodeWithText("Bu cihaz ve TV aynı Wi-Fi'de, misafir ağında değil.").assertExists()
         compose.onNodeWithText("Yeniden ara").performClick()
         assertEquals(1, searchedAgain)
+        // 1.6.0: what to check is asked for, by mouse, finger or keyboard, and put away again
+        val tip = "Bu cihaz ve TV aynı Wi-Fi'de, misafir ağında değil."
+        val why = compose.onNodeWithTag("cast-why")
+        compose.onNodeWithText(tip).assertDoesNotExist()
+        why.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Expand)).performClick()
+        compose.onNodeWithText(tip).assertExists()
+        compose.onNodeWithText("Bu ağdaki Chromecast", substring = true).assertExists()
+        compose.runOnIdle { inputModes.requestInputMode(ComposeInputMode.Keyboard) }
+        why.assert(SemanticsMatcher.keyIsDefined(SemanticsActions.Collapse)).requestFocus()
+        why.performKeyInput { pressKey(Key.Enter) }
+        compose.onNodeWithText(tip).assertDoesNotExist()
+    }
+
+    /** 1.6.0: the devices first, one line under them for all that is not cast as it is. */
+    @Test
+    fun theDevicesComeFirstAndOneLineUnderThem() {
+        show(CastPickerView.Devices(listOf(salon, kitchen), searching = false), notices = listOf(CastNotice.DsdAsPcm, CastNotice.EngineSettings))
+        val note = compose.onNodeWithTag("cast-notice")
+        assertTrue(note.fetchSemanticsNode().boundsInRoot.top >= row("Mutfak").fetchSemanticsNode().boundsInRoot.bottom)
+        compose.onNodeWithText("DSD, PCM olarak gönderilir; DSP ve ReplayGain uygulanmaz.").assertExists()
     }
 
     @Test

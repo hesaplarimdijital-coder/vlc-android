@@ -10,7 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -24,36 +26,50 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentWithReceiverOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.nagmedar.audio.DspMeter
@@ -69,6 +85,8 @@ import app.nagmedar.audio.withProfile
 import app.nagmedar.ui.R
 import app.nagmedar.ui.audio.latency.LatencyCenter
 import app.nagmedar.ui.components.GainSlider
+import app.nagmedar.ui.components.InfoButton
+import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MenuPopup
 import app.nagmedar.ui.components.NagButton
@@ -77,11 +95,16 @@ import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.NagSlider
 import app.nagmedar.ui.components.NagSwitch
+import app.nagmedar.ui.components.collectState
+import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.gainText
+import app.nagmedar.ui.components.nagClickable
+import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.player.equalizer.EqualizerPreset
 import app.nagmedar.ui.components.DropButton
 import app.nagmedar.ui.screens.PageHeader
 import app.nagmedar.ui.shell.LocalShellBottomPadding
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagTheme
 import kotlinx.coroutines.delay
 import org.videolan.tools.NAGMEDAR_DSP
@@ -162,8 +185,11 @@ fun rememberDspMeter(): DspMeter? = produceState<DspMeter?>(null) {
 /**
  * S-906: the music engine's DSP chain, from the preamp to the limiter: its response drawn, the
  * graphic and the parametric equaliser, a headphone profile, the limiter, the one key that
- * bypasses all of it, and the clip meter. [side] holds the signal path and the A/B test on a
- * wide window (beside the chain) or under it.
+ * bypasses all of it, and the clip meter. [side] holds the signal path and the A/B test.
+ *
+ * 1.6.0: the preset and the graphic equaliser come first, with the response and the preamp under
+ * them; the rest are sections that come closed (each opens in place), beside them on a wide window
+ * and under them on a narrow one. What a card explains is behind its ⓘ.
  */
 @Composable
 fun EqualizerScreen(
@@ -172,6 +198,14 @@ fun EqualizerScreen(
     side: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val dimens = NagTheme.dimens
+    val currentSide by rememberUpdatedState(side)
+    // moved, not made anew, when the window's width puts them elsewhere: an open section stays open
+    val sections = remember(state) {
+        movableContentWithReceiverOf<ColumnScope> {
+            ChainSections(state)
+            currentSide?.invoke(this)
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 1000.dp
         // 1.0.3: under a phone's bars (UnderShellBars) the page scrolls beneath them and its end rests clear of them
@@ -179,14 +213,14 @@ fun EqualizerScreen(
             PageHeader(title = stringResource(R.string.nag_eq_title), subtitle = stringResource(R.string.nag_eq_subtitle))
             Column(Modifier.padding(horizontal = dimens.pagePadding), verticalArrangement = Arrangement.spacedBy(dimens.gapM)) {
                 ChainBar(state, meter)
-                if (wide && side != null) {
+                if (wide) {
                     Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
                         Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(dimens.gapM)) { ChainCards(state) }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.gapM)) { side() }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dimens.gapM)) { sections() }
                     }
                 } else {
                     ChainCards(state)
-                    if (side != null) side()
+                    sections()
                 }
             }
             Spacer(Modifier.height(dimens.gapXl))
@@ -206,28 +240,39 @@ fun EqualizerSide(
 ) {
     // S-613: the output's latency profile, on the path's last stage
     val applied by LatencyCenter.applied.collectAsState()
-    SignalPathCard(path, outputDevice, blind = ab.phase == AbTestState.Phase.Blind, outputLatencyMs = applied?.delayMs ?: 0)
+    SignalPathCard(path, outputDevice, blind = ab.phase == AbTestState.Phase.Blind, outputLatencyMs = applied?.delayMs ?: 0, section = true)
     AbTestCard(ab, path)
 }
 
 @Composable
-private fun ColumnScope.ChainCards(state: EqualizerState) {
-    val bypassed = state.dsp.bypass
-    val dim = Modifier.alpha(if (bypassed) 0.55f else 1f)
+private fun ChainCards(state: EqualizerState) {
+    val dim = chainDim(state)
+    GraphicCard(state, dim)
     ResponseCard(state.dsp, dim)
     PreampCard(state, dim)
-    GraphicCard(state, dim)
+}
+
+/** 1.6.0: the chain's finer parts, each closed until it is asked for. */
+@Composable
+private fun ChainSections(state: EqualizerState) {
+    val dim = chainDim(state)
     ParametricCard(state, dim)
     ProfileCard(state, dim)
     LimiterCard(state, dim)
 }
 
-/** A card of the chain: its switch as its title, a hint, its controls; [trailing] at the title's end (a badge). */
+private fun chainDim(state: EqualizerState): Modifier = Modifier.alpha(if (state.dsp.bypass) 0.55f else 1f)
+
+/**
+ * A card of the chain: its switch as its title, a hint, its controls; [trailing] at the title's end (a badge).
+ * 1.6.0: [info] is a longer explanation, read behind the title's ⓘ.
+ */
 @Composable
 internal fun EqCard(
     title: String,
     modifier: Modifier = Modifier,
     hint: String? = null,
+    info: String? = null,
     enabled: Boolean? = null,
     onEnabledChange: ((Boolean) -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
@@ -236,6 +281,7 @@ internal fun EqCard(
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusCard)
+    var explained by remember { mutableStateOf(false) }
     Column(
         modifier
             .fillMaxWidth()
@@ -244,19 +290,108 @@ internal fun EqCard(
             .padding(dimens.gapL),
         verticalArrangement = Arrangement.spacedBy(dimens.gapS),
     ) {
-        if (enabled != null && onEnabledChange != null) {
-            NagSwitch(checked = enabled, onCheckedChange = onEnabledChange, label = title)
-        } else if (trailing != null) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                if (enabled != null && onEnabledChange != null) {
+                    NagSwitch(checked = enabled, onCheckedChange = onEnabledChange, label = title)
+                } else {
+                    Text(title, style = NagTheme.type.title, color = colors.text)
+                }
+            }
+            if (trailing != null) {
                 Spacer(Modifier.width(dimens.gapS))
                 trailing()
             }
-        } else {
-            Text(title, style = NagTheme.type.title, color = colors.text)
+            // 1.6.0: its sign in the column of the sections' arrows
+            if (info != null) InfoButton(title, explained, { explained = !explained }, Modifier.offset(x = dimens.infoToArrow))
         }
+        if (info != null && explained) InfoText(info)
         if (hint != null) Text(hint, style = NagTheme.type.labelSmall, color = colors.textTertiary)
         content()
+    }
+}
+
+/** How far a card's ⓘ, centred in its target, moves to stand over the arrow at the end of an [EqSection]'s line. */
+private val NagDimens.infoToArrow: Dp get() = (minTarget.coerceAtLeast(controlHeight) - icon) / 2
+
+/**
+ * 1.6.0: a card that opens and closes in place: its switch (when it has one) works closed too, the rest of its line
+ * opens it. [status] is a short line under the title while it is closed: what it is set to. TalkBack says it is
+ * collapsed or expanded; Enter and Space open it as a tap does.
+ */
+@Composable
+internal fun EqSection(
+    title: String,
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    status: String? = null,
+    statusColor: Color = NagTheme.colors.textSecondary,
+    info: String? = null,
+    enabled: Boolean? = null,
+    onEnabledChange: ((Boolean) -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = NagTheme.colors
+    val dimens = NagTheme.dimens
+    val shape = RoundedCornerShape(dimens.radiusCard)
+    val control = RoundedCornerShape(dimens.radiusControl)
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    var explained by remember { mutableStateOf(false) }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(colors.surface, shape)
+            .border(1.dp, colors.border, shape)
+            .padding(horizontal = dimens.gapL, vertical = dimens.gapS),
+        verticalArrangement = Arrangement.spacedBy(dimens.gapS),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (enabled != null && onEnabledChange != null) {
+                // named here: its visible title is the line beside it, which opens the section
+                NagSwitch(checked = enabled, onCheckedChange = onEnabledChange, label = "", modifier = Modifier.semantics { contentDescription = title })
+            }
+            Row(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .focusRing(state, control)
+                    .background(stateBackground(state), control)
+                    .semantics {
+                        if (open) collapse { onOpenChange(false); true } else expand { onOpenChange(true); true }
+                    }
+                    .nagClickable(interaction, { onOpenChange(!open) }),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(title, style = NagTheme.type.bodyStrong, color = colors.text)
+                    if (!open && status != null) Text(status, style = NagTheme.type.labelSmall, color = statusColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                if (trailing != null) {
+                    Spacer(Modifier.width(dimens.gapS))
+                    trailing()
+                }
+            }
+            if (open && info != null) InfoButton(title, explained, { explained = !explained })
+            // always at the line's end, after the ⓘ; the line itself is what the keyboard and TalkBack open
+            Box(
+                Modifier
+                    .size(width = 32.dp, height = 48.dp)
+                    .pointerHoverIcon(PointerIcon.Hand)
+                    .pointerInput(open) { detectTapGestures { onOpenChange(!open) } }
+                    .clearAndSetSemantics { },
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Icon(if (open) NagIcons.ChevronUp else NagIcons.ChevronDown, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
+            }
+        }
+        if (open) {
+            if (info != null && explained) InfoText(info)
+            content()
+            Spacer(Modifier.height(dimens.gapXs))
+        }
     }
 }
 
@@ -282,10 +417,10 @@ private fun ChainBar(state: EqualizerState, meter: DspMeter?) {
         ) {
             // each the bar's height, so they line up whatever their own
             val item = Modifier.heightIn(min = 48.dp)
+            Box(item, contentAlignment = Alignment.CenterStart) { PresetChoice(state) }
             Box(item, contentAlignment = Alignment.CenterStart) {
                 NagSwitch(checked = state.dsp.bypass, onCheckedChange = { on -> state.update { it.copy(bypass = on) } }, label = stringResource(R.string.nag_eq_bypass))
             }
-            Box(item, contentAlignment = Alignment.CenterStart) { PresetChoice(state) }
             Box(item, contentAlignment = Alignment.CenterStart) { NagButton(stringResource(R.string.nag_eq_reset_chain), { state.reset() }) }
             Box(item, contentAlignment = Alignment.CenterStart) { MeterView(meter) }
         }
@@ -325,7 +460,8 @@ private fun MeterView(meter: DspMeter?) {
     val context = LocalContext.current
     val locale = context.resources.locale()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Column {
+        // 1.6.0: a long reading wraps on a phone rather than squeezing the button after it
+        Column(Modifier.weight(1f, fill = false)) {
             Text(stringResource(R.string.nag_eq_meter), style = NagTheme.type.label, color = colors.textSecondary)
             if (meter == null || meter.frames == 0L) {
                 Text(stringResource(R.string.nag_eq_meter_idle), style = NagTheme.type.labelSmall, color = colors.textTertiary)
@@ -361,7 +497,7 @@ private fun ResponseCard(dsp: DspSettings, modifier: Modifier) {
     val context = LocalContext.current
     val locale = context.resources.locale()
     val description = stringResource(R.string.nag_eq_response)
-    EqCard(stringResource(R.string.nag_eq_response), modifier, hint = stringResource(R.string.nag_eq_response_hint)) {
+    EqCard(stringResource(R.string.nag_eq_response), modifier, info = stringResource(R.string.nag_eq_response_hint)) {
         Canvas(
             Modifier
                 .fillMaxWidth()
@@ -427,7 +563,7 @@ private fun PreampCard(state: EqualizerState, modifier: Modifier) {
     val locale = context.resources.locale()
     val dsp = state.dsp
     val auto = remember(dsp) { DspResponse.autoPreampDb(dsp.copy(autoPreamp = true, bypass = false), 48_000) }
-    EqCard(stringResource(R.string.nag_eq_preamp), modifier) {
+    EqCard(stringResource(R.string.nag_eq_preamp), modifier, info = stringResource(R.string.nag_eq_auto_preamp_hint)) {
         LabelledSlider(
             label = stringResource(R.string.nag_eq_preamp),
             valueText = decibels(dsp.preampDb, locale),
@@ -436,7 +572,7 @@ private fun PreampCard(state: EqualizerState, modifier: Modifier) {
             keyStep = 0.5f / 24,
         )
         NagSwitch(checked = dsp.autoPreamp, onCheckedChange = { on -> state.update { it.copy(autoPreamp = on) } }, label = stringResource(R.string.nag_eq_auto_preamp))
-        Text(stringResource(R.string.nag_eq_auto_preamp_hint, decibels(auto, locale)), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
+        Text(stringResource(R.string.nag_eq_auto_preamp_now, decibels(auto, locale)), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
     }
 }
 
@@ -449,7 +585,7 @@ private fun GraphicCard(state: EqualizerState, modifier: Modifier) {
     val colors = NagTheme.colors
     EqCard(
         stringResource(R.string.nag_eq_graphic), modifier,
-        hint = stringResource(R.string.nag_eq_graphic_hint),
+        info = stringResource(R.string.nag_eq_graphic_hint),
         enabled = dsp.graphicEnabled,
         onEnabledChange = { on -> state.update { it.copy(graphicEnabled = on) } },
     ) {
@@ -489,11 +625,18 @@ private val BAND_WIDTH = 30.dp
 @Composable
 private fun ParametricCard(state: EqualizerState, modifier: Modifier) {
     val dsp = state.dsp
-    EqCard(
-        stringResource(R.string.nag_eq_parametric), modifier,
-        hint = stringResource(R.string.nag_eq_parametric_hint),
+    var open by remember { mutableStateOf(false) }
+    val count = dsp.parametric.size
+    EqSection(
+        stringResource(R.string.nag_eq_parametric), open, { open = it }, modifier,
+        status = if (count > 0) pluralStringResource(R.plurals.nag_sp_bands, count, count) else null,
+        info = stringResource(R.string.nag_eq_parametric_hint),
         enabled = dsp.parametricEnabled,
-        onEnabledChange = { on -> state.update { it.copy(parametricEnabled = on) } },
+        onEnabledChange = { on ->
+            state.update { it.copy(parametricEnabled = on) }
+            // turned on with nothing in it: the place to add a band
+            if (on && count == 0) open = true
+        },
     ) {
         if (dsp.parametric.isEmpty()) {
             Text(stringResource(R.string.nag_eq_parametric_empty), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
@@ -508,7 +651,6 @@ private fun ParametricCard(state: EqualizerState, modifier: Modifier) {
 }
 
 /** One band of the parametric EQ: on or off, its filter, frequency, gain and Q. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (EqBand) -> Unit, onRemove: () -> Unit) {
     val context = LocalContext.current
@@ -530,19 +672,21 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
         Row(verticalAlignment = Alignment.CenterVertically) {
             NagCheckbox(checked = band.enabled, onCheckedChange = { onChange(band.copy(enabled = it)) }, label = stringResource(R.string.nag_eq_band_number, index + 1))
             Spacer(Modifier.width(dimens.gapS))
-            Box(Modifier.width(160.dp)) {
-                DropButton(stringResource(typeName(band.type)), enabled = enabled, label = typeLabel) { open = true }
-                MenuPopup(
-                    visible = open,
-                    onDismiss = { open = false },
-                    entries = EqType.entries.map { type -> MenuEntry.Item(stringResource(typeName(type)), { onChange(band.copy(type = type)) }, checked = type == band.type) },
-                    minWidth = 180.dp,
-                )
+            // 1.6.0: in a narrow card the filter's button gives way, not the one that removes the band
+            Box(Modifier.weight(1f)) {
+                Box(Modifier.widthIn(max = 160.dp)) {
+                    DropButton(stringResource(typeName(band.type)), enabled = enabled, label = typeLabel) { open = true }
+                    MenuPopup(
+                        visible = open,
+                        onDismiss = { open = false },
+                        entries = EqType.entries.map { type -> MenuEntry.Item(stringResource(typeName(type)), { onChange(band.copy(type = type)) }, checked = type == band.type) },
+                        minWidth = 180.dp,
+                    )
+                }
             }
-            Spacer(Modifier.weight(1f))
             NagIconButton(NagIcons.Delete, stringResource(R.string.nag_eq_remove_band), onRemove)
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapL), verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
+        SliderGroup(listOf(220.dp, 180.dp, 160.dp)) { (frequency, gain, q) ->
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_frequency),
                 valueText = frequencyText(band.freq, locale, compact = false),
@@ -550,7 +694,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(freq = significant(20.0 * 1000.0.pow(f.toDouble())))) },
                 keyStep = 1f / 120,
                 enabled = enabled,
-                modifier = Modifier.width(220.dp),
+                modifier = frequency,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_gain),
@@ -559,7 +703,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(gainDb = halfStep(f * 30.0 - 15))) },
                 keyStep = 0.5f / 30,
                 enabled = enabled && !passes,
-                modifier = Modifier.width(180.dp),
+                modifier = gain,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_q),
@@ -568,7 +712,7 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
                 onFraction = { f -> onChange(band.copy(q = (0.1 * 100.0.pow(f.toDouble()) * 100).roundToInt() / 100.0)) },
                 keyStep = 1f / 100,
                 enabled = enabled,
-                modifier = Modifier.width(160.dp),
+                modifier = q,
             )
         }
     }
@@ -599,11 +743,14 @@ private fun ProfileCard(state: EqualizerState, modifier: Modifier) {
         if (profile == null) Notices.show(context, bad) else state.addProfile(profile)
     }
     var choosing by remember { mutableStateOf(false) }
-    EqCard(
-        stringResource(R.string.nag_eq_profile), modifier,
-        hint = stringResource(R.string.nag_eq_profile_hint),
+    var opened by remember { mutableStateOf(false) }
+    EqSection(
+        stringResource(R.string.nag_eq_profile), opened, { opened = it }, modifier,
+        status = dsp.profileName.ifEmpty { null },
         enabled = dsp.profileEnabled,
         onEnabledChange = { on ->
+            // turned on with none kept: the place to bring one in
+            if (on && state.profiles.isEmpty()) opened = true
             if (on && dsp.profile.isEmpty()) state.profiles.firstOrNull()?.let(state::useProfile) else state.update { it.copy(profileEnabled = on) }
         },
     ) {
@@ -657,20 +804,20 @@ private fun ProfileCard(state: EqualizerState, modifier: Modifier) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
     val context = LocalContext.current
     val locale = context.resources.locale()
     val dsp = state.dsp
     val ms = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 1 }
-    EqCard(
-        stringResource(R.string.nag_eq_limiter), modifier,
-        hint = stringResource(R.string.nag_eq_limiter_hint),
+    var open by remember { mutableStateOf(false) }
+    EqSection(
+        stringResource(R.string.nag_eq_limiter), open, { open = it }, modifier,
+        status = decibels(dsp.limiterThresholdDb, locale) + "FS",
         enabled = dsp.limiterEnabled,
         onEnabledChange = { on -> state.update { it.copy(limiterEnabled = on) } },
     ) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapL), verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapXs)) {
+        SliderGroup(List(3) { 200.dp }) { (threshold, release, lookahead) ->
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_threshold),
                 valueText = decibels(dsp.limiterThresholdDb, locale) + "FS",
@@ -678,7 +825,7 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterThresholdDb = (f * 12.0 - 12).let { db -> Math.round(db * 10) / 10.0 }) } },
                 keyStep = 0.1f / 12,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = threshold,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_release),
@@ -687,7 +834,7 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterReleaseMs = significant(10.0 * 100.0.pow(f.toDouble()))) } },
                 keyStep = 1f / 80,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = release,
             )
             LabelledSlider(
                 label = stringResource(R.string.nag_eq_lookahead),
@@ -696,13 +843,30 @@ private fun LimiterCard(state: EqualizerState, modifier: Modifier) {
                 onFraction = { f -> state.update { it.copy(limiterLookaheadMs = halfStep(1 + f * 9.0)) } },
                 keyStep = 0.5f / 9,
                 enabled = dsp.limiterEnabled,
-                modifier = Modifier.width(200.dp),
+                modifier = lookahead,
             )
         }
     }
 }
 
 // ------------------------------------------------------------------ helpers
+
+/**
+ * Sliders that belong together: side by side, each of [widths] wide, where they all fit; 1.6.0: else one under the other,
+ * all as wide as the card. [content] gives each its modifier, in order.
+ */
+@Composable
+private fun SliderGroup(widths: List<Dp>, content: @Composable (List<Modifier>) -> Unit) {
+    val dimens = NagTheme.dimens
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val needed = widths.fold(dimens.gapL * (widths.size - 1)) { sum, width -> sum + width }
+        if (needed <= maxWidth) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapL)) { content(widths.map { Modifier.width(it) }) }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) { content(widths.map { Modifier.fillMaxWidth() }) }
+        }
+    }
+}
 
 /** A horizontal slider under its label, its value on the right. */
 @Composable

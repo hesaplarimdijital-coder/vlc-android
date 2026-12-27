@@ -1,5 +1,6 @@
 package app.nagmedar.ui.playback
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +28,6 @@ import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -36,6 +36,7 @@ import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MenuPopup
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
+import app.nagmedar.ui.components.PlayingName
 import app.nagmedar.ui.components.SliderMark
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
@@ -88,6 +89,9 @@ fun ChapterButtons(onStep: (forward: Boolean) -> Unit, modifier: Modifier = Modi
     }
 }
 
+/** Narrower than this between its two buttons the chapter's name stands without the list's icon. */
+private val NARROW_TITLE = 200.dp
+
 /**
  * S-1104: the chapters under a player's timeline: the previous and the next chapter, between them the name of the one
  * playing, which opens the list of them all (a choice goes there). Reachable by keyboard: every part takes the focus,
@@ -101,6 +105,8 @@ fun ChapterStrip(
     onStep: (forward: Boolean) -> Unit,
     onSeekToMs: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    /** 1.6.0: whether it plays: the chapter's name scrolls then where it does not fit ([PlayingName]). */
+    playing: Boolean = false,
 ) {
     if (chapters.isEmpty()) return
     val colors = NagTheme.colors
@@ -117,7 +123,9 @@ fun ChapterStrip(
     val shape = RoundedCornerShape(dimens.radiusControl)
     Row(modifier.fillMaxWidth().testTag("chapter-strip"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
         NagIconButton(NagIcons.ChapterPrevious, stringResource(R.string.nag_pod_chapter_previous), { onStep(false) }, shortcut = ShortcutId.PodcastPreviousChapter, modifier = Modifier.testTag("chapter-previous"))
-        Box(Modifier.weight(1f)) {
+        BoxWithConstraints(Modifier.weight(1f)) {
+            // 1.6.0: in a narrow panel the name has the room of the list's icon and of the air beside it
+            val tight = maxWidth < NARROW_TITLE
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -134,13 +142,13 @@ fun ChapterStrip(
                         role = Role.DropdownList,
                         onClickLabel = stringResource(R.string.nag_pod_tab_chapters),
                     )
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = if (tight) 2.dp else 10.dp)
                     .testTag("chapter-title"),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Icon(NagIcons.Chapters, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(dimens.icon))
-                Text(title, style = NagTheme.type.label, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                if (!tight) Icon(NagIcons.Chapters, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(dimens.icon))
+                PlayingName(title, NagTheme.type.label, colors.text, playing, Modifier.weight(1f).testTag("chapter-name"), hovered = state.hovered)
                 Icon(NagIcons.ChevronDown, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))
             }
             MenuPopup(

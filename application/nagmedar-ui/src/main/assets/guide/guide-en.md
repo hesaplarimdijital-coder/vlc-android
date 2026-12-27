@@ -14,7 +14,7 @@ Nağmedar is an audio player: music, podcasts and radio. It builds its library f
 
 ### The first time you open it
 1. **Media access:** grant the “Media files” permission, or use “Choose folder” to show only the folders you choose.
-2. **Sources:** media on this device, an external drive, the folders you chose, network shares, podcasts and radio. Tick the ones you want. Below them you can also choose the music's folders; with none, Music shows all of the library. You can change all of it later in Settings › Library.
+2. **Sources:** media on this device, an external drive, the folders you chose, network shares, podcasts and radio. Tick the ones you want. The music's folders are chosen in Settings › Library; with none, Music shows all of the library.
 3. **Audio output:** press “Play test sound”, then choose “I heard it” or “I didn't”.
 4. **Notifications:** allow them for the playback controls on the lock screen and for scan and download progress.
 
@@ -22,9 +22,9 @@ Every step can be skipped with “Skip”. To see the steps again, go to Setting
 
 ### In the library
 - The app opens on **Music**: tracks, artists, albums, genres, composers, years and folders.
-- On a phone, the **Recently played music** shelf at the top of Music shows the tracks you played last; in a wide window the same tracks are the toolbar's **Recently played** view.
+- The tracks you played last are in Music's **Recently played** tab, the newest first.
 - The library is scanned once: on later starts the Music list is there at once, and added or deleted files are picked up in the background. If a track is missing, use Settings › Library › “Rescan the library”.
-- The search box and {key:CommandPalette} search the library, the screens and the commands in one place.
+- The search box and {key:CommandPalette} search the library, the screens and the commands in one place. By touch the Search page finds artists, albums, tracks, the podcasts you follow and your favourite stations; the commands are behind the “Commands” chip. The page opens from the magnifier on Music on a phone, and from “Search” in the sidebar or the rail on a tablet.
 
 ### The music's folders
 Music can show only the folders you choose, subfolders included. With none chosen, it shows all the music of the library. Where: Settings › Library, or “Add folder” on Music's empty page.
@@ -34,7 +34,9 @@ Music can show only the folders you choose, subfolders included. With none chose
 
 > The folders belong to this device; they are not part of a backup.
 
-> On a phone the bottom bar holds Music, Podcasts, Radio and ⋯; ⋯ (More) lists the other screens: playlists, this device, network, streams, downloads, settings.
+> On a phone the bottom bar holds Music, Podcasts, Radio and ⋯; ⋯ (More) lists the other screens: playlists, up next, the equaliser, the sleep timer, this device, network, streams, downloads, Copy to Walkman. Settings are there too, and open from the gear in the header as well.
+
+> In Settings a row that has an explanation shows an ⓘ beside its name: a tap opens the explanation in place, another closes it.
 
 ## Network sources {network}
 
@@ -64,7 +66,7 @@ Local music files are played by Nağmedar's own **music engine**: an FFmpeg-deco
 ### Bit-perfect and USB DAC
 - Settings › Music › Output: Automatic, AAudio, bit-perfect or USB DAC. Automatic uses bit-perfect if the device accepts it (Android 14 and later; USB DAC or HDMI) and AAudio if not.
 - With bit-perfect, samples go through unmixed and unresampled. With USB DAC chosen, the DAC is driven directly and the DAC's own volume control is the app's volume; if the cable is pulled, the output falls back to another one.
-- The **signal path** panel beside the chain on the Equaliser page shows every stage from file to output; if the output is not bit-perfect, it gives the first reason.
+- The **signal path** shows every stage from file to output and, if the output is not bit-perfect, gives the first reason. Open it from its section on the Equaliser page, from Music's inspector, or by touching the format (“FLAC 24/96”) in the phone's player.
 
 ### Gapless, crossfade, ReplayGain
 - The tracks of an album follow each other with no gap or click: the next track is decoded ahead and taken over sample-accurately.
@@ -72,7 +74,7 @@ Local music files are played by Nağmedar's own **music engine**: an FFmpeg-deco
 - ReplayGain brings tracks to the same loudness: track or album gain, preamp, clipping prevention. “Scan the library” measures albums and writes the ReplayGain tags into the files when you start it; as with lyrics, a copy of each file is kept while it is written. A CUE sheet's tracks are skipped: they all share one file.
 
 ### Equaliser and tests
-- {key:Equalizer} (Audio › Equaliser…): a 20-band graphic equaliser, a 10-band parametric equaliser, an AutoEq headphone profile and a limiter. “Bypass the chain” turns all of it off with one key and makes the output bit-perfect.
+- {key:Equalizer} (Audio › Equaliser…): a 20-band graphic equaliser, a 10-band parametric equaliser, an AutoEq headphone profile and a limiter. The page opens on the presets and the graphic equaliser; the parametric equaliser, the headphone profile, the limiter, the signal path and the A/B test start closed, and a touch on their heading opens them. “Bypass the chain” turns all of it off with one key and makes the output bit-perfect.
 - The **A/B test** (on the Equaliser page; {key:AbSwitch} switches the side) compares the sound with the chain (A) and without it (B) at the same level; in the blind test X is A or B at random each round and the answers are revealed at the end.
 - Speed (pitch kept), pitch, balance and mono are set separately; DSD (DSF, DFF) and tracker modules (MOD, XM, IT…) play too.
 
@@ -80,12 +82,15 @@ Local music files are played by Nağmedar's own **music engine**: an FFmpeg-deco
 
 ## The music library and lists {music-library}
 
-On the Music page, filter, sort and make lists. On a tablet and in DeX there are three panes (groups, track table, the inspector on the right) and the player bar floats over the content as frosted glass; on a phone, touching the mini player opens the full-screen player (swipe the cover left for the next track; swiping it right works like Previous).
+On the Music page, filter, sort and make lists. On a tablet and in DeX Music's player is in the inspector on the right; while the inspector is hidden, and on the other pages, it is the bar at the bottom. On a phone, touching the mini player opens the full-screen player (swipe the cover left for the next track; swiping it right works like Previous).
 
-- **Toolbar:** Artists, Albums, Genres… on the left (a menu showing the current view in a narrow window and on a phone), Play, Shuffle, Columns and Filter on the right. You choose the table's columns with “Columns” or from the right-click menu of its header; a column title's menu moves that column left or right, and “Reset columns” brings back the first ones. Each view (Albums, Genres…) remembers its own columns.
-- **Inspector** ({key:ToggleInspector}): tabs for the track selected in the table, or the one playing when none is: Tags and spectrum (tags, format, waveform, the visualiser while it plays), Signal path, Lyrics and Queue. Drag its edge to widen it; its width and whether it is hidden are remembered. ← and → move between the tabs.
+- **Tabs:** Albums, Artists, Tracks, Recently played, Genres, Composers, Years, Folders. Touching the chosen tab again closes the open album or artist or, with nothing open, takes the list to its top. Albums, artists and the other groups show as covers or as a list.
+- **An artist's page:** their albums, **Appears on** (albums filed under someone else with a track that names them) and all their tracks: by album, most played or by name. Touch an album to open it; Back returns to the artist.
+- **An open album or artist** has its own Play, Shuffle and menu; the menu adds to the queue and to a playlist and has tags, cover, convert, share and delete. “Delete…” deletes the files from the device: it asks first, and it cannot be undone. “Go to the album” and “Go to the artist” in a track's menu open their pages.
+- **Toolbar:** in a wide window Filter, the order and Columns; Play and Shuffle are beside the title. A phone has Shuffle and the order's button, which says what the list is sorted by (“Name”, “Artist”…). You choose the table's columns with “Columns” or from the right-click menu of its header; a column title's menu moves that column left or right, and “Reset columns” brings back the first ones. Where room is short the track's name stays and the least important columns hide; the menu marks them “no room”. Each view (Albums, Genres…) remembers its own columns.
+- **Inspector** ({key:ToggleInspector}): shows what plays, with its cover, waveform and buttons, or the tags of another track selected in the table. Lyrics and Queue have their own buttons beside ⋯ ({key:PlayQueue} opens Queue too); the signal path, the tag editor (Edit), the visualiser and the sleep timer are in ⋯. While one of these is open, what plays stays in a strip under it with its buttons, and touching the strip goes back to it. Drag the inspector's edge to widen it; its width and whether it is hidden are remembered.
 - **Selection:** Ctrl+click adds or removes a track, Shift+click and Shift+↑/↓ select a range, {key:SelectAll} selects everything, Esc lets go. A right click on one of the selected rows opens a menu for all of them.
-- **Filters:** “Filter” opens the bit depth (16, 24, 32 bit, DSD, lossy) and sample rate filters in a panel; while a filter is on, a dot shows on the button, and “Clear the filters” turns them all off.
+- **Filters:** “Filter” (in ⋮ on a phone) opens the quick filters (Partly played, Never played, Added this year), the bit depth (16, 24, 32 bit, DSD, lossy), the sample rate and the lists of Checks in a panel. While a filter is on, the button says so in a wide window and a line over the list on a phone; “Clear the filters” turns them all off.
 - **Up next** ({key:PlayQueue}): “Play next” in a track's menu puts it right after the one playing, “Add to queue” at the end. Drag by the handle to reorder, or use Alt+↑/↓.
 - **Playlists:** every list, smart lists too, shows as a card: cover, name, track count, length and last play. Search the lists; sort them by name, last play or creation. Pressing the open list's name changes it in place (Enter keeps it, Esc leaves it); its menu has rename, duplicate, Play next, Add to queue, export and delete.
 - **Import and export:** M3U, M3U8, PLS and XSPF are imported and exported; files of lists made on another computer are found from their names.
@@ -97,15 +102,18 @@ On the Music page, filter, sort and make lists. On a tablet and in DeX there are
 - Behind the progress bar (the now playing pane, the phone's player, the bar at the bottom) the track's waveform shows faintly, with the elapsed and remaining time. While you drag the thumb a time bubble shows, and letting go seeks there; with the bar focused, ← and → seek 5 s, Home and End go to the start and the end.
 - The playback buttons: shuffle ({key:Shuffle}), previous, play or pause in a filled circle, next and repeat ({key:Repeat}). Shuffle or repeat, when on, shows in the accent colour with a dot under it; the repeat button turns in turn into “Repeat all” and “Repeat this one”, and the second has a “1” on it.
 - The Previous button and {key:Previous} first take the track back to its start; pressed within its first 3 seconds, or within 3 seconds of that restart, they go to the previous track. The notification, the lock screen, the widget and Bluetooth follow the same rule.
-- The artist and album names are links: the artist opens that artist's tracks in Artists, the album that album's tracks in Albums.
-- The volume (the bar's slider, {key:VolumeUp}, {key:VolumeDown}, {key:Mute}) is kept: it stays the same for the next track and when you open the app again; the first time it is 100%.
+- The Next button never ends playback: with no track after this one it is off. Seeking forward does not run to the end either.
+- While a podcast episode plays there are speed, back and forward by seconds and the sleep timer instead of shuffle, previous, next and repeat; the show's name opens its page and, on a phone, “Episode notes” the episode's. “Next” on a headset or in the notification goes 30 s forward when nothing follows the episode. While a station plays there are only play and pause.
+- A name that does not fit scrolls: it rests two seconds, passes three times, then waits at its start; pointing at it scrolls it again. With Android's “Remove animations” on it does not scroll.
+- The artist and album names are links: they open that artist's or album's page in Music. In the phone's player the name under “Playing from album” opens where the track is played from, too.
+- The volume (the slider in the bar and, with a mouse, in the inspector, {key:VolumeUp}, {key:VolumeDown}, {key:Mute}) is kept: it stays the same for the next track and when you open the app again; the first time it is 100%.
 
 ## Converter, sleep timer and alarm {convert-sleep}
 
 Write music files in another format as new files; let a sleep timer stop the music by itself, or wake to music or a radio station with the alarm.
 
 ### Converting music
-1. Select tracks (or press “Convert…” on the heading of an album, an artist or a folder).
+1. Select tracks, or open the menu of an album, an artist or a folder.
 2. Press “Convert…” and choose the format: Opus (128, 160, 192 kbps), MP3 (V0, 320 kbps) or AAC (256 kbps, M4A).
 3. Choose the destination folder once with the system's file chooser. The new files are written as “Artist/Album/03 Title” or into one folder; the original files are not touched.
 4. A multichannel source (5.1, 7.1) keeps its channel layout in Opus and AAC; to get two channels, choose “Mix down to stereo” under “Channels”. MP3 is always stereo. The tags, the cover and synced lyrics go along to the new file.
@@ -130,7 +138,9 @@ If the lyrics are late or early, {key:LyricsEarlier} and {key:LyricsLater} shift
 Open it with “Edit” in the lyrics view (“Time it” for a track with no synced lyrics).
 1. While the track plays, {key:LrcStamp} stamps the current position on the line; {key:LrcUnstamp} takes back the last stamp.
 2. {key:LrcWordMode} switches between line and word modes; {key:LrcLineUp} and {key:LrcLineDown} choose a line, {key:PlayPause} plays and pauses.
-3. Write the lyrics “Beside the file (.lrc)” or “To the tag”. The earlier lyrics are never deleted.
+3. Write the lyrics “Beside the file (.lrc)” or “In the tag”. The earlier lyrics are never deleted.
+
+On a phone “Stamp” and play are two large buttons at the bottom and “Save” is in the header; importing, the preview, shifting the last stamp and “Save in the tag, not an .lrc” are in ⋮.
 
 > While it writes to the tag, Nağmedar keeps a copy of the file: the written file is read back, and if its audio does not come out the same, the copy is put back; if the app closes while writing, this check happens at the next start. A file changed elsewhere meanwhile, or not found for a week, is left alone: its copy goes into “Recovered” in the app's folder on the storage, and a notice says where. If there is no room for the copy, the lyrics are not written and you are told why.
 
@@ -141,23 +151,23 @@ In Settings › Scrobbling sign in with Last.fm (user name and password; the pas
 
 The Podcasts screen keeps your subscriptions, new episodes and downloads. No account is needed.
 
-1. **Finding:** type in the search box ({key:PodcastSearch}); results come from Podcast Index, and from iTunes if they fall short. “Subscribe” adds one with a single tap (there is an Undo bar). If you have an RSS address, use “Add by RSS address…” in the three-dot menu.
+1. **Finding:** type in the search box ({key:PodcastSearch}); it searches when you pause, and the results come from Podcast Index, and from iTunes if they fall short. The **Discover** tab has your country's popular podcasts; you choose the category and the country. Tap a podcast to open its page: you can listen to its episodes without subscribing; “Subscribe” adds it to Subscriptions (there is an Undo bar). If you have an RSS address, paste it in the search box or use “Add by RSS address…” in the three-dot menu.
 2. **Moving:** “Import OPML…” brings in the list of another app; AntennaPod, Pocket Casts, Podcast Addict and Overcast read the same file. “Export OPML…” gives you your list of subscriptions.
-3. **Listening:** press the Play button on an episode's row; touching the row itself opens the episode page. Each episode resumes where you stopped (or after the intro) and counts as played near the end or at 95%; you are not asked “Resume where you stopped?”. An episode page has chapters, a transcript (when the show gives one; it follows playback and can be searched), notes and the download.
+3. **Listening:** press the Play button on an episode's row; touching the row itself opens the episode page. The button of the episode that plays is filled and pauses it; a half-heard one says how much is left, a new one has a dot before it. Over the subscriptions **Continue listening** has the half-heard episodes and **New episodes** the new ones. On a podcast's page you can list only the “Unplayed” or the “Downloaded” episodes, start from the oldest (remembered for each podcast) and search them with the magnifier. Each episode resumes where you stopped (or after the intro) and counts as played near the end or at 95%, and stays so; starting it over or “Mark as unplayed” makes it unplayed again. You are not asked “Resume where you stopped?”. For an episode played without subscribing the place is not kept. An episode page has the download, and the notes, chapters and transcript the show gives (a transcript follows playback and can be searched).
 4. **Chapters:** the playing episode's chapters are marked on the bar at the bottom, in the mini player, in the now playing pane, and in the phone's player; pointing at a mark shows the chapter's name. The “Previous chapter” and “Next chapter” buttons and the list of chapters are there; {key:PodcastPreviousChapter} and {key:PodcastNextChapter} move between chapters too.
 5. **Downloading:** “Download” puts the episode on the device; Tools › Downloads shows the downloads running, waiting, done and failed. In Settings › Podcasts you set how often to refresh (every 1, 3, 6, 12 or 24 hours), Wi-Fi only, notifications, the storage limit and the days after which played episodes are deleted.
-6. **Show settings:** each podcast's “Podcast settings” window has automatic download, speed (0.5–3×), skipping the intro and the outro, and volume boost. Volume boost (Off, Light, Strong) plays a quietly recorded show's episodes louder than your volume; other media play as usual. While a boosted episode plays, the volume slider and keys show and change your own volume, and the episode stays boosted over it.
+6. **Show settings:** “Podcast settings”, in ⋮ on the page of a podcast you follow, has automatic download, speed (0.5–3×), skipping the intro and the outro, and volume boost. Volume boost (Off, Light, Strong) plays a quietly recorded show's episodes louder than your volume; other media play as usual. While a boosted episode plays, the volume slider and keys show and change your own volume, and the episode stays boosted over it.
 
 > Podcast subscriptions are not part of a backup; export OPML instead.
 
 ## Radio {radio}
 
-The Radio screen finds internet radio stations in the Radio Browser directory and records them. Its tabs: Favourites, Recent, Search, Imported and Recordings.
+The Radio screen finds internet radio stations in the Radio Browser directory and records them. Its tabs: Favourites, Discover, Recent and Recordings. With a favourite the page opens on Favourites, without one on Discover.
 
-1. In the **Search** tab, search by name ({key:RadioSearch} goes there); filter by country, language, tag, codec and minimum bitrate, and sort by votes, most listened, name and bitrate.
-2. Play a station with Enter; in its right-click menu you can add it to favourites, record it, “Vote for this station” (once a day) and copy the stream address.
-3. Bring in M3U, M3U8 or PLS files with “Import a file…”; those already saved are counted apart.
-4. While one plays, the strip at the top of the page shows the station's logo, the “Artist - Track” title being broadcast and the play/pause button; the notification and the lock screen show it too.
+1. **Discover** opens on the most listened stations of the country you are in; “Popular” shows the whole world's. Search by name ({key:RadioSearch} goes there), change the country and the genre; language, codec, minimum bitrate and the order (most listened, votes, name, bitrate) are in “Filter”. For a name not found in the country there is “Search the whole world”.
+2. Touch a station (or press Enter) to play it; the row of the one that plays is marked, and touching it again pauses it. The star on a row adds it to favourites; in ⋯ or the right-click menu you can record it, “Vote for this station” (once a day) and copy the stream address.
+3. Bring in M3U, M3U8 or PLS files with ⋮ › “Import a file…”; those already saved are counted apart. The ones you brought in are in the same menu, under **Imported**.
+4. While one plays, the player shows the track, the artist and the station's name; in a wide window the strip at the top of the page does too. The notification and the lock screen show it as well.
 
 ### Radio recordings
 - **Recording:** {key:RadioRecord} or “Record” in a station's menu records the station that plays, and {key:RadioRecord} again stops it. The recording is cut into a new file at each new title the station announces (“Artist - Title.mp3”); the announcement is not sample-accurate, so a cut can be a second or two off. At most 3 stations are recorded at once.
@@ -167,7 +177,7 @@ The Radio screen finds internet radio stations in the Radio Browser directory an
 - **Settings › Radio:** the recording folder (by default the app's music folder), the shortest track, how much to keep before and after a title change, the free space to keep, the total size of recordings and what happens at the limit (“Stop recording” or “Delete the oldest”).
 - **Alarm:** Settings › Alarm plays a radio station as a wake-up alarm at the time and on the days you choose.
 
-> Scheduled recordings are part of a backup; the recorded audio is not. For a recording to start on the minute, allow Android's exact alarms; without them, the Recordings tab says “Scheduled recordings may start late”.
+> Scheduled recordings are part of a backup; the recorded audio is not. For a recording to start on the minute, allow Android's exact alarms; without them, the Recordings tab says “Recordings may start late”.
 
 ## Android Auto {auto}
 
@@ -186,10 +196,10 @@ Send music to a Chromecast or a DLNA device (a TV, a receiver, a speaker) on the
 
 1. Have the phone and the device on the same network.
 2. Press the Cast button in the bottom bar, in the mini player, in the now playing pane or in the phone's player; {key:Cast} or the Playback menu opens it too.
-3. Choose the device; found devices are updated as they come and go. “This device” ends the cast.
+3. Choose the device; found devices are updated as they come and go, and if there is none, press “Search again”. “This device” ends the cast.
 4. While casting, the player's controls drive the remote device; when casting stops, the track goes on on this device where it was.
 
-> If the device does not show in the list, check that both are on the same Wi-Fi (not a guest network), the TV is on and DLNA or media sharing is on, the Chromecast is awake, and the router has multicast (mDNS, UPnP) on and client isolation off. A VPN on this device can hide the local network. On Android 17 local network access must be allowed; without it the list says so and shows “Allow”.
+> If the device does not show in the list (“Why is it not here?” on the empty list says the same), check that both are on the same Wi-Fi (not a guest network), the TV is on and DLNA or media sharing is on, the Chromecast is awake, and the router has multicast (mDNS, UPnP) on and client isolation off. A VPN on this device can hide the local network. On Android 17 local network access must be allowed; without it the list says so and shows “Allow”.
 
 ## Remote access from a browser {remote-access}
 
@@ -208,7 +218,7 @@ Which parts (music, playlists, search), file and network browsers, history, play
 
 ## DeX, keyboard and mouse {desktop}
 
-In a wide window (DeX, an external display) Nağmedar works like a desktop app: a menu bar on top, a sidebar on the left, the player bar at the bottom.
+In a wide window (DeX, an external display) Nağmedar works like a desktop app: a menu bar on top, a sidebar on the left, the player bar at the bottom; on Music the player is in the inspector on the right.
 
 - **Menu bar:** the Media, Playback, Audio, Tools, View and Help menus, each item with its keys beside it. Pressing Alt alone, or F10, hands the keyboard to the menu bar. The Help menu has this guide and the shortcut card.
 - **Command palette** ({key:CommandPalette}): commands, screens, appearance settings and the library's artists, albums and tracks are searched in one box. A track is found by its title, its artist or its album; everything in the library that matches is listed.
@@ -267,7 +277,7 @@ Nağmedar has no account, no ads and no tracking. Scanning happens on the device
 
 - **Lyrics:** if there are no synced lyrics in the file or beside it, the track's title, artist, album and length go to lrclib.net (turn it off in Settings › Lyrics). Uploading lyrics to LRCLIB happens only if you ask for it.
 - **Covers:** if there is no cover in the file or the folder, the album's name and artist go to MusicBrainz, and the cover comes from the Cover Art Archive (turn it off in Settings › Covers).
-- **Podcasts and radio:** the word you search for goes to Podcast Index, iTunes or Radio Browser; the shows you subscribe to are read from their own servers. Radio Browser is told of each play as a “click”, and of your vote if you vote.
+- **Podcasts and radio:** the word you search for goes, as you type, to Podcast Index, iTunes or Radio Browser; when you open Discover, the code of the country whose list you ask for goes to Apple's podcast charts; the shows you subscribe to, and those whose page you open, are read from their own servers. Radio Browser is told of each play as a “click”, and of your vote if you vote.
 - **Android Auto:** when you open Podcasts › Discover, the code of the country whose list you ask for goes to Apple's podcast charts; a show you do not follow is read from its own server when you open it. When you open the Radio lists, the country, language or category you choose goes to Radio Browser.
 - **Scrobbling:** only if you sign in, the tracks you play go to Last.fm and ListenBrainz.
 - **Inside the same network:** casting and remote access talk only to devices on this network.

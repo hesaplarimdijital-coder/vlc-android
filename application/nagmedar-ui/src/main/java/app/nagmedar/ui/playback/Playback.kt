@@ -20,7 +20,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.nagmedar.ui.NagmedarActivity
-import app.nagmedar.ui.podcast.PodcastCenter
 import app.nagmedar.ui.radio.RadioSession
 import app.nagmedar.ui.shell.Destination
 import kotlinx.coroutines.channels.awaitClose
@@ -153,8 +152,9 @@ object PlaybackActions {
         if (service.isPlaying) service.pause() else service.play()
     }
 
+    /** 1.6.0: never stops what plays: with nothing after it, it plays on (an episode goes 30 s on). */
     fun next() {
-        PlaybackService.instance?.next()
+        PlaybackService.instance?.skipToNext()
     }
 
     /** The track restarts, or within three seconds of its start the one before plays (PlaylistManager.previous). */
@@ -167,11 +167,21 @@ object PlaybackActions {
         PlaybackService.instance?.setUserVolume(volume)
     }
 
-    /** S-1004: to [ms] of the current media (a line of its lyrics). */
+    /** S-1004: to [ms] of the current media (a line of its lyrics). 1.6.0: not before its length is known: libVLC would take it for the end. */
     fun seekToMs(ms: Long) {
         val service = PlaybackService.instance ?: return
         val length = service.length
-        service.seek(if (length > 0) ms.coerceIn(0L, length) else ms.coerceAtLeast(0L), fromUser = true)
+        if (length > 0) service.seek(ms.coerceIn(0L, length), fromUser = true)
+    }
+
+    /** 1.6.0: [seconds] on in what plays, back when negative (a podcast's buttons): quick presses add up, none ends it ([PlaybackService.skip]). */
+    fun skip(seconds: Int) {
+        PlaybackService.instance?.skip(seconds * 1_000L)
+    }
+
+    /** 1.6.0: the speed the user chooses: an episode's show keeps it (as one set with the keys). */
+    fun setSpeed(speed: Float) {
+        PlaybackService.instance?.setRate(PlaybackRules.clampSpeed(speed), true)
     }
 
     fun seekTo(fraction: Float) {
@@ -188,8 +198,9 @@ object PlaybackActions {
     fun nowPlayingDestination(): Destination? {
         val service = PlaybackService.instance ?: return null
         val media = service.currentMediaWrapper ?: return null
+        // 1.6.0: an episode first: it plays as audio, and so led to the music
+        if (isEpisode(service.currentMediaLocation)) return Destination.Podcasts
         if (media.type == MediaWrapper.TYPE_AUDIO) return Destination.Music
-        if (PodcastCenter.playing.value != null) return Destination.Podcasts
         val station = RadioSession.playing.value
         if (station != null && (service.currentMediaLocation == station.url || media.title == station.station.name)) return Destination.Radio
         return Destination.Streams

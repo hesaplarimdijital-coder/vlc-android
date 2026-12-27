@@ -21,7 +21,7 @@ import org.videolan.vlc.PlaybackService
  * What the playback service plays, as far as the radio screen cares: its address, the stream's
  * "now playing" text (ICY), whether it plays, the address it was expanded from when it is an entry
  * of a playlist ([entry]; null when the media is not an entry of the last expansion) and whether
- * it is a stream at all.
+ * it is a stream at all. 1.6.0: neither [playing] nor [paused], it is still connecting.
  */
 data class PlayingSnapshot(
     val url: String,
@@ -29,11 +29,12 @@ data class PlayingSnapshot(
     val playing: Boolean,
     val entry: String? = null,
     val isStream: Boolean = false,
+    val paused: Boolean = false,
 )
 
-/** The station on the air, and what its stream says is playing. */
+/** The station on the air, and what its stream says is playing; neither [playing] nor [paused] while it connects (1.6.0). */
 @Immutable
-data class RadioNow(val station: Station, val display: StreamDisplay, val playing: Boolean)
+data class RadioNow(val station: Station, val display: StreamDisplay, val playing: Boolean, val paused: Boolean = false)
 
 /**
  * S-1106: the radio screen's now-playing strip: the station started from the screen, as long as it
@@ -47,7 +48,7 @@ object RadioNowPlaying {
     fun of(stream: StationStream?, snapshot: PlayingSnapshot?): RadioNow? {
         if (stream == null || snapshot == null) return null
         if (!isStation(stream, snapshot)) return null
-        return RadioNow(stream.station, RadioMetadata.display(stream.station.name, snapshot.nowPlaying), snapshot.playing)
+        return RadioNow(stream.station, RadioMetadata.display(stream.station.name, snapshot.nowPlaying), snapshot.playing, snapshot.paused)
     }
 
     /**
@@ -74,7 +75,10 @@ object RadioNowPlaying {
         } else {
             callbackFlow<PlayingSnapshot?> {
                 fun snapshot() = service.currentMediaWrapper?.let {
-                    PlayingSnapshot(it.uri.toString(), it.nowPlaying, service.isPlaying, service.playlistManager.expandedFrom, it.type == MediaWrapper.TYPE_STREAM)
+                    PlayingSnapshot(
+                        it.uri.toString(), it.nowPlaying, service.isPlaying, service.playlistManager.expandedFrom,
+                        it.type == MediaWrapper.TYPE_STREAM, service.isPaused,
+                    )
                 }
                 val callback = object : PlaybackService.Callback {
                     override fun update() {

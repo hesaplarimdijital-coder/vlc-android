@@ -372,6 +372,28 @@ class PodcastNetworkTest {
         assertFalse("country=" in ITunesDirectory.searchUrl(ITunesDirectory.BASE_URL, "x", 5, "tur").toString())
     }
 
+    /** 1.6.0: a country's popular shows: Apple's list, then one lookup for the feeds of all of them; no request a show. */
+    @Test
+    fun aChartIsTwoRequests() = runBlocking {
+        respond = { request ->
+            val name = if (request.url.host == "rss.marketingtools.apple.com") "chart-tr.json" else "lookup-tr.json"
+            reply(request, 200, Fixtures.bytes(name), "application/json")
+        }
+        val shows = ITunesDirectory(agent, "us", fastPace(), client).top("TR")
+        assertEquals(listOf("/api/v2/tr/podcasts/top/100/podcasts.json", "/lookup"), requests.map { it.url.encodedPath })
+        assertEquals(29, requests[1].url.queryParameter("id")!!.split(',').size)
+        assertEquals("TR", requests[1].url.queryParameter("country"))
+        assertTrue(requests.all { it.header("User-Agent") == agent })
+        assertEquals(27, shows.size)
+        assertEquals("Meksika Açmazı", shows.first().hit.title)
+        assertTrue(shows.all { it.hit.feedUrl.startsWith("http") })
+
+        // the list without its feeds is of no use: the failure is the whole's
+        respond = { request -> if (request.url.host == "itunes.apple.com") reply(request, 403) else reply(request, 200, Fixtures.bytes("chart-tr.json"), "application/json") }
+        expectFailure<DirectoryFailure.Busy> { ITunesDirectory(agent, "us", fastPace(), client).top("tr") }
+        Unit
+    }
+
     @Test
     fun itunesRefusingAndFailing() = runBlocking {
         fun directory() = ITunesDirectory(agent, null, fastPace(), client)

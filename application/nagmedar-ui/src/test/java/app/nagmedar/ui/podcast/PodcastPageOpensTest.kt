@@ -10,6 +10,7 @@ import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
@@ -67,6 +68,7 @@ class PodcastPageOpensTest {
             calls += "open"
             model = model.copy(page = page(id))
         },
+        onRetryChart = { calls += "chart" },
         onClosePage = {
             calls += "close-page"
             model = model.copy(page = null)
@@ -74,6 +76,10 @@ class PodcastPageOpensTest {
         onOpenEpisode = { id ->
             calls += "open-episode"
             model = model.copy(episodeId = id, episode = PodcastSamples.episodePage())
+        },
+        onEpisodeQuery = { query ->
+            calls += "find:$query"
+            model = model.copy(page = model.page!!.let { it.copy(view = it.view.copy(query = query)) })
         },
         onCloseEpisode = {
             calls += "close-episode"
@@ -197,6 +203,23 @@ class PodcastPageOpensTest {
         assertThePageScrolls("opened from the first row")
     }
 
+    /** 1.6.0: Keşfet without a network, on this window: "Yeniden dene" lies under the player at first, and a finger brings it up. */
+    @Test
+    fun theButtonOfAListThatCouldNotBeReadIsNotLeftUnderThePlayer() {
+        model = PodcastSamples.model(tab = PodcastTab.Discover, discover = PodcastSamples.discover(chart = ChartUi.Failed(SearchFailure.Offline)))
+        phone()
+        val bars = drawn(BOTTOM_GLASS_TAG).top
+        repeat(2) {
+            compose.onNodeWithTag("ebru-page").performTouchInput { swipeUp(startY = bars - 20f, endY = bars - 900f, durationMillis = 400) }
+            compose.waitForIdle()
+        }
+        val retry = compose.onNodeWithText(compose.activity.getString(app.nagmedar.ui.R.string.nag_pod_retry))
+        val place = retry.fetchSemanticsNode().boundsInRoot
+        assertTrue("above the bars at $bars: $place", place.height > 0f && place.bottom <= bars)
+        retry.performClick()
+        assertEquals(listOf("chart"), calls)
+    }
+
     /**
      * Scrolling down the page slides the phone's bottom bar away, as everywhere. Back on the shows it is there again:
      * the shows, too few to scroll, could not have called it back.
@@ -218,6 +241,20 @@ class PodcastPageOpensTest {
         tapRow(0)
         assertThePageIsInItsPlace("opened again")
         assertEquals("a page opened starts with the bottom bar shown", shown, drawn(BOTTOM_GLASS_TAG).top, 1f)
+    }
+
+    /** 1.6.0: Back closes the search of the show's episodes first, and then the page; over an episode it is the episode's. */
+    @Test
+    fun backLeavesTheEpisodeThenTheSearchThenThePage() {
+        phone()
+        tapRow(0)
+        compose.onNodeWithTag("podcast-episode-search-open").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithTag("podcast-episode")[0].performClick()
+        compose.waitForIdle()
+        repeat(3) { back() }
+        assertEquals(listOf("open", "find:", "open-episode", "close-episode", "find:null", "close-page"), calls)
+        assertTrue("the list is there again", rowsReadOut() > 0)
     }
 
     @Test

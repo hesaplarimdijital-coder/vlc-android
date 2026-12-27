@@ -20,6 +20,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -51,7 +55,20 @@ fun AbTestCard(ab: AbTestState, path: SignalPath?, modifier: Modifier = Modifier
         val side = path?.abSide ?: return@LaunchedEffect
         ab.sync(side, chainActive)
     }
-    EqCard(stringResource(R.string.nag_ab_title), modifier, hint = stringResource(R.string.nag_ab_hint)) {
+    // 1.6.0: closed until asked for, but for a test under way or its answers; closed, its line says what still plays
+    var open by remember(ab) { mutableStateOf(ab.phase != AbTestState.Phase.Open) }
+    val bypassing = ab.phase == AbTestState.Phase.Open && ab.choice == AbChoice.B
+    EqSection(
+        stringResource(R.string.nag_ab_title), open, { open = it }, modifier,
+        status = when {
+            ab.phase == AbTestState.Phase.Blind -> stringResource(R.string.nag_ab_round, ab.round + 1, ab.rounds.size)
+            ab.phase == AbTestState.Phase.Results -> stringResource(R.string.nag_ab_score, ab.score, ab.rounds.size)
+            bypassing && chainActive -> stringResource(R.string.nag_ab_b_plays)
+            else -> null
+        },
+        statusColor = if (bypassing) NagTheme.colors.warning else NagTheme.colors.textSecondary,
+        info = stringResource(R.string.nag_ab_hint) + "\n" + stringResource(R.string.nag_ab_blind_hint),
+    ) {
         when (ab.phase) {
             AbTestState.Phase.Open -> OpenTest(ab, path)
             AbTestState.Phase.Blind -> BlindTest(ab)
@@ -92,7 +109,6 @@ private fun ColumnScope.OpenTest(ab: AbTestState, path: SignalPath?) {
     }
     Spacer(Modifier.height(dimens.gapXs))
     Text(stringResource(R.string.nag_ab_blind), style = NagTheme.type.bodyStrong, color = colors.text)
-    Note(stringResource(R.string.nag_ab_blind_hint))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapM), verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.nag_ab_rounds), style = NagTheme.type.label, color = colors.textSecondary)

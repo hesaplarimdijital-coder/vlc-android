@@ -91,6 +91,8 @@ fun VisualizerPane(
                 onSelect = onKind,
                 modifier = Modifier.weight(1f),
                 fill = true,
+                // 1.6.0: one row beside the full screen's button on a 360 dp phone too
+                squeeze = true,
             )
             if (onFullScreen != null) {
                 NagIconButton(NagIcons.Fullscreen, stringResource(R.string.nag_vis_full_screen), onFullScreen, shortcut = ShortcutId.Visualizer, modifier = Modifier.testTag("visualizer-full-screen"))
@@ -225,6 +227,7 @@ fun VisualizerFullScreen(
                 onSelect = onKind,
                 modifier = Modifier.fillMaxWidth(),
                 fill = true,
+                squeeze = true,
             )
             Text(cost, style = NagTheme.type.labelSmall, color = colors.textTertiary, textAlign = TextAlign.Center)
         }
@@ -273,11 +276,10 @@ internal fun VisualizerSection(prefs: NagmedarPreferences, batteryWh: Double? = 
     val on = stringResource(R.string.nag_vis_on)
     val off = stringResource(R.string.nag_vis_off)
     SettingsSection(stringResource(R.string.nag_vis_title)) {
-        Text(stringResource(R.string.nag_vis_settings_hint), style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary)
-        SettingRow(stringResource(R.string.nag_vis_music), subtitle = stringResource(R.string.nag_vis_music_hint)) {
+        SettingRow(stringResource(R.string.nag_vis_music), info = stringResource(R.string.nag_vis_music_hint)) {
             SegmentedChoice(options = listOf(true to on, false to off), selected = settings.music, onSelect = { prefs.updateVisualizer(settings.copy(music = it)) })
         }
-        SettingRow(stringResource(R.string.nag_vis_kind), subtitle = stringResource(R.string.nag_vis_projectm)) {
+        SettingRow(stringResource(R.string.nag_vis_kind)) {
             SegmentedChoice(
                 options = VisualizerKind.entries.map { it to stringResource(it.label) },
                 selected = settings.kind,

@@ -185,19 +185,6 @@ object AppleChartJson {
     private const val HTTP_OK_BAD_BODY = 200
 }
 
-/** What the search has to say about where its results came from. */
-enum class SearchNotice {
-    /** This build has no Podcast Index keys: the results are iTunes'. */
-    PodcastIndexMissing,
-
-    /** Podcast Index did not answer: the results are iTunes'. */
-    PodcastIndexFailed,
-}
-
-/** The result of a search: the shows, and the [notice] when Podcast Index had no part in them. */
-@Immutable
-data class SearchOutcome(val hits: List<PodcastHit>, val notice: SearchNotice? = null)
-
 /**
  * S-1101: the search across the directories, Podcast Index first and iTunes second. Podcast Index
  * is asked when the build has its keys; iTunes when it has not, when Podcast Index failed, and when
@@ -208,35 +195,26 @@ class PodcastSearch(
     private val primary: PodcastDirectory,
     private val secondary: PodcastDirectory,
 ) {
-    /** Whether Podcast Index will be asked; false in a build made without its keys. */
-    val primaryAvailable: Boolean get() = primary.available
-
-    suspend fun search(term: String): SearchOutcome {
+    suspend fun search(term: String): List<PodcastHit> {
         var first: List<PodcastHit> = emptyList()
-        var failed = false
         if (primary.available) {
             try {
                 // 1.0.1: Podcast Index lists a show twice now and then (two ids, one feed); the results' list keys a
                 // show by its feed address, and one used twice would end the app
                 first = merge(primary.search(term), emptyList())
             } catch (e: DirectoryFailure) {
-                failed = true
+                // iTunes answers in its place
             }
-            if (!failed && first.size >= THIN) return SearchOutcome(first)
-        }
-        val notice = when {
-            !primary.available -> SearchNotice.PodcastIndexMissing
-            failed -> SearchNotice.PodcastIndexFailed
-            else -> null
+            if (first.size >= THIN) return first
         }
         val second = try {
             secondary.search(term)
         } catch (e: DirectoryFailure) {
             // the second directory failing costs only what it would have added
-            if (first.isNotEmpty()) return SearchOutcome(first)
+            if (first.isNotEmpty()) return first
             throw e
         }
-        return SearchOutcome(merge(first, second), notice)
+        return merge(first, second)
     }
 
     companion object {

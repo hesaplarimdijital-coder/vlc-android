@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,8 +37,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -54,6 +53,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -78,8 +78,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -119,6 +122,7 @@ import app.nagmedar.ui.components.pressScale
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.covers.rememberCover
+import app.nagmedar.ui.shell.LocalDetailCovered
 import app.nagmedar.ui.shell.LocalShellOverlayHost
 import app.nagmedar.ui.theme.Bricolage
 import app.nagmedar.ui.theme.BodoniHeadline
@@ -132,12 +136,15 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 // 1.1.1: the phone's Music page as the design draws it (Main.dc.html and its list view): its band of marbled paper under
-// the status bar, the brand's, the search's and the options' chips over the band, the masthead with the counts, the ways
-// in as tabs, the toolbar (Karıştır, the order, covers or rows), the letters in the ink with how many each has, the covers
-// two across with the playing one's ring, and the letters' wave down the list's end.
+// the status bar, the brand's, the search's and the options' chips over the band, the masthead, the ways in as
+// tabs, the toolbar (Karıştır, the order, covers or rows), the letters in the ink over a list's rows, the covers two across
+// with the playing one's ring, and the letters' wave down the list's end.
 
-/** The band's height under the status bar: 164 dp under a 28 dp one, as the design has it. */
-internal val PHONE_BAND = 136.dp
+/**
+ * The band's height under the status bar, on every phone page with the ebru top. 1.6.0 (Y6): the chips and a strip of the
+ * paper under them (136 dp until 1.5.0: the header had two fifths of the first screen).
+ */
+internal val PHONE_BAND = 88.dp
 
 /** The album page's band, shorter: the chips and a strip of the paper under them. */
 internal val PHONE_PAGE_BAND = 76.dp
@@ -146,8 +153,8 @@ internal val PHONE_PAGE_BAND = 76.dp
 private val CHIPS_TOP = 8.dp
 private val CHIP = 48.dp
 
-/** How far the list passes under the chips before their scrim is whole. */
-private val CHIPS_FADE = 40.dp
+/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than a group's page's band has under them, at rest ([PHONE_PAGE_BAND]). */
+private val CHIPS_FADE = 20.dp
 
 /** What the chips keep clear above the list's first rows under them: the status bar, then this. */
 internal val PHONE_CHIPS_ROOM = CHIPS_TOP + CHIP + 8.dp
@@ -184,6 +191,9 @@ internal fun tickOff(): Color = NagTheme.colors.text.copy(alpha = 0.14f)
 internal class BandPlace {
     var bottom by mutableFloatStateOf(Float.MAX_VALUE)
     var gone: () -> Boolean = { false }
+
+    /** 1.6.0: a page lies over the list the band is on: it is not the band on screen, wherever it was last laid out. */
+    var covered: () -> Boolean = { false }
 }
 
 /**
@@ -198,19 +208,23 @@ internal class PhoneTop {
 
     /**
      * The band's bottom from the page's top (px); null while no band is composed (the list scrolled past its header) or
-     * it has folded away.
+     * it has folded away. 1.6.0: the list under an open page keeps its header composed, whose band does not count.
      */
-    fun bandBottom(): Float? = bands.lastOrNull()?.takeIf { !it.gone() }?.let { it.bottom - pageTop }
+    fun bandBottom(): Float? = bands.lastOrNull { !it.covered() }?.takeIf { !it.gone() }?.let { it.bottom - pageTop }
 }
 
 internal val LocalPhoneTop = staticCompositionLocalOf<PhoneTop?> { null }
 
-/** This band tells the page's [PhoneTop] where it is while it is composed; [gone]: while it has folded away. */
+/**
+ * This band tells the page's [PhoneTop] where it is while it is composed; [gone]: while it has folded away; [covered]:
+ * while a page lies over its list ([app.nagmedar.ui.shell.LocalDetailCovered]).
+ */
 @Composable
-internal fun Modifier.reportsBand(gone: (() -> Boolean)? = null): Modifier {
+internal fun Modifier.reportsBand(gone: (() -> Boolean)? = null, covered: () -> Boolean = NEVER_GONE): Modifier {
     val top = LocalPhoneTop.current ?: return this
     val place = remember { BandPlace() }
     place.gone = gone ?: NEVER_GONE
+    place.covered = covered
     DisposableEffect(top, place) {
         top.bands.add(place)
         onDispose { top.bands.remove(place) }
@@ -250,6 +264,8 @@ private tailrec fun Context.activity(): Activity? = when (this) {
  * them and the status bar; 1.1.3: the brand's mark then names [section] (the tab the page is on: "Albümler",
  * "Favoriler"), in place of 1.1.1's "Nağmedar". [optionsAnchor] lies over the options' chip (the filter's panel opens
  * under it); [covered]: a page over the whole of this one (a show's on a phone), whose colour lies under the status bar.
+ * 1.6.0: on a group's page the way back ([backLabel]) names the page's group ([section]) once the band has gone, and "⋮"
+ * is that group's own menu ([optionsLabel]).
  */
 @Composable
 internal fun PhoneMusicChips(
@@ -262,6 +278,9 @@ internal fun PhoneMusicChips(
     modifier: Modifier = Modifier,
     section: String? = null,
     covered: () -> Boolean = NOT_COVERED,
+    searchLabel: String? = null,
+    backLabel: String = stringResource(R.string.nag_music_back),
+    optionsLabel: String = stringResource(R.string.nag_music_options),
     optionsAnchor: @Composable BoxScope.() -> Unit = {},
 ) {
     val top = LocalPhoneTop.current
@@ -294,11 +313,12 @@ internal fun PhoneMusicChips(
                     // how far the band has gone from under the chips: 0 while it lies there, 1 once the rows pass beneath
                     val away = top?.bandBottom()?.let { ((rowBottom + fade - it) / fade).coerceIn(0f, 1f) } ?: 1f
                     if (away <= 0f) return@drawBehind
-                    val solid = ((statusPx + CHIPS_TOP.toPx() + CHIP.toPx() / 2f) / size.height).coerceIn(0.01f, 0.98f)
+                    // 1.6.0: whole down to the chips' foot (the rows were read through it, behind the page's name), gone under it
+                    val solid = (rowBottom / size.height).coerceIn(0.01f, 0.98f)
                     drawRect(
                         Brush.verticalGradient(
-                            0f to scrim.copy(alpha = 0.96f * away),
-                            solid to scrim.copy(alpha = 0.86f * away),
+                            0f to scrim.copy(alpha = away),
+                            solid to scrim.copy(alpha = away),
                             1f to scrim.copy(alpha = 0f),
                         ),
                     )
@@ -313,7 +333,7 @@ internal fun PhoneMusicChips(
             // the brand's chip opens towards the others, never under them: a long name is cut short
             val trailing = (if (onSearch != null) 1 else 0) + (if (options != null) 1 else 0)
             if (onBack != null) {
-                ChipButton(NagIcons.ChevronLeft, stringResource(R.string.nag_music_back), onBack, Modifier.align(Alignment.CenterStart).testTag("music-back"))
+                BackChip(backLabel, section, named, onBack, Modifier.align(Alignment.CenterStart).padding(end = (CHIP + 8.dp) * trailing))
             } else {
                 BrandChip(inks, section, named, Modifier.align(Alignment.CenterStart).padding(end = (CHIP + 8.dp) * trailing))
             }
@@ -322,12 +342,12 @@ internal fun PhoneMusicChips(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (onSearch != null) ChipButton(NagIcons.Search, stringResource(R.string.nag_search), onSearch, Modifier.testTag("music-search"))
+                if (onSearch != null) ChipButton(NagIcons.Search, searchLabel ?: stringResource(R.string.nag_search), onSearch, Modifier.testTag("music-search"))
                 if (options != null) {
                     var open by remember { mutableStateOf(false) }
                     var height by remember { mutableIntStateOf(0) }
                     Box(Modifier.onSizeChanged { height = it.height }) {
-                        ChipButton(NagIcons.MoreVertical, stringResource(R.string.nag_music_options), { open = true }, Modifier.testTag("music-options"),
+                        ChipButton(NagIcons.MoreVertical, optionsLabel, { open = true }, Modifier.testTag("music-options"),
                             dot = marked, selected = open)
                         MenuPopup(visible = open, onDismiss = { open = false }, entries = if (open) options() else emptyList(), offset = IntOffset(0, height))
                         optionsAnchor()
@@ -346,8 +366,6 @@ private val NOT_COVERED: () -> Boolean = { false }
  */
 @Composable
 private fun BrandChip(inks: EbruInks, section: String?, named: Boolean, modifier: Modifier = Modifier) {
-    val colors = NagTheme.colors
-    val type = NagTheme.type
     val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
     // the last name stays while the chip closes over it
     var last by remember { mutableStateOf(section) }
@@ -366,37 +384,84 @@ private fun BrandChip(inks: EbruInks, section: String?, named: Boolean, modifier
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BandMark(inks, Modifier.size(18.dp))
-        AnimatedVisibility(
-            visible = shown,
-            enter = if (instant) EnterTransition.None else {
-                expandHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), expandFrom = Alignment.Start) +
-                    fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2))
+        ChipName(last.orEmpty(), shown, instant, Modifier.padding(start = 10.dp, end = 1.dp).testTag("music-section"))
+    }
+}
+
+/**
+ * 1.6.0 (the design's scrolled artist page): a group's page's way back, a round chip while the band lies under it; once the
+ * band has gone ([named]) it opens and names the group ([name]): the page's header has scrolled away with its name.
+ */
+@Composable
+private fun BackChip(label: String, name: String?, named: Boolean, onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = NagTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
+    var last by remember { mutableStateOf(name) }
+    if (name != null) last = name
+    // a page's band says where it is once laid out: until then the chip names nothing, as the page comes in
+    var settled by remember(name) { mutableStateOf(false) }
+    LaunchedEffect(name) {
+        withFrameNanos {}
+        withFrameNanos {}
+        settled = true
+    }
+    val shape = RoundedCornerShape(CHIP / 2)
+    Row(
+        modifier
+            .height(CHIP)
+            .pressScale(state.pressed, 0.92f)
+            .focusRing(state, shape)
+            .clip(shape)
+            .background(chipColor())
+            .background(stateBackground(state))
+            .nagClickable(interaction, onBack, onClickLabel = label)
+            .testTag("music-back"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(CHIP), contentAlignment = Alignment.Center) {
+            Icon(NagIcons.ChevronLeft, contentDescription = label, tint = colors.text, modifier = Modifier.size(22.dp))
+        }
+        ChipName(last.orEmpty(), named && settled && name != null, instant, Modifier.padding(end = 18.dp).testTag("music-section"))
+    }
+}
+
+/** A chip's name in Bodoni's italic, opening towards the other chips; another name fades in over the last one's. */
+@Composable
+private fun RowScope.ChipName(name: String, shown: Boolean, instant: Boolean, modifier: Modifier) {
+    val colors = NagTheme.colors
+    val type = NagTheme.type
+    AnimatedVisibility(
+        visible = shown,
+        enter = if (instant) EnterTransition.None else {
+            expandHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), expandFrom = Alignment.Start) +
+                fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2))
+        },
+        exit = if (instant) ExitTransition.None else {
+            shrinkHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), shrinkTowards = Alignment.Start) + fadeOut(tween(NagMotion.SHORT))
+        },
+    ) {
+        // another tab chosen while the chip is open: its name fades in over the last one's
+        AnimatedContent(
+            name,
+            transitionSpec = {
+                if (instant) {
+                    fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                } else {
+                    fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2)) togetherWith fadeOut(tween(NagMotion.SHORT))
+                } using SizeTransform(clip = false)
             },
-            exit = if (instant) ExitTransition.None else {
-                shrinkHorizontally(tween(NagMotion.MEDIUM, easing = NagMotion.Emphasized), shrinkTowards = Alignment.Start) + fadeOut(tween(NagMotion.SHORT))
-            },
-        ) {
-            // another tab chosen while the chip is open: its name fades in over the last one's
-            AnimatedContent(
-                last.orEmpty(),
-                transitionSpec = {
-                    if (instant) {
-                        fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    } else {
-                        fadeIn(tween(NagMotion.MEDIUM, delayMillis = NagMotion.SHORT / 2)) togetherWith fadeOut(tween(NagMotion.SHORT))
-                    } using SizeTransform(clip = false)
-                },
-                label = "chipSection",
-            ) { name ->
-                Text(
-                    name,
-                    style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = type.size(20f), lineHeight = type.size(22f)),
-                    color = colors.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 10.dp, end = 1.dp).testTag("music-section"),
-                )
-            }
+            label = "chipSection",
+        ) { text ->
+            Text(
+                text,
+                style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = type.size(20f), lineHeight = type.size(22f)),
+                color = colors.text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = modifier,
+            )
         }
     }
 }
@@ -451,14 +516,13 @@ private fun ChipButton(icon: ImageVector, label: String, onClick: () -> Unit, mo
 
 /**
  * The phone page's header, the first item of its list or grid, scrolling away with it: the band from the window's top
- * (under the status bar, [statusTop]), the masthead with [counts], the ways in as tabs, the toolbar ([shuffle] the shown
- * tracks), then what holds the list ([filtered], [onClearFilters]) and [below] (the converter's job).
+ * (under the status bar, [statusTop]), the masthead (1.6.0: without the counts), the ways in as tabs, the toolbar
+ * ([shuffle] the shown tracks), then what holds the list ([filtered], [onClearFilters]) and [below] (the converter's job).
  */
 @Composable
 internal fun PhoneMusicHeader(
     inks: EbruInks,
     statusTop: Dp,
-    counts: String?,
     state: MusicBrowserState,
     shuffle: (() -> Unit)?,
     filtered: String?,
@@ -467,65 +531,100 @@ internal fun PhoneMusicHeader(
     below: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxWidth().testTag("music-header")) {
-        EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand())
-        Masthead(counts)
-        Spacer(Modifier.height(8.dp))
+        EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand(covered = LocalDetailCovered.current))
+        Masthead(null)
+        Spacer(Modifier.height(2.dp))
         ViewTabs(state)
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         PhoneToolbar(state, shuffle)
         if (filtered != null) FilteredLine(filtered, onClearFilters)
         below()
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
 /** The page's top while there is no list yet (loading, nothing found, no permission): the band and the masthead. */
 @Composable
-internal fun PhoneMusicTopOnly(inks: EbruInks, statusTop: Dp, counts: String?, modifier: Modifier = Modifier) {
+internal fun PhoneMusicTopOnly(inks: EbruInks, statusTop: Dp, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth()) {
         EbruBand(inks, statusTop + PHONE_BAND, Modifier.reportsBand())
-        Masthead(counts)
+        Masthead(null)
     }
 }
 
-/** "Müzikler" (1.1.3: another page's [title]) in Bodoni's italic, the counts under it. */
+/** "Müzikler" (1.1.3: another page's [title]) in Bodoni's italic, [counts] (another page's subtitle) under it. */
 @Composable
 internal fun Masthead(counts: String?, title: String? = null) {
     val colors = NagTheme.colors
-    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // 1.6.0 (Y6): the title as tall as its line: a text is never laid out lower than its font, and Bodoni's is half as tall
+    // again, empty over and under the words
+    val line = NagTheme.type.masthead.lineHeight
+    val onItsLine = Modifier.layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val height = placeable.height.coerceAtMost(line.roundToPx())
+        layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+    }
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             title ?: stringResource(R.string.nag_music_masthead),
             style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em),
             color = colors.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
+            modifier = onItsLine.semantics { heading() },
         )
         if (counts != null) {
-            Text(counts, style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // clear of a tail under the title's line ("Radyo")
+            Text(counts, modifier = Modifier.padding(top = 6.dp), style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
 
-/** The ways in on a phone, in the order the design has them; the recently played last, past the fade. */
+/** The ways in as tabs, on a phone and a wide window. 1.6.0 (O1): by use, the four most used ones in sight on a phone. */
 internal val PHONE_VIEWS = listOf(
-    MusicView.Tracks, MusicView.Artists, MusicView.Albums, MusicView.Genres, MusicView.Composers, MusicView.Years, MusicView.Folders,
-    MusicView.Recent,
+    MusicView.Albums, MusicView.Artists, MusicView.Tracks, MusicView.Recent,
+    MusicView.Genres, MusicView.Composers, MusicView.Years, MusicView.Folders,
 )
 
 /**
  * The ways in as a strip of tabs over a rule, the chosen one in the text's colour over the ink's line; it scrolls
  * sideways, the page's colour over the tabs past its end while there are some. A phone's runs from the window's edges
  * ([start] 4 dp: the first tab's words line up with the page's); 1.1.2: the tablet's inside the page's margins, its
- * first tab's words on the margin and the rule from there ([ruleStart]).
+ * first tab's words on the margin and the rule from there ([ruleStart]). 1.6.0: the chosen one tapped again closes the
+ * open group, or takes the list to its top ([onAgain]).
  */
 @Composable
-internal fun ViewTabs(state: MusicBrowserState, modifier: Modifier = Modifier, start: Dp = 4.dp, fade: Boolean = true, ruleStart: Dp = 0.dp) {
+internal fun ViewTabs(
+    state: MusicBrowserState,
+    modifier: Modifier = Modifier,
+    start: Dp = 4.dp,
+    fade: Boolean = true,
+    ruleStart: Dp = 0.dp,
+    onAgain: () -> Unit = state::again,
+) {
     val colors = NagTheme.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val rule = colors.border
     val page = colors.background
     val scroll = rememberScrollState()
+    // the chosen tab whole in sight, clear of the fade (Klasörler past the window's edge, kept from the last start or chosen
+    // from elsewhere). 1.6.0: once the tabs are laid out: at the page's opening it was left where it was
+    val spans = remember { mutableStateMapOf<MusicView, IntRange>() }
+    var room by remember { mutableIntStateOf(0) }
+    val chosen = spans[state.view]
+    val instant = NagTheme.motion.reduced
+    val past = with(LocalDensity.current) { (if (fade) TABS_FADE else TABS_END).roundToPx() }
+    val settled = remember { booleanArrayOf(false) }
+    LaunchedEffect(chosen, room) {
+        if (chosen == null || room <= 0) return@LaunchedEffect
+        val target = when {
+            chosen.first - past < scroll.value -> chosen.first - past
+            chosen.last + past > scroll.value + room -> chosen.last + past - room
+            else -> scroll.value
+        }.coerceIn(0, scroll.maxValue)
+        if (target != scroll.value) { if (instant || !settled[0]) scroll.scrollTo(target) else scroll.animateScrollTo(target) }
+        settled[0] = true
+    }
     Box(
         modifier
             .fillMaxWidth()
@@ -538,41 +637,57 @@ internal fun ViewTabs(state: MusicBrowserState, modifier: Modifier = Modifier, s
         Row(
             Modifier
                 .height(47.dp)
+                .onSizeChanged { room = it.width }
                 .horizontalScroll(scroll)
-                .padding(start = start, end = if (fade) 44.dp else 0.dp)
+                .padding(start = start, end = if (fade) TABS_END else 0.dp)
                 .selectableGroup()
                 .testTag("music-views"),
         ) {
-            PHONE_VIEWS.forEach { view -> ViewTab(stringResource(viewLabel(view)), view == state.view) { state.open(view) } }
+            PHONE_VIEWS.forEach { view ->
+                val place = Modifier.onPlaced { placed ->
+                    val at = placed.positionInParent().x.roundToInt()
+                    // from the strip's start, whichever way it reads
+                    val from = if (rtl) (placed.parentLayoutCoordinates?.size?.width ?: 0) - at - placed.size.width else at
+                    val span = from..(from + placed.size.width)
+                    if (spans[view] != span) spans[view] = span
+                }
+                ViewTab(stringResource(viewLabel(view)), view == state.view, place) { if (view == state.view) onAgain() else state.open(view) }
+            }
         }
-        // more tabs past the end: the page's colour comes over them
-        if (fade && scroll.value < scroll.maxValue) Box(
-            Modifier
-                .align(Alignment.TopEnd)
-                .width(64.dp)
-                .height(47.dp)
-                .drawBehind {
-                    val clear = page.copy(alpha = 0f)
-                    drawRect(if (rtl) Brush.horizontalGradient(0f to page, 0.28f to page, 1f to clear) else Brush.horizontalGradient(0f to clear, 0.72f to page, 1f to page))
-                },
-        )
+        // more tabs past an edge: the page's colour comes over the last in sight. 1.6.0: wide enough to fall on a tab's words
+        // (28 dp fell between two), and at the start too
+        val before by remember(scroll) { derivedStateOf { scroll.value > 0 } }
+        val after by remember(scroll) { derivedStateOf { scroll.value < scroll.maxValue } }
+        if (fade && before) TabsFade(page, toLeft = !rtl, Modifier.align(Alignment.TopStart))
+        if (fade && after) TabsFade(page, toLeft = rtl, Modifier.align(Alignment.TopEnd))
     }
 }
 
+/** The tabs going under [page]'s colour at an edge, the left one or the right one. */
 @Composable
-private fun ViewTab(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun TabsFade(page: Color, toLeft: Boolean, modifier: Modifier) {
+    Box(
+        modifier.width(TABS_FADE).height(47.dp).drawBehind {
+            val clear = page.copy(alpha = 0f)
+            drawRect(if (toLeft) Brush.horizontalGradient(0f to page, 1f to clear) else Brush.horizontalGradient(0f to clear, 1f to page))
+        },
+    )
+}
+
+/** How wide the page's colour comes over the tabs at an edge with more past it, and the room after the last one. */
+private val TABS_FADE = 56.dp
+private val TABS_END = 28.dp
+
+@Composable
+private fun ViewTab(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
     val ink = colors.accent
     val shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
-    val requester = remember { BringIntoViewRequester() }
-    // the chosen tab in sight (Klasörler past the fade, chosen from elsewhere)
-    LaunchedEffect(selected) { if (selected) runCatching { requester.bringIntoView() } }
     Box(
-        Modifier
+        modifier
             .fillMaxHeight()
-            .bringIntoViewRequester(requester)
             .focusRing(state, shape)
             .background(stateBackground(state), shape)
             .semantics { this.selected = selected }
@@ -607,6 +722,8 @@ private fun ViewTab(label: String, selected: Boolean, onClick: () -> Unit) {
 /** Karıştır in the ink; the order; the covers or the rows. */
 @Composable
 private fun PhoneToolbar(state: MusicBrowserState, shuffle: (() -> Unit)?) {
+    // 1.6.0 (Y13): where large text leaves no room for its word beside the order's, Karıştır is its sign
+    val named = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale >= NAMED_SHUFFLE_FROM
     Row(
         Modifier
             .fillMaxWidth()
@@ -616,16 +733,20 @@ private fun PhoneToolbar(state: MusicBrowserState, shuffle: (() -> Unit)?) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        ShufflePill(shuffle)
+        ShufflePill(shuffle, named = named)
         Spacer(Modifier.weight(1f))
-        SortButton(state)
+        // 1.6.0: the recently played are in the order they were played: no other to choose (as on a wide window)
+        if (state.view != MusicView.Recent) SortButton(state)
         if (state.view.grouped) LayoutSegment(state)
     }
 }
 
-/** "Karıştır": the shown tracks in a random order, an ink-filled pill. */
+/** The width of a phone's window, in dp of its text's size, from which the toolbar has room for Karıştır's word. */
+private const val NAMED_SHUFFLE_FROM = 300f
+
+/** "Karıştır": the shown tracks in a random order, an ink-filled pill; its sign alone when not [named]. */
 @Composable
-internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier, named: Boolean = true) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
@@ -641,13 +762,14 @@ internal fun ShufflePill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) 
             .background(fill)
             .background(if (state.pressed) colors.onAccent.copy(alpha = 0.16f) else if (state.hovered) colors.onAccent.copy(alpha = 0.08f) else Color.Transparent)
             .nagClickable(interaction, { onClick?.invoke() }, enabled = enabled)
-            .padding(start = 13.dp, end = 17.dp)
+            .padding(start = if (named) 13.dp else 14.dp, end = if (named) 17.dp else 14.dp)
             .testTag("music-shuffle"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
-        Icon(NagIcons.Shuffle, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
-        Text(stringResource(R.string.nag_shuffle), style = designText(15f, 20f, SemiBoldPlus), color = colors.onAccent, maxLines = 1)
+        val label = stringResource(R.string.nag_shuffle)
+        Icon(NagIcons.Shuffle, contentDescription = label.takeIf { !named }, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+        if (named) Text(label, style = designText(15f, 20f, SemiBoldPlus), color = colors.onAccent, maxLines = 1)
     }
 }
 
@@ -674,19 +796,19 @@ internal fun PlayPill(onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
             .padding(start = 14.dp, end = 18.dp)
             .testTag("music-play"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         Icon(NagIcons.Play, contentDescription = null, tint = if (enabled) colors.text else colors.textTertiary, modifier = Modifier.size(20.dp))
         Text(stringResource(R.string.nag_play), style = designText(15f, 20f, FontWeight.SemiBold), color = if (enabled) colors.text else colors.textTertiary, maxLines = 1)
     }
 }
 
-/** What an order is to the button: its short label ("A–Z"), its name ("Ada göre"), its words for TalkBack. */
+/** What an order is to the button: what it goes by ("Ad"), its name ("Ada göre"), its words for TalkBack. */
 private class SortWords(val label: String, val said: String, val name: String)
 
 /**
- * The order's button: "A–Z" and a chevron (a tablet's says the order's name: "Ada göre", [named]); its menu has the
- * orders and their two directions.
+ * The order's button: what the list goes by and a chevron ("Ad", "Sanatçı"; a tablet's says the order's name: "Ada göre",
+ * [named]); its menu has the orders and their two directions. 1.6.0 (O2): "A–Z" until then, whatever the words were.
  */
 @Composable
 internal fun SortButton(state: MusicBrowserState, named: Boolean = false, height: Dp = 48.dp) {
@@ -766,11 +888,16 @@ private fun directions(kind: SortKind): Pair<String, String> = when (kind) {
     SortKind.Length -> stringResource(R.string.nag_sort_dir_short) to stringResource(R.string.nag_sort_dir_long)
 }
 
-/** The button's label: "A–Z" or "Z–A" for an order by words, the column's name ("Yıl", "Eklenme", "Süre") for another. */
+/** What an order goes by, for the button: "Ad", "Sanatçı", "Albüm", "Yıl", "Eklenme", "Süre". */
 @Composable
-private fun sortLabel(kind: SortKind, ascending: Boolean, name: String): String = when (kind) {
-    SortKind.Words -> stringResource(if (ascending) R.string.nag_sort_az else R.string.nag_sort_za)
-    else -> name
+private fun sortLabel(column: MusicColumn): String =
+    stringResource(if (column == MusicColumn.Title) R.string.nag_sort_field_name else column.label)
+
+private fun columnOf(order: GroupOrder): MusicColumn = when (order) {
+    GroupOrder.Name -> MusicColumn.Title
+    GroupOrder.Artist -> MusicColumn.Artist
+    GroupOrder.Year -> MusicColumn.Year
+    GroupOrder.Added -> MusicColumn.Added
 }
 
 @Composable
@@ -779,9 +906,8 @@ private fun sortWords(state: MusicBrowserState): SortWords {
         val sort = state.groupSort ?: GroupSort.default(state.view)
         val kind = kindOf(sort.order)
         val (up, down) = directions(kind)
-        val short = stringResource(if (sort.order == GroupOrder.Year) R.string.nag_column_year else R.string.nag_column_added)
         return SortWords(
-            sortLabel(kind, sort.ascending, short),
+            sortLabel(columnOf(sort.order)),
             stringResource(R.string.nag_sort_described, orderName(sort.order).lowercase(currentLocaleOf()), if (sort.ascending) up.lowercase(currentLocaleOf()) else down.lowercase(currentLocaleOf())),
             orderName(sort.order),
         )
@@ -790,7 +916,7 @@ private fun sortWords(state: MusicBrowserState): SortWords {
     val kind = kindOf(sort.column)
     val (up, down) = directions(kind)
     return SortWords(
-        sortLabel(kind, sort.ascending, stringResource(sort.column.label)),
+        sortLabel(sort.column),
         stringResource(R.string.nag_sort_described, orderName(sort.column).lowercase(currentLocaleOf()), if (sort.ascending) up.lowercase(currentLocaleOf()) else down.lowercase(currentLocaleOf())),
         orderName(sort.column),
     )
@@ -872,7 +998,7 @@ private fun SegmentButton(icon: ImageVector, label: String, selected: Boolean, t
     }
 }
 
-/** What holds the list now ("Süzülen: Yarım kalanlar, 24 bit"), and the button that lets it all go. */
+/** What holds the list now ("Filtre: Yarım kalanlar, 24 bit"), and the button that lets it all go. */
 @Composable
 private fun FilteredLine(text: String, onClear: () -> Unit) {
     val colors = NagTheme.colors
@@ -1174,9 +1300,8 @@ internal fun GroupSign(view: MusicView, title: String?, size: Dp = 48.dp) {
     val colors = NagTheme.colors
     when (view) {
         MusicView.Artists, MusicView.Composers -> {
-            val letter = title?.trim()?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "#"
             Box(Modifier.size(size).background(colors.selection, CircleShape), contentAlignment = Alignment.Center) {
-                Text(letter, style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = NagTheme.type.size(22f)),
+                Text(initialOf(title), style = TextStyle(fontFamily = BodoniHeadline, fontWeight = FontWeight.SemiBold, fontStyle = FontStyle.Italic, fontSize = NagTheme.type.size(22f)),
                     color = colors.onSelection, maxLines = 1)
             }
         }

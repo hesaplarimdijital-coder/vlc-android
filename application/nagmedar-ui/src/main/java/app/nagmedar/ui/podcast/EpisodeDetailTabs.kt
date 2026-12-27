@@ -72,20 +72,6 @@ import app.nagmedar.ui.theme.NagTheme
 // ---------------------------------------------------------------- the show notes
 
 internal fun LazyListScope.notesItems(ui: EpisodeDetailUi, images: Boolean, onImages: (Boolean) -> Unit, actions: PodcastActions) {
-    if (ui.notes.isEmpty()) {
-        item(key = "notes-none") {
-            Frame {
-                StatePanel(
-                    tone = StateTone.Neutral,
-                    icon = NagIcons.Info,
-                    title = stringResource(R.string.nag_pod_notes_none_title),
-                    description = stringResource(R.string.nag_pod_notes_none_text),
-                    modifier = Modifier.testTag("episode-notes-none"),
-                )
-            }
-        }
-        return
-    }
     if (ui.notes.any { it is NoteBlock.Picture }) {
         item(key = "notes-images") {
             Frame {
@@ -216,17 +202,7 @@ internal fun LazyListScope.chapterItems(ui: EpisodeDetailUi, now: Listening?, ac
         ExtraUi.Loading -> item(key = "chapters-loading") {
             Frame { LoadingState(stringResource(R.string.nag_pod_chapters_loading), posters = 0, modifier = Modifier.testTag("episode-chapters-loading")) }
         }
-        ExtraUi.None -> item(key = "chapters-none") {
-            Frame {
-                StatePanel(
-                    tone = StateTone.Neutral,
-                    icon = NagIcons.Info,
-                    title = stringResource(R.string.nag_pod_chapters_none_title),
-                    description = stringResource(R.string.nag_pod_chapters_none_text),
-                    modifier = Modifier.testTag("episode-chapters-none"),
-                )
-            }
-        }
+        ExtraUi.None -> Unit
         ExtraUi.Offline -> item(key = "chapters-offline") { Frame { ExtraOffline(R.string.nag_pod_chapters_offline, actions.onRetryExtras, "episode-chapters-offline") } }
         is ExtraUi.Ready -> {
             val current = now?.let { Chapters.indexAt(chapters.value, it.positionMs) }
@@ -298,17 +274,7 @@ internal fun LazyListScope.transcriptItems(
         ExtraUi.Loading -> item(key = "transcript-loading") {
             Frame { LoadingState(stringResource(R.string.nag_pod_transcript_loading), posters = 0, modifier = Modifier.testTag("episode-transcript-loading")) }
         }
-        ExtraUi.None -> item(key = "transcript-none") {
-            Frame {
-                StatePanel(
-                    tone = StateTone.Neutral,
-                    icon = NagIcons.Subtitle,
-                    title = stringResource(R.string.nag_pod_transcript_none_title),
-                    description = stringResource(R.string.nag_pod_transcript_none_text),
-                    modifier = Modifier.testTag("episode-transcript-none"),
-                )
-            }
-        }
+        ExtraUi.None -> Unit
         ExtraUi.Offline -> item(key = "transcript-offline") { Frame { ExtraOffline(R.string.nag_pod_transcript_offline, actions.onRetryExtras, "episode-transcript-offline") } }
         is ExtraUi.Ready -> {
             val value = transcript.value

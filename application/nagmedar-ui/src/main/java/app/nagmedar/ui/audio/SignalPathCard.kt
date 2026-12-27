@@ -1,6 +1,7 @@
 package app.nagmedar.ui.audio
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -8,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -40,9 +45,17 @@ internal data class PathRow(val label: String, val value: String, val changes: B
  * S-910: the signal path, from the file to the output: each stage with its format or setting, a
  * dot lit where the stage changes the samples, the bit-perfect badge and, when it is not, the
  * first reason why. [blind]: a blind test runs, so the side that plays (S-912) stays unsaid.
+ * 1.6.0: [section] makes it one of the equaliser's sections, closed at first; the badge shows either way.
  */
 @Composable
-fun SignalPathCard(path: SignalPath?, outputDevice: String?, modifier: Modifier = Modifier, blind: Boolean = false, outputLatencyMs: Int = 0) {
+fun SignalPathCard(
+    path: SignalPath?,
+    outputDevice: String?,
+    modifier: Modifier = Modifier,
+    blind: Boolean = false,
+    outputLatencyMs: Int = 0,
+    section: Boolean = false,
+) {
     val colors = NagTheme.colors
     val playing = path?.source != null
     val badge: @Composable () -> Unit = {
@@ -52,11 +65,10 @@ fun SignalPathCard(path: SignalPath?, outputDevice: String?, modifier: Modifier 
             ToneBadge(stringResource(R.string.nag_sp_badge_not), StateTone.Warning)
         }
     }
-    EqCard(
-        stringResource(R.string.nag_sp_title), modifier,
-        hint = stringResource(R.string.nag_sp_hint),
-        trailing = if (playing) badge else null,
-    ) {
+    val title = stringResource(R.string.nag_sp_title)
+    val info = stringResource(R.string.nag_sp_hint)
+    val trailing = if (playing) badge else null
+    val content: @Composable ColumnScope.() -> Unit = {
         if (path == null || !playing) {
             Text(stringResource(R.string.nag_sp_idle), style = NagTheme.type.labelSmall, color = colors.textTertiary)
         } else {
@@ -67,11 +79,17 @@ fun SignalPathCard(path: SignalPath?, outputDevice: String?, modifier: Modifier 
             if (blind) Text(stringResource(R.string.nag_sp_hidden), style = NagTheme.type.labelSmall, color = colors.textTertiary)
         }
     }
+    if (section) {
+        var open by remember { mutableStateOf(false) }
+        EqSection(title, open, { open = it }, modifier, info = info, trailing = trailing, content = content)
+    } else {
+        EqCard(title, modifier, info = info, trailing = trailing, content = content)
+    }
 }
 
 /** The stages, one under the other on a line from the source to the output. */
 @Composable
-private fun PathStages(rows: List<PathRow>) {
+internal fun PathStages(rows: List<PathRow>) {
     val colors = NagTheme.colors
     Column(Modifier.fillMaxWidth()) {
         rows.forEachIndexed { i, row ->

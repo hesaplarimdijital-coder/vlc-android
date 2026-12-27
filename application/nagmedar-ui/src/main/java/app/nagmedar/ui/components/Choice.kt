@@ -28,18 +28,22 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.layout.Layout
@@ -49,8 +53,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagPalette
 import app.nagmedar.ui.theme.NagTheme
@@ -64,6 +70,9 @@ import app.nagmedar.ui.theme.rememberNagHaptics
  * ([segmentLines]), each line filling the width, and a label longer than the whole width wraps
  * onto a second line: no option is ever cut (a phone at 320 dp, One UI's largest font). By touch
  * another option picked ticks ([app.nagmedar.ui.theme.NagHaptics.tick], Desktop Kit 2.0).
+ *
+ * 1.6.0: with [squeeze], options that miss the width by a little (a 360 dp phone) stay on one line with less room beside
+ * their labels ([TIGHT_PAD] at the least); only those that do not fit so either go on more lines.
  */
 @Composable
 fun <T> SegmentedChoice(
@@ -73,9 +82,11 @@ fun <T> SegmentedChoice(
     modifier: Modifier = Modifier,
     fill: Boolean = false,
     enabled: Boolean = true,
+    squeeze: Boolean = false,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
+    val pad = if (squeeze) TIGHT_PAD else dimens.gapM
     // 1.1.0 (Ebru): a pill holding pills
     val outer = RoundedCornerShape(dimens.radiusPill)
     val gap = 2.dp
@@ -97,7 +108,8 @@ fun <T> SegmentedChoice(
                     modifier = Modifier
                         // by touch a 48 dp target either way (S-310)
                         .heightIn(min = dimens.minTarget.coerceAtLeast(dimens.controlHeight))
-                        .widthIn(min = dimens.minTarget)
+                        // squeezed, the least width is the measuring's below: it has to tell the label's own
+                        .then(if (squeeze) Modifier else Modifier.widthIn(min = dimens.minTarget))
                         .pressScale(state.pressed)
                         .focusRing(state, shape)
                         .background(stateBackground(state, isSelected), shape)
@@ -106,7 +118,7 @@ fun <T> SegmentedChoice(
                             if (!isSelected) haptics.tick()
                             onSelect(value)
                         }
-                        .padding(horizontal = dimens.gapM),
+                        .padding(horizontal = pad),
                     contentAlignment = Alignment.Center,
                 ) {
                     // as the kit has it, no "…": the options take more lines instead, and a label wider than the whole
@@ -123,11 +135,17 @@ fun <T> SegmentedChoice(
     ) { measurables, constraints ->
         val gapPx = gap.roundToPx()
         val bounded = constraints.hasBoundedWidth
-        val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val labels = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val target = dimens.minTarget.roundToPx()
+        val roomy = if (squeeze) labels.map { (it + 2 * (dimens.gapM - pad).roundToPx()).coerceAtLeast(target) } else labels
+        val tight = labels.map { it.coerceAtLeast(target) }
+        val squeezed = squeeze && bounded && segmentLines(roomy, constraints.maxWidth, gapPx).size > 1 &&
+            segmentLines(tight, constraints.maxWidth, gapPx).size == 1
+        val natural = if (squeezed) tight else roomy
         val lines = if (bounded) segmentLines(natural, constraints.maxWidth, gapPx) else listOf(natural.indices)
         val single = lines.size == 1
         // one line keeps the options' own widths (or shares the width, [fill]); more lines each fill the width
-        val stretch = bounded && (!single || fill)
+        val stretch = bounded && (!single || fill || squeezed)
         val widths = IntArray(measurables.size)
         for (line in lines) {
             val count = line.last - line.first + 1
@@ -135,7 +153,7 @@ fun <T> SegmentedChoice(
             when {
                 !stretch -> line.forEach { widths[it] = minOf(natural[it], if (bounded) room else natural[it]) }
                 // the width shared as a Row's weights share it: the pixels left over go to the first ones
-                fill && single -> line.forEachIndexed { n, i -> widths[i] = room / count + if (n < room % count) 1 else 0 }
+                fill && single && (!squeezed || natural.max() <= room / count) -> line.forEachIndexed { n, i -> widths[i] = room / count + if (n < room % count) 1 else 0 }
                 else -> {
                     // the width left over goes to the options of the line evenly; one alone wider than the width takes it all
                     val used = line.sumOf { natural[it] }
@@ -165,6 +183,9 @@ fun <T> SegmentedChoice(
         }
     }
 }
+
+/** The least room on either side of a squeezed option's label. */
+private val TIGHT_PAD = 6.dp
 
 /**
  * The options of a [SegmentedChoice] by line (1.0.1): in order, all on one line when they fit in
@@ -256,6 +277,12 @@ fun <T> SwatchChoice(
  * 1.0.8 (Desktop Kit 2.8.0, DeskMail's request 17): with [onClick] the whole line is one button that opens something (a
  * page of its own): a chevron ends it, after [control] if there is one (a value), and hover, press and the focus ring
  * reach a little past its edges, so its text stays in the column of the lines around it. The control may be left out.
+ *
+ * 1.6.0 (Y12): a row says no more than its title, its control and one short [subtitle] (its state). What needs
+ * explaining is [info]: an ⓘ ([InfoButton]) on the line opens it under the row, closed at first. With the control beside
+ * the label the ⓘ follows the label; with the control under it (a phone) the ⓘ ends the label's line. The ⓘ alone sends no
+ * control under its label: the label gives it the room, on one line more if need be. [labelMin]: the
+ * room a long label (its [subtitle] wraps) must have for the control to stay beside it.
  */
 @Composable
 fun SettingRow(
@@ -263,7 +290,32 @@ fun SettingRow(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
+    info: String? = null,
+    labelMin: Dp = MinLabelWidth,
     control: @Composable () -> Unit = {},
+) {
+    if (info == null) {
+        SettingLine(title, modifier, subtitle, onClick, explain = null, labelMin, control = control)
+    } else {
+        var open by rememberSaveable { mutableStateOf(false) }
+        val gap = NagTheme.dimens.gapS
+        Column(modifier) {
+            SettingLine(title, Modifier, subtitle, onClick, explain = { InfoButton(title, open, { open = !open }) }, labelMin, control = control)
+            if (open) InfoText(info, Modifier.padding(bottom = gap))
+        }
+    }
+}
+
+/** The line of a [SettingRow]; [explain] is its ⓘ. */
+@Composable
+private fun SettingLine(
+    title: String,
+    modifier: Modifier,
+    subtitle: String?,
+    onClick: (() -> Unit)?,
+    explain: (@Composable () -> Unit)?,
+    labelMin: Dp,
+    control: @Composable () -> Unit,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
@@ -284,8 +336,10 @@ fun SettingRow(
             }
         }
         .nagClickable(interaction, onClick)
+    // the ⓘ is taller than a line of text: its line needs less room above and below it
+    val vertical = if (explain == null) dimens.gapS else dimens.gapXs
     Layout(
-        modifier = modifier.then(clickable).heightIn(min = if (onClick != null) dimens.minTarget else 0.dp).padding(vertical = dimens.gapS),
+        modifier = modifier.then(clickable).heightIn(min = if (onClick != null) dimens.minTarget else 0.dp).padding(vertical = vertical),
         content = {
             Column {
                 Text(title, style = NagTheme.type.bodyStrong, color = colors.text)
@@ -298,32 +352,57 @@ fun SettingRow(
                     Icon(NagIcons.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
                 }
             }
+            if (explain != null) explain()
         },
     ) { measurables, constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val control = measurables[1].measure(loose)
-        val gap = dimens.gapL.roundToPx()
-        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - control.width - gap else Constraints.Infinity
-        val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), MinLabelWidth.roundToPx())
+        val info = measurables.getOrNull(2)?.measure(loose)
+        val infoWidth = info?.width ?: 0
+        val infoHeight = info?.height ?: 0
+        // the ⓘ's target reaches past its sign: that much of the space before the control is there already
+        val gap = if (info == null) dimens.gapL.roundToPx() else (dimens.gapL.roundToPx() - (infoWidth - INFO_SIGN.roundToPx()) / 2).coerceAtLeast(0)
+        val room = if (constraints.hasBoundedWidth) constraints.maxWidth - control.width - gap - infoWidth else Constraints.Infinity
+        // the ⓘ's room comes off the label's, not the control's, but never so much that a word breaks
+        val least = if (info == null) labelMin.roundToPx() else maxOf(labelMin.roundToPx() - infoWidth, measurables[0].minIntrinsicWidth(Constraints.Infinity))
+        val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), least)
+        // the ⓘ's sign, not its target, lines up with the edge of what is under it
+        val overhang = dimens.infoOverhang.roundToPx()
         if (room >= needed) {
             val label = measurables[0].measure(loose.copy(maxWidth = room))
-            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else label.width + gap + control.width
-            val height = maxOf(label.height, control.height).coerceAtLeast(constraints.minHeight)
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else label.width + infoWidth + gap + control.width
+            val height = maxOf(label.height, control.height, infoHeight).coerceAtLeast(constraints.minHeight)
             layout(width, height) {
                 label.placeRelative(0, (height - label.height) / 2)
                 control.placeRelative(width - control.width, (height - control.height) / 2)
+                // after the label it explains; on a line without a control at the line's end
+                info?.placeRelative(if (control.width > 0) label.width else width - infoWidth + overhang, (height - infoHeight) / 2)
             }
         } else {
-            val label = measurables[0].measure(loose)
-            val between = dimens.gapS.roundToPx()
-            val width = maxOf(label.width, control.width).coerceIn(constraints.minWidth, constraints.maxWidth)
-            layout(width, label.height + between + control.height) {
-                label.placeRelative(0, 0)
-                control.placeRelative(0, label.height + between)
+            val labelMax = if (info != null && constraints.hasBoundedWidth) (constraints.maxWidth - infoWidth + overhang).coerceAtLeast(0) else loose.maxWidth
+            val label = measurables[0].measure(loose.copy(maxWidth = labelMax))
+            val top = maxOf(label.height, infoHeight)
+            // the room the ⓘ takes under the label counts as the space before the control
+            val between = if (control.height == 0) 0 else (dimens.gapS.roundToPx() - (top - label.height) / 2).coerceAtLeast(0)
+            val width = if (info != null && constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                maxOf(label.width, control.width).coerceIn(constraints.minWidth, constraints.maxWidth)
+            }
+            layout(width, top + between + control.height) {
+                label.placeRelative(0, (top - label.height) / 2)
+                info?.placeRelative(width - infoWidth + overhang, (top - infoHeight) / 2)
+                control.placeRelative(0, top + between)
             }
         }
     }
 }
+
+/**
+ * How far an ⓘ's target reaches past the line's end, so that its 20 dp sign ends about where the lines around it do:
+ * more for a finger's target than for a pointer's.
+ */
+internal val NagDimens.infoOverhang: Dp get() = ((minTarget.coerceAtLeast(controlHeight) - INFO_SIGN) / 2 - 2.dp).coerceAtLeast(0.dp)
 
 /** The narrowest a setting's label may get beside its control. */
 private val MinLabelWidth = 160.dp

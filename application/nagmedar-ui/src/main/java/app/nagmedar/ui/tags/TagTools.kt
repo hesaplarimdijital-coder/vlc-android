@@ -267,6 +267,8 @@ private fun CandidateLine(found: LookupCandidate, thumbnail: Dp = 44.dp) {
 /**
  * [found] beside the file, field by field: what it adds checked, what would take from the file (fewer artists, a
  * shorter date, the same in other letters) offered unchecked, the rest shown; the cover with them when it has one.
+ * 1.6.0: MusicBrainz's identifiers are one line that says how many it writes, taken or left together; one that would
+ * take from the file is not among them: the file's own stays, and a line says so.
  */
 @Composable
 private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: () -> Unit, onApply: (Map<String, List<String>>, String?) -> Unit) {
@@ -277,7 +279,21 @@ private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: ()
     var withCover by remember(found) { mutableStateOf(found.artworkUrl != null) }
     CandidateLine(found, thumbnail = 56.dp)
     Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        proposals.forEach { proposal -> ProposalRow(proposal, labels[proposal.key] ?: proposal.key, proposal.key in checked) { on -> checked = if (on) checked + proposal.key else checked - proposal.key } }
+        val (records, fields) = proposals.partition { it.key.startsWith(MUSICBRAINZ) }
+        fields.forEach { proposal -> ProposalRow(proposal, labels[proposal.key] ?: proposal.key, proposal.key in checked) { on -> checked = if (on) checked + proposal.key else checked - proposal.key } }
+        val newRecords = records.filter { it.takenAtFirst }.map { it.key }.toSet()
+        val keptRecords = records.count { it.differs && !it.takenAtFirst }
+        if (newRecords.isNotEmpty()) {
+            NagCheckbox(
+                checked.any { it in newRecords },
+                { on -> checked = if (on) checked + newRecords else checked - newRecords },
+                pluralStringResource(R.plurals.nag_tag_mb_record, newRecords.size, newRecords.size),
+                modifier = Modifier.testTag("tag-lookup-field-musicbrainz"),
+            )
+        }
+        if (keptRecords > 0) {
+            Text(pluralStringResource(R.plurals.nag_tag_mb_kept, keptRecords, keptRecords), style = NagTheme.type.labelSmall, color = colors.textTertiary, modifier = Modifier.padding(start = 4.dp))
+        }
         if (found.artworkUrl != null) {
             NagCheckbox(withCover, { withCover = it }, stringResource(R.string.nag_tag_lookup_cover), modifier = Modifier.testTag("tag-lookup-cover"))
         }
@@ -295,27 +311,17 @@ private fun Comparison(model: TagEditorModel, found: LookupCandidate, onBack: ()
     Text(stringResource(R.string.nag_tag_lookup_note), style = NagTheme.type.labelSmall, color = colors.textTertiary)
 }
 
-/** What a found field is called: the editor's name for it; the totals and MusicBrainz's identifiers theirs; another its key. */
+/** What a found field is called: the editor's name for it; the totals theirs; another its key. */
 @Composable
 private fun proposalLabels(): Map<String, String> {
     val fields = fieldLabels()
     val trackTotal = stringResource(R.string.nag_tag_track_total)
     val discTotal = stringResource(R.string.nag_tag_disc_total)
-    val identifiers = mapOf(
-        MB_RECORDING to stringResource(R.string.nag_tag_mb_recording),
-        MB_RELEASE_TRACK to stringResource(R.string.nag_tag_mb_release_track),
-        MB_RELEASE to stringResource(R.string.nag_tag_mb_release),
-        MB_RELEASE_GROUP to stringResource(R.string.nag_tag_mb_release_group),
-        MB_ARTIST to stringResource(R.string.nag_tag_mb_artist),
-    )
-    return fields + TagField.TrackTotalKeys.associateWith { trackTotal } + TagField.DiscTotalKeys.associateWith { discTotal } + identifiers
+    return fields + TagField.TrackTotalKeys.associateWith { trackTotal } + TagField.DiscTotalKeys.associateWith { discTotal }
 }
 
-private const val MB_RECORDING = "MUSICBRAINZ_TRACKID"
-private const val MB_RELEASE_TRACK = "MUSICBRAINZ_RELEASETRACKID"
-private const val MB_RELEASE = "MUSICBRAINZ_ALBUMID"
-private const val MB_RELEASE_GROUP = "MUSICBRAINZ_RELEASEGROUPID"
-private const val MB_ARTIST = "MUSICBRAINZ_ARTISTID"
+/** The names of the tags that hold MusicBrainz's identifiers: the recording's, the release's, the artist's… */
+private const val MUSICBRAINZ = "MUSICBRAINZ_"
 
 /** A field found: the file's value, the one found; checked to be taken. One found as the file has it is said only. */
 @Composable

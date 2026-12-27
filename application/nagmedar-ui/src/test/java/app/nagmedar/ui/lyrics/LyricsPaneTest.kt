@@ -11,16 +11,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,10 +48,10 @@ class LyricsPaneTest {
     private val seeks = mutableListOf<Long>()
     private var lookedAgain = 0
 
-    private fun render() {
+    private fun render(width: Dp = 400.dp, input: InputMode = InputMode.Pointer) {
         compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
-                Box(Modifier.width(400.dp).height(700.dp)) {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = input) {
+                Box(Modifier.width(width).height(700.dp)) {
                     LyricsPane(
                         load = load,
                         timeMs = { time },
@@ -92,12 +96,36 @@ class LyricsPaneTest {
         compose.onNodeWithText("LRCLIB'den").assertExists()
     }
 
+    /** 1.6.0: the narrowest side panel (255 dp, its sides taken off): the delay's buttons go under their name, whole. */
+    @Test
+    fun aNarrowPanelHasRoomForTheDelaysButtons() {
+        render(width = 223.dp, input = InputMode.Touch)
+        val name = compose.onNodeWithText("Gecikme").getUnclippedBoundsInRoot()
+        val earlier = compose.onNodeWithTag("lyrics-earlier").getUnclippedBoundsInRoot()
+        assertTrue("under it: $name, $earlier", earlier.top >= name.bottom)
+        compose.onNodeWithTag("lyrics-later").performClick()
+        // with the button that takes the delay away beside them too
+        val later = compose.onNodeWithTag("lyrics-later").getUnclippedBoundsInRoot()
+        val reset = compose.onNodeWithTag("lyrics-delay-reset").getUnclippedBoundsInRoot()
+        assertEquals("as wide as the other, uncut", earlier.width.value, later.width.value, 4f)
+        assertTrue("$later, $reset", later.right <= reset.left && reset.right <= 223.dp)
+    }
+
+    @Test
+    fun aWiderPanelHasTheDelayInOneLine() {
+        render()
+        val name = compose.onNodeWithText("Gecikme").getUnclippedBoundsInRoot()
+        val earlier = compose.onNodeWithTag("lyrics-earlier").getUnclippedBoundsInRoot()
+        assertTrue("$name, $earlier", earlier.left >= name.right && earlier.top < name.bottom)
+    }
+
     @Test
     fun plainLyricsAndNone() {
         load = LyricsLoad.Found(LyricsSamples.track, LyricsSamples.plain)
         render()
-        compose.onNodeWithText("Düz söz: satırlar zamanlanmamış").assertExists()
-        compose.onNodeWithText("Dosyanın etiketlerinden").assertExists()
+        // 1.6.0: neither that they are plain nor that they are the file's own is written
+        compose.onNodeWithText("Düz söz", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("etiketlerinden", substring = true).assertDoesNotExist()
         compose.onNodeWithTag("lyrics-later").assertDoesNotExist()
         load = LyricsLoad.Missing(LyricsSamples.track)
         compose.onNodeWithTag("lyrics-missing").assertExists()

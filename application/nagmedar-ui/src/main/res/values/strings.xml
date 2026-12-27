@@ -10,7 +10,6 @@
     <string name="nag_section_playlists">Playlists</string>
     <string name="nag_nav_music">Music</string>
     <string name="nag_nav_podcasts">Podcasts</string>
-    <string name="nag_nav_podcasts_short">Podcast</string>
     <string name="nag_nav_radio">Radio</string>
     <string name="nag_nav_device">This device</string>
     <string name="nag_nav_network">Network</string>
@@ -39,12 +38,11 @@
     <string name="nag_search">Search or run a command</string>
 
     <!-- Radio (S-1105) -->
-    <string name="nag_radio_source">Radio Browser · community directory</string>
-    <string name="nag_radio_search_placeholder">Type a station name</string>
     <string name="nag_radio_any">Any</string>
+    <string name="nag_radio_popular">Popular</string>
     <string name="nag_radio_filter_country">Country</string>
     <string name="nag_radio_filter_language">Language</string>
-    <string name="nag_radio_filter_tag">Tag</string>
+    <string name="nag_radio_filter_tag">Genre</string>
     <string name="nag_radio_filter_codec">Codec</string>
     <string name="nag_radio_filter_bitrate">Bitrate</string>
     <string name="nag_radio_filter_value">%1$s: %2$s</string>
@@ -59,6 +57,7 @@
     <string name="nag_radio_searching">Searching the radio directory…</string>
     <string name="nag_radio_none_title">No station found</string>
     <string name="nag_radio_none_desc">Try other words or fewer filters.</string>
+    <string name="nag_radio_search_world">Search the whole world</string>
     <string name="nag_radio_retry">Try again</string>
     <string name="nag_radio_offline_title">No connection</string>
     <string name="nag_radio_offline_desc">The radio directory needs the internet. Check the connection and try again.</string>
@@ -82,8 +81,8 @@
     <string name="nag_radio_vote_offline">The vote could not be sent. Check the connection.</string>
     <string name="nag_sc_radio_search">Search the radio directory</string>
     <string name="nag_radio_tab_favourites">Favourites</string>
+    <string name="nag_radio_tab_discover">Discover</string>
     <string name="nag_radio_tab_recent">Recent</string>
-    <string name="nag_radio_tab_search">Search</string>
     <string name="nag_radio_tab_imported">Imported</string>
     <string name="nag_radio_live">Live</string>
     <string name="nag_radio_favourite">Add to favourites</string>
@@ -95,7 +94,6 @@
     <string name="nag_radio_fav_empty_title">No favourite stations yet</string>
     <string name="nag_radio_fav_empty_desc">Star a station and it waits here.</string>
     <string name="nag_radio_recent_empty_title">Nothing played yet</string>
-    <string name="nag_radio_recent_empty_desc">The stations you listen to show up here, the latest first.</string>
     <string name="nag_radio_imported_empty_title">No imported stations</string>
     <string name="nag_radio_imported_empty_desc">Import an M3U, M3U8 or PLS file and its stations are kept here.</string>
     <string name="nag_radio_import">Import a file…</string>
@@ -141,8 +139,7 @@
     <string name="nag_radio_rec_folder_denied_desc">Nağmedar no longer has permission for “%1$s”. Choose it again or use the default folder.</string>
     <string name="nag_radio_rec_folder_default_use">Use the default folder</string>
     <string name="nag_radio_rec_folder_choose">Choose a folder…</string>
-    <string name="nag_radio_rec_exact_title">Scheduled recordings may start late</string>
-    <string name="nag_radio_rec_exact_desc">Android does not let Nağmedar start at the exact minute. Allow exact alarms so a recording begins on time.</string>
+    <string name="nag_radio_rec_exact_title">Recordings may start late</string>
     <string name="nag_radio_rec_low_banner_title">Free space is running low</string>
     <string name="nag_radio_rec_low_banner_stop">%1$s free. Recording stops below %2$s.</string>
     <string name="nag_radio_rec_low_banner_prune">%1$s free. Below %2$s the oldest recordings are deleted.</string>
@@ -248,25 +245,19 @@
     <string name="nag_radio_rec_today">Today</string>
     <string name="nag_radio_rec_yesterday">Yesterday</string>
     <string name="nag_radio_rec_empty_title">No recordings yet</string>
-    <string name="nag_radio_rec_empty_desc">Press %1$s while a station plays, or schedule a recording for a set time. Tracks are cut where the station announces a new title, which is not sample-accurate.</string>
-    <string name="nag_radio_rec_empty_desc_menu">Open a station\'s menu and choose Record, or schedule a recording for a set time. Tracks are cut where the station announces a new title, which is not sample-accurate.</string>
-    <string name="nag_radio_rec_settings_hint">Recordings are cut where the station announces a new title. That announcement is not sample-accurate, so a cut can be a second or two off.</string>
+    <string name="nag_radio_rec_empty_desc">Choose Record in the menu of the station that plays.</string>
+    <string name="nag_radio_rec_cuts_hint">Recordings are cut where the station announces a new title. The announcement does not come at the exact moment, so a cut can be a second or two off.</string>
     <string name="nag_radio_rec_folder">Recording folder</string>
     <string name="nag_radio_rec_min_length">Shortest track</string>
-    <string name="nag_radio_rec_min_length_hint">Shorter tracks are left out</string>
     <string name="nag_radio_rec_no_minimum">No minimum</string>
     <string name="nag_radio_rec_keep_short">Keep shorter tracks, marked partial</string>
     <string name="nag_radio_rec_pad_before">Keep before the title change</string>
     <string name="nag_radio_rec_pad_after">Keep after the title change</string>
-    <string name="nag_radio_rec_pad_hint">A few seconds of padding keep the start and end of a track from being cut off</string>
     <string name="nag_radio_rec_no_padding">None</string>
     <string name="nag_radio_rec_min_free">Free space to keep</string>
-    <string name="nag_radio_rec_min_free_hint">When free space falls below this</string>
     <string name="nag_radio_rec_max_total">Total size of recordings</string>
-    <string name="nag_radio_rec_max_total_hint">When the recordings grow past this</string>
     <string name="nag_radio_rec_no_limit">No limit</string>
     <string name="nag_radio_rec_on_limit">At the limit</string>
-    <string name="nag_radio_rec_on_limit_hint">What happens when either limit is reached</string>
     <string name="nag_radio_rec_on_limit_stop">Stop recording</string>
     <string name="nag_radio_rec_on_limit_prune">Delete the oldest</string>
     <string name="nag_radio_rec_unit_mb">%d MB</string>
@@ -292,18 +283,15 @@
         <item quantity="other">%d entries without a file removed</item>
     </plurals>
 
-    <!-- Placeholders -->
-    <string name="nag_coming_podcasts">Subscriptions, new episodes and downloads.</string>
-    <string name="nag_podcasts_description">Subscriptions and new episodes.</string>
-    <string name="nag_coming_radio">Internet radio directory, favourites and recordings.</string>
-    <string name="nag_coming_device">Folders on this device and on external drives.</string>
-    <string name="nag_coming_streams">Network streams and saved addresses.</string>
-    <string name="nag_coming_downloads">The podcast episodes you download.</string>
-
     <!-- Library -->
     <plurals name="nag_tracks_count">
         <item quantity="one">%d track</item>
         <item quantity="other">%d tracks</item>
+    </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
     </plurals>
     <string name="nag_library_loading">Loading the library…</string>
     <string name="nag_unknown_artist">Unknown artist</string>
@@ -338,7 +326,6 @@
     </plurals>
     <string name="nag_fr_finish">Start</string>
     <string name="nag_fr_privacy">Scanning happens on this device. No account, ads or tracking; the network is only used for covers, lyrics, podcasts and radio.</string>
-    <string name="nag_fr_next_hint_sources">Next: an audio output test and notifications</string>
     <string name="nag_fr_later_hint">You can change these later in Settings.</string>
     <string name="nag_fr_granted">Allowed</string>
     <string name="nag_fr_permission_given">Allowed</string>
@@ -398,6 +385,15 @@
     <string name="nag_player_from_artist">Playing from artist</string>
     <string name="nag_player_from_playlist">Playing from playlist</string>
     <string name="nag_player_from_queue">Playing from the queue</string>
+    <!-- 1.6.0: while a podcast episode plays; the show\'s name under it -->
+    <string name="nag_player_from_podcast">Playing from podcast</string>
+    <string name="nag_player_open_show">Open the show\'s page</string>
+    <string name="nag_player_notes">Episode notes</string>
+    <string name="nag_player_open_list">Open the playlist</string>
+    <string name="nag_player_skip_back">%d seconds back</string>
+    <string name="nag_player_skip_forward">%d seconds forward</string>
+    <string name="nag_player_speed">Speed: %1$s</string>
+    <string name="nag_player_queue_all">All</string>
     <string name="nag_nothing_playing">Nothing is playing</string>
     <string name="nag_play">Play</string>
     <string name="nag_pause">Pause</string>
@@ -423,15 +419,13 @@
     <string name="nag_accent_green">Green</string>
     <string name="nag_accent_coral">Coral</string>
     <string name="nag_accent_system">Wallpaper colour</string>
-    <string name="nag_accent_system_hint">Taken from your wallpaper; made lighter or darker where needed so text stays readable.</string>
     <string name="nag_accent_album">Playing album</string>
-    <string name="nag_accent_album_hint">Taken from the cover of the album that plays; made lighter or darker where needed so text stays readable. Blue while nothing plays.</string>
+    <string name="nag_accent_album_hint">From the playing album\’s cover; blue when idle</string>
     <string name="nag_settings_input">Input</string>
     <string name="nag_settings_density">Interface density</string>
     <string name="nag_density_auto">Automatic (follows mouse or touch)</string>
     <!-- Tooltips (S-404) -->
     <string name="nag_settings_tooltips">Tooltip delay</string>
-    <string name="nag_settings_tooltips_hint">Resting the mouse on a button shows its name and keys</string>
     <string name="nag_tooltips_off">Off</string>
     <string name="nag_tooltips_short">Short</string>
     <string name="nag_tooltips_normal">Normal</string>
@@ -443,9 +437,12 @@
     <string name="nag_density_pointer">Mouse and keyboard</string>
     <string name="nag_settings_about">About</string>
     <string name="nag_settings_developer">Developer tools</string>
-    <string name="nag_settings_developer_hint">The lab and the performance measurements; not needed for everyday use.</string>
+    <string name="nag_settings_developer_hint">Lab and performance figures</string>
     <string name="nag_settings_developer_show">Show</string>
     <string name="nag_settings_developer_hide">Hide</string>
+    <string name="nag_explain">%1$s: explanation</string>
+    <string name="nag_explain_shown">Shown</string>
+    <string name="nag_explain_hidden">Hidden</string>
     <!-- All settings: VLC's preference pages drawn by Nağmedar -->
     <string name="nag_prefs_title">All settings</string>
     <string name="nag_prefs_search">Search settings</string>
@@ -498,7 +495,7 @@
     <string name="nag_selection_clear">Clear the selection</string>
     <!-- Drag and drop (S-406) -->
     <string name="nag_drop_here">Drop to play</string>
-    <string name="nag_drop_hint">Tracks and playlists play (a video is heard, sound alone); what is dropped on the player bar joins the queue.</string>
+    <string name="nag_drop_hint">Dropped on the player bar, it joins the queue.</string>
     <plurals name="nag_drop_playing">
         <item quantity="one">Playing %d file</item>
         <item quantity="other">Playing %d files</item>
@@ -539,7 +536,7 @@
     <string name="nag_sc_preset_vlc">VLC</string>
     <string name="nag_sc_preset_mpv">mpv</string>
     <string name="nag_sc_preset_hint">Choosing one changes every key; it can be undone</string>
-    <string name="nag_sc_custom">Your own layout; choosing a preset changes every key</string>
+    <string name="nag_sc_custom">Your own layout; a preset changes every key</string>
     <string name="nag_sc_preset_done">%s preset applied</string>
     <string name="nag_sc_export">Export…</string>
     <string name="nag_sc_import">Import…</string>
@@ -601,8 +598,6 @@
     <string name="nag_queue_move_down">Move down</string>
     <string name="nag_queue_handle">%s: drag to move</string>
     <string name="nag_queue_empty_title">Nothing else is queued</string>
-    <string name="nag_queue_empty_desc">Choose “Add to queue” in a track\'s or an episode\'s menu.</string>
-    <string name="nag_queue_hint_touch">Swipe left: remove · Drag the handle: reorder · Long press: menu</string>
     <string name="nag_queue_removed">“%s” removed from the queue</string>
     <plurals name="nag_queue_cleared">
         <item quantity="one">%d item removed from the queue</item>
@@ -632,6 +627,8 @@
     <string name="nag_about_people_vlc_desc">VLC for Android, libVLC and the medialibrary: all that Nağmedar is built on</string>
     <string name="nag_about_people_nagmedar">The Nağmedar contributors</string>
     <string name="nag_about_people_nagmedar_desc">This fork\'s interface, lab and native additions</string>
+    <string name="nag_about_people_radio">Radio Browser</string>
+    <string name="nag_about_people_radio_desc">The community directory of the Radio page\'s stations</string>
     <string name="nag_about_all_contributors">All contributors</string>
     <string name="nag_about_libraries_title">Third-party software</string>
     <plurals name="nag_about_libraries_count">
@@ -677,7 +674,6 @@
     <string name="nag_shortcut_unbound">Not assigned</string>
     <!-- Settings > Lab (MVP0 spikes) -->
     <string name="nag_settings_lab">Lab</string>
-    <string name="nag_lab_intro">Tools of the MVP0 experiments that need this device. Each one writes a report to copy or share.</string>
     <string name="nag_lab_audio_report">Audio output report</string>
     <string name="nag_lab_audio_report_desc">Outputs, sample rates, encodings and bit-perfect mixers. Connect the USB DAC first.</string>
     <string name="nag_lab_bit_perfect">Try bit-perfect mode</string>
@@ -734,13 +730,9 @@
     <string name="nag_palette_settings">Settings</string>
     <string name="nag_palette_media">Media</string>
     <string name="nag_palette_all">All</string>
-    <string name="nag_palette_placeholder">Search commands, screens, settings or media</string>
+    <string name="nag_palette_placeholder">Command or setting</string>
     <string name="nag_palette_nothing">Nothing matches</string>
     <string name="nag_palette_recent">Recently used</string>
-    <string name="nag_palette_hint_move">move</string>
-    <string name="nag_palette_hint_run">run</string>
-    <string name="nag_palette_hint_scope">scope</string>
-    <string name="nag_palette_hint_all">all results</string>
     <string name="nag_palette_shortcut">Shortcut</string>
     <string name="nag_palette_setting">%1$s: %2$s</string>
     <string name="nag_palette_track">Track</string>
@@ -752,15 +744,14 @@
         <item quantity="other">%d results</item>
     </plurals>
     <!-- Search page (S-311) -->
-    <string name="nag_search_placeholder">Search tracks, artists or albums</string>
+    <string name="nag_search_placeholder">Search music, podcasts or radio</string>
+    <string name="nag_search_placeholder_commands">Search commands, screens or settings</string>
     <string name="nag_search_clear">Clear the search</string>
     <string name="nag_field_clear">Clear the text</string>
     <plurals name="nag_search_count">
         <item quantity="one">%2$d result for “%1$s”</item>
         <item quantity="other">%2$d results for “%1$s”</item>
     </plurals>
-    <string name="nag_search_where_library">library</string>
-    <string name="nag_search_millis">%d ms</string>
     <string name="nag_search_network">Network too</string>
     <string name="nag_search_show_network">Show the network\'s too</string>
     <plurals name="nag_search_on_network">
@@ -825,7 +816,6 @@
     <string name="nag_bm_save">Save</string>
     <!-- S-1404: Settings › Performance, what this device measured of Nağmedar -->
     <string name="nag_perf_title">Performance</string>
-    <string name="nag_perf_intro">Nağmedar\'s measurements on this device: how long a cold start-up takes to its first frame. The last ten start-ups are kept.</string>
     <string name="nag_perf_startup">Start-up</string>
     <string name="nag_perf_startup_last">The last cold start-up · target ≤ %1$s</string>
     <string name="nag_perf_startup_median">Median of the last %1$d cold start-ups · target ≤ %2$s</string>
@@ -864,7 +854,7 @@
     <string name="nag_output_aaudio">AAudio</string>
     <string name="nag_output_bit_perfect">Bit-perfect</string>
     <string name="nag_output_usb">USB DAC</string>
-    <string name="nag_output_usb_none">No USB DAC is attached; the music plays bit-perfect or through AAudio meanwhile.</string>
+    <string name="nag_output_usb_none">No USB DAC plugged in</string>
     <string name="nag_output_usb_ask">%1$s: the app needs your permission to drive it.</string>
     <string name="nag_output_usb_allow">Allow</string>
     <string name="nag_output_usb_ready">%1$s is ready.</string>
@@ -895,6 +885,7 @@
     <string name="nag_settings_replaygain_clip">Prevent clipping</string>
     <string name="nag_settings_replaygain_clip_hint">The gain is held back where a track\'s peak would pass full scale.</string>
     <string name="nag_rg_scan">Loudness scan</string>
+    <string name="nag_rg_scan_writes">Writes ReplayGain tags to the files</string>
     <string name="nag_rg_scan_hint">Measures every album (EBU R128) and writes its ReplayGain tags into the files, in the background. Tracks tagged already are left alone.</string>
     <string name="nag_rg_scan_start">Scan the library</string>
     <string name="nag_rg_scan_stop">Stop</string>
@@ -934,7 +925,8 @@
     <string name="nag_eq_response_hint">The whole chain at 48 kHz, preamps included; the limiter acts on the level, not on a frequency.</string>
     <string name="nag_eq_preamp">Preamp</string>
     <string name="nag_eq_auto_preamp">Automatic preamp</string>
-    <string name="nag_eq_auto_preamp_hint">Takes the chain\'s largest boost back, so a boost cannot clip: now %1$s.</string>
+    <string name="nag_eq_auto_preamp_hint">The automatic preamp takes the chain\'s largest boost back, so a boost cannot clip.</string>
+    <string name="nag_eq_auto_preamp_now">Now %1$s</string>
     <string name="nag_eq_graphic">Graphic equaliser</string>
     <string name="nag_eq_graphic_hint">Twenty half-octave bands, ±12 dB. Click or tap a band twice to put it back to 0 dB.</string>
     <string name="nag_eq_band">%1$s band</string>
@@ -954,7 +946,6 @@
     <string name="nag_eq_gain">Gain</string>
     <string name="nag_eq_q">Q</string>
     <string name="nag_eq_profile">Headphone profile</string>
-    <string name="nag_eq_profile_hint">A correction for your headphones in AutoEq\'s ParametricEQ.txt form, with its own bands and preamp.</string>
     <string name="nag_eq_profile_open">Open a file…</string>
     <string name="nag_eq_profile_paste">Paste</string>
     <string name="nag_eq_profile_none">No profile yet: open an AutoEq ParametricEQ.txt file, or copy its text and paste it.</string>
@@ -966,7 +957,6 @@
         <item quantity="other">%1$d bands, preamp %2$s</item>
     </plurals>
     <string name="nag_eq_limiter">Limiter</string>
-    <string name="nag_eq_limiter_hint">Keeps the peaks under the threshold. Its lookahead is the chain\'s delay.</string>
     <string name="nag_eq_threshold">Threshold</string>
     <string name="nag_eq_release">Release</string>
     <string name="nag_eq_lookahead">Lookahead</string>
@@ -1088,15 +1078,14 @@
     <string name="nag_music_view_recent">Recently played</string>
     <string name="nag_music_layout_grid">Grid view</string>
     <string name="nag_music_layout_list">List view</string>
-    <string name="nag_music_quick_all">All</string>
     <string name="nag_music_quick_unfinished">Partly played</string>
     <string name="nag_music_quick_unheard">Never played</string>
     <string name="nag_music_quick_new">Added this year</string>
     <!-- 1.1.1 (the design's phone page): the masthead, the options chip, the order button and its menu, the letters' wave -->
     <string name="nag_music_masthead">Music</string>
     <string name="nag_music_options">Options</string>
-    <string name="nag_sort_az">A–Z</string>
-    <string name="nag_sort_za">Z–A</string>
+    <!-- 1.6.0: what a list goes by, on the order button: "Name"; the other fields as the columns are called -->
+    <string name="nag_sort_field_name">Name</string>
     <!-- "Sort: by name, A to Z" -->
     <string name="nag_sort_described">Sort: %1$s, %2$s</string>
     <string name="nag_sort_name">By name</string>
@@ -1105,6 +1094,8 @@
     <string name="nag_sort_year">By year</string>
     <string name="nag_sort_added">By date added</string>
     <string name="nag_sort_duration">By length</string>
+    <!-- 1.6.0: an artist's tracks, the most played first -->
+    <string name="nag_sort_plays">Most played</string>
     <string name="nag_sort_dir_az">A to Z</string>
     <string name="nag_sort_dir_za">Z to A</string>
     <string name="nag_sort_dir_new">Newest first</string>
@@ -1117,31 +1108,12 @@
     <!-- what filters the list now: "Filter: Partly played, 24 bit" -->
     <string name="nag_music_filtered">Filter: %1$s</string>
     <!-- 1.1.2 (the design's tablet page) -->
-    <string name="nag_music_search">Search music</string>
-    <string name="nag_music_search_hint">Album, artist or track</string>
-    <string name="nag_music_played_of">%1$d of %2$d tracks played</string>
-    <plurals name="nag_music_length_days">
-        <item quantity="one">%d day</item>
-        <item quantity="other">%d days</item>
-    </plurals>
-    <plurals name="nag_music_length_hours">
-        <item quantity="one">%d hour</item>
-        <item quantity="other">%d hours</item>
-    </plurals>
-    <plurals name="nag_music_length_minutes">
-        <item quantity="one">%d minute</item>
-        <item quantity="other">%d minutes</item>
-    </plurals>
     <string name="nag_music_forgotten">Not opened for a year</string>
-    <string name="nag_music_queue_shuffled">Shuffled</string>
-    <string name="nag_music_keys_play">play or pause</string>
-    <string name="nag_music_keys_jump">10 seconds</string>
     <string name="nag_list_two">%1$s and %2$s</string>
     <string name="nag_list_three">%1$s, %2$s and %3$s</string>
     <string name="nag_music_trace">Tracks played: %1$d of %2$d</string>
     <string name="nag_music_recent_shelf">Recently played music</string>
     <string name="nag_music_recent_none_title">No track played yet</string>
-    <string name="nag_music_recent_none_desc">The tracks you listen to come here, the latest first.</string>
     <!-- 1.0: Android Auto's tabs and lists (Music, Podcast, Radio, Recently played), its search's headings -->
     <string name="nag_auto_continue">Continue listening</string>
     <string name="nag_auto_subscriptions">My shows</string>
@@ -1220,6 +1192,14 @@
         <item quantity="one">%d composer</item>
         <item quantity="other">%d composers</item>
     </plurals>
+    <plurals name="nag_music_years_count">
+        <item quantity="one">%d year</item>
+        <item quantity="other">%d years</item>
+    </plurals>
+    <plurals name="nag_music_folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
     <string name="nag_music_lossy">Lossy</string>
     <string name="nag_music_rate_and_up">%1$s and up</string>
     <plurals name="nag_music_probing">
@@ -1228,11 +1208,18 @@
     </plurals>
     <string name="nag_music_no_match">No track fits the filters</string>
     <string name="nag_music_columns">Columns</string>
+    <!-- 1.6.0: a column chosen that the table has no room for now, in the column chooser -->
+    <string name="nag_music_column_no_room">%1$s (no room)</string>
     <string name="nag_music_filter">Filter</string>
     <string name="nag_music_filter_on">Filters on</string>
+    <string name="nag_music_filter_quick">Quick filters</string>
     <string name="nag_music_filter_depth">Bit depth</string>
     <string name="nag_music_filter_rate">Sample rate</string>
     <string name="nag_music_back">Back to the list</string>
+    <!-- 1.6.0: an artist's page: the way back from an album opened on it, the others' albums the artist is on, the rest of a long list of albums -->
+    <string name="nag_music_back_artist">Back to the artist</string>
+    <string name="nag_music_appears_on">Appears on</string>
+    <string name="nag_music_albums_all">Show all (%1$d)</string>
     <string name="nag_column_album_artist">Album artist</string>
     <string name="nag_column_genre">Genre</string>
     <string name="nag_column_composer">Composer</string>
@@ -1245,11 +1232,14 @@
     <string name="nag_column_plays">Plays</string>
     <string name="nag_column_added">Added</string>
     <!-- S-1001: the desktop music view -->
-    <string name="nag_music_nothing_playing">Nothing plays. Choose a track: it shows here with its waveform.</string>
+    <string name="nag_music_nothing_playing">Nothing is playing</string>
     <string name="nag_music_waveform">Waveform</string>
     <string name="nag_music_position">%1$s of %2$s</string>
     <string name="nag_music_open_artist">Show the artist\'s tracks</string>
     <string name="nag_music_open_album">Show the album\'s tracks</string>
+    <!-- 1.6.0: a track's and an album's menu -->
+    <string name="nag_music_go_album">Go to the album</string>
+    <string name="nag_music_go_artist">Go to the artist</string>
     <string name="nag_music_link_missing">This track is not in the music library</string>
     <string name="nag_time_remaining">−%1$s</string>
     <!-- S-804: playlists -->
@@ -1271,7 +1261,6 @@
         <item quantity="other">%1$d tracks removed from “%2$s”</item>
     </plurals>
     <string name="nag_pl_empty_title">No playlists yet</string>
-    <string name="nag_pl_empty_desc">Make one here, or import an M3U, M3U8, PLS or XSPF file.</string>
     <string name="nag_pl_list_empty_title">This playlist is empty</string>
     <string name="nag_pl_list_empty_desc">In Music, select tracks and press “Add to playlist…”, then drag them by their handles to put them in order.</string>
     <!-- S-1601: all the playlists at once -->
@@ -1279,7 +1268,7 @@
     <string name="nag_pl_sort_name">Name</string>
     <string name="nag_pl_sort_recent">Last played</string>
     <string name="nag_pl_sort_created">Created</string>
-    <string name="nag_pl_last_played">Last played: %s</string>
+    <string name="nag_pl_last_played">Played %s</string>
     <string name="nag_pl_never_played">Never played</string>
     <string name="nag_pl_smart_badge">Smart</string>
     <string name="nag_pl_no_match">No playlist matches “%s”</string>
@@ -1329,7 +1318,6 @@
     <string name="nag_sleep_hours">%1$s h</string>
     <string name="nag_alarm_title">Alarm</string>
     <string name="nag_alarm_wake">Wake to music</string>
-    <string name="nag_alarm_wake_hint">At its time the music starts, its volume rising from silence. Android shows the alarm in the status bar and on the lock screen.</string>
     <string name="nag_alarm_on">On</string>
     <string name="nag_alarm_off">Off</string>
     <string name="nag_alarm_time">Time</string>
@@ -1340,17 +1328,16 @@
     <string name="nag_alarm_today">today</string>
     <string name="nag_alarm_tomorrow">tomorrow</string>
     <string name="nag_alarm_days">Days</string>
-    <string name="nag_alarm_once">With no day selected it rings once, then turns itself off.</string>
+    <string name="nag_alarm_once">Rings once, then turns off</string>
     <string name="nag_alarm_source">Music</string>
     <string name="nag_alarm_source_last">Music played last</string>
     <string name="nag_alarm_source_stream">A stream (internet radio)</string>
     <string name="nag_alarm_stream_address">Stream address</string>
     <string name="nag_alarm_stream_placeholder">https://…</string>
-    <string name="nag_alarm_stream_hint">An internet radio\'s address: http, https, rtsp. If it does not answer, the music played last plays.</string>
+    <string name="nag_alarm_stream_hint">If it does not answer, the last played music does</string>
     <string name="nag_alarm_ramp">Volume rises over</string>
-    <string name="nag_alarm_ramp_hint">From silence to the player\'s usual volume. Changing the volume yourself ends the rise.</string>
     <string name="nag_alarm_loudness">Device volume</string>
-    <string name="nag_alarm_loudness_hint">The media volume is raised to this when it is lower.</string>
+    <string name="nag_alarm_loudness_hint">Raised to at least this level</string>
     <string name="nag_alarm_exact_off">Android does not let Nağmedar ring at the exact minute: the alarm may come a few minutes late.</string>
     <string name="nag_alarm_exact_allow">Allow</string>
     <string name="nag_alarm_try">Try it now</string>
@@ -1421,7 +1408,7 @@
     <!-- S-1003: where lyrics come from -->
     <string name="nag_lyrics_settings">Lyrics</string>
     <string name="nag_lyrics_online">Online lyrics (LRCLIB)</string>
-    <string name="nag_lyrics_online_hint">When neither the file nor an .lrc file beside it has synced lyrics, the track\'s title, artist, album and length are sent to lrclib.net. What is found is kept for offline use.</string>
+    <string name="nag_lyrics_online_hint">The track\’s title, artist, album and length are sent to lrclib.net.</string>
     <string name="nag_lyrics_online_on">On</string>
     <string name="nag_lyrics_online_off">Off</string>
     <string name="nag_lyrics_kept">Kept for offline use</string>
@@ -1440,9 +1427,7 @@
     <string name="nag_lyrics_look_again">Look again</string>
     <string name="nag_lyrics_instrumental">Instrumental</string>
     <string name="nag_lyrics_instrumental_desc">LRCLIB says this track has no words.</string>
-    <string name="nag_lyrics_plain">Plain lyrics: the lines are not timed</string>
     <string name="nag_lyrics_from_user">Written by hand</string>
-    <string name="nag_lyrics_from_tags">From the file\'s tags</string>
     <string name="nag_lyrics_from_lrc">From the .lrc file</string>
     <string name="nag_lyrics_from_lrclib">From LRCLIB</string>
     <string name="nag_lyrics_delay">Delay</string>
@@ -1461,7 +1446,7 @@
     <!-- S-1006: album covers -->
     <string name="nag_covers_settings">Covers</string>
     <string name="nag_covers_online">Online covers (Cover Art Archive)</string>
-    <string name="nag_covers_online_hint">When neither the file nor its folder has a cover, the album\'s title and artist are sent to MusicBrainz and its cover is taken from Cover Art Archive. The covers found are kept.</string>
+    <string name="nag_covers_online_hint">The album\’s name and artist are sent to MusicBrainz.</string>
     <string name="nag_covers_online_on">On</string>
     <string name="nag_covers_online_off">Off</string>
     <string name="nag_covers_kept">Covers kept</string>
@@ -1530,7 +1515,7 @@
     <string name="nag_latency_measure_button">Measure…</string>
     <string name="nag_latency_now">Now: %1$s · %2$s</string>
     <string name="nag_latency_now_none">No output device is in use now</string>
-    <string name="nag_latency_empty">No device seen yet: the devices connected while music plays are listed here.</string>
+    <string name="nag_latency_empty">No device yet; listed as music plays</string>
     <string name="nag_latency_kind_bluetooth">Bluetooth</string>
     <string name="nag_latency_kind_usb">USB</string>
     <string name="nag_latency_kind_hdmi">HDMI</string>
@@ -1545,10 +1530,7 @@
     <string name="nag_latency_step_up">%1$s: 10 ms more</string>
     <string name="nag_latency_applied">Latency profile applied: %1$s · %2$s</string>
     <string name="nag_latency_measure_title">Measure %1$s</string>
-    <string name="nag_latency_intro">Five short test tones play through the output while the microphone listens; the time between them tells how late the device plays. It takes about ten seconds.</string>
     <string name="nag_latency_intro_steps">Choose a quiet room, hold the phone near the speaker or the headphone\'s cup, and set the volume to about the middle.</string>
-    <string name="nag_latency_intro_bluetooth">Bluetooth codecs differ: measure each pair of headphones with the codec it plays with, and again if the result seems off.</string>
-    <string name="nag_latency_mic_reason">The microphone is used only during the measurement; nothing recorded is kept.</string>
     <string name="nag_latency_start">Start</string>
     <string name="nag_latency_measuring">Measuring…</string>
     <string name="nag_latency_measuring_hint">Keep quiet and keep the phone still.</string>
@@ -1707,7 +1689,6 @@
     <string name="nag_pod_actions">Podcast actions</string>
     <string name="nag_pod_add">Add by RSS address…</string>
     <string name="nag_pod_add_title">Add by RSS address</string>
-    <string name="nag_pod_add_hint">Paste the address of the podcast\'s RSS feed.</string>
     <string name="nag_pod_add_label">RSS address</string>
     <string name="nag_pod_add_example">https://example.org/feed.xml</string>
     <string name="nag_pod_adding">Adding…</string>
@@ -1718,9 +1699,16 @@
     <string name="nag_pod_copied">Address copied</string>
     <string name="nag_pod_copy_address">Copy the RSS address</string>
     <string name="nag_pod_copy_episode_address">Copy the audio address</string>
+    <string name="nag_pod_country">Country: %s</string>
+    <string name="nag_pod_discover_failed">The popular podcasts could not be fetched</string>
+    <string name="nag_pod_discover_loading">Reading the popular podcasts…</string>
+    <string name="nag_pod_downloaded_none">No downloaded episodes</string>
     <string name="nag_pod_empty_title">No podcasts yet</string>
-    <string name="nag_pod_empty_desc">Search for a show and subscribe with one tap, add one by its RSS address, or import the list from another app (OPML).</string>
+    <string name="nag_pod_episode_no_match">No episode found for “%s”</string>
+    <string name="nag_pod_episode_search">Search episodes</string>
+    <string name="nag_pod_episode_search_close">Close search</string>
     <string name="nag_pod_episodes_loading">Reading the episodes…</string>
+    <string name="nag_pod_episodes_title">Episodes</string>
     <string name="nag_pod_export_failed">The list could not be saved</string>
     <string name="nag_pod_fail_address">This does not look like a web address.</string>
     <string name="nag_pod_fail_empty">The address returned nothing.</string>
@@ -1731,7 +1719,9 @@
     <string name="nag_pod_fail_offline">The server could not be reached. Check your connection.</string>
     <string name="nag_pod_fail_redirects">The address redirects too many times.</string>
     <string name="nag_pod_fail_server">The server answered with an error (%d).</string>
-    <string name="nag_pod_find">Find a podcast</string>
+    <string name="nag_pod_filter_all">All</string>
+    <string name="nag_pod_filter_downloaded">Downloaded</string>
+    <string name="nag_pod_filter_unplayed">Unplayed</string>
     <string name="nag_pod_import_offline">The network seems to be out of reach. Import the file again when you are connected; the shows already added stay.</string>
     <string name="nag_pod_import_progress">Adding shows · %1$s of %2$s</string>
     <string name="nag_pod_import_reading">Reading the file…</string>
@@ -1748,33 +1738,46 @@
     <string name="nag_pod_new_badge">New</string>
     <string name="nag_pod_no_results">No podcasts found for “%s”</string>
     <string name="nag_pod_no_results_detail">Check the spelling, try another name, or add the show by its RSS address.</string>
-    <string name="nag_pod_notice_index_failed">Podcast Index did not answer; these results are from iTunes only.</string>
-    <string name="nag_pod_notice_no_index">This build has no Podcast Index key; the results are from iTunes only.</string>
     <string name="nag_pod_ok">OK</string>
     <string name="nag_pod_open">Open</string>
+    <string name="nag_pod_open_show">Open podcast</string>
     <string name="nag_pod_opml_no_feeds">This OPML file lists no podcasts.</string>
     <string name="nag_pod_opml_not_opml">This file is not an OPML list of podcasts.</string>
     <string name="nag_pod_opml_too_large">This file is too large to be a list of podcasts.</string>
     <string name="nag_pod_opml_title">Nağmedar podcasts</string>
     <string name="nag_pod_opml_unreadable">The file could not be read.</string>
+    <string name="nag_pod_order">Order: %s</string>
+    <string name="nag_pod_order_newest">Newest</string>
+    <string name="nag_pod_order_oldest">Oldest</string>
+    <string name="nag_pod_page_failed">The episodes could not be read</string>
     <string name="nag_pod_play">Play</string>
+    <string name="nag_pod_play_latest">Play the latest episode</string>
     <string name="nag_pod_played">Played</string>
+    <string name="nag_pod_popular">Popular</string>
+    <string name="nag_pod_popular_all">All</string>
     <string name="nag_pod_reading">Reading the feed…</string>
     <string name="nag_pod_retry">Try again</string>
-    <string name="nag_pod_search">Search</string>
     <string name="nag_pod_search_busy_desc">The service asked us to wait. Try again in a minute.</string>
     <string name="nag_pod_search_busy_title">Search is busy</string>
     <string name="nag_pod_search_failed_desc">The directory answered with an error. Try again, or add the show by its RSS address.</string>
     <string name="nag_pod_search_failed_title">The search failed</string>
     <string name="nag_pod_search_offline_desc">Searching needs a network connection. Your subscriptions are still here.</string>
     <string name="nag_pod_search_offline_title">You are offline</string>
-    <string name="nag_pod_search_placeholder">Search podcasts</string>
+    <string name="nag_pod_search_placeholder">Search podcasts or paste an RSS address</string>
     <string name="nag_pod_searching">Searching…</string>
+    <string name="nag_pod_shelf_all">Show all</string>
+    <string name="nag_pod_shelf_back">Earlier ones</string>
+    <string name="nag_pod_shelf_continue">Continue listening</string>
+    <string name="nag_pod_shelf_forward">Later ones</string>
+    <string name="nag_pod_shelf_new">New episodes</string>
     <string name="nag_pod_subscribe">Subscribe</string>
+    <string name="nag_pod_subscribe_to">Subscribe: %s</string>
     <string name="nag_pod_subscribed">Subscribed</string>
     <string name="nag_pod_subscribed_to">%s added</string>
     <string name="nag_pod_support">Support the show</string>
-    <string name="nag_pod_unplayed">Not played</string>
+    <string name="nag_pod_tab_discover">Discover</string>
+    <string name="nag_pod_tab_subscriptions">Subscriptions</string>
+    <string name="nag_pod_unplayed_none">No unplayed episodes</string>
     <string name="nag_pod_unsubscribe">Unsubscribe</string>
     <string name="nag_pod_unsubscribed">Unsubscribed from %s</string>
     <string name="nag_pod_view_grid">Show as covers</string>
@@ -1782,7 +1785,7 @@
     <string name="nag_pod_web_page">Web page</string>
     <plurals name="nag_pod_count">
         <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcast</item>
+        <item quantity="other">%d podcasts</item>
     </plurals>
     <plurals name="nag_pod_episodes">
         <item quantity="one">%d episode</item>
@@ -1862,14 +1865,10 @@
     <string name="nag_pod_chapter_last">This is the last chapter</string>
     <string name="nag_pod_chapter_none">This episode has no chapters</string>
     <string name="nag_pod_chapters_loading">Reading the chapters…</string>
-    <string name="nag_pod_chapters_none_title">No chapters</string>
-    <string name="nag_pod_chapters_none_text">The show gives no chapters for this episode, neither in its feed nor in the file.</string>
     <string name="nag_pod_chapters_offline">The chapters come when you are connected.</string>
     <string name="nag_pod_tab_notes">Notes</string>
     <string name="nag_pod_tab_chapters">Chapters</string>
     <string name="nag_pod_tab_transcript">Transcript</string>
-    <string name="nag_pod_notes_none_title">No notes</string>
-    <string name="nag_pod_notes_none_text">The show wrote nothing about this episode.</string>
     <string name="nag_pod_notes_show_pictures">Show the pictures</string>
     <string name="nag_pod_notes_hide_pictures">Hide the pictures</string>
     <string name="nag_pod_notes_picture">Picture</string>
@@ -1877,26 +1876,21 @@
     <string name="nag_pod_notes_links">Links</string>
     <string name="nag_pod_notes_open_link">Open in the browser</string>
     <string name="nag_pod_transcript_loading">Reading the transcript…</string>
-    <string name="nag_pod_transcript_none_title">No transcript</string>
-    <string name="nag_pod_transcript_none_text">The show gives no transcript for this episode.</string>
     <string name="nag_pod_transcript_offline">The transcript comes when you are connected.</string>
     <string name="nag_pod_transcript_search">Search the transcript</string>
     <string name="nag_pod_transcript_matches">Found: %d</string>
     <string name="nag_pod_transcript_no_match">Nothing found for “%s”</string>
     <string name="nag_pod_transcript_untimed">This transcript has no times: it does not follow the playback.</string>
     <string name="nag_pod_set_speed">Speed</string>
-    <string name="nag_pod_set_speed_hint">This show\'s episodes play at this speed; a change while playing is kept here.</string>
     <string name="nag_pod_set_intro">Skip the intro</string>
-    <string name="nag_pod_set_intro_hint">Seconds skipped at the start of each episode.</string>
     <string name="nag_pod_set_outro">Skip the outro</string>
     <string name="nag_pod_set_outro_hint">Seconds left out before the end: the next episode plays, or playback stops.</string>
     <string name="nag_pod_set_boost">Volume boost</string>
-    <string name="nag_pod_set_boost_hint">Plays this show\'s episodes louder than your volume: light adds about a third, strong about two thirds. For quiet recordings; loud passages may distort. Other media play as usual.</string>
+    <string name="nag_pod_set_boost_hint">For quiet recordings; may distort at high volume.</string>
     <string name="nag_pod_boost_off">Off</string>
     <string name="nag_pod_boost_light">Light</string>
     <string name="nag_pod_boost_strong">Strong</string>
     <string name="nag_pod_set_notify">Notify of new episodes</string>
-    <string name="nag_pod_set_notify_hint">A notification when the refresh finds new episodes of this show.</string>
     <string name="nag_pod_set_on">On</string>
     <string name="nag_pod_set_off">Off</string>
     <string name="nag_pod_set_auto">Download automatically</string>
@@ -1907,7 +1901,6 @@
     <string name="nag_pod_set_keep_hint">Older downloads of this show are deleted; the episodes stay in the list.</string>
     <string name="nag_pod_set_keep_all">All</string>
     <string name="nag_pod_settings">Podcasts</string>
-    <string name="nag_pod_settings_hint">Refreshing the subscriptions, their notifications and downloads, and the skip buttons of the episode page.</string>
     <!-- 1.0.8 (Desktop Kit 2.8.0): pull to refresh: the disc read out while it turns, and what a pull's round came to -->
     <string name="nag_refreshing">Refreshing</string>
     <plurals name="nag_pod_refresh_news">
@@ -1918,11 +1911,9 @@
     <string name="nag_pod_refresh_failed">The feeds could not be read. Check the connection.</string>
     <string name="nag_pod_refresh_show_failed">The show\'s feed could not be read</string>
     <string name="nag_pod_settings_refresh">Look for new episodes</string>
-    <string name="nag_pod_settings_refresh_hint">In the background, with a network and a battery that is not low.</string>
     <string name="nag_pod_settings_wifi">Only on Wi-Fi</string>
     <string name="nag_pod_settings_wifi_hint">The refresh waits for a network that is not metered. Automatic downloads always do.</string>
     <string name="nag_pod_settings_notify">Notifications of new episodes</string>
-    <string name="nag_pod_settings_notify_hint">One notification per show; each show\'s settings can turn it off.</string>
     <string name="nag_pod_settings_notify_blocked">Notifications are off for Nağmedar in the system settings.</string>
     <string name="nag_pod_settings_downloads">Downloads</string>
     <string name="nag_pod_settings_limit">Storage limit</string>
@@ -1941,7 +1932,6 @@
     <string name="nag_pod_settings_limit_over">The downloads are over the limit; new automatic downloads wait.</string>
     <string name="nag_pod_settings_playback">Playback</string>
     <string name="nag_pod_settings_skip_back">Skip back</string>
-    <string name="nag_pod_settings_skip_hint">The seconds the episode page\'s buttons go back and forward.</string>
     <string name="nag_pod_settings_skip_forward">Skip forward</string>
     <string name="nag_sc_podcast_next_chapter">Next chapter of the podcast</string>
     <string name="nag_sc_podcast_previous_chapter">Previous chapter of the podcast</string>
@@ -1995,18 +1985,11 @@
     <string name="nag_convert_format">Format</string>
     <string name="nag_convert_quality">Quality</string>
     <string name="nag_convert_quality_v0">V0 (variable)</string>
-    <string name="nag_convert_hint_opus">The smallest files at the same quality. Android, browsers and most players play Opus; some car stereos and older devices do not.</string>
-    <string name="nag_convert_hint_mp3">Plays everywhere. V0 is LAME\'s best variable bitrate: close to 320 kbps in smaller files.</string>
-    <string name="nag_convert_hint_aac">The best fit for Apple devices, in M4A files.</string>
     <string name="nag_convert_rate">Sample rate</string>
     <string name="nag_convert_rate_source">As the source</string>
-    <string name="nag_convert_rate_opus">Opus is always 48 kHz.</string>
-    <string name="nag_convert_rate_mp3">MP3 goes up to 48 kHz: a higher source is resampled.</string>
     <string name="nag_convert_channels">Channels</string>
     <string name="nag_convert_channels_source">As the source</string>
     <string name="nag_convert_channels_stereo">Mix down to stereo</string>
-    <string name="nag_convert_channels_hint">The source\'s layout is kept up to 7.1, and the bitrate above is a stereo pair\'s: it grows with the channels. Mixing down follows ITU-R BS.775 and leaves the LFE out.</string>
-    <string name="nag_convert_channels_mp3">MP3 is always stereo: more channels are mixed down.</string>
     <string name="nag_convert_naming">File names</string>
     <string name="nag_convert_naming_folders">Artist/Album folders</string>
     <string name="nag_convert_naming_flat">One folder</string>
@@ -2019,7 +2002,6 @@
         <item quantity="other">%d tracks are lossy already: converted again, they lose a little more.</item>
     </plurals>
     <string name="nag_convert_no_engine">This build has no music engine: converting is not possible.</string>
-    <string name="nag_convert_originals">The original files stay as they are; the tags, the lyrics (synced ones too) and the front cover go along.</string>
     <string name="nag_convert_start">Convert</string>
     <string name="nag_convert_channel">Converting music</string>
     <string name="nag_convert_running_title">Converting music</string>
@@ -2078,6 +2060,7 @@
     <string name="nag_cast_searching">Looking for devices on this network…</string>
     <string name="nag_cast_still_searching">Devices show up as they answer</string>
     <string name="nag_cast_empty_title">No device found</string>
+    <string name="nag_cast_why">Why is it not here?</string>
     <string name="nag_cast_empty_desc">Chromecasts and DLNA TVs, receivers and speakers on this network show up here.</string>
     <string name="nag_cast_tip_wifi">This device and the TV are on the same Wi-Fi, not a guest network.</string>
     <string name="nag_cast_tip_multicast">The router lets devices find each other: multicast (mDNS, UPnP) on, client isolation off.</string>
@@ -2090,8 +2073,9 @@
     <string name="nag_cast_off_desc">VLC\'s “Wireless casting” setting is off: no device is looked for.</string>
     <string name="nag_cast_turn_on">Turn on</string>
     <string name="nag_cast_notice_tracker">This track is a tracker module: it plays on this device alone. The tracks after it are cast.</string>
-    <string name="nag_cast_notice_dsd">DSD is sent as PCM: libVLC converts it on the way.</string>
-    <string name="nag_cast_notice_engine">While casting, libVLC sends the file: the music engine\'s DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd">DSD is sent as PCM.</string>
+    <string name="nag_cast_notice_engine">The DSP chain, ReplayGain and crossfade do not apply.</string>
+    <string name="nag_cast_notice_dsd_engine">DSD is sent as PCM; DSP and ReplayGain do not apply.</string>
     <string name="nag_cast_casting_to">Casting to %s</string>
     <string name="nag_cast_stop">Stop casting</string>
     <string name="nag_cast_menu_cast">Cast to %s</string>
@@ -2103,23 +2087,24 @@
     <string name="nag_ra_on">On</string>
     <string name="nag_ra_off">Off</string>
     <string name="nag_ra_library">Library</string>
-    <string name="nag_ra_library_hint">The parts of the media library a browser can see.</string>
+    <string name="nag_ra_library_hint">The parts the browser can see</string>
     <string name="nag_ra_part_video">Videos</string>
     <string name="nag_ra_part_audio">Music</string>
     <string name="nag_ra_part_playlists">Playlists</string>
     <string name="nag_ra_part_search">Search</string>
     <string name="nag_ra_files">File browser</string>
-    <string name="nag_ra_files_hint">A browser can go through the folders of this device\'s storage.</string>
+    <string name="nag_ra_files_hint">The browser can browse folders</string>
     <string name="nag_ra_network">Network browser</string>
-    <string name="nag_ra_network_hint">A browser can go through the network shares this device finds. Changing it restarts the server.</string>
+    <string name="nag_ra_network_hint">Changing it restarts the server</string>
     <string name="nag_ra_history">History</string>
-    <string name="nag_ra_history_hint">A browser can see what was played lately.</string>
+    <string name="nag_ra_history_hint">The browser can see what was played</string>
     <string name="nag_ra_playback">Playback control</string>
-    <string name="nag_ra_playback_hint">A browser can play, pause, skip and choose what plays on this device.</string>
+    <string name="nag_ra_playback_hint">The browser can control playback</string>
     <string name="nag_ra_logs">Share log files</string>
-    <string name="nag_ra_logs_hint">A browser can download this device\'s logs. Keep it off unless you are chasing a problem.</string>
+    <string name="nag_ra_logs_hint">Only while chasing a problem</string>
     <string name="nag_ra_security">Security</string>
     <string name="nag_ra_security_hint">The connection is always encrypted (HTTPS) with a certificate this device made for itself, so a browser warns once: check the address, then continue. Every new browser needs a one-time code that this device shows in a notification and that stops working after 60 s. Wrong codes are slowed down. Nothing here turns these off.</string>
+    <string name="nag_ra_security_status">HTTPS and a one-time code per browser</string>
     <string name="nag_ra_addresses">Addresses and connections…</string>
     <string name="nag_ra_how">How it works…</string>
 
@@ -2145,9 +2130,9 @@
     <string name="nag_scrobble_forget">Forget account</string>
     <string name="nag_scrobble_user">User name</string>
     <string name="nag_scrobble_password">Password</string>
-    <string name="nag_scrobble_password_hint">The password goes to Last.fm once and is not kept. Only the session key Last.fm gives back is kept, encrypted on this device.</string>
+    <string name="nag_scrobble_password_hint">The password is sent to Last.fm once and not kept.</string>
     <string name="nag_scrobble_token">User token</string>
-    <string name="nag_scrobble_token_hint">Copy your token from your ListenBrainz settings page and paste it here. It is kept encrypted on this device.</string>
+    <string name="nag_scrobble_token_hint">The token from your ListenBrainz settings; kept encrypted.</string>
     <string name="nag_scrobble_open_listenbrainz">Open ListenBrainz settings</string>
     <string name="nag_scrobble_sign_in_confirm">Sign in</string>
     <string name="nag_scrobble_check_token">Check token</string>
@@ -2175,6 +2160,7 @@
     <string name="nag_lrc_play">Play</string>
     <string name="nag_lrc_pause">Pause</string>
     <string name="nag_lrc_preview">Preview</string>
+    <string name="nag_lrc_preview_close">Close the preview</string>
     <string name="nag_lrc_preview_empty">Stamp at least one line to preview the result.</string>
     <string name="nag_lrc_import">Import</string>
     <string name="nag_lrc_hint">%1$s stamps · %2$s plays or pauses · %3$s %4$s choose the line · %5$s undoes · %6$s %7$s nudge by 0.1 s</string>
@@ -2198,7 +2184,7 @@
     <string name="nag_lrc_save_to">Save to</string>
     <string name="nag_lrc_target_file">Beside the file (.lrc)</string>
     <string name="nag_lrc_target_tag">In the tag</string>
-    <string name="nag_lrc_target_file_hint">An .lrc file with the track\'s name is written in the track\'s folder.</string>
+    <string name="nag_lrc_save_in_tag">Save in the tag, not an .lrc</string>
     <string name="nag_lrc_target_tag_hint">The lyrics are written into the file\'s tag (SYLT and USLT in MP3, LYRICS in FLAC, Ogg and Opus, ©lyr in M4A). The file\'s audio is not touched; the lyrics it had are kept.</string>
     <string name="nag_lrc_save">Save</string>
     <string name="nag_lrc_saved_file">Saved as %1$s. The lyrics it replaced are kept.</string>
@@ -2250,7 +2236,7 @@
     <string name="nag_vis_title">Visualiser</string>
     <string name="nag_vis_spectrum">Spectrum</string>
     <string name="nag_vis_vu">VU meter</string>
-    <string name="nag_vis_scope">Oscilloscope</string>
+    <string name="nag_vis_scope">Scope</string>
     <string name="nag_vis_description">Visualiser: %1$s</string>
     <string name="nag_vis_left">L</string>
     <string name="nag_vis_right">R</string>
@@ -2264,18 +2250,16 @@
     <string name="nag_vis_cost">≈ %1$s of the battery an hour at %2$d fps</string>
     <string name="nag_vis_on">On</string>
     <string name="nag_vis_off">Off</string>
-    <string name="nag_vis_settings_hint">A spectrum, a VU meter or an oscilloscope of what plays. Music the music engine plays is read from its output; other sound (radio, podcasts) through Android\'s visualiser.</string>
     <string name="nag_vis_music">With music</string>
     <string name="nag_vis_music_hint">In the now playing pane and the phone\'s player</string>
     <string name="nag_vis_kind">Kind</string>
-    <string name="nag_vis_projectm">projectM is not in this build</string>
     <string name="nag_vis_fps">Frame rate cap</string>
     <string name="nag_vis_fps_value">%1$d fps</string>
     <string name="nag_vis_battery_saver_title">With Battery Saver</string>
     <string name="nag_vis_battery_saver_hint">While Android\'s Battery Saver is on</string>
     <string name="nag_vis_pause">Pause</string>
     <string name="nag_vis_keep_running">Keep running</string>
-    <string name="nag_vis_battery_warning">A visualiser keeps the screen drawing and costs battery. It stops when the screen goes off, when its pane is hidden or closed, and when nothing plays.</string>
+    <string name="nag_vis_battery_warning">Keeps the screen redrawing and uses battery.</string>
     <string name="nag_sc_visualizer">Full-screen visualiser</string>
     <!-- Android 15's daily time limit for foreground work -->
     <string name="nag_time_limit_title">Android\'s time limit reached</string>
@@ -2291,7 +2275,6 @@
     <string name="nag_guide_unavailable_hint">The guide is part of the app and needs no internet connection, but it could not be read in this build. Try reinstalling the app.</string>
     <string name="nag_guide_tip">Tip</string>
     <string name="nag_guide_key_unassigned">(no key assigned)</string>
-    <string name="nag_help_settings_hint">The guide and the shortcut card are on this device; no internet connection is needed.</string>
     <string name="nag_card_filter">Search a shortcut, a key or a menu</string>
     <string name="nag_card_hint">The keys in use now, with your changes. %1$s</string>
     <string name="nag_card_preset">Preset: %1$s</string>
@@ -2310,7 +2293,7 @@
     </plurals>
     <!-- Library: each section's folders and the Videos page -->
     <string name="nag_lib_sources_for">Source folders: %1$s</string>
-    <string name="nag_lib_sources_hint">Choose the folders the music shows; subfolders are included. With none, it shows all the music the library has.</string>
+    <string name="nag_lib_sources_hint">The folders Music shows, subfolders included.</string>
     <string name="nag_lib_sources_all">All of the library</string>
     <string name="nag_lib_choose_folder">Choose a folder…</string>
     <string name="nag_lib_storage_all">All of %1$s</string>
@@ -2320,10 +2303,7 @@
     <string name="nag_lib_done">Done</string>
     <!-- 1.0.3: Settings › Library: the whole library looked over again on demand -->
     <string name="nag_lib_rescan">Rescan the library</string>
-    <string name="nag_lib_rescan_hint">The music is scanned once; afterwards only what changed is read again, in the background. Rescan when a track is missing.</string>
     <string name="nag_lib_rescan_started">Scanning the library again; the list stays as it is meanwhile</string>
-    <string name="nag_fr_sources_sections">The music\'s folders</string>
-    <string name="nag_fr_sources_sections_desc">If you like, choose the folders the music shows; with none it shows all of the library. You can change them later under Settings › Library.</string>
     <!-- Sources › Streams: open a network stream, the streams played before -->
     <plurals name="nag_streams_count">
         <item quantity="one">%d stream</item>
@@ -2667,11 +2647,15 @@
     <string name="nag_tag_lookup_note">Nothing is written yet: the fields chosen become changes, which Save writes.</string>
     <string name="nag_tag_track_total">Track total</string>
     <string name="nag_tag_disc_total">Disc total</string>
-    <string name="nag_tag_mb_recording">MusicBrainz recording</string>
-    <string name="nag_tag_mb_release_track">MusicBrainz release track</string>
-    <string name="nag_tag_mb_release">MusicBrainz release</string>
-    <string name="nag_tag_mb_release_group">MusicBrainz release group</string>
-    <string name="nag_tag_mb_artist">MusicBrainz artist</string>
+    <!-- 1.6.0: how many identifiers are written -->
+    <plurals name="nag_tag_mb_record">
+        <item quantity="one">MusicBrainz record: %d identifier</item>
+        <item quantity="other">MusicBrainz record: %d identifiers</item>
+    </plurals>
+    <plurals name="nag_tag_mb_kept">
+        <item quantity="one">%d different identifier in the file stays as it is</item>
+        <item quantity="other">%d different identifiers in the file stay as they are</item>
+    </plurals>
     <string name="nag_tag_lookup_applied">The fields are filled; Save writes them to the file</string>
     <string name="nag_tag_match_high">strong match</string>
     <string name="nag_tag_match_medium">good match</string>
@@ -2720,7 +2704,7 @@
         <item quantity="other">%d tracks have text that looks garbled</item>
     </plurals>
     <string name="nag_tag_catalogues">Catalogues</string>
-    <string name="nag_tag_catalogues_hint">Where details, covers and albums are looked up. What is sent is what is searched for: a track\'s title, artist and album.</string>
+    <string name="nag_tag_catalogues_hint">The track\’s title, artist and album are sent.</string>
     <!-- 1.3.0: tracks deleted from the device, their files with them -->
     <string name="nag_delete">Delete…</string>
     <plurals name="nag_delete_title">
@@ -2736,6 +2720,7 @@
         <item quantity="one">%d track of a CUE sheet stays: its whole album is one file.</item>
         <item quantity="other">%d tracks of a CUE sheet stay: their whole album is one file.</item>
     </plurals>
+    <string name="nag_delete_nothing">Nothing here to delete</string>
     <string name="nag_delete_cancel">Cancel</string>
     <string name="nag_delete_confirm">Delete</string>
     <plurals name="nag_deleted">
@@ -2795,12 +2780,11 @@
     <string name="nag_checks_progress">Files still being checked: %1$s of %2$s done</string>
     <string name="nag_tag_checks">Library checks</string>
     <string name="nag_tag_checks_hint">In the background, each file once: the audio of FLAC and WAV files, every file\'s tags. Music › Filter › Checks then lists fake FLACs, tracks without a cover, with tags missing or garbled. Nothing leaves the device.</string>
-    <string name="nag_tag_checks_lossless">Lossless files: %1$s of %2$s checked</string>
-    <string name="nag_tag_checks_tags">Tags: %1$s of %2$s read</string>
+    <string name="nag_tag_checks_lossless">Lossless: %1$s/%2$s</string>
+    <string name="nag_tag_checks_tags">Tags: %1$s/%2$s</string>
     <!-- 1.5.0: Walkman Sync (the owner's own app): new music copied onto a Walkman's card, only added -->
     <string name="nag_nav_walkman">Copy to Walkman</string>
-    <string name="nag_walkman_description">Copies new music onto a Walkman\'s card.</string>
-    <string name="nag_walkman_subtitle">New music from the tablet\'s card onto the Walkman\'s; nothing is overwritten or deleted.</string>
+    <string name="nag_walkman_subtitle">New music from the tablet\'s card to the Walkman\'s</string>
     <string name="nag_walkman_action_clear_search">Clear the search</string>
     <string name="nag_walkman_included">To copy</string>
     <string name="nag_walkman_nav_cards">Cards</string>
@@ -2832,7 +2816,6 @@
     <string name="nag_walkman_failed_recoverable_hint">Fix the problem (re-insert the card or grant access again) and scan again.</string>
     <string name="nag_walkman_role_source">Source card</string>
     <string name="nag_walkman_role_target">Target card</string>
-    <string name="nag_walkman_role_source_hint">Read-only: the app only reads music from it.</string>
     <string name="nag_walkman_role_target_hint">Your Walkman card: new files are added, nothing is overwritten or deleted.</string>
     <string name="nag_walkman_status_unbound">Not selected</string>
     <string name="nag_walkman_status_not_mounted">Not inserted</string>
@@ -2841,19 +2824,9 @@
     <string name="nag_walkman_status_read_only">Read-only</string>
     <string name="nag_walkman_status_conflict">Conflict</string>
     <string name="nag_walkman_card_name">Name</string>
-    <string name="nag_walkman_card_uuid">UUID</string>
     <string name="nag_walkman_card_folder">Folder</string>
-    <string name="nag_walkman_card_reader">Connection</string>
-    <string name="nag_walkman_card_access">Access</string>
-    <string name="nag_walkman_card_filesystem">File system</string>
-    <string name="nag_walkman_card_free">Free space</string>
-    <string name="nag_walkman_card_fs_after_scan">File system and free space are read during a scan.</string>
-    <string name="nag_walkman_kind_sd">SD card</string>
-    <string name="nag_walkman_kind_usb">USB card reader</string>
-    <string name="nag_walkman_kind_unknown">Removable storage</string>
-    <string name="nag_walkman_access_rw">Read and write</string>
-    <string name="nag_walkman_access_ro">Read-only</string>
-    <string name="nag_walkman_hint_unbound">No card chosen yet. Press “Select folder” and choose the card’s root folder in the window that opens.</string>
+    <string name="nag_walkman_card_root">The card\'s root</string>
+    <string name="nag_walkman_hint_unbound">Choose the card\'s root folder.</string>
     <string name="nag_walkman_hint_not_mounted">The saved card (%1$s) is not inserted. Insert it, or choose another card.</string>
     <string name="nag_walkman_hint_permission_missing">The card is inserted but access was lost. Grant access again.</string>
     <string name="nag_walkman_hint_conflict">Two inserted cards report the same UUID (a copied card). It cannot be used safely; remove one of them.</string>
@@ -2946,9 +2919,7 @@
     <string name="nag_walkman_col_album">Album</string>
     <string name="nag_walkman_col_format">Format</string>
     <string name="nag_walkman_col_size">Size</string>
-    <string name="nag_walkman_col_target">Target path</string>
     <string name="nag_walkman_col_reason">Reason</string>
-    <string name="nag_walkman_col_source">Source path</string>
     <string name="nag_walkman_select_all_shown">Include all shown</string>
     <string name="nag_walkman_select_all_shown_skipped">Copy all shown anyway</string>
     <string name="nag_walkman_highlighted_count">%1$d highlighted</string>

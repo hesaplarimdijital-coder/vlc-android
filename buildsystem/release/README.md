@@ -104,6 +104,13 @@ gh api repos/hesaplarimdijital-coder/vlc-android/actions/workflows/emulator.yml/
 
 `auto-shots` başka bir emülatörde gezer: Android Automotive (API 34; `api_levels` girdisine bakmaz). Arabanın medya uygulaması uygulamanın oynatma hizmetine Android Auto'nun bağlandığı gibi bağlanır ve Android Auto'nun gezdiği ağacı çizer: sekmeler, listeler, çalan parça ve arabanın oynatıcısı. Android Auto'nun kendisi emülatörde çalıştırılamaz (masaüstü ana birimi, Play Store'a giriş yapılmış bir telefon ister); görüntüler arabanın sisteminin çizimidir. Geçiş 1.0.6'da bir çökmeyi buldu: arabanın medya uygulaması bağlanınca uygulama ölüyordu.
 
+1.6.0'dan beri üç geçiş daha var. `features` varsayılan geçişlerdendir ve kendi emülatöründe yürür (yaklaşık 10 dakika): Keşfet, abone olmadan dinleme, sanatçıdan albüme ve geri, dokunmatikte arama, bir ayarın ⓘ'si, kayan ad, yan çevrilen telefon, arama sonucundan sonra oynatıcı çubuğu; telefon kısmı Galaxy S24'ün ölçüsündedir (1080 × 2340, 480 dpi; 360 × 780 dp). `play-state` ve `play-state-episode` istenince yürür: duraklatılmış bir parçanın ya da bölümün yerine başkasını yüzlerce kez açar, sesin gerçekten çıkıp çıkmadığını sisteme (`dumpsys audio`) sorar; sonuç satırı tur, başlatma, takılan başlatma ve onarılan haber (“put right”) sayılarını verir. 1.6.0'da düzeltilen “çalıyor ama duraklatıldı sanıyor” hatasının kanıtıdır; bir şey gösterebilen iş debug derleme ve Android 17'dir (düzeltmesiz 240 başlatmada 7 takılma):
+
+```sh
+gh api repos/hesaplarimdijital-coder/vlc-android/actions/workflows/emulator.yml/dispatches \
+  -f ref=master -f 'inputs[build]=debug' -f 'inputs[api_levels]=37.0' -f 'inputs[passes]=play-state,play-state-episode'
+```
+
 1.0.7'den beri arama da gezilir:
 
 ```sh

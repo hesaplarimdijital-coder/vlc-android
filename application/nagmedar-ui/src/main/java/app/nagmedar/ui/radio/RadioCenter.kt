@@ -13,13 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import app.nagmedar.ui.R
 import app.nagmedar.ui.components.copyToClipboard
+import app.nagmedar.ui.deviceCountries
 import app.nagmedar.ui.rememberNagmedarPreferences
 import app.nagmedar.ui.components.UndoBarState
-import app.nagmedar.ui.playback.PlaybackActions
 import app.nagmedar.ui.radio.record.RadioRecordings
 import app.nagmedar.ui.radio.record.RecordedTrack
 import app.nagmedar.ui.radio.record.forgetRadioRecordingFolder
 import app.nagmedar.ui.radio.record.keepRadioRecordingFolder
+import app.nagmedar.ui.radioCountry
 import app.nagmedar.ui.sleep.Alarms
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.videolan.vlc.BuildConfig
+import org.videolan.vlc.PlaybackService
 import java.io.ByteArrayOutputStream
 
 /**
@@ -87,7 +89,7 @@ object RadioCenter {
     private fun build(context: Context): RadioController {
         val parts = parts(context)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        return RadioController(parts.directory, parts.library, parts.player, scope, playingNow = RadioNowPlaying.flow())
+        return RadioController(parts.directory, parts.library, parts.player, scope, playingNow = RadioNowPlaying.flow(), home = radioCountry(deviceCountries(context)))
     }
 }
 
@@ -157,10 +159,30 @@ fun RadioScreen(
         onRecordingsHandled = onRecordingsHandled,
         onCopyAddress = { station -> copyToClipboard(context, station.name, station.streamUrl, R.string.nag_radio_copied) },
         onImport = { importer.launch(arrayOf("*/*")) },
-        onTogglePlay = { PlaybackActions.togglePlayPause() },
+        onTogglePlay = ::toggleStation,
         undo = undo,
         onSearch = onSearch,
     )
+}
+
+/** 1.6.0: a tap on the station on the air, which always does something ([stationTap]). */
+private fun toggleStation() {
+    val service = PlaybackService.instance ?: return
+    when (stationTap(service.isPlaying, service.isPausable)) {
+        StationTap.Pause -> service.pause()
+        StationTap.Stop -> service.stop()
+        StationTap.Play -> service.play()
+    }
+}
+
+/** What a tap on the station on the air does. */
+internal enum class StationTap { Pause, Stop, Play }
+
+/** A stream that cannot be paused is stopped: [PlaybackService.pause] would do nothing; the next tap starts it again. */
+internal fun stationTap(playing: Boolean, pausable: Boolean): StationTap = when {
+    !playing -> StationTap.Play
+    pausable -> StationTap.Pause
+    else -> StationTap.Stop
 }
 
 /** S-207: the track's file offered to other apps, as audio. */

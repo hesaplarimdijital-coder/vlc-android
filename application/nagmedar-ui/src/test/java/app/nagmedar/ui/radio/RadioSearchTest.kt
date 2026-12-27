@@ -27,24 +27,83 @@ class RadioSearchTest {
     private val library = FakeLibrary()
 
     /** Runs what it is given at once, on the test's thread: no debounce to wait for. */
-    private fun newSearch(debounceMs: Long = 0, scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())) =
-        RadioSearch(directory, library, scope, debounceMs)
+    private fun newSearch(debounceMs: Long = 0, home: String? = null, scope: CoroutineScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())) =
+        RadioSearch(directory, library, scope, debounceMs, home)
 
     private fun page(from: Int, count: Int) = (from until from + count).map {
         Station(uuid = "u$it", name = "Radyo $it", streamUrl = "https://yayin.example/$it")
     }
 
     @Test
-    fun theFirstSearchIsTheBestStationsAndIsMadeOnce() {
+    fun theFirstSearchIsTheMostListenedToStationsAndIsMadeOnce() {
         directory.onSearch = { RadioSamples.all }
         val search = newSearch()
         search.start()
         search.start()
-        assertEquals(listOf(StationQuery()), directory.searches.toList())
+        assertEquals(listOf(StationQuery(order = StationOrder.Popularity)), directory.searches.toList())
         assertEquals(RadioSamples.all.map { it.uuid }, search.stations.map { it.uuid })
         assertTrue(search.searched)
         assertFalse(search.loading)
         assertFalse(search.more)
+    }
+
+    @Test
+    fun itStartsWithTheDevicesCountryAndTheWorldIsOneTapAway() {
+        val search = newSearch(home = "TR")
+        search.start()
+        assertEquals(StationQuery(filters = StationFilters(countryCode = "TR"), order = StationOrder.Popularity), directory.searches.single())
+        search.everywhere()
+        assertEquals(StationQuery(order = StationOrder.Popularity), directory.searches.last())
+        // the country is still offered, and one tap away in its turn
+        assertEquals("TR", search.country)
+        search.within("TR")
+        assertEquals("TR", directory.searches.last().filters.countryCode)
+        assertEquals(3, directory.searches.size)
+        // another country takes its place
+        search.within("DE")
+        search.everywhere()
+        assertEquals("DE", search.country)
+        assertEquals("TR", search.home)
+    }
+
+    @Test
+    fun thePopularListKeepsTheWordsAndTheGenreAndIsNotAskedForTwice() {
+        val search = newSearch(home = "TR")
+        search.type("gece")
+        search.filter(search.filters.copy(tag = "jazz"))
+        search.sort(StationOrder.Votes)
+        search.everywhere()
+        assertEquals(StationQuery("gece", StationFilters(tag = "jazz"), StationOrder.Popularity), directory.searches.last())
+        val asked = directory.searches.size
+        search.everywhere()
+        assertEquals(asked, directory.searches.size)
+    }
+
+    @Test
+    fun clearingTheFiltersLeavesTheCountry() {
+        val search = newSearch(home = "TR")
+        assertFalse(search.filters.narrowed)
+        search.filter(StationFilters("TR", "turkish", "jazz", "MP3", 128))
+        assertTrue(search.filters.narrowed)
+        assertTrue(search.filters.refined)
+        search.clearFilters()
+        assertEquals(StationFilters(countryCode = "TR"), search.filters)
+        // a genre narrows the list, and is not one of Filtrele's
+        search.filter(StationFilters(tag = "jazz"))
+        assertTrue(search.filters.narrowed)
+        assertFalse(search.filters.refined)
+    }
+
+    @Test
+    fun aNewListIsCountedAndAFurtherPageIsNot() {
+        directory.onSearch = { query -> page(query.offset, 50) }
+        val search = newSearch()
+        search.start()
+        assertEquals(1, search.round)
+        search.loadMore()
+        assertEquals(1, search.round)
+        search.sort(StationOrder.Name)
+        assertEquals(2, search.round)
     }
 
     @Test
@@ -118,6 +177,21 @@ class RadioSearchTest {
         directory.onSearch = { RadioSamples.all }
         search.retry()
         assertNull(search.failure)
+        assertEquals(4, search.stations.size)
+    }
+
+    @Test
+    fun tryingAgainAsksForTheMenusListsToo() {
+        directory.onSearch = { throw RadioFailure.Offline() }
+        directory.optionsFailure = RadioFailure.Offline()
+        val search = newSearch()
+        search.start()
+        search.loadOptions()
+        directory.optionsFailure = null
+        directory.tagsList = listOf(DirectoryTag("jazz", 400))
+        directory.onSearch = { RadioSamples.all }
+        search.retry()
+        assertEquals(OptionsPhase.Ready, search.options.phase)
         assertEquals(4, search.stations.size)
     }
 

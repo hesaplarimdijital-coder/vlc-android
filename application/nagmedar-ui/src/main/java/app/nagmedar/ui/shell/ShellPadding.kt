@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
@@ -298,6 +299,12 @@ internal class ShellOverlayHost {
      * whether it covers it now (open and at rest).
      */
     val windowPages = mutableStateMapOf<Any, Boolean>()
+
+    /**
+     * 1.6.0 (O18): where "Sıradaki" lies beside the screen on a wide window (in the window, px), over the page's end; null
+     * while it is closed. A page that has room for both keeps clear of it ([clearOfSideSheet]).
+     */
+    var sideSheet by mutableStateOf<Rect?>(null)
 
     /** A [WindowPage] is shown: the screen's overlays take the whole window, bars included. */
     val windowPageShown: Boolean get() = windowPages.isNotEmpty()

@@ -3,6 +3,8 @@ package app.nagmedar.ui
 import app.nagmedar.ui.shell.SidebarBrand
 import app.nagmedar.ui.music.EbruInks
 import app.nagmedar.ui.music.BandMark
+import app.nagmedar.ui.music.largeText
+import app.nagmedar.ui.music.twoLineRows
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,6 +50,7 @@ import app.nagmedar.ui.shell.NavRules
 import app.nagmedar.ui.shell.ShellNavigator
 import app.nagmedar.ui.shell.UnderShellBars
 import app.nagmedar.ui.shell.WidthClass
+import app.nagmedar.ui.shell.clearOfSideSheet
 import app.nagmedar.ui.theme.NagTheme
 
 /** Sample rows for screenshots and layout tests (the medialibrary is native and not available in JVM tests). */
@@ -92,6 +95,7 @@ fun TestShell(
     iconBadges: NavIconBadges = emptyMap(),
     /** 1.1.1: the pages that draw their own top on a phone, as the app's Müzik (none for the sample pages). */
     ownTop: (Destination) -> Boolean = { false },
+    onSearch: () -> Unit = {},
     screen: @Composable (Destination, ShellNavigator) -> Unit = { destination, navigator -> SampleScreen(destination, navigator, moreActions) },
 ) {
     val res = LocalContext.current.resources
@@ -111,7 +115,7 @@ fun TestShell(
             Destination.Music to "4 812",
             Destination.Podcasts to if (currentLocale().language == "tr") "4 yeni" else "4 new",
         ),
-        onSearch = {},
+        onSearch = onSearch,
         menus = {
             // the app's menus, from the shortcut table (S-302)
             val res = LocalContext.current.resources
@@ -167,19 +171,25 @@ fun wayTo(destination: Destination, kind: NavKind): List<Destination> {
 fun SampleScreen(destination: Destination, navigator: ShellNavigator? = null, moreActions: List<MoreActionGroup> = emptyList()) {
     when (destination) {
         Destination.More -> MoreScreen(
-            destinations = Destination.overflow(NavRules.tabs(LocalNavKind.current)),
+            destinations = NavRules.overflow(LocalNavKind.current, navigator?.railShown ?: Destination.railEntries),
             onSelect = { navigator?.open(it) },
             actions = moreActions,
         )
-        Destination.Music -> Column(Modifier.fillMaxSize()) {
+        // 1.6.0: clear of "Sıradaki" beside it, as the app's
+        Destination.Music -> Column(Modifier.fillMaxSize().clearOfSideSheet()) {
             PageHeader(title = stringResource(R.string.nag_nav_music), subtitle = pluralStringResource(R.plurals.nag_tracks_count, 4812, 4812)) {
                 NagIconButton(NagIcons.Grid, stringResource(R.string.nag_view_grid), {})
                 NagIconButton(NagIcons.ListView, stringResource(R.string.nag_view_list), {}, selected = true)
             }
+            // 1.6.0: as the library's: the artist under the name on a phone and with large text
+            val twoLines = twoLineRows()
             DenseTable(
-                columns = listOf(
-                    TableColumn<SampleTrack>(stringResource(R.string.nag_column_title), ColumnWidth.Weight(1f)) { it.title },
-                    TableColumn<SampleTrack>(stringResource(R.string.nag_column_artist), ColumnWidth.Fixed(140.dp)) { it.artist },
+                columns = listOfNotNull(
+                    TableColumn<SampleTrack>(
+                        stringResource(R.string.nag_column_title), ColumnWidth.Weight(1f),
+                        under = if (twoLines) ({ it.artist }) else null, lines = if (largeText()) 2 else 1,
+                    ) { it.title },
+                    if (twoLines) null else TableColumn<SampleTrack>(stringResource(R.string.nag_column_artist), ColumnWidth.Fixed(140.dp)) { it.artist },
                     TableColumn<SampleTrack>(stringResource(R.string.nag_column_duration), ColumnWidth.Fixed(90.dp), alignEnd = true, mono = true) { it.duration },
                 ),
                 rows = sampleTracks,

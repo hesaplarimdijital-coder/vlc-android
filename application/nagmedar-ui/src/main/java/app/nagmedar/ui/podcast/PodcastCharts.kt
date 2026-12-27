@@ -1,6 +1,8 @@
 package app.nagmedar.ui.podcast
 
 import androidx.compose.runtime.Immutable
+import java.text.Collator
+import java.util.Locale
 
 /** 1.0.3: one of Apple's top-level podcast categories ("Comedy", 1303) as its chart names it. */
 @Immutable
@@ -14,10 +16,14 @@ data class ChartShow(val hit: PodcastHit, val genres: List<ChartGenre>)
 @Immutable
 data class ChartEntry(val id: Long, val name: String, val artist: String?, val artworkUrl: String?, val genres: List<ChartGenre>)
 
+/** 1.6.0: a category of a chart, as the app names it, and its shows in the chart's order. */
+@Immutable
+data class ChartCategory(val genre: ChartGenre, val name: String, val shows: List<ChartShow>)
+
 /**
- * 1.0.3: Apple Podcasts' charts as Android Auto's Keşfet lists them: the storefronts it offers, the categories it names in
- * the app's language. A chart lists a storefront's most listened shows ([ITunesDirectory.top]); its categories are those
- * of its shows (the chart cannot be asked for one category).
+ * 1.0.3: Apple Podcasts' charts as Keşfet lists them (Android Auto's, 1.6.0: the Podcasts page's too): the storefronts it
+ * offers, the categories it names in the app's language. A chart lists a storefront's most listened shows
+ * ([ITunesDirectory.top]); its categories are those of its shows (the chart cannot be asked for one category).
  */
 object ApplePodcasts {
     /** The most shows a chart lists (Apple answers no more). */
@@ -29,6 +35,9 @@ object ApplePodcasts {
         "hk", "hr", "hu", "id", "ie", "il", "in", "it", "jp", "kr", "kz", "mx", "my", "ng", "nl", "no", "nz", "pe", "ph", "pk",
         "pl", "pt", "ro", "ru", "sa", "se", "sg", "sk", "th", "tr", "tw", "ua", "us", "vn", "za",
     )
+
+    /** Keşfet's country when the device names none Apple offers. */
+    const val DEFAULT_COUNTRY = "us"
 
     /** The genre every podcast is under ("Podcasts"): no category of its own. */
     const val ROOT_GENRE = 26
@@ -54,7 +63,36 @@ object ApplePodcasts {
     const val TV = 1309
 
     /** [code] as a storefront's code: two letters in lower case; null for anything else. */
-    fun storefront(code: String?): String? = code?.trim()?.lowercase(java.util.Locale.ROOT)?.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+    fun storefront(code: String?): String? = code?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.length == 2 && it.all { c -> c in 'a'..'z' } }
+
+    /**
+     * 1.0.3: the storefront of [countries] (the device's: [app.nagmedar.ui.deviceCountries]), the likeliest first: the mobile
+     * network's, else the SIM's, else the region of the language; the United States when none is one Keşfet offers.
+     */
+    fun deviceStorefront(countries: List<String?>): String =
+        countries.firstNotNullOfOrNull { code -> storefront(code)?.takeIf { it in COUNTRIES } } ?: DEFAULT_COUNTRY
+
+    /** The countries Keşfet offers, named by [name]: [home] first, then the others by name in [locale]'s order. */
+    fun countries(home: String, locale: Locale, name: (String) -> String): List<Pair<String, String>> {
+        val collator = Collator.getInstance(locale)
+        val others = COUNTRIES.filter { it != home }.map { it to name(it) }.sortedWith { a, b -> collator.compare(a.second, b.second) }
+        return listOf(home to name(home)) + others
+    }
+
+    /** The categories of [chart], named by [name]: those with the most shows first, then by name in [locale]'s order. */
+    fun categories(chart: List<ChartShow>, locale: Locale, name: (ChartGenre) -> String): List<ChartCategory> {
+        val genres = LinkedHashMap<Int, ChartGenre>()
+        val shows = HashMap<Int, MutableList<ChartShow>>()
+        chart.forEach { show ->
+            show.genres.forEach { genre ->
+                genres.getOrPut(genre.id) { genre }
+                shows.getOrPut(genre.id) { ArrayList() } += show
+            }
+        }
+        val collator = Collator.getInstance(locale)
+        return genres.values.map { ChartCategory(it, name(it), shows.getValue(it.id)) }
+            .sortedWith(compareByDescending<ChartCategory> { it.shows.size }.then { a, b -> collator.compare(a.name, b.name) })
+    }
 
     /**
      * The shows of [entries] (a chart, in its order) with their feeds from [found] (the lookup's hits by Apple's id): a

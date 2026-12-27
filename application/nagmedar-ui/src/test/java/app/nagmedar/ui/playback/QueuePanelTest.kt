@@ -16,6 +16,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.MouseButton
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -131,10 +133,13 @@ class QueuePanelTest {
         compose.onNodeWithText("Sıradaki").assertExists()
         // 209 + 362 + 161 + 254 seconds
         compose.onNodeWithText("4 parça · 16 dk").assertExists()
-        compose.onNodeWithText("Şimdi çalıyor").assertExists()
+        // 1.6.0: the lit row says that it plays, and says it to a screen reader
+        compose.onNodeWithText("Şimdi çalıyor").assertDoesNotExist()
+        compose.onNode(hasText("Sabaha Kadar") and hasClickAction()).assert(hasStateDescription("Şimdi çalıyor"))
         compose.onNode(hasText("Açılış") and hasClickAction()).performClick()
         assertEquals(listOf(3), queue.played)
-        compose.onNodeWithText("Sola kaydırma: kaldır · Tutamaçla sürükleme: sırala · Uzun basma: menü").assertExists()
+        // 1.6.0: no permanent words on the gestures
+        compose.onNodeWithText("Sola kaydırma", substring = true).assertDoesNotExist()
     }
 
     @Test

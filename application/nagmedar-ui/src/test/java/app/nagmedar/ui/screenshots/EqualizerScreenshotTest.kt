@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -50,8 +55,9 @@ import kotlin.random.Random
 /**
  * S-906, S-910 and S-912, for approval: the equaliser with VLC's Rock preset on its twenty bands,
  * two parametric bands, a headphone profile and the limiter, in DeX with the clip meter running
- * and the signal path and the A/B test beside the chain; on a phone in English, a blind test in
- * its fourth round; bypassed on a tablet, bit-perfect to a USB DAC; and a blind test's results.
+ * and the closed sections beside the chain; on a phone in English, a blind test in its fourth
+ * round; bypassed on a tablet, bit-perfect to a USB DAC; and a blind test's results. 1.6.0: as the
+ * page opens on a phone, and with every section and the explanations open in DeX.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -88,6 +94,8 @@ class EqualizerScreenshotTest {
         input: InputMode,
         dsp: DspSettings,
         meter: DspMeter?,
+        open: List<String> = emptyList(),
+        infos: List<String> = emptyList(),
         side: (@Composable ColumnScope.() -> Unit)? = null,
     ) {
         val settings = compose.activity.getSharedPreferences("eq-shot-$name", Context.MODE_PRIVATE)
@@ -105,6 +113,9 @@ class EqualizerScreenshotTest {
                 }
             }
         }
+        compose.waitForIdle()
+        open.forEach { compose.onNode(hasText(it) and hasClickAction()).performScrollTo().performClick() }
+        infos.forEach { compose.onNode(hasContentDescription(it) and hasClickAction()).performScrollTo().performClick() }
         compose.waitForIdle()
         val window = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
@@ -167,10 +178,27 @@ class EqualizerScreenshotTest {
         DspMeter(frames = 48_000L * 95, clipped = 0, peak = 1.31, reductionDb = 1.9),
     ) { EqualizerSide(path(usb = true, stages = stages), outputDevice = "Topping D50s", ab = AbTestState(engine = {})) }
 
+    /** 1.6.0: every section open beside the chain, and two of the explanations. */
+    @Test @Config(qualifiers = "tr-w1280dp-h1900dp-mdpi-keysexposed-qwerty")
+    fun dexOpen() = capture(
+        "equalizer-dex-light-open", WidthClass.Large, ThemeMode.Light, InputMode.Pointer, chain,
+        DspMeter(frames = 48_000L * 95, clipped = 0, peak = 1.31, reductionDb = 1.9),
+        open = listOf("Parametrik ekolayzer", "Kulaklık profili", "Sınırlayıcı", "Sinyal yolu", "A/B dinleme testi"),
+        infos = listOf("Grafik ekolayzer: açıklama", "A/B dinleme testi: açıklama"),
+    ) { EqualizerSide(path(usb = true, stages = stages), outputDevice = "Topping D50s", ab = AbTestState(engine = {})) }
+
+    /** 1.6.0: the page as it opens on a phone: the preset and the bands first, the sections closed under them. */
+    @Test @Config(qualifiers = "tr-w360dp-h1300dp-xhdpi")
+    fun phone() = capture(
+        "equalizer-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, chain,
+        DspMeter(frames = 48_000L * 95, clipped = 0, peak = 1.31, reductionDb = 1.9),
+    ) { EqualizerSide(path(usb = true, stages = stages), outputDevice = "Topping D50s", ab = AbTestState(engine = {})) }
+
     @Test @Config(qualifiers = "en-w411dp-h3600dp-hdpi")
     fun phoneEnglish() = capture(
         "equalizer-phone-light-en", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, chain.copy(limiterEnabled = false),
         DspMeter(frames = 48_000L * 20, clipped = 37, peak = 1.12, reductionDb = 0.0),
+        open = listOf("Parametric equaliser", "Headphone profile", "Limiter", "Signal path"),
     ) {
         val ab = blindTest(rounds = 16, answered = 3)
         EqualizerSide(path(usb = false, stages = stages.dropLast(1), abSide = ab.side, replayGainDb = -4.1), outputDevice = null, ab = ab)

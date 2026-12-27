@@ -1,5 +1,6 @@
 package app.nagmedar.ui
 
+import app.nagmedar.ui.input.ShortcutId
 import android.view.KeyEvent
 import app.nagmedar.ui.input.MenuBarKey
 import app.nagmedar.ui.input.ShortcutRegistry
@@ -29,7 +30,7 @@ class WindowKeys(private val actions: () -> AppActions?, private val goBack: () 
         if (down && (event.isCtrlPressed || event.isAltPressed || event.isMetaPressed)) {
             val shortcut = ShortcutRegistry.match(ComposeKeyEvent(event))
             // Ctrl+A and Ctrl+Z go to a focused text field first (afterViews)
-            if (shortcut != null && !shortcut.textFirst && actions?.perform(shortcut.id) == true) return true
+            if (shortcut != null && !shortcut.textFirst && actions != null && performs(actions, shortcut.id, event)) return true
         }
         return false
     }
@@ -45,7 +46,7 @@ class WindowKeys(private val actions: () -> AppActions?, private val goBack: () 
         // the plain arrows move the focus in the shell; bound to a shortcut (mpv's seek) they act in the player
         if (!ShortcutRegistry.recording && !(isArrow(keyCode) && event.hasNoModifiers())) {
             val shortcut = ShortcutRegistry.match(ComposeKeyEvent(event))
-            if (shortcut != null && (shortcut.chord?.hasModifier != true || shortcut.textFirst) && actions?.perform(shortcut.id) == true) return true
+            if (shortcut != null && (shortcut.chord?.hasModifier != true || shortcut.textFirst) && actions != null && performs(actions, shortcut.id, event)) return true
         }
         if (keyCode == KeyEvent.KEYCODE_ESCAPE && event.hasNoModifiers()) {
             if (actions?.escape() == true || goBack()) return true
@@ -53,6 +54,17 @@ class WindowKeys(private val actions: () -> AppActions?, private val goBack: () 
         return keyCode == KeyEvent.KEYCODE_FORWARD && actions?.forward() == true
     }
 
+    /** 1.6.0: a held seek key steps at its own pace ([AppActions.heldSeek]); what it sends in between is used up. */
+    private fun performs(actions: AppActions, id: ShortcutId, event: KeyEvent): Boolean =
+        (id in SEEKS && !actions.heldSeek.steps(event.repeatCount, event.eventTime)) || actions.perform(id)
+
     private fun isArrow(keyCode: Int) = keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ||
         keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+
+    private companion object {
+        val SEEKS = setOf(
+            ShortcutId.JumpBackShort, ShortcutId.JumpForwardShort, ShortcutId.JumpBack, ShortcutId.JumpForward,
+            ShortcutId.JumpBackLong, ShortcutId.JumpForwardLong,
+        )
+    }
 }

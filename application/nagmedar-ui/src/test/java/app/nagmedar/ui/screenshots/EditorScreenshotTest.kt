@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * S-1005, for approval: the lyrics editor in DeX in word mode with the preview beside the lines;
  * on a tablet after saving a .lrc; on a phone asking for a folder to write the .lrc into; on a
- * phone in English with the preview open.
+ * phone in English with the preview open. 1.6.0: on the owner's phone while the lines are stamped.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -118,5 +118,14 @@ class EditorScreenshotTest {
         c.preview = true
         player.positionMs = 10_000
         capture("lyrics-editor-phone-light-en", ThemeMode.Light, InputMode.Touch) { Editor(c, player) }
+    }
+
+    /** 1.6.0: a phone half way through: play and "Damgala" at the bottom, "Kaydet" in the header. */
+    @Test @Config(qualifiers = "tr-w360dp-h740dp-xxhdpi")
+    fun phoneStamping() {
+        val player = FakePlayer()
+        val c = controller(player)
+        c.stampLines(2, player)
+        capture("lyrics-editor-phone-light", ThemeMode.Light, InputMode.Touch) { Editor(c, player) }
     }
 }

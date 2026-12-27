@@ -6,7 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -45,8 +46,9 @@ object TrackDeleteRequest {
     var pending: DeleteAsk? by mutableStateOf(null)
         private set
 
-    fun ask(tracks: List<Track>, media: List<MediaWrapper>) {
-        if (tracks.isNotEmpty()) pending = DeleteAsk(tracks, media)
+    /** [still]: of a group's tracks the uris of those in it yet, asked again as long as the question is up; null: all of them. */
+    fun ask(tracks: List<Track>, media: List<MediaWrapper>, still: () -> Set<String>? = { null }) {
+        if (tracks.isNotEmpty()) pending = DeleteAsk(tracks, media, still)
     }
 
     internal fun answered() {
@@ -54,11 +56,19 @@ object TrackDeleteRequest {
     }
 }
 
-/** Tracks to delete and the library's items for them (a CUE sheet's track is no file of its own: left out). */
-@Immutable
-class DeleteAsk(val tracks: List<Track>, val media: List<MediaWrapper>) {
+/**
+ * Tracks to delete and the library's items for them (a CUE sheet's track is no file of its own: left out). 1.6.0: of a
+ * group's, what is still in it ([still]) when this is read: a track that left the album under the open question (a tag just
+ * written, the library read again) is neither counted nor deleted.
+ */
+@Stable
+class DeleteAsk(private val asked: List<Track>, private val media: List<MediaWrapper>, private val still: () -> Set<String>? = { null }) {
+    val tracks: List<Track> get() = still().let { now -> if (now == null) asked else asked.filter { it.uri in now } }
     val deletable: List<Track> get() = tracks.filterNot { CueUri.isTrack(it.uri) }
-    val cueTracks: Int get() = tracks.size - deletable.size
+    val cueTracks: Int get() = tracks.count { CueUri.isTrack(it.uri) }
+
+    /** The library's items of the [deletable] tracks. */
+    val files: List<MediaWrapper> get() = deletable.mapTo(HashSet()) { it.uri }.let { uris -> media.filter { it.uri?.toString() in uris } }
 }
 
 /** 1.3.0: the deleting itself, in the app's scope: a file after another, said at the end. */
@@ -94,11 +104,22 @@ object TrackDeletion {
 @Composable
 fun TrackDeleteHost(delete: (List<MediaWrapper>) -> Unit = defaultDelete()) {
     val ask = TrackDeleteRequest.pending ?: return
+    val context = LocalContext.current
+    // 1.6.0: all of it has left the group under the question: no question about nothing
+    if (ask.tracks.isEmpty()) {
+        LaunchedEffect(ask) {
+            TrackDeleteRequest.answered()
+            Notices.show(context, R.string.nag_delete_nothing)
+        }
+        return
+    }
     DeleteTracksDialog(
         ask,
         onDelete = {
+            // what is asked now, at the answer
+            val files = ask.files
             TrackDeleteRequest.answered()
-            delete(ask.media.filterNot { CueUri.isTrack(it.uri) })
+            if (files.isNotEmpty()) delete(files)
         },
         onDismiss = TrackDeleteRequest::answered,
     )

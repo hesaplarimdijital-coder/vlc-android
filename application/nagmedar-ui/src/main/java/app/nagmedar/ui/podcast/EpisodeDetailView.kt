@@ -49,6 +49,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.nagmedar.ui.R
@@ -96,6 +98,25 @@ internal val DetailMaxWidth = 720.dp
 internal enum class DetailTab { Notes, Chapters, Transcript }
 
 /**
+ * 1.6.0: the tabs with something in them: one with no notes, chapters or transcript is not there. While they are read the
+ * place of a tab is kept only where the feed says there is something to come; chapters found in the file itself bring
+ * theirs with them.
+ */
+internal fun detailTabs(ui: EpisodeDetailUi): List<DetailTab> = DetailTab.entries.filter { tab ->
+    when (tab) {
+        DetailTab.Notes -> ui.notes.isNotEmpty() || ui.notesLoading
+        DetailTab.Chapters -> ui.chapters.hasPlace(ui.episode.chaptersUrl)
+        DetailTab.Transcript -> ui.transcript.hasPlace(ui.episode.transcriptUrl)
+    }
+}
+
+private fun ExtraUi<*>.hasPlace(promised: String?): Boolean = when (this) {
+    ExtraUi.None -> false
+    ExtraUi.Loading -> promised != null
+    ExtraUi.Offline, is ExtraUi.Ready -> true
+}
+
+/**
  * S-205: the pane an open episode takes: its page once it is read, a loading line before. In a phone window it fills
  * the screen and Back returns to the podcast; beside the episodes (DeX, tablet) it is the right-hand pane.
  * [listening] is read where it is drawn, so that only the page follows the playing position.
@@ -137,7 +158,7 @@ internal fun Frame(modifier: Modifier = Modifier, tight: Boolean = false, conten
 /**
  * S-205: an episode's page: its cover, show, title, date, length and whether it was played; play or resume, download or
  * delete, mark played, share; the download's state; while the player has the episode, its timeline with the chapters'
- * marks, skip buttons and chapter buttons; then three tabs: the show notes (sanitised, links open outside, pictures on
+ * marks, skip buttons and chapter buttons; then the tabs with something in them ([detailTabs]): the show notes (sanitised, links open outside, pictures on
  * request), the chapters (a tap plays from there) and the transcript (searchable, followed while it plays, a tap seeks).
  * A phone's page is tighter: play and download in one row, marking and sharing as small chips under them, the timeline
  * with its skip buttons right after, the download's state under them; the tabs come up on the first screen.
@@ -146,9 +167,12 @@ internal fun Frame(modifier: Modifier = Modifier, tight: Boolean = false, conten
 internal fun EpisodeDetailView(ui: EpisodeDetailUi, fullScreen: Boolean, actions: PodcastActions, listening: () -> Listening? = { ui.listening }) {
     val dimens = NagTheme.dimens
     val now = listening()
-    var tab by rememberSaveable(ui.episode.id) { mutableStateOf(DetailTab.Notes) }
-    var query by rememberSaveable(ui.episode.id) { mutableStateOf("") }
-    var images by rememberSaveable(ui.episode.id) { mutableStateOf(false) }
+    // (by the feed's own id of it: 1.6.0: subscribed to while it is open, it is the same episode under another of ours)
+    var chosen by rememberSaveable(ui.episode.guid) { mutableStateOf(DetailTab.Notes) }
+    val tabs = detailTabs(ui)
+    val tab = if (chosen in tabs) chosen else tabs.firstOrNull()
+    var query by rememberSaveable(ui.episode.guid) { mutableStateOf("") }
+    var images by rememberSaveable(ui.episode.guid) { mutableStateOf(false) }
     val list = rememberLazyListState()
     val chapters = (ui.chapters as? ExtraUi.Ready)?.value.orEmpty()
     val transcript = (ui.transcript as? ExtraUi.Ready)?.value
@@ -176,8 +200,9 @@ internal fun EpisodeDetailView(ui: EpisodeDetailUi, fullScreen: Boolean, actions
             if (ui.offline) item(key = "offline") { Frame { OfflineNotice(actions.onRetryExtras) } }
             if (now != null) item(key = "timeline") { Frame { Timeline(ui, now, chapters, actions) } }
         }
-        item(key = "tabs") { Frame { Tabs(tab, ui) { tab = it } } }
+        if (tab != null) item(key = "tabs") { Frame { Tabs(tabs, tab, ui) { chosen = it } } }
         when (tab) {
+            null -> Unit
             DetailTab.Notes -> notesItems(ui, images, { images = it }, actions)
             DetailTab.Chapters -> chapterItems(ui, now, actions)
             DetailTab.Transcript -> transcriptItems(ui, query, { query = it }, cue, actions)
@@ -235,8 +260,9 @@ private fun TopBar(ui: EpisodeDetailUi, fullScreen: Boolean, actions: PodcastAct
             NagIcons.MoreVertical,
             stringResource(R.string.nag_pod_more),
             entries = {
-                listOf(
-                    MenuEntry.Item(res.getString(R.string.nag_pod_show_settings), { actions.onShowSettings(ui.feed.id) }, icon = NagIcons.Settings),
+                listOfNotNull(
+                    // 1.6.0: a show not subscribed to has no settings
+                    if (ui.preview) null else MenuEntry.Item(res.getString(R.string.nag_pod_show_settings), { actions.onShowSettings(ui.feed.id) }, icon = NagIcons.Settings),
                     MenuEntry.Item(res.getString(R.string.nag_pod_copy_episode_address), { actions.onCopy(ui.episode.audioUrl) }),
                 )
             },
@@ -264,7 +290,8 @@ private fun Header(ui: EpisodeDetailUi, now: Listening?, compact: Boolean = fals
         episode.publishedAt.takeIf { it > 0 }?.let { dates.format(Date(it)) },
         episode.durationMs.takeIf { it > 0 }?.let { formatDuration(it) },
         numbering,
-    ).joinToString(" · ")
+        // 1.6.0: a line ends between them, not between a number and its word
+    ).joinToString(" · ") { it.replace(' ', '\u00A0').replace(",\u00A0", ", ") }
     Row(horizontalArrangement = Arrangement.spacedBy(dimens.gapM)) {
         CoverTile(cover, COVER, corner = dimens.radiusControl, placeholder = NagIcons.Podcasts)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -314,8 +341,8 @@ private fun playChoice(ui: EpisodeDetailUi, now: Listening?): Pair<PlayButton, P
     val episode = ui.episode
     val button = PlaybackRules.playButton(episode.positionMs, episode.played, now, ui.starting, episode.durationMs)
     val icon = when (button) {
-        PlayButton.Play -> NagIcons.Play
-        is PlayButton.Resume -> NagIcons.Resume
+        // 1.6.0: going on is playing; the arrow round to the left reads as "from the start"
+        PlayButton.Play, is PlayButton.Resume -> NagIcons.Play
         PlayButton.Pause, PlayButton.Starting -> NagIcons.Pause
     }
     return button to (playLabel(LocalContext.current.resources, button) to icon)
@@ -342,13 +369,16 @@ private fun Actions(ui: EpisodeDetailUi, now: Listening?, actions: PodcastAction
     val (button, play) = playChoice(ui, now)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapS), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
         NagButton(play.first, { actions.onTogglePlay(ui.feed, episode) }, icon = play.second, primary = true, enabled = button != PlayButton.Starting, modifier = Modifier.testTag("episode-play"))
-        DownloadButton(ui, actions)
-        NagButton(
-            stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
-            { actions.onSetPlayed(episode.id, !episode.played) },
-            icon = NagIcons.Check,
-            modifier = Modifier.testTag("episode-played"),
-        )
+        // 1.6.0: neither is kept of an episode whose show is not subscribed to
+        if (!ui.preview) {
+            DownloadButton(ui, actions)
+            NagButton(
+                stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
+                { actions.onSetPlayed(episode.id, !episode.played) },
+                icon = NagIcons.Check,
+                modifier = Modifier.testTag("episode-played"),
+            )
+        }
         NagButton(stringResource(R.string.nag_pod_share), { actions.onShare(ui.feed, episode) }, modifier = Modifier.testTag("episode-share"))
     }
 }
@@ -382,17 +412,19 @@ private fun CompactActions(ui: EpisodeDetailUi, now: Listening?, actions: Podcas
                     { actions.onDeleteDownload(episode.id) },
                     modifier = Modifier.border(1.dp, colors.borderStrong, RoundedCornerShape(dimens.radiusControl)).testTag("episode-download"),
                 )
-            } else {
+            } else if (!ui.preview) {
                 DownloadButton(ui, actions)
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapS)) {
-            ActionChip(
-                NagIcons.Check,
-                stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
-                { actions.onSetPlayed(episode.id, !episode.played) },
-                Modifier.testTag("episode-played"),
-            )
+            if (!ui.preview) {
+                ActionChip(
+                    NagIcons.Check,
+                    stringResource(if (episode.played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
+                    { actions.onSetPlayed(episode.id, !episode.played) },
+                    Modifier.testTag("episode-played"),
+                )
+            }
             ActionChip(NagIcons.Share, stringResource(R.string.nag_pod_share), { actions.onShare(ui.feed, episode) }, Modifier.testTag("episode-share"))
         }
     }
@@ -637,14 +669,22 @@ private fun ChapterMarks(chapters: List<Chapter>, length: Long, modifier: Modifi
 // ---------------------------------------------------------------- the tabs
 
 @Composable
-private fun Tabs(tab: DetailTab, ui: EpisodeDetailUi, onSelect: (DetailTab) -> Unit) {
+private fun Tabs(tabs: List<DetailTab>, tab: DetailTab, ui: EpisodeDetailUi, onSelect: (DetailTab) -> Unit) {
     val chapters = (ui.chapters as? ExtraUi.Ready)?.value
+    val names = tabs.map { one ->
+        one to when (one) {
+            DetailTab.Notes -> stringResource(R.string.nag_pod_tab_notes)
+            DetailTab.Chapters -> if (chapters != null) pluralStringResource(R.plurals.nag_pod_tab_chapters_count, chapters.size, chapters.size) else stringResource(R.string.nag_pod_tab_chapters)
+            DetailTab.Transcript -> stringResource(R.string.nag_pod_tab_transcript)
+        }
+    }
+    // 1.6.0: one alone is nothing to choose: its name stands over it
+    if (names.size == 1) {
+        Text(names.single().second, style = NagTheme.type.title, color = NagTheme.colors.text, modifier = Modifier.semantics { heading() }.testTag("episode-tabs"))
+        return
+    }
     SegmentedChoice(
-        options = listOf(
-            DetailTab.Notes to stringResource(R.string.nag_pod_tab_notes),
-            DetailTab.Chapters to if (chapters != null) pluralStringResource(R.plurals.nag_pod_tab_chapters_count, chapters.size, chapters.size) else stringResource(R.string.nag_pod_tab_chapters),
-            DetailTab.Transcript to stringResource(R.string.nag_pod_tab_transcript),
-        ),
+        options = names,
         selected = tab,
         onSelect = onSelect,
         modifier = Modifier.testTag("episode-tabs"),

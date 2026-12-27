@@ -1,5 +1,8 @@
 package app.nagmedar.ui.network
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -69,6 +72,23 @@ class ServerDialogTest {
         // the address shown never holds the password
         compose.onNodeWithTag("server-url").assertTextContains("smb://nas.local:4455/Filmler", substring = true)
         assertFalse("gizli" in draft.url)
+    }
+
+    /** 1.6.0: the port's fault is one line across the form, under the host and the port, and still the port's for TalkBack. */
+    @Test
+    fun thePortsFaultIsWrittenAcrossTheForm() {
+        val draft = ServerDraft()
+        show(draft)
+        compose.onNodeWithTag("server-port").performTextInput("70000")
+        val fault = "Bağlantı noktası 1 ile 65535 arasında bir sayıdır."
+        val line = compose.onNodeWithText(fault).fetchSemanticsNode().boundsInRoot
+        val port = compose.onNodeWithTag("server-port")
+        val field = port.fetchSemanticsNode().boundsInRoot
+        val host = compose.onNodeWithTag("server-host").fetchSemanticsNode().boundsInRoot
+        assertTrue(line.top >= field.bottom)
+        assertEquals(host.left, line.left, 1f)
+        assertTrue("one line, not four: ${line.height}", line.height < 24f)
+        port.assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, fault))
     }
 
     @Test

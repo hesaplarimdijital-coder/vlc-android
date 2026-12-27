@@ -6,6 +6,7 @@ import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastDao
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.playback.PlaybackEngine
+import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.auto.CarIds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,8 +40,9 @@ class PodcastPlaybackObserver : PlaybackObserver {
     override fun attach(service: PlaybackService) {
         val app = service.applicationContext
         val dao = NagmedarDatabase.get(app).podcasts().also { this.dao = it }
-        // an episode follows its show's resume rule, not VLC's "resume playback" setting and its dialog
-        ResumeHook.owner = ResumeOwner { location -> episodeAt(dao, location) != null }
+        // an episode follows its show's resume rule, not VLC's "resume playback" setting and its dialog; 1.6.0: one of a
+        // show not subscribed to as well, which starts where it was asked to (its beginning, a chapter)
+        ResumeHook.owner = ResumeOwner { location -> EpisodeAddresses.lengthOf(location) != null || episodeAt(dao, location) != null }
         // the playlist gives the volume back before any other media starts: nothing but the episode plays boosted; the
         // bars and the volume keys show and set the listener's own volume, the boost goes on over it
         ResumeHook.volume = object : VolumeRestorer {
@@ -52,6 +54,8 @@ class PodcastPlaybackObserver : PlaybackObserver {
 
             override fun engineVolume(volume: Int): Int = booster.listenerSets(volume)
         }
+        // 1.6.0: a skip forward stops short of the outro, which ends the episode
+        ResumeHook.outroStart = EpisodeOutro::startOf
         // a stream that drops before its end is no end: opened again where it was
         val recovery = DropoutRecovery(ServiceDropoutHost(service)) { tracker.reopened(System.currentTimeMillis()) }.also { this.recovery = it }
         ResumeHook.dropout = recovery
@@ -65,18 +69,27 @@ class PodcastPlaybackObserver : PlaybackObserver {
                 delay(if (playing) SAMPLE_MS else IDLE_MS)
                 playing = runCatching { service.isPlaying }.getOrDefault(false)
                 val location = runCatching { service.currentMediaLocation }.getOrNull()
-                if (location != asked) {
+                // 1.6.0: an episode played without a subscription (its address told by [EpisodeMedia], no row in Room) is
+                // looked for again now and then: subscribed to while it plays, its place is kept from there on
+                val unowned = context == null && location == asked && EpisodeAddresses.lengthOf(location) != null && ++looks % REFRESH_LOOKS == 0
+                if (location != asked || unowned) {
                     asked = location
                     context = location?.let { withContext(Dispatchers.IO) { contextOf(dao, it) } }
-                    publish(app, context)
-                    // 1.0.3: Android Auto's "Devam eden bölümler" lists the episodes in the order they were last listened to
-                    context?.let { episode ->
-                        if (withContext(Dispatchers.IO) { ListenedEpisodes(app).heard(episode.episodeId) }) service.notifyChildrenChanged(CarIds.CONTINUE)
-                    }
+                    // it plays already, at the speed the listener gave it: that one stays
+                    if (unowned) context = context?.copy(speed = service.rate)
+                    if (!unowned || context != null) publish(app, context)
+                    context?.let { heard(app, service, it) }
                 } else if (context != null && location != null && ++looks % REFRESH_LOOKS == 0) {
                     // the show's settings may have changed meanwhile (its boost, its skips): they apply to this episode too
+                    val before = context.episodeId
                     context = withContext(Dispatchers.IO) { contextOf(dao, location) }
+                    // 1.6.0: unsubscribed from and brought back meanwhile, it has another row
+                    context?.takeIf { it.episodeId != before }?.let {
+                        publish(app, it)
+                        heard(app, service, it)
+                    }
                 }
+                EpisodeOutro.plays(location.takeIf { context != null }, context?.outroSeconds ?: 0)
                 val time = service.getTime()
                 val length = service.length
                 recovery.look(location, context, time, length, playing)
@@ -96,6 +109,8 @@ class PodcastPlaybackObserver : PlaybackObserver {
         ResumeHook.owner = null
         ResumeHook.volume = null
         ResumeHook.dropout = null
+        ResumeHook.outroStart = null
+        EpisodeOutro.plays(null, 0)
         recovery?.end()
         recovery = null
         runCatching { booster.end() }
@@ -103,9 +118,14 @@ class PodcastPlaybackObserver : PlaybackObserver {
         val saves = tracker.end().filterIsInstance<TrackerCommand.SavePosition>()
         val dao = dao
         if (dao != null && saves.isNotEmpty()) {
-            AppScope.launch(Dispatchers.IO) { saves.forEach { dao.savePosition(it.episodeId, it.positionMs, it.played) } }
+            AppScope.launch(Dispatchers.IO) { saves.forEach(dao::save) }
         }
         PodcastCenter.setPlaying(null)
+    }
+
+    /** 1.0.3: Android Auto's "Devam eden bölümler" lists the episodes in the order they were last listened to. */
+    private suspend fun heard(app: Context, service: PlaybackService, episode: EpisodeContext) {
+        if (withContext(Dispatchers.IO) { ListenedEpisodes(app).heard(episode.episodeId) }) service.notifyChildrenChanged(CarIds.CONTINUE)
     }
 
     private suspend fun publish(app: Context, context: EpisodeContext?) {
@@ -124,7 +144,7 @@ class PodcastPlaybackObserver : PlaybackObserver {
             when (command) {
                 is TrackerCommand.SetRate -> service.setRate(command.rate, false)
                 is TrackerCommand.SeekTo -> service.seek(command.ms)
-                is TrackerCommand.SavePosition -> withContext(Dispatchers.IO) { dao.savePosition(command.episodeId, command.positionMs, command.played) }
+                is TrackerCommand.SavePosition -> withContext(Dispatchers.IO) { dao.save(command) }
                 is TrackerCommand.SaveSpeed -> withContext(Dispatchers.IO) { dao.setSpeed(command.feedId, command.speed) }
                 TrackerCommand.Finish -> if (service.hasNext()) service.next() else service.stop()
             }
@@ -165,4 +185,20 @@ class PodcastPlaybackObserver : PlaybackObserver {
             return null
         }
     }
+}
+
+/** 1.6.0: the outro its show skips of the episode that plays, as the observer last looked it up. */
+internal object EpisodeOutro {
+    private class Playing(val location: String, val seconds: Int)
+
+    @Volatile
+    private var playing: Playing? = null
+
+    fun plays(location: String?, outroSeconds: Int) {
+        playing = location?.let { Playing(it, outroSeconds) }
+    }
+
+    /** Where the outro of the episode at [location] begins, [lengthMs] long; null: it has none, or it is another media. */
+    fun startOf(location: String, lengthMs: Long): Long? =
+        playing?.takeIf { it.location == location }?.let { PlaybackRules.outroStartMs(lengthMs, it.seconds) }
 }
