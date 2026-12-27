@@ -2,6 +2,7 @@ package app.nagmedar.ui.search
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -14,11 +15,14 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.PodcastFeed
+import app.nagmedar.ui.library.ScreenMemory
 import app.nagmedar.ui.music.MusicView
 import app.nagmedar.ui.radio.RadioSamples
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -29,6 +33,8 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.Executors
 
 /**
  * S-311: tracks found the Turkish way; network shares only when asked; nothing found said so.
@@ -61,6 +67,7 @@ class SearchScreenTest {
                     onOpenShow = { played += "show:${it.id}" },
                     onPlayStation = { played += "station:${it.station.name}" },
                     commands = commands,
+                    work = Dispatchers.Unconfined,
                 )
             }
         }
@@ -161,6 +168,89 @@ class SearchScreenTest {
         compose.onNodeWithText("Komutlar").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Geri al").assertDoesNotExist()
+    }
+
+    /**
+     * 1.6.0: the search is made on its own dispatcher, not in composition, and again only when the query or what it looks
+     * in changes: the libraries read again as they were (each five seconds while a podcast plays) start none.
+     */
+    @Test
+    fun theSearchIsMadeOffTheMainThreadAndOnlyWhenSomethingChanged() {
+        val worker = Executors.newSingleThreadExecutor { Thread(it, "search-worker") }.asCoroutineDispatcher()
+        val threads = CopyOnWriteArrayList<String>()
+        var data by mutableStateOf(SearchSamples.data)
+        var saved by mutableStateOf(SearchSamples.saved)
+        query = "gece"
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                SearchContent(
+                    data = data, query = query, onQueryChange = {}, onPlayTrack = { _, _ -> }, saved = saved, work = worker,
+                    search = { d, q, network, s ->
+                        threads += Thread.currentThread().name
+                        searchLibrary(d, q, network, s)
+                    },
+                )
+            }
+        }
+        fun found(text: String) = compose.waitUntil(10_000) { shown(text) >= 1 }
+        try {
+            found("“gece” için 5 sonuç")
+            assertEquals(1, threads.size)
+            // read again, the same
+            data = SearchData(data.tracks.map { it.copy() }, data.groups.map { it.copy() })
+            saved = SavedMedia(saved.showIndex.map { it.value.copy() }, saved.stationIndex.map { it.value.copy() })
+            compose.waitForIdle()
+            assertEquals(1, threads.size)
+            // one podcast less
+            saved = SavedMedia(emptyList(), saved.stationIndex.map { it.value })
+            found("“gece” için 4 sonuç")
+            assertEquals(2, threads.size)
+            query = "ada"
+            found("“ada” için")
+            assertEquals(3, threads.size)
+            assertTrue("$threads", threads.all { it.startsWith("search-worker") })
+        } finally {
+            worker.close()
+        }
+    }
+
+    /** 1.6.0: back on the page (from an artist, say): what was found is there at once, "hepsini göster" still answered, and nothing searched again. */
+    @Test
+    fun thePageComesBackAsItWasLeft() {
+        val memory = ScreenMemory()
+        val pages = mutableStateOf(true)
+        var searches = 0
+        val data = SearchData((1..40).map { TrackItem("file:///Music/$it.flac", "Gece $it", "Ada Karan", "Gece Mavisi", 1_000) })
+        query = "gece"
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
+                val holder = rememberSaveableStateHolder()
+                if (pages.value) {
+                    holder.SaveableStateProvider("search") {
+                        SearchContent(
+                            data = data, query = query, onQueryChange = {}, onPlayTrack = { _, _ -> }, saved = SearchSamples.saved,
+                            memory = memory, work = Dispatchers.Unconfined,
+                            search = { d, q, network, s ->
+                                searches++
+                                searchLibrary(d, q, network, s)
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        compose.waitForIdle()
+        scrollTo("40 sonucun hepsini göster")
+        compose.onNodeWithText("40 sonucun hepsini göster").performClick()
+        compose.waitForIdle()
+        scrollTo("Gece 40")
+        pages.value = false
+        compose.waitForIdle()
+        compose.onNodeWithTag("search").assertDoesNotExist()
+        pages.value = true
+        compose.waitForIdle()
+        compose.onNodeWithText("Gece 40").assertExists()
+        assertEquals(1, searches)
     }
 
     @Test
