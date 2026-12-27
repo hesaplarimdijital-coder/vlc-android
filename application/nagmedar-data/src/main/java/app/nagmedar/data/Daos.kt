@@ -50,7 +50,7 @@ private const val AT_ITS_END = "(duration_ms > 0 AND position_ms * 100 >= durati
 /** The episodes left in the middle, and the new ones: one query each for Android Auto's lists and the Podcasts page's shelves. */
 private const val EPISODES_IN_PROGRESS = "SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0"
 private const val EPISODES_NEW = "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
-    "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
+    "WHERE e.played = 0 AND NOT $AT_ITS_END AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
 
 @Dao
 abstract class PodcastDao {

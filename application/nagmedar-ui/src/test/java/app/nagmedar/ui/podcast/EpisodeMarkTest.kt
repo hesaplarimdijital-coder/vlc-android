@@ -185,8 +185,12 @@ class EpisodeMarkTest {
         dao.savePosition(id, LENGTH * 95 / 100 - 1, false)
         assertEquals("short of its end", 1, newCount())
         assertEquals(listOf(id), unplayed())
+        assertEquals(listOf(id), dao.newEpisodeList(10).map { it.id })
         dao.savePosition(id, LENGTH * 95 / 100, false)
         assertEquals(0, newCount())
+        // Android Auto's "Yeni bölümler", and the page's
+        assertEquals(emptyList<Long>(), dao.newEpisodeList(10).map { it.id })
+        assertEquals(emptyList<Long>(), runBlocking { dao.observeNewEpisodes(10).first() }.map { it.id })
         assertEquals(emptyList<Long>(), unplayed())
         // the mark downloads are deleted by is as it was
         assertFalse(row().played)
