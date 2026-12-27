@@ -897,6 +897,15 @@ class Smoke:
                 time.sleep(1)
                 nodes = self.nodes(self.settle(0.8))
                 n = self.find(nodes, label)
+                # 1.6.0's tiles: on a phone of 360 dp with something in the player the last ones are below the fold
+                w, h = self.screen_size(nodes)
+                clear = lambda x: x and x.center[1] < min([m.b[1] for m in self.by_id(nodes, "mini-player")] + [h])
+                for _ in range(3):
+                    if clear(n) or not self.by_id(nodes, "more-page"):
+                        break
+                    self.glass_drag(w // 2, int(h * 0.60), int(h * 0.35))
+                    nodes = self.nodes(self.settle(0.5))
+                    n = self.find(nodes, label)
         if n:
             self.tap(n)
             return True
