@@ -82,6 +82,8 @@ import app.nagmedar.audio.withProfile
 import app.nagmedar.ui.R
 import app.nagmedar.ui.audio.latency.LatencyCenter
 import app.nagmedar.ui.components.GainSlider
+import app.nagmedar.ui.components.InfoButton
+import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MenuPopup
 import app.nagmedar.ui.components.NagButton
@@ -296,7 +298,7 @@ internal fun EqCard(
                 Spacer(Modifier.width(dimens.gapS))
                 trailing()
             }
-            if (info != null) InfoToggle(title, explained) { explained = it }
+            if (info != null) InfoButton(title, explained, { explained = !explained })
         }
         if (info != null && explained) InfoText(info)
         if (hint != null) Text(hint, style = NagTheme.type.labelSmall, color = colors.textTertiary)
@@ -364,7 +366,7 @@ internal fun EqSection(
                     trailing()
                 }
             }
-            if (open && info != null) InfoToggle(title, explained) { explained = it }
+            if (open && info != null) InfoButton(title, explained, { explained = !explained })
             // always at the line's end, after the ⓘ; the line itself is what the keyboard and TalkBack open
             Box(
                 Modifier
@@ -384,21 +386,6 @@ internal fun EqSection(
         }
     }
 }
-
-/** 1.6.0: the ⓘ at a card's title, which opens and closes its explanation in place. */
-@Composable
-private fun InfoToggle(title: String, open: Boolean, onOpenChange: (Boolean) -> Unit) {
-    NagIconButton(
-        NagIcons.Info, stringResource(R.string.nag_eq_info, title), { onOpenChange(!open) },
-        modifier = Modifier.semantics {
-            if (open) collapse { onOpenChange(false); true } else expand { onOpenChange(true); true }
-        },
-        selected = open,
-    )
-}
-
-@Composable
-private fun InfoText(text: String) = Text(text, style = NagTheme.type.labelSmall, color = NagTheme.colors.textSecondary)
 
 // ----------------------------------------------------------------- the bar
 

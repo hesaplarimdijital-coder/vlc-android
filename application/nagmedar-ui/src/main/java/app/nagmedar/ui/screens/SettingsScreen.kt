@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +53,9 @@ import app.nagmedar.ui.tags.TagEditorSection
 import app.nagmedar.ui.audio.latency.LatencySection
 import app.nagmedar.ui.backup.BackupSection
 import app.nagmedar.ui.components.HorizontalRule
+import app.nagmedar.ui.components.InfoButton
+import app.nagmedar.ui.components.infoOverhang
+import app.nagmedar.ui.components.InfoText
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.SegmentedChoice
 import app.nagmedar.ui.components.NagIcons
@@ -274,9 +280,9 @@ fun SettingsScreen(
                 }
                 // 1.0.1: the developer tools, at the end and closed: one row that opens them in place
                 SettingsItem.Developer -> DeveloperRow(developerOpen) { developerOpen = !developerOpen }
-                SettingsItem.Lab -> LabSection(section = { title, content -> SettingsSection(title, content) }) { MediaSessionSwitch() }
+                SettingsItem.Lab -> LabSection(section = { title, content -> SettingsSection(title, content = content) }) { MediaSessionSwitch() }
                 // S-1404: the start-ups and playbacks this device measured
-                SettingsItem.Performance -> PerformanceSection(section = { title, content -> SettingsSection(title, content) })
+                SettingsItem.Performance -> PerformanceSection(section = { title, content -> SettingsSection(title, content = content) })
             }
         }
     }
@@ -321,13 +327,12 @@ internal fun DeveloperRow(open: Boolean, onToggle: () -> Unit) {
 }
 
 /** Help (S-1504): the user guide and the shortcut card, both on the device; nothing when the screen opens neither. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun HelpSection(onOpenGuide: (() -> Unit)?, onOpenShortcutCard: (() -> Unit)?) {
     if (onOpenGuide == null && onOpenShortcutCard == null) return
     SettingsSection(stringResource(R.string.nag_menu_help)) {
-        Text(stringResource(R.string.nag_help_settings_hint), style = NagTheme.type.body, color = NagTheme.colors.textSecondary)
-        Spacer(Modifier.height(NagTheme.dimens.gapM))
-        Row(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS), verticalArrangement = Arrangement.spacedBy(NagTheme.dimens.gapS)) {
             if (onOpenGuide != null) NagButton(stringResource(R.string.nag_guide_title), onOpenGuide, primary = true, icon = NagIcons.Info)
             if (onOpenShortcutCard != null) NagButton(stringResource(R.string.nag_shortcut_card_title), onOpenShortcutCard, icon = NagIcons.Keyboard)
         }
@@ -350,7 +355,7 @@ internal fun InputSection(prefs: NagmedarPreferences) {
             )
         }
         Text(stringResource(R.string.nag_density_auto), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
-        SettingRow(stringResource(R.string.nag_settings_tooltips), subtitle = stringResource(R.string.nag_settings_tooltips_hint)) {
+        SettingRow(stringResource(R.string.nag_settings_tooltips)) {
             SegmentedChoice(
                 options = listOf(
                     TooltipDelay.Off to stringResource(R.string.nag_tooltips_off),
@@ -396,11 +401,8 @@ internal fun AppearanceSection(prefs: NagmedarPreferences) {
         val album = albumTone ?: Accent.Album.base
         SettingRow(
             stringResource(R.string.nag_settings_accent),
-            subtitle = when {
-                prefs.accent == Accent.Album -> stringResource(R.string.nag_accent_album_hint)
-                wallpaper != null -> stringResource(R.string.nag_accent_system_hint)
-                else -> null
-            },
+            // the one swatch whose colour changes says where it comes from
+            subtitle = if (prefs.accent == Accent.Album) stringResource(R.string.nag_accent_album_hint) else null,
         ) {
             SwatchChoice(
                 options = buildList {
@@ -426,7 +428,7 @@ private fun MediaSessionSwitch() {
     val context = LocalContext.current
     val vlcSettings = remember(context) { Settings.getInstance(context) }
     var media3Session by remember { mutableStateOf(vlcSettings.getBoolean(NAGMEDAR_MEDIA3_SESSION, false)) }
-    SettingRow("S-502 · " + stringResource(R.string.nag_lab_media3), subtitle = stringResource(R.string.nag_lab_media3_desc)) {
+    SettingRow("S-502 · " + stringResource(R.string.nag_lab_media3), info = stringResource(R.string.nag_lab_media3_desc)) {
         SegmentedChoice(
             options = listOf(false to stringResource(R.string.nag_lab_media3_legacy), true to stringResource(R.string.nag_lab_media3_on)),
             selected = media3Session,
@@ -438,11 +440,18 @@ private fun MediaSessionSwitch() {
     }
 }
 
+/**
+ * A card of Settings: its title, a rule and its lines. 1.6.0 (Y12): what the whole card needs explaining is [info],
+ * behind an ⓘ at the end of the title's line.
+ */
 @Composable
-internal fun SettingsSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsSection(title: String, info: String? = null, content: @Composable ColumnScope.() -> Unit) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusCard)
+    var open by rememberSaveable { mutableStateOf(false) }
+    // the room the ⓘ's target has above and below its sign: the title stays where the other cards have theirs
+    val spare = (dimens.minTarget.coerceAtLeast(dimens.controlHeight) - 20.dp) / 2
     Box(Modifier.fillMaxWidth().padding(horizontal = dimens.pagePadding, vertical = dimens.gapS)) {
         Column(
             Modifier
@@ -450,10 +459,26 @@ internal fun SettingsSection(title: String, content: @Composable ColumnScope.() 
                 .fillMaxWidth()
                 .background(colors.surface, shape)
                 .border(1.dp, colors.border, shape)
-                .padding(dimens.gapL),
+                .padding(
+                    start = dimens.gapL, end = dimens.gapL, bottom = dimens.gapL,
+                    top = if (info == null) dimens.gapL else (dimens.gapL - spare).coerceAtLeast(dimens.gapXs),
+                ),
         ) {
-            Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.semantics { heading() })
-            Spacer(Modifier.height(dimens.gapS))
+            if (info == null) {
+                Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.semantics { heading() })
+                Spacer(Modifier.height(dimens.gapS))
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = NagTheme.type.title, color = colors.text, modifier = Modifier.weight(1f).semantics { heading() })
+                    InfoButton(title, open, { open = !open }, Modifier.offset(x = dimens.infoOverhang))
+                }
+                if (open) {
+                    InfoText(info)
+                    Spacer(Modifier.height(dimens.gapS))
+                } else {
+                    Spacer(Modifier.height((dimens.gapS - spare).coerceAtLeast(0.dp)))
+                }
+            }
             HorizontalRule()
             Spacer(Modifier.height(dimens.gapS))
             content()

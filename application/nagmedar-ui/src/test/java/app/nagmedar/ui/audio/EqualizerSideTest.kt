@@ -76,7 +76,7 @@ class EqualizerSideTest {
     fun theTestIsExplainedBehindItsInfoButton() {
         show(samplePath())
         compose.onNodeWithText("Her turda X rastgele", substring = true).assertDoesNotExist()
-        compose.onNode(hasContentDescription("A/B dinleme testi hakkında bilgi") and hasClickAction()).performScrollTo().performClick()
+        compose.onNode(hasContentDescription("A/B dinleme testi: açıklama") and hasClickAction()).performScrollTo().performClick()
         compose.onNodeWithText("Her turda X rastgele", substring = true).assertExists()
     }
 

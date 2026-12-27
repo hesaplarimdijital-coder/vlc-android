@@ -157,8 +157,8 @@ class FirstRunActions(
 
 /**
  * The first-run flow: four steps under a progress line, each with "Atla". Full screen on a
- * phone; a centred column on tablets and DeX windows. [sections] is what the Sources step shows
- * under its sources: the folders each section of the library shows (none of it is required).
+ * phone; a centred column on tablets and DeX windows. 1.6.0: which folders Music shows is chosen in Settings › Library
+ * alone, not on the Sources step.
  */
 @Composable
 fun FirstRunFlow(
@@ -167,7 +167,6 @@ fun FirstRunFlow(
     folders: List<Pair<String, String>>,
     actions: FirstRunActions,
     modifier: Modifier = Modifier,
-    sections: @Composable () -> Unit = {},
 ) {
     val colors = NagTheme.colors
     val folderUris = remember(folders) { folders.map { it.first }.toSet() }
@@ -203,7 +202,7 @@ fun FirstRunFlow(
                     StepHeader(step)
                     when (step) {
                         FirstRunStep.Access -> AccessStep(state, folders, actions)
-                        FirstRunStep.Sources -> SourcesStep(state, drives, folders, sections)
+                        FirstRunStep.Sources -> SourcesStep(state, drives, folders)
                         FirstRunStep.Audio -> AudioStep(state, actions)
                         FirstRunStep.Notifications -> NotificationStep(state, actions)
                     }
@@ -222,7 +221,6 @@ fun FirstRunFlow(
                     else -> stringResource(R.string.nag_fr_continue)
                 },
                 hint = when (state.step) {
-                    FirstRunStep.Sources -> stringResource(R.string.nag_fr_next_hint_sources)
                     FirstRunStep.Notifications -> stringResource(R.string.nag_fr_later_hint)
                     else -> null
                 },
@@ -389,7 +387,7 @@ private fun FolderList(folders: List<Pair<String, String>>, actions: FirstRunAct
 }
 
 @Composable
-private fun SourcesStep(state: FirstRunState, drives: List<StorageSource>, folders: List<Pair<String, String>>, sections: @Composable () -> Unit) {
+private fun SourcesStep(state: FirstRunState, drives: List<StorageSource>, folders: List<Pair<String, String>>) {
     val context = LocalContext.current
     StepItems {
         CheckCard(
@@ -433,8 +431,6 @@ private fun SourcesStep(state: FirstRunState, drives: List<StorageSource>, folde
             checked = state.onlineSources,
             onCheckedChange = { state.onlineSources = it },
         )
-        // the music can be given its own folders here; Settings › Library changes them later
-        sections()
     }
 }
 

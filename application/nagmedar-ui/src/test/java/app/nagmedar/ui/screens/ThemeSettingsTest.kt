@@ -96,6 +96,7 @@ class ThemeSettingsTest {
         assertEquals(Accent.System, prefs.accent)
         assertEquals(AccentTones.fromSeed(seed).deep, colors!!.accent)
         assertTrue(colors!!.contrastIssues().joinToString(), colors!!.contrastIssues().isEmpty())
-        compose.onNodeWithText("Duvar kâğıdınızdan alınır; yazılar okunaklı kalsın diye gerektiğinde açılır ya da koyulaşır.").assertExists()
+        // 1.6.0 (İ4): nothing is written under the swatches for it
+        compose.onNodeWithText("Duvar kâğıdınızdan alınır", substring = true).assertDoesNotExist()
     }
 }

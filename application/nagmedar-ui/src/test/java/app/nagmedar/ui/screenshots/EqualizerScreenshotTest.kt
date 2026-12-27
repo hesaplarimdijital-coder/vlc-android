@@ -184,7 +184,7 @@ class EqualizerScreenshotTest {
         "equalizer-dex-light-open", WidthClass.Large, ThemeMode.Light, InputMode.Pointer, chain,
         DspMeter(frames = 48_000L * 95, clipped = 0, peak = 1.31, reductionDb = 1.9),
         open = listOf("Parametrik ekolayzer", "Kulaklık profili", "Sınırlayıcı", "Sinyal yolu", "A/B dinleme testi"),
-        infos = listOf("Grafik ekolayzer hakkında bilgi", "A/B dinleme testi hakkında bilgi"),
+        infos = listOf("Grafik ekolayzer: açıklama", "A/B dinleme testi: açıklama"),
     ) { EqualizerSide(path(usb = true, stages = stages), outputDevice = "Topping D50s", ab = AbTestState(engine = {})) }
 
     /** 1.6.0: the page as it opens on a phone: the preset and the bands first, the sections closed under them. */

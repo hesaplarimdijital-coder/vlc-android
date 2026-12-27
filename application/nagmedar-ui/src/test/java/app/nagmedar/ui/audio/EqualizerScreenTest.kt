@@ -112,7 +112,7 @@ class EqualizerScreenTest {
     /** 1.6.0: what a card explains is behind its ⓘ. */
     @Test
     fun theExplanationIsBehindTheInfoButton() {
-        val info = compose.onNode(hasContentDescription("Grafik ekolayzer hakkında bilgi") and hasClickAction())
+        val info = compose.onNode(hasContentDescription("Grafik ekolayzer: açıklama") and hasClickAction())
         info.performClick()
         compose.onNodeWithText("Yirmi yarım oktav bant", substring = true).assertExists()
         info.performClick()

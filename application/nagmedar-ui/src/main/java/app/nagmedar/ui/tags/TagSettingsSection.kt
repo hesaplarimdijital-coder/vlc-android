@@ -53,7 +53,7 @@ internal fun TagEditorSection(backups: Pair<Int, Long>? = null) {
         TagSettings.update(context, next)
     }
     SettingsSection(stringResource(R.string.nag_tag_settings)) {
-        SettingRow(stringResource(R.string.nag_tag_multi_mode), subtitle = stringResource(R.string.nag_tag_multi_mode_hint)) {
+        SettingRow(stringResource(R.string.nag_tag_multi_mode), info = stringResource(R.string.nag_tag_multi_mode_hint)) {
             SegmentedChoice(
                 listOf(
                     MultiValueMode.Separate to stringResource(R.string.nag_tag_multi_separate),
@@ -64,7 +64,7 @@ internal fun TagEditorSection(backups: Pair<Int, Long>? = null) {
                 modifier = Modifier.testTag("tags-multi-mode"),
             )
         }
-        SettingRow(stringResource(R.string.nag_tag_separator), subtitle = stringResource(R.string.nag_tag_separator_hint)) {
+        SettingRow(stringResource(R.string.nag_tag_separator), info = stringResource(R.string.nag_tag_separator_hint)) {
             Box(Modifier.width(96.dp)) {
                 NagTextField(
                     value = separator,
@@ -101,13 +101,15 @@ internal fun TagEditorSection(backups: Pair<Int, Long>? = null) {
         val quality by LibraryChecks.quality.collectAsState()
         val read by LibraryChecks.tags.collectAsState()
         val numbers = remember(context) { NumberFormat.getIntegerInstance(context.resources.locale()) }
+        // 1.6.0: how far the checks have got, on one line
+        val progress = listOfNotNull(
+            stringResource(R.string.nag_tag_checks_lossless, numbers.format(quality.checked), numbers.format(quality.total)).takeIf { checks && quality.total > 0 },
+            stringResource(R.string.nag_tag_checks_tags, numbers.format(read.checked), numbers.format(read.total)).takeIf { checks && read.total > 0 },
+        ).joinToString(" · ")
         SettingRow(
             stringResource(R.string.nag_tag_checks),
-            subtitle = listOfNotNull(
-                stringResource(R.string.nag_tag_checks_hint),
-                stringResource(R.string.nag_tag_checks_lossless, numbers.format(quality.checked), numbers.format(quality.total)).takeIf { checks && quality.total > 0 },
-                stringResource(R.string.nag_tag_checks_tags, numbers.format(read.checked), numbers.format(read.total)).takeIf { checks && read.total > 0 },
-            ).joinToString("\n"),
+            subtitle = progress.ifEmpty { null },
+            info = stringResource(R.string.nag_tag_checks_hint),
         ) {
             NagSwitch(
                 checks,
@@ -122,14 +124,12 @@ internal fun TagEditorSection(backups: Pair<Int, Long>? = null) {
         val count = kept
         SettingRow(
             stringResource(R.string.nag_tag_backups),
-            subtitle = listOfNotNull(
-                when {
-                    count == null -> null
-                    count.first == 0 -> stringResource(R.string.nag_tag_backups_none)
-                    else -> pluralStringResource(R.plurals.nag_tag_backups_count, count.first, count.first, Formatter.formatShortFileSize(context, count.second))
-                },
-                stringResource(R.string.nag_tag_backups_hint),
-            ).joinToString("\n"),
+            subtitle = when {
+                count == null -> null
+                count.first == 0 -> stringResource(R.string.nag_tag_backups_none)
+                else -> pluralStringResource(R.plurals.nag_tag_backups_count, count.first, count.first, Formatter.formatShortFileSize(context, count.second))
+            },
+            info = stringResource(R.string.nag_tag_backups_hint),
         ) {
             NagButton(
                 stringResource(R.string.nag_tag_backups_clear),

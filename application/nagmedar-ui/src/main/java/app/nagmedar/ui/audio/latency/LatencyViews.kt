@@ -113,9 +113,7 @@ internal fun LatencySection(
     // a measurement under way outlives the screen: the holder says whose it is
     var measuring by remember { mutableStateOf(LatencyMeasuring.device) }
 
-    SettingsSection(stringResource(R.string.nag_latency_settings)) {
-        Text(stringResource(R.string.nag_latency_hint), style = NagTheme.type.labelSmall, color = colors.textTertiary)
-        Spacer(Modifier.height(NagTheme.dimens.gapS))
+    SettingsSection(stringResource(R.string.nag_latency_settings), info = stringResource(R.string.nag_latency_hint)) {
         val now = when {
             output == null -> stringResource(R.string.nag_latency_now_none)
             else -> {
@@ -296,9 +294,8 @@ private fun StepButton(text: String, label: String, onClick: () -> Unit) {
 }
 
 /**
- * S-613: the measurement's window: the microphone asked for with its reason (the system's
- * dialog follows), the explanation, the chirps' progress, the result with its save, or why there
- * is none. Playback is paused first so that the chirps are all the room hears.
+ * S-613: the measurement's window: what to do, the microphone asked for (the system's
+ * dialog follows), the chirps' progress, the result with its save, or why there is none. Playback is paused first so that the chirps are all the room hears.
  */
 @Composable
 internal fun LatencyMeasureDialog(device: OutputDeviceKey, io: MeasureIo, referenceMs: Int?, onSave: (LatencyResult) -> Unit, onDismiss: () -> Unit) {
@@ -372,10 +369,8 @@ internal fun MeasureSurface(
                 )
             }
             state is LatencyMeasureSession.State.Intro -> {
-                Text(stringResource(R.string.nag_latency_intro), style = NagTheme.type.body, color = colors.text)
-                Text(stringResource(R.string.nag_latency_intro_steps), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                Text(stringResource(R.string.nag_latency_intro_bluetooth), style = NagTheme.type.labelSmall, color = colors.textTertiary)
-                Text(stringResource(R.string.nag_latency_mic_reason), style = NagTheme.type.labelSmall, color = colors.textTertiary)
+                // 1.6.0: only what there is to do before the start
+                Text(stringResource(R.string.nag_latency_intro_steps), style = NagTheme.type.body, color = colors.text)
                 Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                     NagButton(stringResource(R.string.nag_sc_cancel), onDismiss)
                     NagButton(stringResource(R.string.nag_latency_start), onStart, primary = true, modifier = Modifier.testTag("latency-start"))

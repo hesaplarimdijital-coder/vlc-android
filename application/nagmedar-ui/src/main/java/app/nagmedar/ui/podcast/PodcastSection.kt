@@ -140,8 +140,7 @@ internal fun PodcastSectionContent(
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     SettingsSection(stringResource(R.string.nag_pod_settings)) {
-        Text(stringResource(R.string.nag_pod_settings_hint), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-        SettingRow(stringResource(R.string.nag_pod_settings_refresh), subtitle = stringResource(R.string.nag_pod_settings_refresh_hint)) {
+        SettingRow(stringResource(R.string.nag_pod_settings_refresh)) {
             MenuButton(
                 res.getQuantityString(R.plurals.nag_pod_settings_every_hours, settings.refreshHours, settings.refreshHours),
                 entries = {
@@ -156,7 +155,7 @@ internal fun PodcastSectionContent(
                 modifier = Modifier.testTag("podcast-settings-refresh"),
             )
         }
-        SettingRow(stringResource(R.string.nag_pod_settings_wifi), subtitle = stringResource(R.string.nag_pod_settings_wifi_hint)) {
+        SettingRow(stringResource(R.string.nag_pod_settings_wifi), info = stringResource(R.string.nag_pod_settings_wifi_hint)) {
             NagSwitch(
                 checked = settings.refreshUnmeteredOnly,
                 onCheckedChange = { onChange(settings.copy(refreshUnmeteredOnly = it)) },
@@ -166,7 +165,7 @@ internal fun PodcastSectionContent(
         }
         SettingRow(
             stringResource(R.string.nag_pod_settings_notify),
-            subtitle = stringResource(if (settings.notifications && notificationsBlocked) R.string.nag_pod_settings_notify_blocked else R.string.nag_pod_settings_notify_hint),
+            subtitle = if (settings.notifications && notificationsBlocked) stringResource(R.string.nag_pod_settings_notify_blocked) else null,
         ) {
             NagSwitch(
                 checked = settings.notifications,
@@ -178,7 +177,7 @@ internal fun PodcastSectionContent(
 
         Spacer(Modifier.height(dimens.gapM))
         SectionCaption(stringResource(R.string.nag_pod_settings_downloads))
-        SettingRow(stringResource(R.string.nag_pod_settings_limit), subtitle = stringResource(R.string.nag_pod_settings_limit_hint)) {
+        SettingRow(stringResource(R.string.nag_pod_settings_limit), info = stringResource(R.string.nag_pod_settings_limit_hint)) {
             MenuButton(
                 gigabytes(res, settings.storageLimitGb),
                 entries = {
@@ -187,7 +186,7 @@ internal fun PodcastSectionContent(
                 modifier = Modifier.testTag("podcast-settings-limit"),
             )
         }
-        SettingRow(stringResource(R.string.nag_pod_settings_played), subtitle = stringResource(R.string.nag_pod_settings_played_hint)) {
+        SettingRow(stringResource(R.string.nag_pod_settings_played), info = stringResource(R.string.nag_pod_settings_played_hint)) {
             MenuButton(
                 playedAfter(res, settings.deletePlayedAfterDays),
                 entries = {
@@ -209,7 +208,7 @@ internal fun PodcastSectionContent(
 
         Spacer(Modifier.height(dimens.gapM))
         SectionCaption(stringResource(R.string.nag_pod_settings_playback))
-        SettingRow(stringResource(R.string.nag_pod_settings_skip_back), subtitle = stringResource(R.string.nag_pod_settings_skip_hint)) {
+        SettingRow(stringResource(R.string.nag_pod_settings_skip_back)) {
             MenuButton(
                 stringResource(R.string.nag_pod_set_seconds, settings.skipBackSeconds),
                 entries = {

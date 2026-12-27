@@ -14,7 +14,7 @@ Nağmedar bir ses oynatıcısıdır: müzik, podcast ve radyo. Kütüphanesini b
 
 ### İlk açılışta
 1. **Medya erişimi:** “Medya dosyaları” iznini verin ya da “Klasör seç” ile yalnızca göstermek istediğiniz klasörleri seçin.
-2. **Kaynaklar:** bu cihazdaki medya, harici disk, seçtiğiniz klasörler, ağ paylaşımları, podcast ve radyo. İstediklerinizi işaretleyin. Altında müziğin klasörlerini de seçebilirsiniz; seçmezseniz Müzik kütüphanenin tümünü gösterir. Hepsini sonra Ayarlar › Kütüphane'den değiştirebilirsiniz.
+2. **Kaynaklar:** bu cihazdaki medya, harici disk, seçtiğiniz klasörler, ağ paylaşımları, podcast ve radyo. İstediklerinizi işaretleyin. Müziğin klasörleri Ayarlar › Kütüphane'den seçilir; seçmezseniz Müzik kütüphanenin tümünü gösterir.
 3. **Ses çıkışı:** “Test sesini çal” deyin, sonra “Duydum” ya da “Duymadım” seçin.
 4. **Bildirimler:** kilit ekranındaki oynatma denetimleri ve tarama, indirme ilerlemesi için izin verin.
 

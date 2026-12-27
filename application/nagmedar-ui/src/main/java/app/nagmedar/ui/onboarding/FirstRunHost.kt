@@ -66,8 +66,6 @@ fun FirstRunHost(prefs: NagmedarPreferences, onDone: () -> Unit) {
                 onDone()
             },
         ),
-        // the music's folders: Settings › Library's own rows, picker and store
-        sections = { SectionFolders(prefs) },
     )
 }
 

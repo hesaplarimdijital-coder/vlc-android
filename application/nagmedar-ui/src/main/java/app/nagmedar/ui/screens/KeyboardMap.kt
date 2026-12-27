@@ -273,12 +273,16 @@ fun KeyboardMap(table: List<Shortcut>, modifier: Modifier = Modifier) {
             style = type.label,
             color = colors.text,
         )
-        Text(
-            stringResource(if (pointer) R.string.nag_kb_hint else R.string.nag_kb_hint_touch),
-            style = type.labelSmall,
-            color = colors.textSecondary,
-            modifier = Modifier.padding(top = 2.dp, bottom = 8.dp),
-        )
+        // 1.6.0: how to try keys out is said only where there are keys to press
+        if (keyboard != null) {
+            Text(
+                stringResource(if (pointer) R.string.nag_kb_hint else R.string.nag_kb_hint_touch),
+                style = type.labelSmall,
+                color = colors.textSecondary,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
         // the layers; by touch the keys are too small to be targets, so these choose them
         ChipRow(Modifier.padding(bottom = 8.dp)) {
             Mod.entries.forEach { mod ->

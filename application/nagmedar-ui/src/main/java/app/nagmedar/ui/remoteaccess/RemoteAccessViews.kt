@@ -1,14 +1,10 @@
 package app.nagmedar.ui.remoteaccess
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
@@ -61,12 +57,11 @@ internal fun RemoteAccessSection(
     access: LocalNetworkState = rememberLocalNetworkState(),
     onAllowLocalNetwork: (() -> Unit)? = null,
 ) {
-    val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val context = LocalContext.current
     val allow = onAllowLocalNetwork ?: { LocalNetworkAccess.ask(context) }
     SettingsSection(stringResource(R.string.nag_ra_settings)) {
-        SettingRow(stringResource(R.string.nag_ra_enable), subtitle = stringResource(R.string.nag_ra_enable_hint)) {
+        SettingRow(stringResource(R.string.nag_ra_enable), info = stringResource(R.string.nag_ra_enable_hint)) {
             RaSwitch(settings.enabled, { on ->
                 settings.enable(on)
                 if (on && (access == LocalNetworkState.Ask || access == LocalNetworkState.Denied)) allow()
@@ -84,10 +79,7 @@ internal fun RemoteAccessSection(
                 dense = true,
             )
         }
-        Column(Modifier.fillMaxWidth().padding(vertical = dimens.gapS)) {
-            Text(stringResource(R.string.nag_ra_library), style = NagTheme.type.bodyStrong, color = colors.text)
-            Text(stringResource(R.string.nag_ra_library_hint), style = NagTheme.type.labelSmall, color = colors.textTertiary)
-            Spacer(Modifier.height(dimens.gapS))
+        SettingRow(stringResource(R.string.nag_ra_library), subtitle = stringResource(R.string.nag_ra_library_hint)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // 1.0 plays no video: the videos' part is no choice of the user's any more
                 LibraryPart.shown.forEach { part ->
@@ -115,15 +107,13 @@ internal fun RemoteAccessSection(
         SettingRow(stringResource(R.string.nag_ra_logs), subtitle = stringResource(R.string.nag_ra_logs_hint)) {
             RaSwitch(settings.logs, settings::shareLogs, "ra-logs")
         }
-        Column(Modifier.fillMaxWidth().padding(vertical = dimens.gapS)) {
-            Text(stringResource(R.string.nag_ra_security), style = NagTheme.type.bodyStrong, color = colors.text)
-            Text(
-                stringResource(R.string.nag_ra_security_hint),
-                style = NagTheme.type.labelSmall,
-                color = colors.textTertiary,
-                modifier = Modifier.testTag("ra-security"),
-            )
-        }
+        // said, not set: the line has no control, what keeps it safe is behind its ⓘ
+        SettingRow(
+            stringResource(R.string.nag_ra_security),
+            modifier = Modifier.testTag("ra-security"),
+            subtitle = stringResource(R.string.nag_ra_security_status),
+            info = stringResource(R.string.nag_ra_security_hint),
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NagButton(
                 stringResource(R.string.nag_ra_addresses),

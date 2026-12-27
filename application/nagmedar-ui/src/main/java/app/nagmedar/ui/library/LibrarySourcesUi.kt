@@ -82,7 +82,7 @@ fun LibrarySourcesSection(prefs: NagmedarPreferences) {
 @Composable
 internal fun LibrarySourcesSection(scopes: LibraryScopes, sources: SourceActions, onRescan: () -> Unit) {
     SettingsSection(stringResource(R.string.nag_section_library)) {
-        Text(stringResource(R.string.nag_lib_sources_hint), style = NagTheme.type.body, color = NagTheme.colors.textSecondary)
+        Text(stringResource(R.string.nag_lib_sources_hint), style = NagTheme.type.labelSmall, color = NagTheme.colors.textTertiary)
         LibrarySection.entries.forEach { section ->
             Spacer(Modifier.height(NagTheme.dimens.gapS))
             HorizontalRule()
@@ -90,7 +90,7 @@ internal fun LibrarySourcesSection(scopes: LibraryScopes, sources: SourceActions
         }
         Spacer(Modifier.height(NagTheme.dimens.gapS))
         HorizontalRule()
-        SettingRow(stringResource(R.string.nag_lib_rescan), subtitle = stringResource(R.string.nag_lib_rescan_hint)) {
+        SettingRow(stringResource(R.string.nag_lib_rescan)) {
             NagButton(
                 stringResource(R.string.nag_lib_rescan),
                 onRescan,
@@ -181,7 +181,7 @@ private fun addSource(context: Context, prefs: NagmedarPreferences, section: Lib
 
 /**
  * One section's line (how many folders it shows, and the button that adds one) and a row for each
- * of its folders. Settings › Library and the first run's Sources step both show it.
+ * of its folders. Settings › Library and the section's folders window both show it.
  */
 @Composable
 internal fun SectionSourcesEditor(section: LibrarySection, scopes: LibraryScopes, actions: SourceActions) {
