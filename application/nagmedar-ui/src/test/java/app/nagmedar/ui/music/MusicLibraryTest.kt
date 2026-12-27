@@ -134,7 +134,7 @@ class MusicLibraryTest {
         val albums = listOf("Gece", "Tek", "gece", null)
         fun one(id: Long) = track(
             id, "t$id", artists[random.nextInt(artists.size)], albums[random.nextInt(albums.size)], albumArtist = artists[random.nextInt(artists.size)].takeIf { random.nextInt(3) == 0 },
-            genre = listOf("Pop", "Rock", null)[random.nextInt(3)], year = listOf(1999, 2004, null)[random.nextInt(3)], tech = listOf(flac24, mp3, null)[random.nextInt(3)],
+            folder = listOf("/a", "/b")[random.nextInt(2)], genre = listOf("Pop", "Rock", null)[random.nextInt(3)], year = listOf(1999, 2004, null)[random.nextInt(3)], tech = listOf(flac24, mp3, null)[random.nextInt(3)],
         )
         var left = 0
         repeat(60) {
@@ -184,5 +184,27 @@ class MusicLibraryTest {
         val old = listOf(tracks[2], tracks[0], tracks[1])
         val now = listOf(tracks[0].copy(title = "Yeni"), tracks[2], tracks[4])
         assertEquals(listOf("Gece", "Yeni", "Uzak"), old.orderOf(now).map { it.title })
+    }
+
+    /** An artist's page while the library is made ready: the artist's own albums at once, the whole page after; the small library's at once. */
+    @Test
+    fun aLargeLibrarysArtistIsNotMadeInTheTap() {
+        val large = MusicLibrary(
+            (1L..2_400L).map { i -> track(i, "t$i", "Sanatçı ${i / 12}", "Albüm ${i / 6}", number = (i % 6).toInt()) } + track(9_999, "konuk", "Başka feat. Sanatçı 7", "Konuk", albumArtist = "Başka"),
+            turkish,
+        )
+        large.groups(MusicView.Artists)
+        assertFalse(large.artistsReady())
+        val key = MusicLibrary.artistKey("Sanatçı 7")
+        val own = large.ownPage(key)!!
+        assertEquals(12, own.artist.tracks.size)
+        // nothing of the library was grouped for it
+        assertNull(large.madeGroups(MusicView.Albums))
+        large.prepareArtists()
+        assertTrue(large.artistsReady())
+        val whole = large.artistPage(key)!!
+        assertEquals(whole.albums.map { a -> a.key to a.tracks.map { it.uri } }, own.albums.map { a -> a.key to a.tracks.map { it.uri } })
+        assertEquals(listOf("Konuk"), whole.appearsOn.map { it.title })
+        assertTrue(library.artistsReady())
     }
 }

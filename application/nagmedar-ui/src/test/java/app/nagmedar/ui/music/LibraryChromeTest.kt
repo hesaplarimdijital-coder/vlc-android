@@ -320,7 +320,7 @@ class LibraryChromeTest {
             assertTrue("$title lies under the queue", header(title).getUnclippedBoundsInRoot().right.value <= sheet)
         }
         val narrow = header("Ad").getUnclippedBoundsInRoot().width
-        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 160f)
+        assertTrue("the name went from $wide to $narrow", narrow < wide && narrow.value >= 180f)
         header("Yıl").assertDoesNotExist()
         // the choice is as it was, and comes back with the room
         assertEquals(MusicColumn.DEFAULT, state.columns)
@@ -426,10 +426,14 @@ class LibraryChromeTest {
     fun theAlbumsColumnIsWiderThanTheArtists() {
         fun share(column: MusicColumn) = (column.width as app.nagmedar.ui.components.ColumnWidth.Weight).weight
         val shown = listOf(MusicColumn.Title, MusicColumn.Artist, MusicColumn.Album, MusicColumn.Duration)
-        // the tablet's table of the sweep: 480 dp for the cells
-        assertEquals(shown, MusicColumns.fitting(shown, 480.dp))
-        val unit = (480f - 68f) / (share(MusicColumn.Title) + share(MusicColumn.Artist) + share(MusicColumn.Album))
-        assertTrue("${unit * share(MusicColumn.Album)}", unit * share(MusicColumn.Album) >= 142f)
+        // the name's 196 dp come first (O14): what is left of a table too narrow for all four is the name, the artist, the length
+        assertEquals(shown - MusicColumn.Album, MusicColumns.fitting(shown, 480.dp))
+        for (width in 300..1400 step 7) for (columns in listOf(shown, MusicColumn.DEFAULT, MusicColumn.ALBUM_DEFAULT, MusicColumn.entries.toList())) {
+            val fit = MusicColumns.fitting(columns, width.dp)
+            // (nothing more to hide: the name and the artist never are)
+            if (fit.any { it != MusicColumn.Title && it != MusicColumn.Artist }) assertTrue("$width: $fit", MusicColumns.nameIn(fit, width.dp) >= 196.dp)
+        }
+        assertEquals(shown, MusicColumns.fitting(shown, 560.dp))
         assertTrue(share(MusicColumn.Title) >= share(MusicColumn.Album))
         // DeX's album table: a composer's name does not take the title's room (at 1.6 it cut "Nihâvend Saz Semâîsi")
         assertTrue(349f * share(MusicColumn.Title) / (share(MusicColumn.Title) + share(MusicColumn.Composer)) >= 190f)

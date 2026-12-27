@@ -2739,6 +2739,7 @@
         <item quantity="one">CUE sayfasındaki %d parça silinmez: albümün tamamı tek dosyadadır.</item>
         <item quantity="other">CUE sayfasındaki %d parça silinmez: albümün tamamı tek dosyadadır.</item>
     </plurals>
+    <string name="nag_delete_nothing">Burada silinecek parça yok</string>
     <string name="nag_delete_cancel">Vazgeç</string>
     <string name="nag_delete_confirm">Sil</string>
     <plurals name="nag_deleted">
