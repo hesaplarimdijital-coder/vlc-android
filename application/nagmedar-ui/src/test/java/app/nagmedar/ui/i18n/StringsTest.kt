@@ -75,4 +75,12 @@ class StringsTest {
         val wrong = turkish.filter { (_, text) -> sen.containsMatchIn(text) }.map { (key, text) -> "$key: $text" }
         assertEquals(emptyList<String>(), wrong)
     }
+
+    /** 1.6.0: an English count of more than one names more than one ("6 podcasts", not "6 podcast"). */
+    @Test
+    fun theEnglishPodcastCountHasItsPlural() {
+        val file = java.io.File("src/main/res/values/strings.xml").readText()
+        val items = Regex("""<plurals name="nag_pod_count">(.*?)</plurals>""", RegexOption.DOT_MATCHES_ALL).find(file)!!.groupValues[1]
+        assertEquals(listOf("%d podcast", "%d podcasts"), Regex(""">(%d [^<]+)<""").findAll(items).map { it.groupValues[1] }.toList())
+    }
 }

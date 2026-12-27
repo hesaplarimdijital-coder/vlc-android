@@ -12,10 +12,11 @@ import app.nagmedar.walkman.model.VolumeRole
 /**
  * Rol bağlamalarının kalıcı deposu (SharedPreferences "walkman_volume_bindings"). Kimlik = volume UUID + SAF ağaç URI.
  * Bozuk/uyumsuz kayıt sessizce silinir ve "bağlı değil" sayılır.
+ * 1.6.0: the file is opened at its first use, on the registry's I/O threads: the store is made with the graph, on the main thread.
  */
 internal class BindingStore(context: Context) {
-    private val prefs: SharedPreferences =
-        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val app: Context = context.applicationContext
+    private val prefs: SharedPreferences by lazy { app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE) }
 
     @Synchronized
     fun get(role: VolumeRole): VolumeBinding? {

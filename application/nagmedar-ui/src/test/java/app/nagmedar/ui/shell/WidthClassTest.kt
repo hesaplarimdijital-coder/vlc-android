@@ -44,14 +44,20 @@ class WidthClassTest {
         routes.forEach { assertEquals(it, Destination.fromRoute(it).route) }
     }
 
-    /** 1.6.0: the rail has the sidebar's library; "Daha fazla" groups the rest as the design's tiles. */
+    /** 1.6.0: the rail has the sidebar's library; "Daha fazla" groups the rest as the sidebar does, Settings with the tools. */
     @Test
     fun theRailHasTheWholeLibraryAndMoreTheRest() {
         assertEquals(Destination.sidebar.filter { it.section == NavSection.Library }, Destination.rail)
         val more = Destination.overflow(Destination.bottomBar).groupBy { it.moreSection }
-        assertEquals(listOf(Destination.Playlists, Destination.Downloads), more[NavSection.Library])
+        assertEquals(listOf(Destination.Playlists), more[NavSection.Library])
         assertEquals(listOf(Destination.Device, Destination.Network, Destination.Streams), more[NavSection.Sources])
-        assertEquals(listOf(Destination.Walkman, Destination.Settings), more[NavSection.Tools])
+        assertEquals(listOf(Destination.Downloads, Destination.Walkman, Destination.Settings), more[NavSection.Tools])
+    }
+
+    /** 1.6.0 (O10): one arrangement on every device: a page stands under the sidebar's caption on "Daha fazla" too. */
+    @Test
+    fun moreListsAPageWhereTheSidebarDoes() {
+        Destination.sidebar.filter { it.section != NavSection.Footer }.forEach { assertEquals(it.name, it.section, it.moreSection) }
     }
 
     @Test

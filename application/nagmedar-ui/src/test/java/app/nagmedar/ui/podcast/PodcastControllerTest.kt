@@ -86,7 +86,9 @@ class PodcastControllerTest {
     }
 
     // the player: what it has loaded, and where
+    @Volatile
     private var heard = emptyList<Long>()
+    private val orders = ShowOrders.InMemory()
     private val player = object : EpisodeControl {
         @Volatile
         var location: String? = null
@@ -117,7 +119,7 @@ class PodcastControllerTest {
         val search = PodcastSearch(directory({ primaryAvailable }) { term -> searched += term; primary() }, directory({ true }) { secondary() })
         controller = PodcastController(
             repository, search, scope, context, undo, background, imports,
-            services = EpisodeServices(control = player, heard = { heard }),
+            services = EpisodeServices(control = player, heard = { heard }, orders = orders),
             discovery = PodcastDiscovery(source, { country -> chart(country) }, io = Dispatchers.Unconfined),
             chartCountry = country,
             typingMs = 50,
@@ -313,9 +315,11 @@ class PodcastControllerTest {
         assertNull(page.playing)
         // another of its episodes is started by its row: the button is about that one
         val other = page.episodes!!.last()
-        controller.play(page.summary.feed, other)
+        controller.togglePlay(page.summary.feed, other)
         eventually("plays") { controller.model.page?.playing?.playing == true }
         assertEquals(other.id, controller.model.page!!.head!!.id)
+        // (a press while the player opens it is no pause)
+        eventually("opened") { controller.model.page?.startingId == null }
         player.positionMs = 760_000
         controller.togglePlay(page.summary.feed, controller.model.page!!.head!!)
         eventually("paused, where it was") { controller.model.page?.playing == PagePlaying(other.id, false, 760_000, 3_600_000) }
@@ -338,7 +342,7 @@ class PodcastControllerTest {
         eventually("episodes") { controller.model.page?.episodes?.size == 2 }
         val before = controller.model.page!!
         // one of them plays, twelve minutes in, its page open
-        controller.play(before.summary.feed, before.episodes!!.last())
+        controller.togglePlay(before.summary.feed, before.episodes!!.last())
         player.positionMs = 760_000
         controller.openEpisode(before.episodes!!.last().id)
         eventually("the episode's page") { controller.model.episode != null }
@@ -640,11 +644,144 @@ class PodcastControllerTest {
         eventually("episodes") { controller.model.page?.episodes?.size == 2 }
         val feed: PodcastFeed = controller.model.page!!.summary.feed
         val first: PodcastEpisode = controller.model.page!!.episodes!!.first()
-        controller.play(feed, first)
+        controller.togglePlay(feed, first)
         assertEquals(listOf("Gece Yayını/Bölüm 2"), played)
 
         controller.setPlayed(first.id, true)
         eventually("played") { controller.model.page?.episodes?.first { it.id == first.id }?.played == true }
+    }
+
+    // ------------------------------------------------------------ 1.6.0: a show's episodes narrowed and turned round
+
+    private fun PodcastController.listed() = model.page?.listing?.episodes?.map { it.guid }
+
+    /** The feed's two episodes, subscribed to, the page open. */
+    private fun subscribed(url: String = "https://example.org/feed", title: String = "Gece Yayını"): PodcastFeed {
+        serve(url, title)
+        controller.subscribe(hit(url, title))
+        eventually("subscribed") { controller.model.subscriptions.orEmpty().any { it.feed.feedUrl == url } }
+        return db.podcasts().feedList().first { it.feedUrl == url }
+    }
+
+    @Test
+    fun theEpisodesAreFilteredAndSearchedInTheOpenPageAlone() {
+        val feed = subscribed()
+        controller.open(feed.id)
+        eventually("listed") { controller.listed() == listOf("2", "1") }
+        val rows = controller.model.page!!.episodes!!
+        db.podcasts().setPlayed(rows.first { it.guid == "2" }.id, true)
+        controller.filterEpisodes(EpisodeFilter.Unplayed)
+        eventually("the unplayed one") { controller.listed() == listOf("1") }
+        // the page's button knows the show whole
+        assertEquals(2, controller.model.page!!.episodes!!.size)
+        controller.filterEpisodes(EpisodeFilter.Downloaded)
+        eventually("none on the device") { controller.listed() == emptyList<String>() }
+        assertEquals(EpisodeFilter.Downloaded, controller.model.page!!.listing!!.view.filter)
+        controller.filterEpisodes(EpisodeFilter.All)
+        controller.searchEpisodes("")
+        assertTrue(controller.model.page!!.view.searching)
+        eventually("nothing typed: every one") { controller.listed() == listOf("2", "1") }
+        controller.searchEpisodes("BOLUM 1")
+        eventually("found") { controller.listed() == listOf("1") }
+        controller.closePage()
+        controller.open(feed.id)
+        eventually("whole again") { controller.listed() == listOf("2", "1") }
+        assertEquals(EpisodeView(), controller.model.page!!.view)
+    }
+
+    @Test
+    fun theOrderIsRememberedForTheShowAlone() {
+        val feed = subscribed()
+        val other = subscribed("https://example.org/other", "Başka")
+        controller.open(feed.id)
+        eventually("the newest first") { controller.listed() == listOf("2", "1") }
+        controller.orderEpisodes(oldestFirst = true)
+        eventually("the oldest first") { controller.listed() == listOf("1", "2") }
+        eventually("kept") { orders.oldestFirst(feed.addressKeys()) }
+        controller.open(other.id)
+        eventually("the other as it was") { controller.listed() == listOf("2", "1") }
+        controller.open(feed.id)
+        eventually("remembered") { controller.listed() == listOf("1", "2") }
+        assertTrue(controller.model.page!!.view.oldestFirst)
+        controller.orderEpisodes(oldestFirst = false)
+        eventually("forgotten") { !orders.oldestFirst(feed.addressKeys()) }
+    }
+
+    @Test
+    fun beforeAboneOlTheOrderIsThePagesAndThenTheSubscriptions() {
+        serve("https://example.org/feed")
+        controller.openShow(hit("https://example.org/feed"))
+        eventually("listed") { controller.listed() == listOf("2", "1") }
+        controller.orderEpisodes(oldestFirst = true)
+        eventually("the oldest first") { controller.listed() == listOf("1", "2") }
+        val keys = controller.model.page!!.summary.feed.addressKeys()
+        assertFalse("nothing is kept of a show not subscribed to", orders.oldestFirst(keys))
+        controller.subscribe(controller.model.page!!.preview!!.hit)
+        eventually("subscribed") { controller.model.page.let { it != null && it.preview == null } }
+        assertEquals(listOf("1", "2"), controller.listed())
+        assertTrue("the subscription's own rows", controller.model.page!!.listing!!.episodes.all { it.id > 0 })
+        eventually("kept with the subscription") { orders.oldestFirst(keys) }
+    }
+
+    // ------------------------------------------------------------ 1.6.0: the shelves
+
+    @Test
+    fun theShelvesFollowWhatIsHeardAndWhatIsNew() {
+        val feed = subscribed()
+        eventually("read") { controller.model.shelves != null }
+        assertTrue(controller.model.shelves!!.isEmpty)
+        val rows = db.podcasts().episodeList(feed.id).associateBy { it.guid }
+        fun id(guid: String) = rows.getValue(guid).id
+        // seconds in is no place to go back to
+        db.podcasts().savePosition(id("1"), 2_000, false)
+        db.podcasts().savePosition(id("2"), 60_000, false)
+        eventually("one left in the middle") { controller.model.shelves!!.continuing.map { it.episode.guid } == listOf("2") }
+        assertEquals("Gece Yayını", controller.model.shelves!!.continuing.single().feed.title)
+        // the one listened to last is first
+        heard = listOf(id("1"), id("2"))
+        db.podcasts().savePosition(id("1"), 90_000, false)
+        eventually("in the order they were heard") { controller.model.shelves!!.continuing.map { it.episode.guid } == listOf("1", "2") }
+
+        // a refresh brings another: new until it is begun or played
+        db.podcasts().refreshFeed(feed, listOf(PodcastEpisode(feedId = feed.id, guid = "3", title = "Bölüm 3", audioUrl = "https://example.org/3.mp3", publishedAt = 30, addedAt = feed.subscribedAt + 1)))
+        eventually("a new one") { controller.model.shelves!!.fresh.map { it.episode.guid } == listOf("3") }
+        val third = controller.model.shelves!!.fresh.single()
+        db.podcasts().savePosition(third.episode.id, 120_000, false)
+        eventually("begun, it is on the first shelf alone") {
+            controller.model.shelves!!.let { shelves -> shelves.fresh.isEmpty() && "3" in shelves.continuing.map { it.episode.guid } }
+        }
+        db.podcasts().setPlayed(third.episode.id, true)
+        eventually("played, on neither") { "3" !in controller.model.shelves!!.continuing.map { it.episode.guid } }
+    }
+
+    @Test
+    fun aCardGoesOnWithItsEpisodeAndPausesIt() {
+        val feed = subscribed()
+        val row = db.podcasts().episodeList(feed.id).first { it.guid == "2" }
+        db.podcasts().savePosition(row.id, 760_000, false)
+        eventually("on the shelf") { controller.model.shelves?.continuing?.size == 1 }
+        val card = controller.model.shelves!!.continuing.single()
+        assertNull(controller.model.shelves!!.playing)
+        // the player opens it where it was left
+        player.positionMs = 757_000
+        controller.togglePlay(card.feed, card.episode)
+        assertEquals(listOf("Gece Yayını/Bölüm 2"), played)
+        assertEquals("its card waits meanwhile", row.id, controller.model.shelves!!.startingId)
+        eventually("it plays") { controller.model.shelves!!.let { it.playing == PagePlaying(row.id, playing = true) && it.startingId == null } }
+        controller.togglePlay(card.feed, card.episode)
+        eventually("paused") { controller.model.shelves!!.playing?.playing == false }
+        assertEquals("not started again", 1, played.size)
+    }
+
+    @Test
+    fun aNewEpisodeOpensOverItsShow() {
+        val feed = subscribed()
+        val row = db.podcasts().episodeList(feed.id).first()
+        controller.openShelved(feed.id, row.id)
+        eventually("both pages") { controller.model.episode?.episode?.id == row.id && controller.model.page?.listing != null }
+        assertEquals(feed.id, controller.model.page!!.summary.feed.id)
+        controller.closeEpisode()
+        assertEquals(feed.id, controller.model.page!!.summary.feed.id)
     }
 
     // ------------------------------------------------------------ OPML

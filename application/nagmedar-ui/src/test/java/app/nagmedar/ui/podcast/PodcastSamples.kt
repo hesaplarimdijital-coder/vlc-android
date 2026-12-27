@@ -1,5 +1,6 @@
 package app.nagmedar.ui.podcast
 
+import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
@@ -55,6 +56,43 @@ internal object PodcastSamples {
         PodcastHit("https://geceyarisi.example.org/feed", "Gece Yarısı Masalları", "Masal Atölyesi", episodeCount = 9),
         PodcastHit("https://bozuk.example.org/sayfa", "Gece Müziği", "Bir Yazar", episodeCount = null),
         PodcastHit("https://nobet.example.org/rss", "Gece Nöbeti", null, episodeCount = 230, source = HitSource.ITunes),
+    )
+
+    // ------------------------------------------------------------ 1.6.0: what was half heard, what is new
+
+    /** [page] with its second episode left 12:40 in, the fourth and the fifth played, the third on the device. */
+    val begun = episodes.map {
+        when (it.id) {
+            9L -> it.copy(positionMs = 760_000)
+            8L -> it.copy(downloadState = DownloadState.DONE, downloadBytes = 44_000_000)
+            else -> it
+        }
+    }
+
+    private fun shelved(feed: PodcastFeed, id: Long, title: String, daysAgo: Int, minutes: Int, heardMinutes: Int = 0) = ShelfEpisode(
+        feed,
+        PodcastEpisode(
+            id = id, feedId = feed.id, guid = "raf-$id", title = title, audioUrl = "https://cdn.example.org/raf/$id.mp3", mimeType = "audio/mpeg",
+            durationMs = minutes * 60_000L, publishedAt = NOW - daysAgo * DAY, addedAt = NOW - daysAgo * DAY, positionMs = heardMinutes * 60_000L,
+        ),
+    )
+
+    /** Three episodes left in the middle and seven new ones, of five shows. */
+    val shelves = PodcastShelves(
+        continuing = listOf(
+            shelved(gece, 9, "İkinci gece: Itrî ve mirası", 3, 74, heardMinutes = 51),
+            shelved(tarih, 41, "Surların dibinde: İstanbul'un unutulmuş kapıları ve onları bekleyenler", 9, 95, heardMinutes = 12),
+            shelved(bilim, 21, "Uykuda ne öğreniriz?", 20, 38, heardMinutes = 37),
+        ),
+        fresh = listOf(
+            shelved(gece, 10, "Üçüncü gece: Neva Kâr", 1, 62),
+            shelved(makam, 61, "Segâh perdesine giriş", 1, 41),
+            shelved(kitap, 51, "Tutunamayanlar'ı yeniden okumak: Ayşe Demir, Mert Aksoy ve bir masa dolusu okurla uzun bir akşam", 2, 118),
+            shelved(gece, 8, "Gece yarısı sohbeti: bir bestenin doğuşu", 5, 48),
+            shelved(yolculuk, 31, "Kars'a trenle", 6, 60),
+            shelved(kitap, 52, "Kısa öykü neden kısa?", 8, 35),
+            shelved(tarih, 42, "Bir haritanın hikâyesi", 11, 53),
+        ),
     )
 
     // ------------------------------------------------------------ 1.6.0: Keşfet, and a show not subscribed to
@@ -155,5 +193,6 @@ internal object PodcastSamples {
         importing: ImportUi? = null,
         tab: PodcastTab? = null,
         discover: DiscoverUi = discover(),
-    ) = PodcastScreenModel(subscriptions, query, search, subscribing, page, add, importing, tab = tab, discover = discover)
+        shelves: PodcastShelves? = PodcastShelves(),
+    ) = PodcastScreenModel(subscriptions, query, search, subscribing, page, add, importing, tab = tab, discover = discover, shelves = shelves, year = 2026)
 }

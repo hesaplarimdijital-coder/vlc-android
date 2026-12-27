@@ -100,6 +100,12 @@ class PodcastRepository(
     /** The feed's episodes, the newest first. */
     fun episodes(feedId: Long): Flow<List<PodcastEpisode>> = dao.episodes(feedId)
 
+    /** 1.6.0: the episodes left in the middle, of every show; what Android Auto's "Devam eden bölümler" reads. */
+    fun inProgress(): Flow<List<PodcastEpisode>> = dao.observeInProgress()
+
+    /** 1.6.0: the new episodes, of every show, the newest first; what Android Auto's "Yeni bölümler" reads. */
+    fun fresh(): Flow<List<PodcastEpisode>> = dao.observeNewEpisodes(PodcastShelves.MAX_FRESH)
+
     /**
      * Subscribes to the feed at [input], an address as typed or pasted. [hit] is the search result it
      * came from, whose cover, author and Podcast Index id fill what the feed leaves out; a feed added

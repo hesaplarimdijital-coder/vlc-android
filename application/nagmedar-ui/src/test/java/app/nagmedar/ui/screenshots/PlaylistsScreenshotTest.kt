@@ -12,7 +12,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.TestShell
 import app.nagmedar.ui.music.AddToPlaylistSurface
@@ -59,13 +63,15 @@ class PlaylistsScreenshotTest {
         override fun queue(tracks: List<Track>) = Unit
     }
 
-    private fun capture(name: String, theme: ThemeMode, input: InputMode, content: @Composable () -> Unit) {
+    private fun capture(name: String, theme: ThemeMode, input: InputMode, act: () -> Unit = {}, content: @Composable () -> Unit) {
         compose.runOnUiThread { compose.activity.actionBar?.hide() }
         compose.setContent {
             NagmedarTheme(themeMode = theme, inputMode = input) {
                 Box(Modifier.fillMaxSize().background(NagTheme.colors.background)) { content() }
             }
         }
+        compose.waitForIdle()
+        act()
         compose.waitForIdle()
         val window = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
@@ -112,6 +118,25 @@ class PlaylistsScreenshotTest {
         val store = lists()
         capture("playlists-phone-light-en", ThemeMode.Light, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Playlists) { _, _ -> Playlists(store) }
+        }
+    }
+
+    /** 1.6.0 (Y13, O14): an open list's lines: on a phone the artist under the name, on a tablet the names' room before the format's. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
+    fun phoneList() = opened("playlists-phone-dark-list", ThemeMode.Dark, WidthClass.Compact)
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi", fontScale = 2f)
+    fun phoneListLargeText() = opened("playlists-phone-large-text-light-list", ThemeMode.Light, WidthClass.Compact)
+
+    @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
+    fun tabletList() = opened("playlists-tablet-dark-list", ThemeMode.Dark, WidthClass.Expanded)
+
+    private fun opened(name: String, theme: ThemeMode, width: WidthClass) {
+        val store = lists()
+        capture(name, theme, InputMode.Touch, act = {
+            compose.onAllNodes(hasText("Akşam") and hasClickAction()).onFirst().performClick()
+        }) {
+            TestShell(width, startDestination = Destination.Playlists) { _, _ -> Playlists(store) }
         }
     }
 

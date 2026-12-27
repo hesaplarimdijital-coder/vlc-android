@@ -150,6 +150,8 @@ class EbruPageTest {
         val start = compose.onNodeWithTag("tabs").getUnclippedBoundsInRoot().top.value
         // the tall band and the masthead over the tabs
         assertTrue(start > TABLET_BAND.value)
+        // 1.6.0: no search field over the band, the page has its own
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
         compose.onNodeWithTag("list").performTouchInput { swipeUp(startY = bottom - 20f, endY = top + 20f, durationMillis = 800) }
         compose.waitForIdle()
         assertEquals(0f, compose.onNodeWithTag("tabs").getUnclippedBoundsInRoot().top.value, 1f)
@@ -226,16 +228,16 @@ class EbruPageTest {
         }
         compose.waitForIdle()
         val shown = compose.onNodeWithTag("ebru-header", useUnmergedTree = true).getUnclippedBoundsInRoot().top.value
-        // (from the list's middle: its end lies under the shell's bars)
+        // (from the list's middle: its end lies under the shell's bars; 1.6.0: a lower header, 92 dp of it folding away)
         repeat(2) { compose.onNodeWithTag("list").performTouchInput { swipeUp(startY = centerY, endY = top + 20f, durationMillis = 800) } }
         compose.waitForIdle()
-        assertTrue(compose.onNodeWithTag("ebru-header", useUnmergedTree = true).getUnclippedBoundsInRoot().top.value < shown - 100f)
+        assertTrue(compose.onNodeWithTag("ebru-header", useUnmergedTree = true).getUnclippedBoundsInRoot().top.value < shown - 80f)
         // the page's tab of the bottom bar, again
         // a little way back up brings the bottom bar back (it slid away as the list went down); the top stays folded
         compose.onNodeWithTag("list").performTouchInput { swipeDown(startY = centerY - 200f, endY = centerY + 200f, durationMillis = 800) }
         compose.waitForIdle()
         assertTrue(list.firstVisibleItemIndex > 0)
-        assertTrue(compose.onNodeWithTag("ebru-header", useUnmergedTree = true).getUnclippedBoundsInRoot().top.value < shown - 100f)
+        assertTrue(compose.onNodeWithTag("ebru-header", useUnmergedTree = true).getUnclippedBoundsInRoot().top.value < shown - 80f)
         compose.onNode(hasText("Müzik") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Selected)).performClick()
         compose.waitForIdle()
         assertEquals(0, list.firstVisibleItemIndex)

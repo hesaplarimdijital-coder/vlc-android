@@ -265,7 +265,8 @@ fun <T> SwatchChoice(
  *
  * 1.6.0 (Y12): a row says no more than its title, its control and one short [subtitle] (its state). What needs
  * explaining is [info]: an ⓘ ([InfoButton]) on the line opens it under the row, closed at first. With the control beside
- * the label the ⓘ follows the label; with the control under it (a phone) the ⓘ ends the label's line.
+ * the label the ⓘ follows the label; with the control under it (a phone) the ⓘ ends the label's line. The ⓘ alone sends no
+ * control under its label: the label gives it the room, on one line more if need be.
  */
 @Composable
 fun SettingRow(
@@ -341,9 +342,12 @@ private fun SettingLine(
         val info = measurables.getOrNull(2)?.measure(loose)
         val infoWidth = info?.width ?: 0
         val infoHeight = info?.height ?: 0
-        val gap = dimens.gapL.roundToPx()
+        // the ⓘ's target reaches past its sign: that much of the space before the control is there already
+        val gap = if (info == null) dimens.gapL.roundToPx() else (dimens.gapL.roundToPx() - (infoWidth - INFO_SIGN.roundToPx()) / 2).coerceAtLeast(0)
         val room = if (constraints.hasBoundedWidth) constraints.maxWidth - control.width - gap - infoWidth else Constraints.Infinity
-        val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), MinLabelWidth.roundToPx())
+        // the ⓘ's room comes off the label's, not the control's, but never so much that a word breaks
+        val least = if (info == null) MinLabelWidth.roundToPx() else maxOf(MinLabelWidth.roundToPx() - infoWidth, measurables[0].minIntrinsicWidth(Constraints.Infinity))
+        val needed = minOf(measurables[0].maxIntrinsicWidth(Constraints.Infinity), least)
         // the ⓘ's sign, not its target, lines up with the edge of what is under it
         val overhang = dimens.infoOverhang.roundToPx()
         if (room >= needed) {
@@ -380,7 +384,7 @@ private fun SettingLine(
  * How far an ⓘ's target reaches past the line's end, so that its 20 dp sign ends about where the lines around it do:
  * more for a finger's target than for a pointer's.
  */
-internal val NagDimens.infoOverhang: Dp get() = ((minTarget.coerceAtLeast(controlHeight) - 20.dp) / 2 - 2.dp).coerceAtLeast(0.dp)
+internal val NagDimens.infoOverhang: Dp get() = ((minTarget.coerceAtLeast(controlHeight) - INFO_SIGN) / 2 - 2.dp).coerceAtLeast(0.dp)
 
 /** The narrowest a setting's label may get beside its control. */
 private val MinLabelWidth = 160.dp

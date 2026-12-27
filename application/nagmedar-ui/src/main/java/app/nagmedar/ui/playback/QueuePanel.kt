@@ -96,6 +96,7 @@ import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.shell.DetailBackHandler
 import app.nagmedar.ui.shell.WindowPage
 import app.nagmedar.ui.shell.rememberDetailMotion
+import app.nagmedar.ui.shell.tellsSideSheet
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagTheme
@@ -462,8 +463,10 @@ fun QueueSheet(
     undo: UndoBarState? = null,
 ) {
     val colors = NagTheme.colors
+    // 1.6.0 (O18): the page beside it keeps its columns clear of it
+    val sheet = if (compact) Modifier else Modifier.tellsSideSheet()
     // 1.0.1: its empty places (the empty state, under the last row) keep the page beneath it still
-    Row(modifier.fillMaxHeight().then(if (compact) Modifier.fillMaxWidth() else Modifier.width(380.dp)).blockPointerBelow()) {
+    Row(modifier.then(sheet).fillMaxHeight().then(if (compact) Modifier.fillMaxWidth() else Modifier.width(380.dp)).blockPointerBelow()) {
         // a hairline between the screen and the panel
         if (!compact) Box(Modifier.width(1.dp).fillMaxHeight().background(colors.border))
         QueuePanel(entries, current, actions, onClose, Modifier.weight(1f).fillMaxHeight(), undo)

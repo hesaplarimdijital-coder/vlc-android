@@ -95,12 +95,12 @@ class ArtistPaneTest {
                 CompositionLocalProvider(LocalWidthClass provides width) {
                     if (width == WidthClass.Compact) {
                         PhoneMusicPage(
-                            library, ScanState.Idle, state, actions, EbruInks.Default, counts = null, probing = 0, stats = ArtistSamples.stats,
+                            library, ScanState.Idle, state, actions, EbruInks.Default, probing = 0, stats = ArtistSamples.stats,
                             recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
                         )
                     } else {
                         WideMusicPage(
-                            library, ScanState.Idle, state, actions, EbruInks.Default, counts = null, probing = 0, stats = ArtistSamples.stats,
+                            library, ScanState.Idle, state, actions, EbruInks.Default, probing = 0, stats = ArtistSamples.stats,
                             recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {}, inspector = null,
                             inspectorState = rememberInspectorState(),
                         )
@@ -363,19 +363,21 @@ class ArtistPaneTest {
     fun aWideWindowsTopFoldsOverAnOpenGroupAndComesBack() {
         val state = show(artists(), WidthClass.Large)
         compose.onNodeWithText("Müzik").assertIsDisplayed()
-        compose.onNodeWithTag("music-quick").assertIsDisplayed()
+        compose.onNodeWithTag("music-toolbar").assertIsDisplayed()
         tap("Ada Karan")
         assertEquals(ArtistSamples.ada, state.group)
         compose.onNodeWithText("Müzik").assertDoesNotExist()
-        compose.onNodeWithTag("music-quick").assertDoesNotExist()
+        compose.onNodeWithTag("music-toolbar").assertDoesNotExist()
         // the tabs stay, under the band's strip with the search field
         compose.onNodeWithTag("music-views").assertIsDisplayed()
         compose.onNodeWithTag("music-search").assertIsDisplayed()
+        // it says what the page it opens says
+        compose.onNodeWithText("Müzik, podcast ya da radyo ara", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("music-header").assertHeightIsEqualTo(68.dp)
         assertTrue(onScreen("Albümler") && onScreen("Yer aldığı albümler") && onScreen("Fener"))
         back()
         compose.onNodeWithText("Müzik").assertIsDisplayed()
-        compose.onNodeWithTag("music-quick").assertIsDisplayed()
+        compose.onNodeWithTag("music-toolbar").assertIsDisplayed()
     }
 
     /** Y2: on an album's page Oynat and Karıştır are the album's, and the only ones. */

@@ -100,6 +100,7 @@ import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagMotion
+import app.nagmedar.ui.sleep.SleepMoonButton
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.animatedAccent
 import kotlinx.coroutines.delay
@@ -639,7 +640,9 @@ enum class TransportSize(val button: Dp, val icon: Dp, val play: Dp, val playIco
  * Shuffle, previous, play or pause as a filled circle, next and repeat, as the music apps lay them out. Every button
  * shrinks a little under the press and springs back; shuffle and repeat are lit with a dot under them while on, repeat
  * one with a "1" on it. Each has its label (and its keys in the tooltip). Without [modes] (a phone's bar with no room
- * for them, 1.0.2) previous, play and next alone.
+ * for them, 1.0.2) previous, play and next alone. 1.6.0: by what plays ([transport]): a podcast's episode has its speed,
+ * back and forward by seconds and the sleep timer in the same places, a station play alone; with no track after this one
+ * next cannot be pressed.
  */
 @Composable
 fun TransportControls(
@@ -652,14 +655,30 @@ fun TransportControls(
     repeatOne: Boolean = false,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(4.dp),
     modes: Boolean = true,
+    transport: PlayingTransport = PlayingTransport(),
 ) {
     val button = size.button.coerceAtLeast(NagTheme.dimens.minTarget)
     val play = size.play.coerceAtLeast(NagTheme.dimens.minTarget)
+    if (transport.kind != PlayingKind.Track) {
+        val episode = transport.kind == PlayingKind.Episode
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (episode) horizontalArrangement else Arrangement.Center) {
+            if (episode) {
+                if (modes) SpeedButton(transport.speed, actions::setSpeed, button)
+                SkipButton(forward = false, transport.backSeconds, { actions.skip(-transport.backSeconds) }, button)
+            }
+            PlayPauseCircle(playing, actions::togglePlayPause, play, size.playIcon)
+            if (episode) {
+                SkipButton(forward = true, transport.forwardSeconds, { actions.skip(transport.forwardSeconds) }, button)
+                if (modes) SleepMoonButton(button, size.icon)
+            }
+        }
+        return
+    }
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = horizontalArrangement) {
         if (modes) TransportButton(NagIcons.Shuffle, stringResource(R.string.nag_shuffle), actions::shuffle, button, size.icon, selected = shuffling, toggle = true, shortcut = ShortcutId.Shuffle)
         TransportButton(NagIcons.Previous, stringResource(R.string.nag_previous), actions::previous, button, size.icon * 1.15f, shortcut = ShortcutId.Previous, strong = true)
         PlayPauseCircle(playing, actions::togglePlayPause, play, size.playIcon)
-        TransportButton(NagIcons.Next, stringResource(R.string.nag_next), actions::next, button, size.icon * 1.15f, shortcut = ShortcutId.Next, strong = true)
+        TransportButton(NagIcons.Next, stringResource(R.string.nag_next), actions::next, button, size.icon * 1.15f, shortcut = ShortcutId.Next, strong = true, enabled = transport.canNext)
         if (modes) {
             TransportButton(
                 NagIcons.Repeat,
@@ -704,12 +723,15 @@ fun TransportButton(
     strong: Boolean = false,
     badge: String? = null,
     shortcut: ShortcutId? = null,
+    /** 1.6.0: false: there, faint, and not to be pressed (next with nothing after this track). */
+    enabled: Boolean = true,
 ) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val keys = shortcut?.let { ShortcutRegistry.chordLabel(it, LocalContext.current.resources) }
     val tint = when {
+        !enabled -> colors.textSecondary.copy(alpha = 0.4f)
         selected -> colors.accentText
         strong -> colors.text
         else -> colors.textSecondary
@@ -721,7 +743,7 @@ fun TransportButton(
             .pressScale(state.pressed, PRESSED_SCALE)
             .focusRing(state, CircleShape)
             .background(stateBackground(state), CircleShape)
-            .nagClickable(interaction, onClick, onClickLabel = contentDescription)
+            .nagClickable(interaction, onClick, enabled = enabled, onClickLabel = contentDescription)
             .then(if (toggle) Modifier.semantics { this.selected = selected } else Modifier),
         contentAlignment = Alignment.Center,
     ) {

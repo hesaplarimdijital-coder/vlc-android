@@ -152,7 +152,7 @@ class ArtistScreenshotTest {
         TestShell(WidthClass.Compact, startDestination = Destination.Music, ownTop = { it == Destination.Music }) { _, _ ->
             UnderShellBars(ownTop = true) {
                 PhoneMusicPage(
-                    library(language), ScanState.Idle, state, NoMusicActions, EbruInks.Default, counts = null, probing = 0, stats = ArtistSamples.stats,
+                    library(language), ScanState.Idle, state, NoMusicActions, EbruInks.Default, probing = 0, stats = ArtistSamples.stats,
                     recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
                 )
             }
@@ -176,7 +176,7 @@ class ArtistScreenshotTest {
         TestShell(width, startDestination = Destination.Music, floatingPlayer = true) { _, _ ->
             UnderShellBars {
                 WideMusicPage(
-                    library(language), ScanState.Idle, state, NoMusicActions, EbruInks.Default, counts = "44 parça · 8 albüm · 5 sanatçı", probing = 0,
+                    library(language), ScanState.Idle, state, NoMusicActions, EbruInks.Default, probing = 0,
                     stats = ArtistSamples.stats, recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
                     inspector = panel, inspectorState = rememberInspectorState(defaultWidth = 376.dp),
                 )

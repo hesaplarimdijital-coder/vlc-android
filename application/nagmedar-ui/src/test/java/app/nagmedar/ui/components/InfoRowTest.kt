@@ -14,15 +14,18 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.screens.SettingsSection
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -118,5 +121,42 @@ class InfoRowTest {
         val title = compose.onNodeWithText("Scrobble").getUnclippedBoundsInRoot()
         val row = compose.onNodeWithText("Last.fm").getUnclippedBoundsInRoot()
         assertTrue(title.bottom <= text.top && text.bottom <= row.top)
+    }
+
+    /** A 360 dp phone's card: with the ⓘ, too, the control stays at the end of the title's line, and no word breaks. */
+    @Test
+    fun onAPhoneTheControlStaysOnTheTitlesLine() {
+        val titles = listOf("Kütüphane denetimi", "Dinlenenleri sil", "Ekran dışına kaydırılınca durdurulsun", "Kulaklık düğmesine basma yok sayılsın")
+        show {
+            titles.forEach { title ->
+                SettingRow(title, Modifier.width(296.dp).testTag("row $title"), info = explanation) { NagSwitch(false, {}, "Kapalı", Modifier.testTag("control $title")) }
+            }
+        }
+        titles.forEachIndexed { i, title ->
+            val row = compose.onNodeWithTag("row $title").getUnclippedBoundsInRoot()
+            val control = compose.onNodeWithTag("control $title").getUnclippedBoundsInRoot()
+            val label = compose.onNodeWithText(title)
+            val words = label.getUnclippedBoundsInRoot()
+            val info = compose.onAllNodesWithTag(INFO_BUTTON_TAG)[i].getUnclippedBoundsInRoot()
+            assertEquals("$title: the control ends the line", row.right.value, control.right.value, 1f)
+            assertTrue("$title ($words): the control ($control) is under it", control.top < words.bottom && words.top < control.bottom)
+            assertTrue("$title ($words) then $info then $control", words.right <= info.left && info.right <= control.left)
+            val lines = mutableListOf<TextLayoutResult>()
+            label.fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(lines)
+            val layout = lines.single()
+            (0 until layout.lineCount - 1).forEach { line -> assertEquals("$title breaks inside a word", ' ', title[layout.getLineEnd(line) - 1]) }
+        }
+    }
+
+    /** A control that needs the whole line still goes under the title, the ⓘ at the title's end. */
+    @Test
+    fun aControlThatLeavesTheTitleNoRoomGoesUnderIt() {
+        show {
+            SettingRow("ReplayGain", Modifier.width(296.dp), info = explanation) {
+                SegmentedChoice(listOf(1 to "Kapalı", 2 to "Parçaya göre", 3 to "Albüme göre"), 1, {}, Modifier.testTag("control"))
+            }
+        }
+        val title = compose.onNodeWithText("ReplayGain").getUnclippedBoundsInRoot()
+        assertTrue(compose.onNodeWithTag("control").getUnclippedBoundsInRoot().top >= title.bottom)
     }
 }

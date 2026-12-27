@@ -18,6 +18,8 @@ import app.nagmedar.ui.BigPlayerWindow
 import app.nagmedar.ui.SamplePlayerBar
 import app.nagmedar.ui.TestShell
 import app.nagmedar.ui.playback.PlayerBarInfo
+import app.nagmedar.ui.playback.PlayingKind
+import app.nagmedar.ui.playback.PlayingTransport
 import app.nagmedar.ui.podcast.Chapter
 import app.nagmedar.ui.samplePlayerInfo
 import app.nagmedar.ui.shell.Destination
@@ -97,7 +99,7 @@ class BigPlayerScreenshotTest {
     @Test @Config(qualifiers = "tr-w384dp-h832dp-xhdpi")
     fun phoneBarDark() = phone("player-bar-phone-dark", ThemeMode.Dark, samplePlayerInfo, Color(0xFFC0392B))
 
-    /** A podcast episode: its chapters' ticks on the seek bar, the chapter playing in the second line. */
+    /** A podcast episode: the chapter playing in the second line; 1.6.0: its seconds on in next's place. */
     @Test @Config(qualifiers = "en-w384dp-h832dp-xhdpi")
     fun phoneBarPodcast() = phone(
         "player-bar-phone-podcast-dark-en",
@@ -113,6 +115,7 @@ class BigPlayerScreenshotTest {
                 Chapter(1_100_000, "Interview"),
                 Chapter(2_400_000, "Listener letters"),
             ),
+            transport = PlayingTransport(PlayingKind.Episode),
         ),
         Color(0xFF16A085),
     )
@@ -122,7 +125,7 @@ class BigPlayerScreenshotTest {
     fun phoneBarRadio() = phone(
         "player-bar-phone-radio-light",
         ThemeMode.Light,
-        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = "AAC 128", live = true),
+        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = "AAC 128", transport = PlayingTransport(PlayingKind.Station)),
         null,
     )
 

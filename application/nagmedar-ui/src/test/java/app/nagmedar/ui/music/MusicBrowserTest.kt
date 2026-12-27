@@ -16,6 +16,8 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -27,7 +29,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
-import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
@@ -103,8 +104,8 @@ class MusicBrowserTest {
     }
 
     /**
-     * 1.1.0: the genres' covers with a genre that starts with a digit (first, under "#") and tracks without one (last,
-     * under "Türü yok"), all on one screen: each heading its own key in the grid (two "#"s with one key ended the grid).
+     * 1.1.0: the genres with one that starts with a digit (first, under "#") and tracks without one (last, under "Türü
+     * yok"), all on one screen: each heading its own key in the list. 1.6.0 (Y8): the covers have no headings.
      */
     @Test @Config(qualifiers = "tr-w1280dp-h900dp-mdpi")
     fun theGridTakesADigitFirstAndTheNamelessTogether() {
@@ -113,11 +114,14 @@ class MusicBrowserTest {
             Track(2, "file:///m/2.flac", "İki", "Ada", null, "Caz", "Caz", 1990, 1, 1, 200_000, "/m"),
             Track(3, "file:///m/3.flac", "Üç", "Ada", null, "Demo", null, 2000, 1, 1, 200_000, "/m"),
         )
-        show(WidthClass.Large, InputMode.Pointer, MusicBrowserState(view = MusicView.Genres), MusicLibrary(tracks, Locale.forLanguageTag("tr")))
+        val state = show(WidthClass.Large, InputMode.Pointer, MusicBrowserState(view = MusicView.Genres), MusicLibrary(tracks, Locale.forLanguageTag("tr")))
         compose.onNodeWithTag("music-grid").assertExists()
         compose.onNodeWithText("80s").assertExists()
         compose.onNodeWithText("Türü yok").assertExists()
-        // the headings, as TalkBack hears them
+        compose.onNode(hasContentDescription("C, 1 tür")).assertDoesNotExist()
+        // the rows' headings, as TalkBack hears them
+        compose.runOnIdle { state.changeLayout(MusicLayout.List) }
+        compose.waitForIdle()
         compose.onNode(hasContentDescription("#, 1 tür")).assertExists()
         compose.onNode(hasContentDescription("C, 1 tür")).assertExists()
         compose.onNode(hasContentDescription("Türü yok, 1 tür")).assertExists()
@@ -129,7 +133,7 @@ class MusicBrowserTest {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
                 CompositionLocalProvider(LocalWidthClass provides WidthClass.Compact) {
                     PhoneMusicPage(
-                        library, ScanState.Idle, state, actions, EbruInks.Default, counts = "11 parça", probing = 0, stats = emptyMap(),
+                        library, ScanState.Idle, state, actions, EbruInks.Default, probing = 0, stats = emptyMap(),
                         recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
                     )
                 }
@@ -202,18 +206,19 @@ class MusicBrowserTest {
     @Test
     fun theQuickFiltersNarrowTheAlbums() {
         val state = show(WidthClass.Compact, InputMode.Touch, MusicBrowserState(view = MusicView.Albums))
+        // 1.6.0 (D13): in the filter's panel, over the format's
+        compose.onNode(hasContentDescription("Filtrele")).performClick()
+        compose.waitForIdle()
         // nothing of the samples was played: every album is unheard, none heard in part
         compose.onNodeWithText("Hiç çalınmayanlar").performClick()
         compose.waitForIdle()
         assertEquals(QuickFilter.Unheard, state.quick)
         compose.onNodeWithTag("music-grid").performScrollToNode(hasText("Itrî'nin İzinde"))
-        // the chips are the grid's first item
-        compose.onNodeWithTag("music-grid").performScrollToIndex(0)
         compose.onNodeWithText("Yarım kalanlar").performClick()
         compose.waitForIdle()
         assertEquals(QuickFilter.Unfinished, state.quick)
         compose.onNodeWithText("Itrî'nin İzinde").assertDoesNotExist()
-        compose.onNodeWithText("Filtreleri temizle").performClick()
+        compose.onNode(hasText("Filtreleri temizle") and hasAnyAncestor(hasTestTag("music-filter-panel"))).performClick()
         compose.waitForIdle()
         assertEquals(QuickFilter.All, state.quick)
         compose.onNodeWithTag("music-grid").performScrollToNode(hasText("Itrî'nin İzinde"))

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -118,6 +119,13 @@ class DeviceBrowserModel(private val source: DeviceSource, private val scope: Co
     suspend fun playableIn(folder: DeviceEntry): List<DeviceEntry> =
         source.list(folder.location)?.let(::visible).orEmpty().filter { it.kind.playable }
 
+    /** 1.6.0: the way to the folder that was open, kept while another page was shown or the window was made again; its list is read by the next [refresh], the screen's first. */
+    private fun restore(saved: List<String>) {
+        trail = saved.chunked(CRUMB_PARTS).filter { it.size == CRUMB_PARTS }.map { (name, tree, id) ->
+            DeviceCrumb(name, if (tree.isEmpty()) DeviceLocation.Path(id) else DeviceLocation.Document(tree, id))
+        }
+    }
+
     private fun show(path: List<DeviceCrumb>, pointAt: DeviceLocation? = null) {
         val target = path.lastOrNull() ?: return
         job?.cancel()
@@ -128,5 +136,23 @@ class DeviceBrowserModel(private val source: DeviceSource, private val scope: Co
             val entries = source.list(target.location)
             listing = if (entries == null) FolderListing.Unreadable else FolderListing.Listed(entries)
         }
+    }
+
+    companion object {
+        /** A crumb as it is kept: its name, its tree (none for a path), its path or its document. */
+        private const val CRUMB_PARTS = 3
+
+        /** Keeps the open folder and the way to it, as Music keeps its open album; [make] makes the model it is given back to. */
+        internal fun saver(make: () -> DeviceBrowserModel) = Saver<DeviceBrowserModel, ArrayList<String>>(
+            save = { model ->
+                model.trail.flatMapTo(ArrayList()) { crumb ->
+                    when (val at = crumb.location) {
+                        is DeviceLocation.Path -> listOf(crumb.name, "", at.path)
+                        is DeviceLocation.Document -> listOf(crumb.name, at.tree, at.documentId)
+                    }
+                }
+            },
+            restore = { saved -> make().also { it.restore(saved) } },
+        )
     }
 }

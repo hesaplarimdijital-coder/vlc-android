@@ -102,6 +102,7 @@ import app.nagmedar.ui.components.VerticalRule
 import app.nagmedar.ui.components.animateInteractionColor
 import app.nagmedar.ui.components.animateStateColor
 import app.nagmedar.ui.components.collectState
+import app.nagmedar.ui.components.fadingFoot
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.pressScale
@@ -579,10 +580,14 @@ private fun SidebarColumn(
             if (action != null) {
                 Box(Modifier.padding(start = inset, end = inset, top = dimens.gapS)) { action(collapsed) }
             }
+            // 1.6.0: more entries than fit (large text, the taller transport bar by touch) fade out over the foot
+            val entries = rememberScrollState()
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .testTag("sidebar-entries")
+                    .fadingFoot(entries, dimens.navItemHeight, colors.chrome, rule = colors.border.takeIf { designed })
+                    .verticalScroll(entries)
                     .padding(horizontal = inset)
                     .padding(bottom = dimens.gapS, top = if (designed) 0.dp else dimens.gapS)
                     .selectableGroup(),

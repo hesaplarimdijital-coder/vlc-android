@@ -120,12 +120,12 @@ class MusicPanesTest {
         compose.waitForIdle()
     }
 
-    /** 1.1.0: the albums' list holds the quick filters over the 60 albums. */
+    /** The 60 albums under their letter (1.6.0: the quick filters are in the filter's panel, not over them). */
     private val ALBUM_ROWS = 61
 
     /**
-     * The scrolling list of [rows] rows (the albums are 61 with the quick filters, an album's tracks 40); 1.1.1: a phone's
-     * has one more, the albums' letter (the design's) or the album's own header over its tracks.
+     * The scrolling list of [rows] rows (the albums are 61 with their letter, an album's tracks 40); 1.1.1: a phone's
+     * tracks have one more, the album's own header over them.
      */
     private fun listWith(rows: Int) = compose.onNode(
         hasScrollToNodeAction() and SemanticsMatcher("$rows rows") { it.config.getOrNull(SemanticsProperties.CollectionInfo)?.rowCount in rows..rows + 1 },
