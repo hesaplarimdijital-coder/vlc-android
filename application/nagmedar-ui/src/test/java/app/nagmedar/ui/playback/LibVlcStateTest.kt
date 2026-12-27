@@ -5,6 +5,8 @@ import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import org.junit.After
@@ -21,6 +23,8 @@ import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.vlc.media.MediaPlayerEventListener
 import org.videolan.vlc.media.PlayerController
 import java.lang.reflect.Proxy
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * 1.6.0: what the app says of libVLC's playing is what libVLC does. The emulator's walk heard music while every surface
@@ -38,9 +42,13 @@ class LibVlcStateTest {
 
     /** What the playlist and the service heard. */
     private val heard = mutableListOf<Int>()
+
+    /** The playlist is busy with an event (it reads the medialibrary on Playing): the next ones wait until this is done. */
+    private var busy: CompletableDeferred<Unit>? = null
     private val listener = object : MediaPlayerEventListener {
         override suspend fun onEvent(event: MediaPlayer.Event) {
             heard += event.type
+            busy?.await()
         }
     }
 
@@ -61,15 +69,22 @@ class LibVlcStateTest {
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     /** The playlist plays the next item: the media is given to libVLC on a worker thread, as in the app. */
-    private fun startNext() {
-        val job = controller.launch { controller.startPlayback(item(), listener, 0L) }
+    private fun startNext() = ends(start())
+
+    private fun start(): Job = controller.launch { controller.startPlayback(item(), listener, 0L) }
+
+    private fun ends(start: Job) {
+        waitFor("the start did not end") { start.isCompleted }
+        idle()
+    }
+
+    private fun waitFor(what: String, done: () -> Boolean) {
         val until = System.currentTimeMillis() + 10_000L
-        while (!job.isCompleted) {
-            assertTrue("the start did not end", System.currentTimeMillis() < until)
+        while (!done()) {
+            assertTrue(what, System.currentTimeMillis() < until)
             idle()
             Thread.sleep(2)
         }
-        idle()
     }
 
     private fun pause(): Boolean = controller.pause().also { idle() }
@@ -194,17 +209,64 @@ class LibVlcStateTest {
     @Test
     fun aStartOvertakenByAStopDoesNotSound() {
         startNext()
-        val job = controller.launch { controller.startPlayback(item(), listener, 0L) }
+        vlc.gate = CountDownLatch(1)
+        val start = start()
         controller.stop()
-        val until = System.currentTimeMillis() + 10_000L
-        while (!job.isCompleted) {
-            assertTrue("the start did not end", System.currentTimeMillis() < until)
-            idle()
-            Thread.sleep(2)
-        }
-        idle()
-        assertFalse(vlc.sounds)
+        assertFalse("the start is still under way", start.isCompleted)
+        vlc.gate!!.countDown()
+        ends(start)
+        assertFalse("libVLC plays under the music engine", vlc.sounds)
         assertFalse(controller.isPlaying())
+    }
+
+    /** Nothing is put right in the middle of a start: the playlist marks the item new only after it. */
+    @Test
+    fun theStateIsPutRightOnlyOnceTheStartIsDone() {
+        startNext()
+        pause()
+        heard.clear()
+        vlc.gate = CountDownLatch(1)
+        val start = start()
+        waitFor("the item did not start by itself") { vlc.sounds }
+        controller.play()
+        idle()
+        assertFalse(start.isCompleted)
+        assertEquals("said in the middle of the start", emptyList<Int>(), heard)
+        vlc.gate!!.countDown()
+        ends(start)
+        assertSaysPlaying()
+        assertEquals(1, heard.count { it == MediaPlayer.Event.Playing })
+    }
+
+    /** The time that ran is heard just before libVLC's own Playing: nothing was lost, nothing is said twice. */
+    @Test
+    fun aPlayingOnItsWayIsNotSaidTwice() {
+        startNext()
+        pause()
+        heard.clear()
+        vlc.timeRuns(1_500L)
+        controller.play()
+        idle()
+        assertSaysPlaying()
+        assertEquals(1, heard.count { it == MediaPlayer.Event.Playing })
+    }
+
+    /** The same with the playlist still busy with the event before it. */
+    @Test
+    fun aPlayingThatWaitsForThePlaylistIsNotSaidTwice() {
+        startNext()
+        pause()
+        heard.clear()
+        busy = CompletableDeferred()
+        vlc.timeRuns(1_500L)
+        idle()
+        controller.play()
+        vlc.timeRuns(3_000L)
+        idle()
+        busy!!.complete(Unit)
+        idle()
+        assertSaysPlaying()
+        assertEquals(1, heard.count { it == MediaPlayer.Event.Playing })
     }
 
     /** An item that plays while every event of its start went to nobody. */
@@ -248,11 +310,16 @@ class LibVlcStateTest {
         val sounds: Boolean get() = state == PLAYING
 
         /** vlc_player_SetCurrentMedia: a player that was not stopped starts the next item by itself, whatever play() says later. */
-        @Synchronized
         override fun setMedia(media: IMedia?) {
-            this.media = true
-            if (started) open()
+            synchronized(this) {
+                this.media = true
+                if (started) open()
+            }
+            gate?.await(10, TimeUnit.SECONDS)
         }
+
+        /** Holds the worker thread that gives libVLC the media, and so the start, until it is opened. */
+        @Volatile var gate: CountDownLatch? = null
 
         /** libvlc_media_player_play: nothing for a player that is started, but going on from a pause of what it has open. */
         @Synchronized

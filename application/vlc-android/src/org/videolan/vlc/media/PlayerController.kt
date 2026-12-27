@@ -91,7 +91,20 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
 
     /** Who hears of the item libVLC plays; null while it has none of the app's to play. */
     @Volatile private var mediaplayerEventListener: MediaPlayerEventListener? = null
+
+    /** 1.6.0: the starts under way: libVLC's state is not put right meanwhile, the end of the start looks at it. */
+    private var starts = 0
+
     suspend fun startPlayback(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
+        starts++
+        try {
+            start(media, listener, time)
+        } finally {
+            starts--
+        }
+    }
+
+    private suspend fun start(media: IMedia, listener: MediaPlayerEventListener, time: Long) {
         mediaplayerEventListener = listener
         resetPlaybackState(time, media.duration)
         mediaplayer.setEventListener(null)
@@ -125,7 +138,7 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
      * is pressed.
      */
     private fun correctState() {
-        if (playbackState == PlaybackStateCompat.STATE_PLAYING || !sounds) return
+        if (starts > 0 || playbackState == PlaybackStateCompat.STATE_PLAYING || !sounds) return
         Log.w(TAG, "libVLC plays, the app's state was $playbackState: put right")
         playbackState = PlaybackStateCompat.STATE_PLAYING
         // its length went the same way
@@ -138,10 +151,10 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
 
     /**
      * [correctState] once the caller is done, and behind what libVLC has said meanwhile: its events come through the
-     * main thread's queue as well, so a Playing not heard by then was lost.
+     * main thread's queue and then [eventActor]'s, and so does the look: a Playing not heard by then was lost.
      */
     private fun checkState() {
-        mainThread.post { if (sounds) mainThread.post { correctState() } }
+        mainThread.post { if (sounds) mainThread.post { onEvent(EngineEvent(LOOK, 0L)) } }
     }
 
     private fun resetPlaybackState(time: Long, duration: Long) {
@@ -356,6 +369,10 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
     private val eventActor = actor<MediaPlayer.Event>(capacity = Channel.UNLIMITED, start = CoroutineStart.UNDISPATCHED) {
         for (event in channel) {
             val listener = mediaplayerEventListener ?: continue
+            if (event.type == LOOK) {
+                correctState()
+                continue
+            }
             when (event.type) {
                 MediaPlayer.Event.Playing -> {
                     playbackState = PlaybackStateCompat.STATE_PLAYING
@@ -378,7 +395,7 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
                         updateProgress(newTime = time)
                         lastTime = time
                     }
-                    correctState()
+                    if (playbackState != PlaybackStateCompat.STATE_PLAYING) checkState()
                 }
                 MediaPlayer.Event.PositionChanged -> {
                     lastPosition = event.positionChanged
@@ -415,6 +432,9 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
 
         /** libvlc_state_t's libvlc_Playing, as MediaPlayer.getPlayerState gives it. */
         private const val LIBVLC_PLAYING = 3
+
+        /** Not an event of libVLC's: [checkState]'s turn in the events' queue. */
+        private const val LOOK = -1
 
         /** The state of the engine playing: libVLC's, or the music engine's (S-901), which sets it too. */
         @Volatile var playbackState = PlaybackStateCompat.STATE_NONE

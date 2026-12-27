@@ -786,6 +786,8 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         NetworkMediaHook.options?.let { hook -> withContext(Dispatchers.IO) { runCatching { hook.optionsFor(uri) }.getOrDefault(emptyList()) } }
             ?.forEach { media.addOption(it) }
         media.setEventListener(this@PlaylistManager)
+        // 1.6.0: another item took the music engine while this one was made ready: libVLC does not play under it
+        if (engine !== player) return media.release()
         player.startPlayback(media, mediaplayerEventListener, start)
         player.setSlaves(media, mw)
         if (browserAudioActive) player.setVolume(0)
