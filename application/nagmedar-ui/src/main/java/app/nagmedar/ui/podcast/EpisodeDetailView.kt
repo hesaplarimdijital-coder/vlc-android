@@ -340,8 +340,8 @@ private fun playChoice(ui: EpisodeDetailUi, now: Listening?): Pair<PlayButton, P
     val episode = ui.episode
     val button = PlaybackRules.playButton(episode.positionMs, episode.played, now, ui.starting, episode.durationMs)
     val icon = when (button) {
-        PlayButton.Play -> NagIcons.Play
-        is PlayButton.Resume -> NagIcons.Resume
+        // 1.6.0: going on is playing; the arrow round to the left reads as "from the start"
+        PlayButton.Play, is PlayButton.Resume -> NagIcons.Play
         PlayButton.Pause, PlayButton.Starting -> NagIcons.Pause
     }
     return button to (playLabel(LocalContext.current.resources, button) to icon)

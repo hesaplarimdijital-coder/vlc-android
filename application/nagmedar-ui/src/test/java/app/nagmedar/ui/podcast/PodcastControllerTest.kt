@@ -3,6 +3,7 @@ package app.nagmedar.ui.podcast
 import android.content.Context
 import android.net.Uri
 import android.os.Looper
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -146,7 +147,9 @@ class PodcastControllerTest {
 
     private fun eventually(what: String, condition: () -> Boolean) {
         val end = System.currentTimeMillis() + 5_000
-        while (!condition()) {
+        // each look in a snapshot of its own: the controller works on other threads here than the one that looks, and a
+        // derived state caught between the two keeps its old value in the global one until something else is written
+        while (!Snapshot.takeSnapshot().run { try { enter(condition) } finally { dispose() } }) {
             if (System.currentTimeMillis() > end) throw AssertionError("timed out: $what")
             Thread.sleep(10)
         }

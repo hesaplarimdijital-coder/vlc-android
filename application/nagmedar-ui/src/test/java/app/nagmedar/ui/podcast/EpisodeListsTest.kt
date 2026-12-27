@@ -6,6 +6,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
+import app.nagmedar.ui.R
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -98,6 +99,13 @@ class EpisodeListsTest {
         assertEquals(listOf(2L), shelves.fresh.map { it.episode.id })
         assertEquals(PodcastSamples.gece, shelves.fresh.single().feed)
         assertTrue(PodcastShelves.of(emptyList(), listOf(begun), listOf(begun)).isEmpty)
+    }
+
+    /** Android Auto's word for how many: English has a plural of it. */
+    @Test @Config(qualifiers = "en")
+    fun podcastsAreCountedInEnglish() {
+        assertEquals("1 podcast", res.getQuantityString(R.plurals.nag_pod_count, 1, 1))
+        assertEquals("6 podcasts", res.getQuantityString(R.plurals.nag_pod_count, 6, 6))
     }
 
     // ------------------------------------------------------------ what a row says

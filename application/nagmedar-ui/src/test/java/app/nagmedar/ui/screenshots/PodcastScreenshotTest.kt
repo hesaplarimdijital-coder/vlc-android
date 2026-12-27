@@ -312,6 +312,15 @@ class PodcastScreenshotTest {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShowSettingsSurface(PodcastSamples.gece, PodcastActions()) }
     }
 
+    /** With the automatic download on, how many under its switch; and what "Kapanışı atla" does, opened. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun showSettingsAutoPhone() = capture(
+        "podcasts-show-settings-auto-phone-light", ThemeMode.Light, InputMode.Touch,
+        before = { compose.onNodeWithTag("explain").performClick() },
+    ) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ShowSettingsSurface(PodcastSamples.gece.copy(autoDownload = true), PodcastActions()) }
+    }
+
     // ------------------------------------------------------------ 1.6.0: Keşfet
 
     private val subscribedTo = PodcastSamples.summaries

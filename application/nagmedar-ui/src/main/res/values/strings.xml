@@ -1781,7 +1781,7 @@
     <string name="nag_pod_web_page">Web page</string>
     <plurals name="nag_pod_count">
         <item quantity="one">%d podcast</item>
-        <item quantity="other">%d podcast</item>
+        <item quantity="other">%d podcasts</item>
     </plurals>
     <plurals name="nag_pod_episodes">
         <item quantity="one">%d episode</item>

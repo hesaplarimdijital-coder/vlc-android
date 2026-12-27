@@ -126,13 +126,14 @@ internal fun DiscoverTab(model: PodcastScreenModel, actions: PodcastActions, mar
     }
 }
 
-/** The categories' chips, "Popüler" and the country: two lines on a phone, one in a wide window. */
+/** The categories' chips, "Popüler" and the country: two lines on a phone and in a list beside an open show, one where there is room. */
 @Composable
-private fun DiscoverHead(discover: DiscoverUi, categories: List<ChartCategory>, actions: PodcastActions, margin: Dp, compact: Boolean) {
+private fun DiscoverHead(discover: DiscoverUi, categories: List<ChartCategory>, actions: PodcastActions, margin: Dp, compact: Boolean) = BoxWithConstraints {
+    val twoLines = compact || maxWidth < HEAD_ONE_LINE
     val title: @Composable () -> Unit = {
         Text(stringResource(R.string.nag_pod_popular), style = NagTheme.type.title, color = NagTheme.colors.text, maxLines = 1, modifier = Modifier.semantics { heading() })
     }
-    if (compact) {
+    if (twoLines) {
         Column(Modifier.padding(top = NagTheme.dimens.gapXs)) {
             CategoryChips(categories, discover.category, actions, PaddingValues(horizontal = margin))
             Row(Modifier.fillMaxWidth().padding(start = margin, end = margin - 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -390,11 +391,7 @@ internal fun ShowRow(hit: PodcastHit, model: PodcastScreenModel, actions: Podcas
             CoverTile(cover, side, Modifier.detailSharedElement(podcastCoverKey(hit.feedUrl)), corner = dimens.radiusControl, placeholder = NagIcons.Podcasts)
             Column(Modifier.weight(1f)) {
                 Text(hit.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(
-                    hit.author,
-                    hit.episodeCount?.takeIf { rank == null }?.let { res.getQuantityString(R.plurals.nag_pod_episodes, it, it) },
-                ).joinToString(" · ")
-                if (meta.isNotEmpty()) Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                AuthorAndCount(hit.author, hit.episodeCount?.takeIf { rank == null }?.let { res.getQuantityString(R.plurals.nag_pod_episodes, it, it) })
                 if (!subscribed && state is SubscribeUi.Failed) Refused(state.failure)
             }
             SubscribeMark(hit, subscribed, state, actions)
@@ -425,6 +422,9 @@ private fun SubscribeMark(hit: PodcastHit, subscribed: Boolean, state: Subscribe
         else -> NagIconButton(NagIcons.Plus, stringResource(R.string.nag_pod_subscribe_to, hit.title), { actions.onSubscribe(hit) }, modifier = Modifier.testTag("podcast-subscribe"))
     }
 }
+
+/** The room "Popüler", some four chips and the country need on one line. */
+private val HEAD_ONE_LINE: Dp = 640.dp
 
 /** A cover beside its place in a row, in dp. */
 private val COVER_RANKED: Dp = 48.dp

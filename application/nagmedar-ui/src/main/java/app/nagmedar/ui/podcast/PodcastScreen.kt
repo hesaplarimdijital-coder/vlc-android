@@ -77,6 +77,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -532,6 +533,7 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
     PodcastField(
         query = query,
         placeholder = stringResource(R.string.nag_pod_search_placeholder),
+        shortPlaceholder = stringResource(R.string.nag_sc_podcast_search),
         onChange = actions.onQueryChange,
         onEnter = actions.onSearch,
         // Escape empties the field; with it empty the key belongs to the shell
@@ -562,6 +564,8 @@ internal fun PodcastField(
     closeLabel: String,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    /** Shown in place of [placeholder] where that one would be cut (large letters on a phone). */
+    shortPlaceholder: String = placeholder,
     /** Enter's; none, and it only puts the keyboard away. */
     onEnter: (() -> Unit)? = null,
 ) {
@@ -609,8 +613,11 @@ internal fun PodcastField(
                     .testTag(tag),
                 // the whole height of the frame takes the finger, not the line of text alone
                 decorationBox = { field ->
-                    Box(Modifier.heightIn(min = dimens.minTarget.coerceAtLeast(44.dp)), contentAlignment = Alignment.CenterStart) {
-                        if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    BoxWithConstraints(Modifier.heightIn(min = dimens.minTarget.coerceAtLeast(44.dp)), contentAlignment = Alignment.CenterStart) {
+                        val style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize)
+                        val measurer = rememberTextMeasurer()
+                        val whole = remember(placeholder, style, constraints.maxWidth) { measurer.measure(placeholder, style, maxLines = 1, softWrap = false).size.width <= constraints.maxWidth }
+                        if (query.isEmpty()) Text(if (whole) placeholder else shortPlaceholder, style = style, color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         field()
                     }
                 },
@@ -764,10 +771,20 @@ private fun SubscriptionTile(summary: PodcastFeedSummary, actions: PodcastAction
                 }
                 Spacer(Modifier.size(6.dp))
                 Text(summary.feed.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(summary.feed.author, res.getQuantityString(R.plurals.nag_pod_episodes, summary.episodeCount, summary.episodeCount)).joinToString(" · ")
-                Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                AuthorAndCount(summary.feed.author, res.getQuantityString(R.plurals.nag_pod_episodes, summary.episodeCount, summary.episodeCount))
             }
         }
+    }
+}
+
+/** 1.6.0: "Ayşe Demir · 148 bölüm": where there is no room for both, the name is the one cut short. */
+@Composable
+internal fun AuthorAndCount(author: String?, count: String?) {
+    val style = NagTheme.type.labelSmall
+    val color = NagTheme.colors.textSecondary
+    Row {
+        if (author != null) Text(author, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).testTag("podcast-author"))
+        if (count != null) Text(if (author == null) count else " · $count", style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-count"))
     }
 }
 
@@ -823,8 +840,7 @@ private fun SubscriptionRow(summary: PodcastFeedSummary, actions: PodcastActions
             CoverTile(cover, COVER_ROW, Modifier.detailSharedElement(podcastCoverKey(summary.feed.feedUrl)), placeholder = NagIcons.Podcasts)
             Column(Modifier.weight(1f)) {
                 Text(summary.feed.title, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val meta = listOfNotNull(summary.feed.author, res.getQuantityString(R.plurals.nag_pod_episodes, summary.episodeCount, summary.episodeCount)).joinToString(" · ")
-                Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                AuthorAndCount(summary.feed.author, res.getQuantityString(R.plurals.nag_pod_episodes, summary.episodeCount, summary.episodeCount))
             }
             if (summary.newCount > 0) {
                 ToneBadge(pluralStringResource(R.plurals.nag_pod_new, summary.newCount, summary.newCount), StateTone.Info, Modifier.testTag("podcast-new"))

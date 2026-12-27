@@ -4,7 +4,9 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -28,8 +30,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
@@ -38,6 +42,8 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -266,6 +272,69 @@ class PodcastScreenTest {
         compose.onNode(hasTestTag("podcast-chart-tile") and hasText("Gece Yayını") and hasText("1")).assertExists()
         compose.onNodeWithText(text(R.string.nag_pod_popular_all)).performClick()
         assertEquals("category:null", calls.last())
+    }
+
+    /** 1.6.0: the list beside an open show has no room for all of it on one line: the chips have theirs, as on a phone. */
+    @Test @Config(qualifiers = "tr-w924dp-h1480dp-mdpi")
+    fun besideAShowTheChipsHaveALineOfTheirOwn() {
+        fun top(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        model = PodcastSamples.model(tab = PodcastTab.Discover, page = PodcastSamples.preview())
+        show(InputMode.Touch)
+        assertTrue("under each other: ${top("podcast-categories")}, ${top("podcast-country")}", top("podcast-categories").bottom <= top("podcast-country").top)
+        compose.onNodeWithText(text(R.string.nag_auto_genre_comedy)).assertIsDisplayed()
+        model = PodcastSamples.model(tab = PodcastTab.Discover)
+        compose.waitForIdle()
+        assertTrue("on one", top("podcast-categories").bottom > top("podcast-country").top)
+    }
+
+    @Test
+    fun theEpisodesAreCountedWholeHoweverLongTheName() {
+        val long = PodcastSamples.summaries.map { it.copy(feed = it.feed.copy(author = "Bilim ve Teknoloji Yayıncıları Derneği"), episodeCount = 1480) }
+        model = PodcastSamples.model(subscriptions = long)
+        show()
+        fun Rect.within(other: Rect) = left >= other.left && right <= other.right
+        val tile = compose.onAllNodesWithTag("podcast-tile")[0].fetchSemanticsNode().boundsInRoot
+        val counts = compose.onAllNodesWithTag("podcast-count", useUnmergedTree = true)
+        val laid = mutableListOf<TextLayoutResult>()
+        counts[0].performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(laid) }
+        assertFalse("cut", laid.single().hasVisualOverflow)
+        assertTrue(counts[0].fetchSemanticsNode().boundsInRoot.within(tile))
+        assertTrue("the name is there too", compose.onAllNodesWithTag("podcast-author", useUnmergedTree = true)[0].fetchSemanticsNode().boundsInRoot.width > 0)
+    }
+
+    /** The owner's phone with One UI's largest letters: the hint is the short one, whole; the field's name says it all. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi", fontScale = 1.5f)
+    fun theSearchsHintIsNotCut() {
+        show(InputMode.Touch)
+        compose.onNodeWithText(text(R.string.nag_sc_podcast_search), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText(text(R.string.nag_pod_search_placeholder), useUnmergedTree = true).assertDoesNotExist()
+        compose.onNode(hasTestTag("podcast-search") and hasContentDescription(text(R.string.nag_pod_search_placeholder))).assertExists()
+    }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun theSearchsHintIsWholeWhereItFits() {
+        show(InputMode.Touch)
+        compose.onNodeWithText(text(R.string.nag_pod_search_placeholder), useUnmergedTree = true).assertExists()
+    }
+
+    /** 1.6.0: on the owner's phone every setting's control ends its line; what "Kapanışı atla" does is behind its ⓘ. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aShowsSettingsHaveTheirControlsAtTheEnd() {
+        var feed by mutableStateOf(PodcastSamples.gece)
+        compose.setContent { NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { ShowSettingsSurface(feed, actions) } }
+        fun place(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        fun auto() = compose.onNodeWithText(text(R.string.nag_pod_set_auto)).fetchSemanticsNode().boundsInRoot
+        assertEquals("ends where the one above does", place("podcast-set-notify").right, place("podcast-set-auto").right, 1f)
+        assertTrue("on its line", place("podcast-set-auto").top < auto().bottom && place("podcast-set-auto").left >= auto().right)
+        compose.onNodeWithTag("podcast-set-auto-count").assertDoesNotExist()
+        // on, how many is under it, at the end as well
+        feed = feed.copy(autoDownload = true)
+        compose.waitForIdle()
+        assertEquals(place("podcast-set-notify").right, place("podcast-set-auto").right, 1f)
+        assertTrue(place("podcast-set-auto-count").top >= place("podcast-set-auto").bottom)
+        compose.onNodeWithText(text(R.string.nag_pod_set_outro_hint)).assertDoesNotExist()
+        compose.onNodeWithContentDescription(compose.activity.getString(R.string.nag_explain, text(R.string.nag_pod_set_outro))).performClick()
+        compose.onNodeWithText(text(R.string.nag_pod_set_outro_hint)).assertExists()
     }
 
     @Test

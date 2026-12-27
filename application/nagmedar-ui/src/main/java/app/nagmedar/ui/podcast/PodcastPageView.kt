@@ -303,7 +303,6 @@ private fun PageActions(page: PodcastPage, actions: PodcastActions) {
     val word = if (button == null || button == PlayButton.Play) stringResource(R.string.nag_pod_play_latest) else playLabel(res, button)
     val icon = when (button) {
         PlayButton.Pause, PlayButton.Starting -> NagIcons.Pause
-        is PlayButton.Resume -> NagIcons.Resume
         else -> NagIcons.Play
     }
     val press = { if (head != null) actions.onTogglePlay(feed, head) }
