@@ -133,6 +133,7 @@ Kod, onu yazmayanlarca ayrıca incelendi; bulunanların düzeltmeleri de bir kez
   - Tüm ayarlar'da varsayılan uyku zamanlayıcısının değeri ⓘ'nin arkasında kalmaz.
 
 ### Düzeltilen hatalar
+- Çalma listelerinin başlığındaki sayı akıllı listeleri saymıyordu: yalnızca akıllı listeniz varsa “0 liste” yazıyordu (1.5.0'da da). Artık sayfanın gösterdiği bütün listeleri sayar. Son ekran görüntüsü taramasında görüldü.
 - Panel daralınca “Şimdi çalıyor”un tekrar düğmesi kayboluyordu (emülatörde, 1280 dp'lik tablet penceresinde görüldü). Artık dar panelde iki uçtaki düğmeler ikinci satıra iner.
 - DeX'te Çalınma sütununun sayısı kesiliyordu: 34 çalınma “3” görünüyordu.
 - Podcast aramasının kutusunda yalnızca yazının satırı dokunuşu alıyordu; şimdi kutunun tamamı.
@@ -178,7 +179,6 @@ Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
 - Telefonda bir ağ sunucusunda oturum açarken baştan işaretli “Bu cihazda hatırla (şifreli)” ancak formu kaydırınca görünebilir.
 - Telefon yan dururken klavye açılınca akıllı liste ve kayıt zamanlama pencerelerinde yazdığınız alan görünmez, klavye kapanınca gelir; dönüştürme penceresinin seçeneklerine de az yer kalır.
 - Büyük yazıda telefonda uzun parça adları iki satırdan sonra, “Yeni bölümler”de podcast'in, radyo satırında türün adı “…” ile biter. Küçük oynatıcı açıkken albüm ızgarasında tek sıranın adları görünür. Dar tablet penceresinde paneldeki Sıradaki'nin adları tek satırda kesilir.
-- Çalma listelerinin başlığındaki sayı akıllı listeleri saymaz: yalnızca akıllı listeniz varsa “0 liste” yazar (1.5.0'da da).
 - Kenar çubuğu açık tablette, dokunmatikte, alttaki oynatıcıda “FLAC 24/96” yazmaz: yeri sıra ve “Oynatıcıyı aç” düğmelerine kaldı.
 - “Sıradaki” Radyo'da, Podcastler'de ve çalma listelerinde açılınca sayfanın sonunu yine örter.
 
@@ -200,7 +200,7 @@ Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
 - Diski ana iş parçacığında okumama: `LibraryChecksTest`, `WalkmanCardsReadTest`.
 - Telefonunuzun ölçüsü: `OwnersPhoneTest` ve 360 × 780 dp'lik yeni görüntüler (`…-s24-…`).
 - Davranışı değişen yerlerin eski testleri yeni davranışa göre yeniden yazıldı (küçük oynatıcıda sarma, arama sonucuna dokununca abonelik, Radyo'nun sekmeleri ve ilk listesi, kalkan metinler).
-- Ekran görüntüleri: ⟦kaç yeni, kaç değişen, kaç kalkan⟧. Kalkanlar: `first-run-2-sources-folders`, `first-run-2-sources-folders-en`, `podcasts-transcript-none-phone-light`.
+- Ekran görüntüleri: 191 yeni, 220 değişen, 3 kalkan; 79'u aynı kaldı. Hepsi CI'ın çizdiği haliyle onay görüntüsü olarak depoya alındı. Kalkanlar: `first-run-2-sources-folders`, `first-run-2-sources-folders-en`, `podcasts-transcript-none-phone-light`.
 - Emülatör yürüyüşünün adımları 1.1.1 ve 1.1.5'te değişen sayfaların gerisinde kalmıştı; önce 1.5.0'a uyarlandı. 1.5.0 kişisel derlemeyle Android 15 ve 17'de geçti (koşu 52034766175; tablette 91, telefonda 86 denetim, uygulamada çökme ya da donma yok). Panelin kaybolan tekrar düğmesi, diski ana iş parçacığında okuma ve unutulan klasör bu yürüyüşlerde, duraklatılamayan çalma 1.6.0'ınkinde bulundu.
 - Yürüyüşe iki geçiş eklendi. `features`: Keşfet, abone olmadan dinleme, sanatçıdan albüme ve geri, dokunmatikte arama, bir ayarın ⓘ'si, kayan ad. `play-state`: duraklatılmışın yerine başkasını açmak, yüzlerce kez; sesin gerçekten çıkıp çıkmadığı sisteme sorulur (düzeltme koşuları 52059727399, 52059733891; düzeltmesiz karşılıkları 52057959990, 52057964744).
 - 1.6.0'ın yürüyüşü: ⟦son sürümde API 35 ve 37.0, kişisel derleme: sonuç, denetim sayıları, koşu numarası; debug derlemede disk okuması uyarısı; `play-state`in son sürümdeki sonucu; istenince yürüyen page-opens, search, notice-swipe, auto-shots⟧.
