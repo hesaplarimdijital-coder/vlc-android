@@ -136,7 +136,7 @@ Sözlüğü testler denetler:
 | görselleştirici | visualiser | | visualizer | Çalanın çizimi: spektrum, VU metre ya da osiloskop; Ctrl+Shift+V tam ekranda açar. projectM bu sürümde yok |
 | spektrum | spectrum | tayf | | Görselleştiricinin frekans çubukları, 25 Hz–20 kHz |
 | VU metre | VU meter | ses ölçer | level meter | Sol ve sağ kanalın RMS'i ve tepesi, dBFS ile; tepede kırpılma işareti |
-| osiloskop | oscilloscope | | | Dalganın kendisi, yükselen sıfır geçişinden |
+| osiloskop | scope | | oscilloscope | Dalganın kendisi, yükselen sıfır geçişinden. İngilizcesi 1.6.0'dan beri kısa: uzunu 360 dp'lik telefonda üç türün satırına sığmıyor |
 | kodlayıcı | encoder | | | Dönüştürmede yazan taraf (Opus, LAME, AAC) |
 | bit derinliği, örnekleme hızı | bit depth, sample rate | | | Kütüphanenin filtreleri ve sütunları: “24 bit”, “96 kHz”; teknik gösterim “24/96” iki dilde de noktalı |
 | filtre, Filtrele | filter | süzgeç | | Müzik kütüphanesinin araç çubuğundaki düğme ve açtığı panel; başlıklar altında (Bit derinliği, Örnekleme hızı) seçilir, düğmede açık filtre bir noktayla görünür. 1.6.0: hızlı filtreler de panelde, en üstte “Hızlı filtreler” başlığı altında; geniş pencerede düğme açık filtreyi kendi yazar (“Yarım kalanlar, 24 bit”), yanındaki ✕ temizler. Telefonda (1.1.1) Seçenekler'in içinde; açık filtre “Filtre: Yarım kalanlar, 24 bit” satırıyla görünür |

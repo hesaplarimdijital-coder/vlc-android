@@ -31,10 +31,13 @@ internal fun PartsText(parts: List<String>, style: TextStyle, color: Color, modi
     }
 }
 
-/** [parts] by line: on each as many as fit in [width] with a dot between them, [measure] giving a line's width. */
+/**
+ * [parts] by line: on each as many as fit in [width] with a dot between them, [measure] giving a line's width. A part may
+ * hold dots of its own ("2:00 · 4 MB"): it stays together where it has a line's room, and is taken apart where it has not.
+ */
 internal fun partLines(parts: List<String>, width: Int, measure: (String) -> Int): List<String> {
     val lines = mutableListOf<String>()
-    for (part in parts) {
+    for (part in parts.flatMap { if (DOT in it && measure(it) > width) it.split(DOT) else listOf(it) }) {
         val longer = lines.lastOrNull()?.let { it + DOT + part }
         if (longer != null && measure(longer) <= width) lines[lines.lastIndex] = longer else lines += part
     }
