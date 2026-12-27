@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -114,11 +115,11 @@ enum class WideTop {
     /** The groups (or the library's tracks): the band and the masthead with Oynat and Karıştır. */
     Full,
 
-    /** A group's tracks beside the groups: they have their own Oynat and Karıştır, the masthead none (it played every group). */
-    Beside,
-
-    /** A group's page over the groups: the band's strip with the search field, nothing where the menu bar has the search. */
+    /** A group open, over the groups or beside them: the band's strip with the search field, nothing where the menu bar has the search. */
     Folded,
+
+    /** The same opened from a list whose scroll had taken the top away: the strip there at once, nothing folds before the eyes. */
+    FoldedAtOnce,
 }
 
 /** 1.6.0 (the design's artist page): what is left of the band over an open group's page, its search field in the middle. */
@@ -147,17 +148,18 @@ internal fun WideMusicTop(
     trailing: @Composable () -> Unit = {},
     below: @Composable () -> Unit = {},
 ) {
-    val folded = show == WideTop.Folded
+    val atOnce = show == WideTop.FoldedAtOnce
+    val folded = atOnce || show == WideTop.Folded
     val instant = NagTheme.motion.reduced || LocalMotionTier.current == MotionTier.Reduced
     val fold = animateFloatAsState(if (folded) 1f else 0f, if (instant) snap() else tween(NagMotion.LONG, easing = NagMotion.Emphasized), label = "bandFold")
     Column(Modifier.fillMaxWidth().testTag("music-header")) {
-        if (band > 0.dp) WideBand(inks, band, onSearch, fold = { fold.value })
-        AnimatedVisibility(
+        if (band > 0.dp) WideBand(inks, band, onSearch, fold = { if (atOnce) 1f else fold.value })
+        if (!atOnce) AnimatedVisibility(
             visible = !folded,
             enter = if (instant) EnterTransition.None else expandVertically(tween(NagMotion.LONG, easing = NagMotion.Emphasized)) + fadeIn(tween(NagMotion.LONG)),
             exit = if (instant) ExitTransition.None else shrinkVertically(tween(NagMotion.LONG, easing = NagMotion.Emphasized)) + fadeOut(tween(NagMotion.SHORT)),
         ) {
-            WideMasthead(counts, play, shuffle, large = band >= TABLET_BAND, pills = show != WideTop.Beside, trailing = trailing)
+            WideMasthead(counts, play, shuffle, large = band >= TABLET_BAND, trailing = trailing)
         }
         below()
     }
@@ -222,8 +224,12 @@ private fun BandSearchField(onSearch: () -> Unit, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Icon(NagIcons.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
+        // 1.6.0: with large text its long words do not fit a narrow field: "Ara", whole
+        val window = LocalConfiguration.current
+        var cut by remember(window.screenWidthDp, window.fontScale) { mutableStateOf(false) }
         Text(
-            stringResource(R.string.nag_music_search_hint),
+            stringResource(if (cut) R.string.nag_search else R.string.nag_music_search_hint),
+            onTextLayout = { if (it.hasVisualOverflow) cut = true },
             style = designText(15f, 20f),
             color = colors.textTertiary,
             maxLines = 1,

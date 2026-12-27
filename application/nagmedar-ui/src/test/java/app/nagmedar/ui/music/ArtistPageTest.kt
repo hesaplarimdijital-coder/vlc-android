@@ -136,4 +136,60 @@ class ArtistPageTest {
     fun thePageIsMadeOnce() {
         assertTrue(library.artistPage(ArtistSamples.ada) === page)
     }
+
+    /** The review: without album artists' tags a guest's name on a track must not make the artist's album another's. */
+    @Test
+    fun anAlbumIsTheArtistsOwnOrOneTheyAppearOnNeverBoth() {
+        val some = MusicLibrary(
+            listOf(
+                track(1, "a", "Ada", "Gece", 2019, 1), track(2, "b", "Ada feat. Deniz", "Gece", 2019, 2), track(3, "c", "Ada & Cem", "gece ", 2019, 3),
+                track(4, "d", "Ada", "Tek", 2020), track(5, "e", "Deniz feat. Ada", "Gece", 2018),
+                // the two's own album, named as theirs: another one by the same name
+                track(6, "f", "Ada & Cem", "Tek", 2010, albumArtist = "Ada & Cem"),
+            ),
+            tr,
+        )
+        val ada = some.artistPage("ada")!!
+        assertEquals(listOf("Tek", "Gece"), ada.albums.map { it.title })
+        assertEquals(listOf("a", "b", "c"), ada.albums.last().tracks.map { it.title })
+        assertEquals(listOf("Ada & Cem", "Deniz feat. Ada"), ada.appearsOn.map { it.artist }.sortedBy { it })
+        // each track once, under its album
+        assertEquals(listOf("d", "a", "b", "c"), ada.tracks(ArtistOrder.Album, false, null, tr, emptyMap()).map { it.title })
+        assertEquals(listOf(1, 3), ada.sections().map { it.tracks.size })
+        // the track's "Albüme git" finds the album it is on
+        assertEquals("Gece", ada.album(MusicLinks.albumOf(some.track("file:///m/2.flac")!!)!!.keys.first())?.title)
+        // on Deniz's page Ada's album is one they appear on
+        assertEquals(listOf("Gece"), some.artistPage("deniz")!!.appearsOn.map { it.title }.distinct())
+    }
+
+    @Test
+    fun whoseANameIs() {
+        assertEquals(listOf("Ada"), leads("Ada feat. Deniz"))
+        assertEquals(listOf("Ada & Cem", "Ada"), leads("Ada & Cem (ft. Deniz)"))
+        assertEquals(listOf("Ada & Cem"), leads("Ada & Cem", joined = false))
+        assertEquals(listOf("Lefter"), leads(" Lefter "))
+    }
+
+    /** "Sanatçıya git" on a compilation's "A feat. B": A's page, not one named "A feat. B". */
+    @Test
+    fun aGuestsNameDoesNotMakeAnArtist() {
+        val mixed = "Karışık"
+        val some = MusicLibrary(
+            listOf(
+                track(1, "a", "Ada", "Gece"), track(2, "b", "Ada feat. Deniz", mixed, albumArtist = "Çeşitli"), track(3, "c", "Cem & Ada", mixed, albumArtist = "Çeşitli"),
+                track(4, "d", "Ece & Efe", mixed, albumArtist = "Çeşitli"), track(5, "e", "Can feat. Ada", mixed, albumArtist = "Çeşitli"),
+                track(6, "f", "Ada feat. Deniz", "Başka"),
+            ),
+            tr,
+        )
+        fun leads(id: Int) = some.find(MusicLinks.artistOf(some.track("file:///m/$id.flac")!!)!!)
+        assertEquals("ada", leads(2))
+        // of the two the one with music of their own; neither has any: the two's page
+        assertEquals("ada", leads(3))
+        assertEquals("ece & efe", leads(4))
+        // the guest has music of their own, the track is Can's all the same
+        assertEquals("can", leads(5))
+        assertEquals("ada", leads(6))
+        assertNull(some.find(MusicLink(MusicView.Artists, listOf("yok"))))
+    }
 }

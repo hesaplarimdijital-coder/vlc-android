@@ -58,6 +58,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,6 +112,7 @@ import app.nagmedar.ui.components.rememberMultiSelection
 import app.nagmedar.ui.components.rememberSplitState
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.components.toActionGroups
+import app.nagmedar.ui.convert.ConvertDialog
 import app.nagmedar.ui.convert.ConvertHost
 import app.nagmedar.ui.covers.CoverMenuButton
 import app.nagmedar.ui.covers.CoverTrack
@@ -156,6 +158,7 @@ import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.shell.rememberMovableDetails
 import app.nagmedar.ui.stats.TrackStats
 import app.nagmedar.ui.stats.TrackStatsIndex
+import app.nagmedar.ui.tags.TagCenter
 import app.nagmedar.ui.tags.TagEditRequest
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.LocalMotionTier
@@ -248,6 +251,9 @@ class MusicBrowserState(
     /** 1.6.0: the group's page on screen, for what stands outside the browser: a phone's chips. */
     internal var opened by mutableStateOf<OpenedGroup?>(null)
 
+    /** 1.6.0: how many the browser lists now, through whatever filters hold them; null until it does. */
+    internal var listed by mutableStateOf<Int?>(null)
+
     /** 1.6.0: the lists asked to go to their top ([again]); [OnAgain] hears it. */
     internal val tops = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
@@ -299,6 +305,18 @@ class MusicBrowserState(
     /** 1.6.0: of [columns] those the table on screen has no room for now ([MusicColumns.fitting]); the choice stays. */
     internal var noRoom by mutableStateOf(emptyList<MusicColumn>())
 
+    /**
+     * 1.6.0: the columns the open table is asked for: [columns], or, on an artist's page in another order than their albums'
+     * while no columns were chosen, those with the album in place of the number on it. The chooser ticks these, and what is
+     * chosen there starts from them.
+     */
+    val tableColumns: List<MusicColumn>
+        get() = if (view == MusicView.Artists && columns == MusicColumn.ARTIST_DEFAULT && (sort != null || artistOrder != ArtistOrder.Album)) {
+            MusicColumn.ARTIST_FLAT_DEFAULT
+        } else {
+            columns
+        }
+
     /** 1.6.0: something holds the list: the filter, or a quick filter over a way in's groups. */
     val filtering: Boolean get() = filter.active || (view.grouped && quick != QuickFilter.All)
 
@@ -339,14 +357,14 @@ class MusicBrowserState(
     /** Shows or hides [column]; the title stays. */
     fun toggle(column: MusicColumn) {
         if (column == MusicColumn.Title) return
-        columns = MusicColumns.toggle(columns, column)
+        columns = MusicColumns.toggle(tableColumns, column)
         if (sort?.column == column && column !in columns) sort = null
         keep(view, columns)
     }
 
     /** Desktop Kit 1.0: [column] moved [delta] places, towards the start when negative. */
     fun move(column: MusicColumn, delta: Int) {
-        columns = MusicColumns.move(columns, column, delta)
+        columns = MusicColumns.move(tableColumns, column, delta)
         keep(view, columns)
     }
 
@@ -516,6 +534,14 @@ interface MusicActions {
 
     /** 1.3.0: [tracks]' files deleted from the device, after a question; null where they cannot be. */
     val delete: ((List<Track>) -> Unit)? get() = null
+
+    /**
+     * 1.6.0: [delete] for the [tracks] of a whole group ([group] of [view]): "Sil…" of an album deletes what is on the album
+     * when the question is answered. A track that has left it since (its tags changed, the library read again) stays.
+     */
+    fun deleteOf(view: MusicView, group: MusicGroup, tracks: List<Track>) {
+        delete?.invoke(tracks)
+    }
 }
 
 /** These actions with their plays coming from [source] (a group of the music view, a playlist); themselves for none. */
@@ -602,6 +628,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
     val scope = rememberCoroutineScope()
     // 1.2.0: the tag editor as a page over a phone's window, in the panel's "Düzenle" on a tablet's and a DeX window
     val compactNow by rememberUpdatedState(compact)
+    val latestLibrary = rememberUpdatedState(library)
     val actions = remember(context, byUri) {
         ServiceMusicActions(
             context, byUri,
@@ -610,6 +637,7 @@ fun MusicScreen(repository: MediaRepository, onAddFolder: () -> Unit, inspector:
             onConvert = { tracks -> converting = tracks },
             onEditTags = { tracks -> if (compactNow) TagEditRequest.openPage(context, tracks) else TagEditRequest.toInspector(tracks) },
             canDelete = true,
+            library = { latestLibrary.value },
         )
     }
     val state = rememberMusicBrowserState()
@@ -663,7 +691,7 @@ internal fun WideMusicPage(
     val band = wideBandHeight(LocalConfiguration.current.screenHeightDp, short)
     val bandSearch = onSearch.takeIf { NagTheme.inputMode != InputMode.Pointer }
     val listed = library?.tracks?.isNotEmpty() == true
-    val count = library?.takeIf { listed }?.let { viewCount(it, state.view, recent) }
+    val count = library?.takeIf { listed }?.let { viewCount(it, state.view, recent, state.listed.takeIf { state.filtering }) }
     val header: @Composable (play: (() -> Unit)?, shuffle: (() -> Unit)?, show: WideTop) -> Unit = { play, shuffle, show ->
         WideMusicTop(
             inks, band, bandSearch, count, play, shuffle, show,
@@ -704,11 +732,11 @@ internal fun WideMusicPage(
 private fun named(groups: List<MusicGroup>): Int = groups.count { it.title != null }
 
 /**
- * 1.6.0: how many the tab of [view] has, whatever holds its list: "5 albüm", "12 yıl"; empty (the line keeps its place) while
+ * 1.6.0: how many the tab of [view] has: "5 albüm", "12 yıl"; [filtered]: how many of them a filter lets through; empty (the line keeps its place) while
  * a large library's groups are made, off the main thread the first time.
  */
 @Composable
-internal fun viewCount(library: MusicLibrary, view: MusicView, recent: List<String>): String {
+internal fun viewCount(library: MusicLibrary, view: MusicView, recent: List<String>, filtered: Int? = null): String {
     val counted by produceState<Pair<MusicView, Int>?>(null, library, view, recent) {
         value = view to withContext(Dispatchers.Default) {
             when (view) {
@@ -718,7 +746,7 @@ internal fun viewCount(library: MusicLibrary, view: MusicView, recent: List<Stri
             }
         }
     }
-    val n = library.madeGroups(view)?.takeIf { view.grouped }?.let(::named) ?: counted?.takeIf { it.first == view }?.second ?: return ""
+    val n = filtered ?: library.madeGroups(view)?.takeIf { view.grouped }?.let(::named) ?: counted?.takeIf { it.first == view }?.second ?: return ""
     return pluralStringResource(
         when (view) {
             MusicView.Tracks, MusicView.Recent -> R.plurals.nag_tracks_count
@@ -766,20 +794,14 @@ internal fun PhoneMusicPage(
     // the header reads what changes through these, so that the lists that hold it are not made again for them
     val latestInks = rememberUpdatedState(inks)
     val latestFiltered = rememberUpdatedState(filtered)
-    val latestConverting = rememberUpdatedState(converting)
-    val latestConverted = rememberUpdatedState(onConverted)
     val header: @Composable (shuffle: (() -> Unit)?) -> Unit = remember(state, statusTop, scan) {
         { shuffle ->
             PhoneMusicHeader(
                 latestInks.value, statusTop, state, shuffle, latestFiltered.value, clearFilters,
             ) {
-                // a scan going on, the converter's job: under the toolbar
+                // a scan going on, the converter's job: under the toolbar (its window is the page's, below)
                 if (scan.active) ScanStrip(scan)
-                ConvertHost(
-                    latestConverting.value,
-                    onConverted = { latestConverted.value() },
-                    modifier = Modifier.padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapXs),
-                )
+                ConvertHost(null, onConverted = {}, modifier = Modifier.padding(horizontal = NagTheme.dimens.pagePadding, vertical = NagTheme.dimens.gapXs))
             }
         }
     }
@@ -822,6 +844,9 @@ internal fun PhoneMusicPage(
             )
         }
     }
+    // 1.6.0: asked for from any menu of the page: the header its status stands in is the list's first item, not composed
+    // while the list is scrolled or a group's page covers it
+    converting?.let { tracks -> ConvertDialog(tracks, onConverted) }
 }
 
 /** What holds the list now: the quick filter and the format's filters, in words; null for nothing. */
@@ -914,7 +939,8 @@ private const val MUSIC_KEEP_WHILE_WORKING_MS = 30_000L
 /** S-1006: an album's cover in its header; a click (a right click, a long press) opens its menu. */
 @Composable
 internal fun AlbumCover(group: MusicGroup, modifier: Modifier = Modifier, side: Dp = 48.dp) {
-    val track = remember(group.key) { group.tracks.firstOrNull()?.let(CoverTrack::of) }
+    val first = group.tracks.firstOrNull()
+    val track = remember(first) { first?.let(CoverTrack::of) }
     val px = with(LocalDensity.current) { side.roundToPx() }
     CoverMenuButton(rememberCover(track, px), side, stringResource(R.string.nag_cover_menu), rememberCoverMenu(track), modifier)
 }
@@ -956,6 +982,8 @@ internal class ServiceMusicActions(
     private val onEditTags: ((List<Track>) -> Unit)? = null,
     /** 1.3.0: "Sil…": the files deleted, after a question. */
     private val canDelete: Boolean = false,
+    /** 1.6.0: the library as it is now, which says what is in a group when it is deleted ([deleteOf]). */
+    private val library: () -> MusicLibrary? = { null },
 ) : MusicActions {
 
     constructor(
@@ -966,7 +994,8 @@ internal class ServiceMusicActions(
         onConvert: ((List<Track>) -> Unit)? = null,
         onEditTags: ((List<Track>) -> Unit)? = null,
         canDelete: Boolean = false,
-    ) : this(context, { uri: String -> byUri[uri] }, onAddToPlaylist, onAskRating, onConvert, onEditTags, canDelete)
+        library: () -> MusicLibrary? = { null },
+    ) : this(context, { uri: String -> byUri[uri] }, onAddToPlaylist, onAskRating, onConvert, onEditTags, canDelete, library)
 
     override val addToPlaylist: ((List<Track>) -> Unit)? get() = onAddToPlaylist
 
@@ -977,6 +1006,11 @@ internal class ServiceMusicActions(
     override val editTags: ((List<Track>) -> Unit)? get() = onEditTags
 
     override val delete: ((List<Track>) -> Unit)? get() = if (canDelete) ({ tracks -> TrackDeleteRequest.ask(tracks, media(tracks)) }) else null
+
+    override fun deleteOf(view: MusicView, group: MusicGroup, tracks: List<Track>) {
+        if (!canDelete) return
+        TrackDeleteRequest.ask(tracks, media(tracks)) { library()?.still(view, group, seen = TagCenter::asWritten)?.mapTo(HashSet()) { it.uri } }
+    }
 
     override val share: (List<Track>) -> Unit get() = { tracks -> MediaSharing.share(context, tracks.map { fileOf(it) }) }
 
@@ -992,8 +1026,8 @@ internal class ServiceMusicActions(
     override fun play(tracks: List<Track>, index: Int) = play(tracks, index, null)
 
     override fun play(tracks: List<Track>, index: Int, from: PlaySource?) {
-        val list = media(tracks)
-        if (list.isNotEmpty()) PlaybackActions.playList(context, list, index.coerceIn(0, list.lastIndex), from)
+        val (list, at) = playable(tracks, index) { lookup(it.uri) }
+        if (list.isNotEmpty()) PlaybackActions.playList(context, list, at, from)
     }
 
     override fun queue(tracks: List<Track>) = PlaybackActions.appendList(context, media(tracks))
@@ -1047,6 +1081,20 @@ internal class ServiceMusicActions(
         )
 }
 
+/**
+ * 1.6.0: those of [tracks] that are there ([found]) and where the [index]th is among them: a track gone before it does not
+ * make another one play. Itself gone, the next one plays.
+ */
+internal fun <T : Any> playable(tracks: List<Track>, index: Int, found: (Track) -> T?): Pair<List<T>, Int> {
+    val list = ArrayList<T>(tracks.size)
+    var at = 0
+    tracks.forEachIndexed { i, track ->
+        if (i == index) at = list.size
+        found(track)?.let { list += it }
+    }
+    return list to at.coerceIn(0, list.lastIndex.coerceAtLeast(0))
+}
+
 // ------------------------------------------------------------------ the browser
 
 /**
@@ -1092,9 +1140,24 @@ private class OrderKey(
 }
 
 /**
- * The open group's tracks in the table's order, as [rememberGroups] makes the groups: at once when nothing is on
- * screen yet or another group or order was asked for, off the main thread when only the library changed.
+ * The group [key] of [view] as this library has it, [listed] the groups on screen, which may be an older library's while the
+ * new ones are made ([rememberGroups]); null when it has none.
  */
+private fun MusicLibrary.opened(view: MusicView, key: String, filter: TechFilter, listed: List<MusicGroup>): MusicGroup? =
+    listed.firstOrNull { it.key == key }?.let { now(view, it, filter) } ?: groups(view, filter).firstOrNull { it.key == key }
+
+/**
+ * An order and the tracks it is of ([source], by identity). 1.6.0: until then the library kept an order by what was asked
+ * alone, so the first asked of a new library, still with the last one's group, was kept as the new one's: an open album
+ * went on showing, playing and (from its menu) deleting tracks that had left it.
+ */
+private class OrderOf(val asked: Any, val source: Any) {
+    override fun equals(other: Any?): Boolean = other is OrderOf && other.source === source && other.asked == asked
+
+    override fun hashCode(): Int = asked.hashCode() * 31 + System.identityHashCode(source)
+}
+
+/** The open group's tracks in the table's order ([rememberOrder]). */
 @Composable
 private fun rememberOrdered(
     library: MusicLibrary,
@@ -1107,8 +1170,10 @@ private fun rememberOrdered(
     recent: List<String> = emptyList(),
 ): List<Track> {
     if (open == null) return emptyList()
-    val key = OrderKey(view, filter, open.key, sort, locale, stats, if (view == MusicView.Recent) recent else emptyList())
-    return rememberOrder(library, key) { sortTracks(open.tracks, sort, locale, stats) }
+    // as the group has them
+    if (sort == null) return open.tracks
+    val asked = OrderKey(view, filter, open.key, sort, locale, stats, if (view == MusicView.Recent) recent else emptyList())
+    return rememberOrder(library, asked, open.tracks, open.tracks, follow = view != MusicView.Tracks) { sortTracks(open.tracks, sort, locale, stats) }
 }
 
 /** 1.6.0: an artist's page's tracks in the page's order ([ArtistPage.tracks]), made as [rememberOrdered] makes a group's. */
@@ -1118,28 +1183,45 @@ private fun rememberArtistOrdered(library: MusicLibrary, page: ArtistPage, state
     val order = state.artistOrder
     val oldest = state.oldestFirst
     val counted = if (sort?.column in STATS_COLUMNS || (sort == null && order == ArtistOrder.Plays)) stats else emptyMap()
-    return rememberOrder(library, ArtistOrderKey(page.artist.key, state.filter, order, oldest, sort, locale, counted)) { page.tracks(order, oldest, sort, locale, counted) }
+    val asked = ArtistOrderKey(page.artist.key, state.filter, order, oldest, sort, locale, counted)
+    return rememberOrder(library, asked, page, page.artist.tracks, follow = true) { page.tracks(order, oldest, sort, locale, counted) }
 }
 
+/**
+ * [tracks] in the order [asked] names, which [compute] makes of [source]: at once when nothing is on screen yet, another
+ * group or order was asked for, or they are few; many ([SORTED_AT_ONCE]) off the main thread when only the library changed.
+ * Meanwhile, 1.6.0, the last order of exactly [tracks] ([follow]); the whole library's list stays as it was for that moment.
+ */
 @Composable
-private fun rememberOrder(library: MusicLibrary, key: Any, compute: () -> List<Track>): List<Track> {
+private fun rememberOrder(library: MusicLibrary, asked: Any, source: Any, tracks: List<Track>, follow: Boolean, compute: () -> List<Track>): List<Track> {
     val held = remember { HeldOrder() }
-    library.madeOrder(key)?.let { return held.keep(key, it) }
-    val last = held.tracks
-    if (last == null || held.key != key) return held.keep(key, library.ordered(key, compute))
-    val made by produceState<List<Track>?>(null, library, key) {
-        value = withContext(Dispatchers.Default) { library.ordered(key, compute) }
+    val key = OrderOf(asked, source)
+    library.madeOrder(key)?.let { return held.keep(asked, it) }
+    val last = held.tracks.takeIf { held.asked == asked }
+    if (last == null || tracks.size <= SORTED_AT_ONCE) return held.keep(asked, library.ordered(key, compute))
+    val made by produceState<Pair<OrderOf, List<Track>>?>(null, library, key) {
+        value = key to withContext(Dispatchers.Default) { library.ordered(key, compute) }
     }
-    return made?.let { held.keep(key, it) } ?: last
+    made?.takeIf { it.first == key }?.let { return held.keep(asked, it.second) }
+    return if (follow) remember(last, tracks) { last.orderOf(tracks) } else last
 }
 
-/** The order on screen and what it is of; plain, as [HeldGroups]. */
+/** So many tracks are put in order at once: a few milliseconds with the reader's collator. */
+private const val SORTED_AT_ONCE = 500
+
+/** [tracks] in the order this older list had them, those new to it at the end. */
+internal fun List<Track>.orderOf(tracks: List<Track>): List<Track> {
+    val left = tracks.associateByTo(LinkedHashMap()) { it.uri }
+    return mapNotNull { left.remove(it.uri) } + left.values
+}
+
+/** The order on screen and what was asked; plain, as [HeldGroups]. */
 private class HeldOrder {
-    var key: Any? = null
+    var asked: Any? = null
     var tracks: List<Track>? = null
 
-    fun keep(key: Any, tracks: List<Track>): List<Track> {
-        this.key = key
+    fun keep(asked: Any, tracks: List<Track>): List<Track> {
+        this.asked = asked
         this.tracks = tracks
         return tracks
     }
@@ -1216,6 +1298,8 @@ fun MusicBrowser(
     // 1.1.0 (Ebru): the quick filter over a way in's groups
     val quick = state.quick.takeIf { state.view.grouped } ?: QuickFilter.All
     val groups = remember(all, quick, stats) { all.quick(quick, stats, currentYear()) }
+    val listed = remember(groups, state.view) { if (state.view.grouped) named(groups) else groups.sumOf { it.tracks.size } }
+    SideEffect { state.listed = listed }
     // 1.1.0: the covers of the groups, where they are groups
     val grid = state.view.grouped && state.layout == MusicLayout.Grid
     val playingMedia = rememberNowPlaying().media
@@ -1245,20 +1329,45 @@ fun MusicBrowser(
     val wide = width >= WidthClass.Expanded && !(((workstation && !inspectorState.collapsed) || sideSheet) && width < WidthClass.Large)
     // a wide window always shows a group; a narrow one shows the list until one is opened. 1.1.0: the open group is
     // looked for past the quick filter, which goes by the play counts: an unplayed album played stays open
-    val open = if (!grouped) {
-        groups.firstOrNull()
-    } else {
-        // 1.6.0: an artist on others' albums alone is not among the groups, and has a page all the same
-        val named = state.group?.let { key ->
-            all.firstOrNull { it.key == key } ?: if (state.view == MusicView.Artists) remember(library, key, state.filter) { library.artist(key, state.filter) } else null
-        }
-        named ?: groups.firstOrNull().takeIf { wide && !grid }
+    val beside = wide && grouped && !grid
+    // 1.6.0: what is open is this library's own, in the very composition the library changed in: its header, its tracks, its
+    // buttons and its menu ("Sil…" among them) have nothing that has left it. The groups under it may be the last library's
+    // for the moment the new ones take
+    val key = state.group.takeIf { grouped }
+    val artists = state.view == MusicView.Artists
+    val made = library.madeGroups(state.view, state.filter)
+    // an artist on others' albums alone is not among the groups, and has a page all the same
+    val askedPage = rememberArtistPage(library, key.takeIf { artists }, state.filter)
+    val asked = when {
+        key == null || artists -> askedPage?.artist
+        else -> remember(library, all, made, state.view, key, state.filter) { library.opened(state.view, key, state.filter, all) }
     }
-    // 1.6.0: an artist's page, and the album open over it
-    val artistPage = rememberArtistPage(library, open?.key.takeIf { state.view == MusicView.Artists }, state.filter)
+    // beside the groups the first one is open until another is
+    val first = if (!beside || asked != null) null else {
+        remember(library, groups, made, state.view, state.filter) { groups.firstNotNullOfOrNull { library.now(state.view, it, state.filter) } }
+    }
+    // an artist's page, and the album open over it
+    val artistPage = askedPage ?: rememberArtistPage(library, first?.key.takeIf { artists }, state.filter)
+    val open = if (!grouped) groups.firstOrNull() else asked ?: if (artists) artistPage?.artist else first
+    // a group the library no longer has (its last track deleted, or filed elsewhere) closes, to where Back goes; beside the
+    // groups one only a filter hides waits for it
+    LaunchedEffect(library, state.view, key, asked == null, beside) {
+        if (key == null || asked != null) return@LaunchedEffect
+        val view = state.view
+        val waits = beside && state.filter.active && withContext(Dispatchers.Default) { whole.find(MusicLink(view, listOf(key))) != null }
+        if (!waits && state.view == view && state.group == key) state.group = null
+    }
     val albumState = state.album.takeIf { artistPage != null && open?.key == state.group }
-    val openAlbum = if (albumState == null) null else {
-        rememberGroups(library, MusicView.Albums, state.filter).firstOrNull { it.key == albumState.group }
+    val albumKey = albumState?.group
+    val openAlbum = when {
+        albumKey == null -> null
+        // the page's own has the tracks with a guest's name too ([ArtistPage]); one no longer on the page is still an album
+        else -> artistPage?.let { page -> (page.albums + page.appearsOn).firstOrNull { it.key == albumKey } } ?: run {
+            val albums = rememberGroups(library, MusicView.Albums, state.filter)
+            remember(library, albums, library.madeGroups(MusicView.Albums, state.filter), albumKey, state.filter) {
+                library.opened(MusicView.Albums, albumKey, state.filter, albums)
+            }
+        }
     }
     // one the library or the filter no longer has: not a level Back would close unseen
     LaunchedEffect(albumState, openAlbum == null) { if (albumState != null && openAlbum == null) state.closeAlbum() }
@@ -1293,7 +1402,7 @@ fun MusicBrowser(
             val all = whole.groups(asked.view)
             // 1.6.0: an artist on others' albums alone has a page too
             val artists = asked.view == MusicView.Artists
-            val key = asked.keys.firstOrNull { k -> all.any { it.key == k } || (artists && whole.artist(k) != null) } ?: return@withContext null
+            val key = whole.find(asked) ?: return@withContext null
             val listed = all.any { it.key == key }
             val hidden = filter.active &&
                 library.groups(asked.view, filter).none { it.key == key } && !(artists && library.artist(key, filter) != null)
@@ -1309,8 +1418,9 @@ fun MusicBrowser(
         }
         // 1.6.0: "Albüme git" on an artist's page opens the album over it, as its cover does: Back returns to the artist
         val page = latestArtist.value
-        if (asked.within && !found.hidden && page != null && (page.albums + page.appearsOn).any { it.key == found.key }) {
-            state.openAlbum(page.artist.key, found.key)
+        val album = page?.takeIf { asked.within && !found.hidden }?.album(found.key)
+        if (page != null && album != null) {
+            state.openAlbum(page.artist.key, album.key)
         } else {
             state.show(asked.view, found.key, clearFilter = found.hidden, clearQuick = found.unquick, listed = found.listed)
         }
@@ -1331,14 +1441,22 @@ fun MusicBrowser(
         withFrameNanos { }
         if (!inspectorState.docked) inspectorState.sheetOpen = true
     }
-    // 1.2.0: "Etiketleri düzenle…" from a menu: those tracks selected, the panel up on its "Düzenle"
+    // 1.2.0: "Etiketleri düzenle…" from a menu: those tracks selected, the panel up on its "Düzenle". 1.6.0: the editor gets
+    // the tracks asked for themselves until something else is selected or its view left: a cover's are not among the rows
+    // under it, and it was the track that plays the editor opened on
+    var editing by remember { mutableStateOf<AskedTracks?>(null) }
+    val edited = editing?.takeIf { it.chosen == selection.keys && inspectorState.selectedTab == MUSIC_EDIT_TAB }
+        ?.tracks?.filter { whole.track(it.uri) != null }?.takeIf { it.isNotEmpty() }
+    LaunchedEffect(editing, edited == null) { if (edited == null) editing = null }
     val tagsAsked = TagEditRequest.inspector
     LaunchedEffect(tagsAsked, inspector != null) {
-        val asked = tagsAsked ?: return@LaunchedEffect
+        val tracks = tagsAsked ?: return@LaunchedEffect
         if (inspector == null) return@LaunchedEffect
         TagEditRequest.taken()
-        val keys = asked.map { it.uri }
-        selection.restore(LinkedHashSet<Any>(keys), keys.firstOrNull())
+        val keys = tracks.map { it.uri }
+        // selected where they are rows of the page; no selection of rows that are not there ("0 parça")
+        if (shown.mapTo(HashSet()) { it.uri }.containsAll(keys)) selection.restore(LinkedHashSet<Any>(keys), keys.firstOrNull()) else selection.clear()
+        editing = AskedTracks(tracks, selection.keys)
         inspectorState.selectedTab = MUSIC_EDIT_TAB
         if (inspectorState.collapsed) inspectorState.updateCollapsed(false)
         withFrameNanos { }
@@ -1419,7 +1537,8 @@ fun MusicBrowser(
     val pageView = if (openAlbum != null) MusicView.Albums else state.view
     val pageGroup = openAlbum ?: open.takeIf { grouped }
     val resources = LocalContext.current.resources
-    val coverMenu = rememberCoverMenu(remember(pageGroup?.key, pageView) { pageGroup?.tracks?.firstOrNull()?.takeIf { pageView == MusicView.Albums }?.let(CoverTrack::of) })
+    val coverOf = pageGroup?.tracks?.firstOrNull()?.takeIf { pageView == MusicView.Albums }
+    val coverMenu = rememberCoverMenu(remember(coverOf) { coverOf?.let(CoverTrack::of) })
     val latestMenu = rememberUpdatedState {
         pageGroup?.let { group -> pageMenu(resources, pageView, group, shown, actions.playingFrom(groupSource(pageView, group)), coverMenu()) }.orEmpty()
     }
@@ -1534,29 +1653,40 @@ fun MusicBrowser(
     val playFrom = rememberUpdatedState(if (grouped) null else shown)
     val playShown: () -> Unit = remember(actions) { { actions.play(playFrom.value ?: shuffleFrom.value.flatMap { it.tracks }, 0) } }
     val shuffleShown: () -> Unit = remember(actions) { { actions.play((playFrom.value ?: shuffleFrom.value.flatMap { it.tracks }).shuffled(), 0) } }
-    // 1.6.0 (Y7): a group's page over the groups on a wide window (not the tracks beside them): the band folds to its strip,
-    // the masthead and the toolbar (the groups' filters, their order, covers or rows) go until Back; the tabs stay
-    val beside = wide && grouped && !grid
-    val over = wideTop && grouped && open != null && !beside
+    // 1.6.0 (Y7): with a group open on a wide window the band folds to its strip and the masthead goes; the tabs stay. Over
+    // the groups the toolbar (their filters, their order, covers or rows) goes too, until Back; beside them they are in use.
+    // There one is always open, so the top is folded from the start: folding at the first tap, the rows would jump under it
+    val strip = wideTop && grouped && open != null
+    val over = strip && !beside
     // 1.1.3: a wide window's band and masthead fold away as its covers, groups and tracks scroll, the tabs and the
     // toolbar staying at the top, so that the lists have the window's height; back at a list's top they come down again
     val top = rememberCollapsingTopState()
     val folded by remember(top) { derivedStateOf { top.fraction > 0.5f } }
-    // 1.6.0: the page opens under the whole of its top, and the groups come back under theirs as they were left
+    // 1.6.0: the page opens under the whole of its top, and the groups come back under theirs as they were left. Opened from a
+    // list whose scroll had folded the top away, the page has its strip from the first frame, slid in: the band and the
+    // masthead do not come back to fold again
+    val wasFolded = remember(strip) { strip && Snapshot.withoutReadObservation { top.fraction > 0.5f } }
     val before = remember { TopBefore() }
-    LaunchedEffect(over) {
-        if (over && !before.over) {
-            before.folded = top.fraction > 0.5f
-            top.expand()
-        } else if (!over && before.over) {
+    LaunchedEffect(strip) {
+        val opened = strip && !before.over
+        val closed = !strip && before.over
+        before.over = strip
+        if (opened) {
+            before.folded = wasFolded
+            if (wasFolded) {
+                // once the strip is measured: from its own height, not the whole top's
+                withFrameNanos { }
+                top.animateExpand()
+            } else {
+                top.expand()
+            }
+        } else if (closed) {
             if (before.folded) top.fold() else top.expand()
         }
-        before.over = over
     }
     LaunchedEffect(state) { state.tops.collect { top.animateExpand() } }
     val showTop = when {
-        over -> WideTop.Folded
-        beside && open != null -> WideTop.Beside
+        strip -> if (wasFolded) WideTop.FoldedAtOnce else WideTop.Folded
         else -> WideTop.Full
     }
     // 1.6.0 (O4): the chosen tab tapped again; beside the groups the open one is a choice among them, not a page over them
@@ -1574,11 +1704,11 @@ fun MusicBrowser(
                     Column(Modifier.fillMaxWidth()) {
                         WideTabs(
                             state, onAgain = tabAgain,
-                            trailing = if (!over) null else ({
+                            trailing = if (!strip) null else ({
                                 if (wideSearch != null) {
                                     NagIconButton(NagIcons.Search, stringResource(R.string.nag_search), wideSearch, modifier = Modifier.testTag("music-search"))
                                 }
-                                panelButton()
+                                if (over) panelButton()
                             }),
                         )
                         AnimatedVisibility(
@@ -1590,9 +1720,10 @@ fun MusicBrowser(
                                 state, probing,
                                 // the order of the covers; the table's columns where there is a table (its titles sort it)
                                 orderShown = grid || (!grouped && state.view != MusicView.Recent),
-                                columnsShown = !grid && (beside || !grouped),
+                                // (an album open over an artist's page has its own button)
+                                columnsShown = !grid && (if (beside) openAlbum == null else !grouped),
                                 // the panel's button folds away with the masthead: here meanwhile
-                                trailing = { if (folded) panelButton() },
+                                trailing = { if (folded || strip) panelButton() },
                             )
                         }
                         Spacer(Modifier.height(if (over) 8.dp else 16.dp))
@@ -1613,10 +1744,11 @@ fun MusicBrowser(
         } else {
             // the selected track (the last clicked of several), else what plays
             val chosen = selection.keys
-            val key = selection.anchor?.takeIf { it in chosen } ?: chosen.firstOrNull()
+            val last = selection.anchor?.takeIf { it in chosen } ?: chosen.firstOrNull()
             // 1.2.0: the selected tracks themselves, for the tag editor
             val chosenTracks = remember(chosen, shown) { if (chosen.isEmpty()) emptyList() else shown.filter { it.uri in chosen } }
-            val subject = InspectorSubject(key?.let { k -> shown.firstOrNull { it.uri == k } }, chosen.size, chosenTracks)
+            val subject = if (edited != null) InspectorSubject(edited.first(), edited.size, edited)
+                else InspectorSubject(last?.let { k -> shown.firstOrNull { it.uri == k } }, chosen.size, chosenTracks)
             // 1.1.2 (the design's tablet page): the panel beside the page shows the transport of what plays: the shell's
             // floating player stands aside meanwhile. 1.1.5 (the owner, 16 Nov: "Tablet ve Dex modunda altta oynatıcı
             // çıkmasın"): whatever the panel shows (a track selected with Ctrl, its lyrics, the queue), the player is the
@@ -1772,6 +1904,9 @@ private val TRACE_WIDTH = 120.dp
 /** 1.6.0: what a player's or a menu's link found: the group's key, what hides it, whether it is among the view's groups. */
 private class LinkFound(val key: String, val hidden: Boolean, val unquick: Boolean, val listed: Boolean)
 
+/** 1.6.0: the tracks "Etiketleri düzenle…" was asked for, and what was selected then ([MusicBrowser]). */
+private class AskedTracks(val tracks: List<Track>, val chosen: Set<Any>)
+
 /** 1.6.0: how the page's top stood when a group's page opened over the groups ([MusicBrowser]); plain. */
 private class TopBefore {
     var over = false
@@ -1783,10 +1918,15 @@ internal const val LEADING_ITEM = "\u0000leading"
 
 /**
  * An album's, an artist's or a folder's menu (right click, long press): play, queue, convert; its
- * tracks' files shared together, the first one shown in its folder. 1.6.0: with [view], an album's artist too.
+ * tracks' files shared together, the first one shown in its folder. 1.6.0: an album's artist too ([artist] false: on the
+ * artist's own page); "Sil…" of what is in the group when it is answered ([MusicActions.deleteOf]).
  */
-internal fun groupMenu(res: android.content.res.Resources, group: MusicGroup, actions: MusicActions, view: MusicView? = null): List<MenuEntry> =
-    tracksMenu(res, group.tracks, actions, more = if (view == null) emptyList() else artistEntry(res, view, group))
+internal fun groupMenu(res: android.content.res.Resources, group: MusicGroup, actions: MusicActions, view: MusicView, artist: Boolean = true): List<MenuEntry> =
+    tracksMenu(res, group.tracks, actions, more = if (artist) artistEntry(res, view, group) else emptyList(), delete = actions.deleting(view, group))
+
+/** 1.6.0: "Sil…" of [group]'s tracks; null where tracks cannot be deleted. */
+internal fun MusicActions.deleting(view: MusicView, group: MusicGroup): ((List<Track>) -> Unit)? =
+    if (delete == null) null else ({ tracks -> deleteOf(view, group, tracks) })
 
 /**
  * [tracks]' menu: a group's, or (Desktop Kit 1.0) the table's selection's, opened on one of the selected rows, with
@@ -1800,6 +1940,7 @@ internal fun tracksMenu(
     rate: Boolean = false,
     play: Boolean = true,
     more: List<MenuEntry> = emptyList(),
+    delete: ((List<Track>) -> Unit)? = actions.delete,
 ): List<MenuEntry> {
     val share = actions.share
     val reveal = actions.reveal
@@ -1817,8 +1958,8 @@ internal fun tracksMenu(
         if (first != null) share?.let { MenuEntry.Item(res.getString(R.string.nag_media_share), { it(tracks) }, icon = NagIcons.Share) } else null,
         if (first != null) reveal?.let { MenuEntry.Item(res.getString(R.string.nag_media_reveal), { it(first) }, icon = NagIcons.Folder) } else null,
         // 1.3.0: last, apart: it takes the files away
-        if (first != null && actions.delete != null) MenuEntry.Separator else null,
-        if (first != null) actions.delete?.let { delete -> MenuEntry.Item(res.getString(R.string.nag_delete), { delete(tracks) }, icon = NagIcons.Delete, destructive = true) } else null,
+        if (first != null && delete != null) MenuEntry.Separator else null,
+        if (first != null && delete != null) MenuEntry.Item(res.getString(R.string.nag_delete), { delete(tracks) }, icon = NagIcons.Delete, destructive = true) else null,
     )
 }
 
@@ -1955,7 +2096,7 @@ private fun TrackPane(
         OnAgain(state.tops) { if (reducedMotion) tableState.scrollToItem(0) else tableState.animateScrollToItem(0) }
         TrackTable(
             shown, state, actions, stats, selection, tableState, playing, state.columns, effectiveSort(state),
-            here = if (state.view == MusicView.Albums) remember(group.key) { setOf(group.key) } else emptySet(),
+            here = if (state.view == MusicView.Albums) remember(group.key, group.tracks) { MusicLibrary.albumKeys(group) } else emptySet(),
             appear = appear,
         )
     }
@@ -2110,17 +2251,18 @@ internal fun columnMenu(
     words: ColumnMenuWords? = null,
     clicked: MusicColumn? = null,
 ): List<MenuEntry> {
+    val shown = state.tableColumns
     val toggles = MusicColumn.entries.filter { it != MusicColumn.Title }.map { column ->
         val label = labels.getValue(column)
         // 1.6.0: chosen, and not in the table now: the chooser says why
-        val cramped = words != null && column in state.noRoom && column in state.columns
-        MenuEntry.Item(if (cramped && words != null) words.noRoom.format(label) else label, { state.toggle(column) }, checked = column in state.columns)
+        val cramped = words != null && column in state.noRoom && column in shown
+        MenuEntry.Item(if (cramped && words != null) words.noRoom.format(label) else label, { state.toggle(column) }, checked = column in shown)
     }
     if (words == null) return toggles
     // 1.6.0: past the next column in sight, not past one there is no room for
-    val seen = state.columns - state.noRoom.toSet()
+    val seen = shown - state.noRoom.toSet()
     val at = clicked?.let { seen.indexOf(it) } ?: -1
-    fun step(to: Int): Int = state.columns.indexOf(seen[to]) - state.columns.indexOf(clicked)
+    fun step(to: Int): Int = shown.indexOf(seen[to]) - shown.indexOf(clicked)
     val moves = if (clicked == null || at < 0) emptyList() else listOf(
         MenuEntry.Separator,
         MenuEntry.Item(words.moveLeft, { state.move(clicked, step(at - 1)) }, icon = NagIcons.ChevronLeft, enabled = at > 0),

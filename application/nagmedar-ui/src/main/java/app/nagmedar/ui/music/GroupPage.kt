@@ -94,7 +94,10 @@ internal fun OnAgain(tops: SharedFlow<Unit>?, enabled: Boolean = true, action: s
  * page's own button.
  */
 internal fun pageMenu(res: Resources, view: MusicView, group: MusicGroup, tracks: List<Track>, actions: MusicActions, cover: List<MenuEntry>): List<MenuEntry> =
-    tracksMenu(res, tracks, actions, play = false, more = artistEntry(res, view, group) + (if (cover.isEmpty()) cover else listOf(MenuEntry.Separator) + cover))
+    tracksMenu(
+        res, tracks, actions, play = false, more = artistEntry(res, view, group) + (if (cover.isEmpty()) cover else listOf(MenuEntry.Separator) + cover),
+        delete = actions.deleting(view, group),
+    )
 
 /** 1.6.0: "Sanatçıya git" of an album's menu; nothing for another group, or an album without an artist. */
 internal fun artistEntry(res: Resources, view: MusicView, group: MusicGroup): List<MenuEntry> {
@@ -126,7 +129,7 @@ internal fun pageLine(group: MusicGroup, view: MusicView): String {
 @Composable
 internal fun ArtistArt(group: MusicGroup, letter: Float, modifier: Modifier = Modifier, read: Dp = 96.dp) {
     val colors = NagTheme.colors
-    val track = remember(group.key, group.tracks.size) { group.tracks.maxByOrNull { it.year ?: 0 }?.let(CoverTrack::of) }
+    val track = remember(group.key, group.tracks) { group.tracks.maxByOrNull { it.year ?: 0 }?.let(CoverTrack::of) }
     val image = rememberCover(track, with(LocalDensity.current) { read.roundToPx() })
     Box(modifier.clip(CircleShape).background(colors.selection), contentAlignment = Alignment.Center) {
         if (image != null) {

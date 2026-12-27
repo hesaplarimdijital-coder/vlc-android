@@ -188,7 +188,7 @@ private fun WideGroupRow(
                 maxLines = if (largeText()) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(groupLine(group, view, brief = true), style = designText(12f, 17f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ArtistFirstLine(groupLine(group, view, brief = true), group.artist, designText(12f, 17f), colors.textSecondary)
             if (view == MusicView.Albums) {
                 ListeningTrace(group.tracks, stats, playing, Modifier.padding(top = 4.dp).fillMaxWidth(), tick = 5.dp, gap = 2.dp, height = 3.dp, low = 3.dp)
             }

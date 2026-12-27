@@ -305,6 +305,11 @@
         <item quantity="one">%d track</item>
         <item quantity="other">%d tracks</item>
     </plurals>
+    <!-- 1.6.0: how often a track was played, in the line under its name -->
+    <plurals name="nag_music_plays">
+        <item quantity="one">%d play</item>
+        <item quantity="other">%d plays</item>
+    </plurals>
     <string name="nag_library_loading">Loading the library…</string>
     <string name="nag_unknown_artist">Unknown artist</string>
     <string name="nag_column_title">Title</string>

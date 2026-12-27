@@ -155,7 +155,7 @@ private class ArtistPageArgs(
 
     /** An album's menu; its artist in it only for another's. */
     fun menu(res: Resources, album: MusicGroup, own: Boolean): List<MenuEntry> =
-        groupMenu(res, album, actions.playingFrom(groupSource(MusicView.Albums, album)), if (own) null else MusicView.Albums)
+        groupMenu(res, album, actions.playingFrom(groupSource(MusicView.Albums, album)), MusicView.Albums, artist = !own)
 
     /** By the uri of the first track of each album's, that album's heading. */
     fun headings(): Map<String, ArtistSection> = if (!grouped) emptyMap() else page.sections(state.oldestFirst).associateBy { it.tracks.first().uri }
@@ -235,13 +235,22 @@ private fun PhoneArtistList(
                     modifier = Modifier.padding(horizontal = 8.dp),
                     // under its album its number there; else its cover, its album and its length
                     number = if (args.grouped) numberOf(track) else null,
-                    line = if (args.grouped) otherArtist(track, args.artist) else listOfNotNull(album, formatDuration(track.durationMs)).joinToString(" · "),
+                    line = if (args.grouped) otherArtist(track, args.artist) else listOfNotNull(played(args, track), album, formatDuration(track.durationMs)).joinToString(" · "),
                     here = args.here,
+                    longTitle = true,
                 )
             }
         }
         PhoneSelectionBar(args.tracks, args.selection, args.actions, chipsRoom)
     }
+}
+
+/** How often [track] was played ("34 çalınma"), first in its line where the tracks are in order by it; null in another order, or for none. */
+@Composable
+private fun played(args: ArtistPageArgs, track: Track): String? {
+    if ((args.state.sort?.column ?: if (args.state.artistOrder == ArtistOrder.Plays) MusicColumn.Plays else null) != MusicColumn.Plays) return null
+    val plays = args.stats[track.statsKey]?.plays?.takeIf { it > 0 } ?: return null
+    return pluralStringResource(R.plurals.nag_music_plays, plays, plays)
 }
 
 /** The artist of [track] where the page's own is not the one. */
@@ -278,8 +287,6 @@ private fun WideArtistPage(
     val page = args.page
     val ready = tracks.isNotEmpty()
     val headings = remember(page, args.grouped, state.oldestFirst) { args.headings() }
-    // in another order the album stands in each row, unless other columns were chosen
-    val columns = if (!args.grouped && state.columns == MusicColumn.ARTIST_DEFAULT) MusicColumn.ARTIST_FLAT_DEFAULT else state.columns
     Column(Modifier.fillMaxSize().padding(start = if (showBack) WIDE_MARGIN - 8.dp else 16.dp, end = WIDE_MARGIN)) {
         WideGroupHeader(
             args.artist, MusicView.Artists, args.stats, args.playing,
@@ -292,7 +299,8 @@ private fun WideArtistPage(
             TrackSelectionBar(tracks, args.selection, args.actions, Modifier.padding(vertical = NagTheme.dimens.gapXs))
         }
         TrackTable(
-            tracks, state, args.actions, args.stats, args.selection, listState, args.playing, columns,
+            // in another order the album stands in each row, unless other columns were chosen
+            tracks, state, args.actions, args.stats, args.selection, listState, args.playing, state.tableColumns,
             sort = state.sort ?: when (state.artistOrder) {
                 ArtistOrder.Album -> null
                 ArtistOrder.Plays -> MusicSort(MusicColumn.Plays, false)
@@ -310,7 +318,8 @@ private fun WideArtistPage(
                         PartHeading(stringResource(R.string.nag_music_appears_on), Modifier)
                         WideOthers(args, allOthers, onAllOthers)
                     }
-                    TracksHeading(args, Modifier) { ColumnsIconButton(state) }
+                    // beside the artists the toolbar has them
+                    TracksHeading(args, Modifier) { if (showBack) ColumnsIconButton(state) }
                 }
             },
             rowHeading = if (headings.isEmpty()) null else ({ track, _ -> headings[track.uri]?.let { section -> { SectionHeading(args, section, Modifier) } } }),
@@ -523,7 +532,7 @@ private fun OtherAlbumRow(args: ArtistPageArgs, album: MusicGroup, modifier: Mod
             Column(Modifier.weight(1f)) {
                 Text(title, style = designText(15f, 20f, FontWeight.SemiBold), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val line = listOfNotNull(album.artist, album.year?.toString()).joinToString(" · ")
-                Text(line, style = designText(13f, 17f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                ArtistFirstLine(line, album.artist, designText(13f, 17f), colors.textSecondary)
             }
         }
     }

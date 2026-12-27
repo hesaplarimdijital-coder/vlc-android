@@ -70,6 +70,7 @@ import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.formatDuration
+import app.nagmedar.ui.shell.LocalDetailCovered
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.stats.TrackStats
@@ -291,7 +292,7 @@ private fun PhoneGroupRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 val large = largeText()
-                Text(groupLine(group, view, brief = large), style = designText(13f, 18f), color = colors.textSecondary, maxLines = if (large) 2 else 1, overflow = TextOverflow.Ellipsis)
+                ArtistFirstLine(groupLine(group, view, brief = large), group.artist, designText(13f, 18f), colors.textSecondary, maxLines = if (large) 2 else 1)
                 if (view == MusicView.Albums) ListeningTrace(group.tracks, stats, playing, Modifier.padding(top = 5.dp).fillMaxWidth(), tick = 7.dp, gap = 2.dp)
             }
         }
@@ -349,7 +350,7 @@ internal fun PhoneTrackList(
     val large = largeText()
     // 1.6.0: an album's tracks do not say its artist again, only another's
     val albumArtist = group.artist?.takeIf { state.view == MusicView.Albums }
-    val here = remember(group.key, state.view) { if (page && state.view == MusicView.Albums) setOf(group.key) else emptySet() }
+    val here = remember(group.key, group.tracks, state.view, page) { if (page && state.view == MusicView.Albums) MusicLibrary.albumKeys(group) else emptySet() }
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.fillMaxSize().testTag("music-tracks"),
@@ -440,6 +441,8 @@ internal fun PhoneTrackItem(
     number: String? = null,
     line: String? = null,
     here: Set<String> = emptySet(),
+    /** 1.6.0: a long title takes a second line though the row has a cover (an artist's page, in all its orders). */
+    longTitle: Boolean = false,
 ) {
     val res = LocalContext.current.resources
     val pointer = NagTheme.inputMode == InputMode.Pointer
@@ -461,7 +464,7 @@ internal fun PhoneTrackItem(
         sheetTitle = track.title,
     ) {
         PhoneTrackRow(
-            track, number, line?.takeIf { it.isNotEmpty() }, playing = track.uri == playing, chosen = chosen, selecting = selection.selecting, menu = menu,
+            track, number, line?.takeIf { it.isNotEmpty() }, playing = track.uri == playing, chosen = chosen, selecting = selection.selecting, menu = menu, longTitle = longTitle,
             modifier = actions.rowModifier(track, atOnce = { track.uri in selection }) {
                 if (track.uri in selection && selection.count > 1) shown.filter { it.uri in selection } else listOf(track)
             },
@@ -487,6 +490,7 @@ private fun PhoneTrackRow(
     selecting: Boolean,
     menu: () -> List<MenuEntry>,
     modifier: Modifier = Modifier,
+    longTitle: Boolean = false,
     onClick: () -> Unit,
 ) {
     val colors = NagTheme.colors
@@ -494,6 +498,7 @@ private fun PhoneTrackRow(
     val state = interaction.collectState()
     val shape = RoundedCornerShape(12.dp)
     val paged = number != null
+    val twoLines = paged || longTitle || largeText()
     // while a selection is being made its colour is the selection's alone
     val lit = chosen || (paged && playing && !selecting)
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -506,7 +511,7 @@ private fun PhoneTrackRow(
                 .background(stateBackground(state, lit))
                 .semantics { if (selecting || chosen) selected = chosen }
                 .nagClickable(interaction, onClick)
-                .padding(horizontal = 8.dp, vertical = if (paged || largeText()) 6.dp else 0.dp),
+                .padding(horizontal = 8.dp, vertical = if (twoLines) 6.dp else 0.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -530,7 +535,7 @@ private fun PhoneTrackRow(
                         playing -> colors.accentText
                         else -> colors.text
                     },
-                    maxLines = if (paged || largeText()) 2 else 1,
+                    maxLines = if (twoLines) 2 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (line != null) {
@@ -557,7 +562,7 @@ internal fun PhoneGroupPageHeader(group: MusicGroup, view: MusicView, shown: Lis
     val ready = shown.isNotEmpty()
     Column(Modifier.fillMaxWidth().testTag("music-group-header")) {
         if (band != null) {
-            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand())
+            EbruBand(band.inks, band.statusTop + PHONE_PAGE_BAND, Modifier.reportsBand(covered = LocalDetailCovered.current))
         } else {
             Spacer(Modifier.height(chipsRoom))
         }

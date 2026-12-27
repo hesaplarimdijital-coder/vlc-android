@@ -1,6 +1,9 @@
 package app.nagmedar.ui.music
 
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -8,7 +11,14 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.nagmedar.tags.ContentRef
+import app.nagmedar.tags.TagMap
+import app.nagmedar.ui.tags.LibraryIndexer
+import app.nagmedar.ui.tags.MemoryTags
+import app.nagmedar.ui.tags.TagCenter
 import app.nagmedar.ui.theme.NagmedarTheme
+import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -60,5 +70,75 @@ class TrackDeletionTest {
         compose.waitForIdle()
         assertEquals(emptyList<List<MediaWrapper>>(), deleted)
         assertNull(TrackDeleteRequest.pending)
+    }
+
+    // ------------------------------------------------------------ 1.6.0: a whole group's "Sil…"
+
+    @After
+    fun nothingAsked() {
+        TagCenter.forgetWritten()
+        TrackDeleteRequest.answered()
+    }
+
+    private val gece = listOf("Sis", "Kuyu", "Ayaz").mapIndexed { i, title ->
+        Track(i + 1L, "file:///m/$i.flac", title, "Ada", null, "Gece", "Pop", 2019, i + 1, 1, 200_000, "/m")
+    }
+    private var library by mutableStateOf(MusicLibrary(gece))
+
+    private fun askForGece() {
+        val actions = ServiceMusicActions(compose.activity, gece.associate { it.uri to media(it.uri) }, canDelete = true, library = { library })
+        val album = library.groups(MusicView.Albums).single { it.title == "Gece" }
+        actions.deleteOf(MusicView.Albums, album, album.tracks)
+    }
+
+    private val deleted = mutableListOf<List<String>>()
+
+    private fun answer() {
+        compose.onNodeWithTag("delete-confirm").performClick()
+        compose.waitForIdle()
+    }
+
+    /** The library read again under the open question: the track that has left the album is neither named nor deleted. */
+    @Test
+    fun aTrackThatLeavesTheAlbumUnderTheQuestionStays() {
+        askForGece()
+        compose.setContent { NagmedarTheme { TrackDeleteHost(delete = { files -> deleted += files.map { it.uri.toString() } }) } }
+        compose.onNodeWithText("3 parça silinsin mi?").assertExists()
+        compose.runOnIdle { library = MusicLibrary(gece.map { if (it.title == "Kuyu") it.copy(album = "Başka") else it }) }
+        compose.waitForIdle()
+        compose.onNodeWithText("2 parça silinsin mi?").assertExists()
+        compose.onNodeWithText("Kuyu · Ada").assertDoesNotExist()
+        answer()
+        assertEquals(listOf(listOf(gece[0].uri, gece[2].uri)), deleted)
+    }
+
+    /** Saved in the tag editor a moment ago, the library not having read it yet: out of the album already. */
+    @Test
+    fun aTrackJustRetaggedIsNotDeletedWithItsOldAlbum() {
+        val tags = MemoryTags()
+        val kuyu = ContentRef(gece[1].uri)
+        tags.put(kuyu, "TITLE" to listOf("Kuyu"), "ARTIST" to listOf("Ada"), "ALBUM" to listOf("Başka"))
+        // a title alone changed: on the album still
+        tags.put(ContentRef(gece[0].uri), "TITLE" to listOf("Sisli"), "ARTIST" to listOf("Ada"), "ALBUM" to listOf("Gece"), "DATE" to listOf("2019"))
+        runBlocking { LibraryIndexer(compose.activity, tags, quietMs = 3_600_000).rescan(listOf(kuyu, ContentRef(gece[0].uri))) }
+        askForGece()
+        compose.setContent { NagmedarTheme { TrackDeleteHost(delete = { files -> deleted += files.map { it.uri.toString() } }) } }
+        compose.onNodeWithText("2 parça silinsin mi?").assertExists()
+        answer()
+        assertEquals(listOf(listOf(gece[0].uri, gece[2].uri)), deleted)
+        // put back by "Geri al": on it again
+        TagCenter.wrote(kuyu, TagMap.of("ARTIST" to listOf("Ada"), "ALBUM" to listOf("Gece")))
+        askForGece()
+        assertEquals(3, TrackDeleteRequest.pending!!.deletable.size)
+    }
+
+    /** All of it moved away: nothing left to delete, and the button says so. */
+    @Test
+    fun anAlbumEmptiedUnderTheQuestionDeletesNothing() {
+        askForGece()
+        library = MusicLibrary(gece.map { it.copy(artist = "Deniz") })
+        compose.setContent { NagmedarTheme { TrackDeleteHost(delete = { files -> deleted += files.map { it.uri.toString() } }) } }
+        compose.onNodeWithTag("delete-confirm").assertIsNotEnabled()
+        assertEquals(emptyList<MediaWrapper>(), TrackDeleteRequest.pending!!.files)
     }
 }

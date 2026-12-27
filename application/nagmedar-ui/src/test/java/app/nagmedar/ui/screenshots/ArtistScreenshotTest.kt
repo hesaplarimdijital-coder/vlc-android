@@ -14,6 +14,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -203,6 +206,17 @@ class ArtistScreenshotTest {
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
     fun phoneMostPlayed() = capture("music-artist-phone-light-plays", ThemeMode.Light, InputMode.Touch, act = { scrollTo("Oda") }) { Phone(ada(order = ArtistOrder.Plays)) }
+
+    /** 1.6.0 (the second sweep): the owner's phone: the others' albums in sight; from the artists' list at its top, scrolled. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneOthers() = capture("music-artist-phone-s24-dark-others", ThemeMode.Dark, InputMode.Touch, act = { scrollTo("Parçalar") }) { Phone(ada()) }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun ownersPhoneFromTheList() = capture("music-artist-phone-s24-light-plays", ThemeMode.Light, InputMode.Touch, act = {
+        compose.onAllNodes(hasText("Ada Karan") and hasClickAction()).onFirst().performClick()
+        compose.waitForIdle()
+        scrollTo("Oda")
+    }) { Phone(MusicBrowserState(view = MusicView.Artists, artistOrder = ArtistOrder.Plays)) }
 
     @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
     fun phoneEnglish() = capture("music-artist-phone-light-en", ThemeMode.Light, InputMode.Touch) { Phone(ada(), "en") }
