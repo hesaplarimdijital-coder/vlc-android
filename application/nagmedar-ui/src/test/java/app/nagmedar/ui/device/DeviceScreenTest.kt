@@ -3,11 +3,17 @@ package app.nagmedar.ui.device
 import android.content.Context
 import android.provider.DocumentsContract
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -15,12 +21,16 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.NagmedarPreferences
+import app.nagmedar.ui.TestShell
 import app.nagmedar.ui.network.EntryKind
+import app.nagmedar.ui.shell.Destination
 import app.nagmedar.ui.shell.LocalNavKind
 import app.nagmedar.ui.shell.NavKind
+import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
@@ -182,14 +192,71 @@ class DeviceScreenTest {
     @Test
     fun anOpenFolderKeepsItsStateWhenTheWindowSavesIt() {
         val restoration = StateRestorationTester(compose)
+        val device = SampleDevice()
         restoration.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { DeviceScreen(prefs, SampleDevice()) }
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { DeviceScreen(prefs, device) }
         }
         compose.onNodeWithText("Dahili depolama").performClick()
-        waitFor("tone.mp3")
+        waitFor("Music")
+        compose.onNodeWithText("Music").performClick()
+        waitFor("walk.mp3")
         restoration.emulateSavedInstanceStateRestore()
         compose.waitForIdle()
+        // 1.6.0: the folder itself (a tablet turned, a DeX window made again), with the way back up
+        waitFor("walk.mp3")
+        back()
+        waitFor("tone.mp3")
+        back()
         waitFor("Depolama ve diskler")
+    }
+
+    @Test
+    fun aPickedFolderStaysOpenTooAndIsReadAnew() {
+        val restoration = StateRestorationTester(compose)
+        val device = SampleDevice()
+        restoration.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) { DeviceScreen(prefs, device) }
+        }
+        compose.onNodeWithText("Arşiv").performClick()
+        waitFor("a.flac")
+        val before = device.lists
+        restoration.emulateSavedInstanceStateRestore()
+        waitFor("a.flac")
+        assertEquals("read once more", before + 1, device.lists)
+    }
+
+    /** 1.6.0: on a tablet another destination and back: the folder is open as it was left, its list where it was. */
+    @Test
+    @Config(qualifiers = "tr-w1280dp-h800dp-mdpi")
+    fun anotherDestinationAndBackFindsTheFolderOpen() {
+        val device = LongDevice()
+        compose.setContent {
+            NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
+                TestShell(WidthClass.Large, startDestination = Destination.Device) { destination, _ ->
+                    if (destination == Destination.Device) DeviceScreen(prefs, device) else Text("page ${destination.route}")
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Dahili depolama").performClick()
+        waitFor("Music")
+        compose.onNodeWithText("Music").performClick()
+        waitFor("parça 000.mp3")
+        compose.onNode(hasScrollToNodeAction() and hasAnyDescendant(hasText("parça 000.mp3"))).performScrollToNode(hasText("parça 150.mp3"))
+        compose.waitForIdle()
+        compose.onNodeWithText("Radyo").performClick()
+        waitFor("page radio")
+        compose.waitForIdle()
+        assertEquals(false, shown("parça 150.mp3"))
+        compose.onNodeWithText("Bu cihaz").performClick()
+        waitFor("parça 150.mp3")
+        compose.waitForIdle()
+        assertEquals("the list is where it was", false, shown("parça 000.mp3"))
+        // up and into another folder: its own top, not the last one's place
+        compose.onNode(hasText("Dahili depolama") and hasAnyAncestor(hasTestTag("device-trail"))).performClick()
+        waitFor("Other")
+        compose.onNodeWithText("Other").performClick()
+        waitFor("parça 000.mp3")
     }
 }
 
@@ -203,12 +270,15 @@ private fun entry(name: String, location: DeviceLocation, kind: EntryKind, size:
 
 /** The internal storage with a Music folder and a file, and a picked folder of two documents. */
 private class SampleDevice : DeviceSource {
+    var lists = 0
+        private set
+
     override suspend fun roots() = listOf(
         DeviceRoot("", RootKind.Internal, DRIVE, totalBytes = 128_000_000_000L, freeBytes = 52_100_000_000L),
         DeviceRoot("Arşiv", RootKind.Picked, PICKED, tree = TREE),
     )
 
-    override suspend fun list(location: DeviceLocation): List<DeviceEntry>? = when (location) {
+    override suspend fun list(location: DeviceLocation): List<DeviceEntry>? = when (location.also { lists++ }) {
         DRIVE -> listOf(
             entry("Music", MUSIC, EntryKind.Folder),
             entry("tone.mp3", DeviceLocation.Path("/storage/emulated/0/tone.mp3"), EntryKind.Audio, 480_000),
@@ -219,6 +289,22 @@ private class SampleDevice : DeviceSource {
             entry("b.flac", DeviceLocation.Document(TREE, "primary:Arşiv/b.flac"), EntryKind.Audio, 26_000_000),
         )
         else -> null
+    }
+}
+
+private val OTHER = DeviceLocation.Path("/storage/emulated/0/Other")
+
+/** The internal storage with two folders of two hundred files each: more than a window shows. */
+private class LongDevice : DeviceSource {
+    override suspend fun roots() = listOf(DeviceRoot("", RootKind.Internal, DRIVE, totalBytes = 128_000_000_000L, freeBytes = 52_100_000_000L))
+
+    override suspend fun list(location: DeviceLocation): List<DeviceEntry>? = when (location) {
+        DRIVE -> listOf(entry("Music", MUSIC, EntryKind.Folder), entry("Other", OTHER, EntryKind.Folder))
+        is DeviceLocation.Path -> (0 until 200).map { i ->
+            val name = "parça %03d.mp3".format(i)
+            entry(name, DeviceLocation.Path("${location.path}/$name"), EntryKind.Audio, 720_000)
+        }
+        is DeviceLocation.Document -> null
     }
 }
 
