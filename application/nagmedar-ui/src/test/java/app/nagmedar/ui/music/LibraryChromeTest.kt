@@ -418,7 +418,7 @@ class LibraryChromeTest {
         }
         compose.waitForIdle()
         compose.onNodeWithText("Ara", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("Albüm, sanatçı ya da parça", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithText("Müzik, podcast ya da radyo ara", useUnmergedTree = true).assertDoesNotExist()
     }
 
     /** An album's name beside a title's room; the columns a narrow table keeps are those it kept. */
