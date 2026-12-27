@@ -153,7 +153,8 @@ class OwnersPhoneTest {
     @Test
     fun whatAWaitingJobWaitsForIsWhole() {
         show {
-            Column {
+            // the page's margins beside it
+            Column(Modifier.padding(horizontal = 16.dp)) {
                 ConvertStatusBar(
                     ConvertStatus.Running("a1", ConvertProgress(7, 12, "Göç", 0.1, 6, 1, 0, waiting = ConvertReason.Battery), queued = 0),
                     onCancel = {}, onDetails = {}, onDismiss = {},
