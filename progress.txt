@@ -1,0 +1,9 @@
+1477 s, 140 steps, pass phone-tr, 0 crashes
+133 phone-tr Open Daha fazla (overflow) ok
+134 phone-tr Settings ok
+135 phone-tr Settings scroll 1 ok
+136 phone-tr Settings scroll 2 ok
+137 phone-tr Settings scroll 3 ok
+138 phone-tr Settings scroll 4 ok
+139 phone-tr Settings scroll 5 ok
+140 phone-tr Settings scroll 6 ok
