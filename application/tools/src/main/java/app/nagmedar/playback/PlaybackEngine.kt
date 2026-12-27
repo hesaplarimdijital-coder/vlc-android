@@ -116,3 +116,33 @@ object PreviousRule {
         return timeMs in 0 until WINDOW_MS
     }
 }
+
+/** What a press of Next comes to ([NextRule]). */
+enum class NextPress {
+    /** To the next item of the queue. */
+    Goes,
+
+    /** Forward in the podcast episode that plays, as its own button: [SessionButtons.EPISODE_FORWARD_S]. */
+    Forward,
+
+    /** Nothing: what plays goes on. */
+    Stays,
+}
+
+/**
+ * 1.6.0 (the owner's finding Y1): what Next does, the same for every surface that has it (the bars, the keys, a headset,
+ * the notification, the media session, Android Auto, the widget, remote access). It never stops what plays: with nothing
+ * after it, music and a station go on as they were, and a podcast episode goes [SessionButtons.EPISODE_FORWARD_S] on,
+ * as the button in Next's place does, but never past its end.
+ */
+object NextRule {
+    /**
+     * [hasNext]: something follows, itself again when the queue of one repeats ([itself]): an [episode] would lose its
+     * place by that and a station (not [seekable]) its sound for a moment, so neither starts over.
+     */
+    fun of(hasNext: Boolean, itself: Boolean, episode: Boolean, seekable: Boolean, timeMs: Long, lengthMs: Long): NextPress = when {
+        hasNext && !(itself && (episode || !seekable)) -> NextPress.Goes
+        episode && seekable && lengthMs - timeMs > SessionButtons.EPISODE_FORWARD_S * 1_000L -> NextPress.Forward
+        else -> NextPress.Stays
+    }
+}

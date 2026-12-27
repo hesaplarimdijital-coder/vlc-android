@@ -72,12 +72,16 @@ import app.nagmedar.ui.lyrics.PlayingLyrics
 import app.nagmedar.ui.playback.Artwork
 import app.nagmedar.ui.playback.ChapterStrip
 import app.nagmedar.ui.playback.PlaybackActions
+import app.nagmedar.ui.playback.PlayerLinks
+import app.nagmedar.ui.playback.PlayingKind
+import app.nagmedar.ui.playback.PlayingTransport
 import app.nagmedar.ui.playback.ProgressTimeline
 import app.nagmedar.ui.playback.QueueEntry
 import app.nagmedar.ui.playback.ServicePlayerBarActions
 import app.nagmedar.ui.playback.playbackPositionMs
 import app.nagmedar.ui.playback.playbackRate
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingTransport
 import app.nagmedar.ui.playback.rememberChapterMarks
 import app.nagmedar.ui.playback.rememberNowPlaying
 import app.nagmedar.ui.playback.rememberPlayQueue
@@ -93,6 +97,7 @@ import app.nagmedar.ui.visual.PlayingVisualizer
 import kotlin.math.min
 import android.support.v4.media.session.PlaybackStateCompat
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.media.PlaylistManager
 
 /** What the now playing panel shows (S-1001): from the playback service, or made up in tests. */
@@ -113,6 +118,8 @@ data class NowPlayingInfo(
     val rate: Float = 1f,
     /** 1.6.0: it reaches the output untouched: a small word beside the format. */
     val bitPerfect: Boolean = false,
+    /** 1.6.0: the buttons it has: music's, a podcast's. */
+    val transport: PlayingTransport = PlayingTransport(),
 )
 
 /**
@@ -164,6 +171,8 @@ fun NowPlayingPanel(
     transport: PanelTransport? = null,
     upNextFrom: Int = 0,
     inks: EbruInks = EbruInks.Default,
+    /** 1.6.0: the whole queue, from the heading of the next tracks. */
+    onQueue: (() -> Unit)? = null,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
@@ -177,6 +186,7 @@ fun NowPlayingPanel(
             }
             DesignedPlaying(
                 info, progress, waveform, upNext, upNextFrom, transport, onSeek, onPlayUpNext, artwork, inks, links,
+                onQueue = onQueue,
                 below = {
                     Column(Modifier.padding(top = 26.dp), verticalArrangement = Arrangement.spacedBy(dimens.gapS)) {
                         // S-611: what plays, drawn, while it is on (the panel's menu)
@@ -259,7 +269,7 @@ internal fun PlayingArtistAlbum(info: NowPlayingInfo, links: Links, style: TextS
         modifier.testTag("now-playing-artist-album"),
         onArtist = links.artist,
         onAlbum = links.album,
-        artistLabel = stringResource(R.string.nag_music_open_artist),
+        artistLabel = stringResource(if (info.transport.kind == PlayingKind.Episode) R.string.nag_player_open_show else R.string.nag_music_open_artist),
         albumLabel = stringResource(R.string.nag_music_open_album),
         stacked = true,
         item = info.title,
@@ -453,8 +463,9 @@ fun MusicNowPlaying(
     below: (@Composable () -> Unit)? = null,
     /** 1.1.2: the panel as the design draws it, with its transport and the next four tracks ([DesignedPlaying]). */
     designed: Boolean = false,
-    /** 1.6.0: the format opens "Sinyal yolu" (the inspector's view of it). */
+    /** 1.6.0: the format opens "Sinyal yolu" (the inspector's view of it), the next tracks' heading "Sıra". */
     onSignalPath: (() -> Unit)? = null,
+    onQueue: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val prefs = rememberNagmedarPreferences()
@@ -463,27 +474,17 @@ fun MusicNowPlaying(
     // S-808: its stars
     val stats by TrackStatsIndex.stats.collectAsState()
     LaunchedEffect(Unit) { TrackStatsIndex.follow(context) }
-    val key = media?.let(::statsKey)
     val progress by rememberPlaybackProgress(nowPlaying)
     val waveform = rememberWaveform(media?.uri?.toString())
     val queue = rememberPlayQueue()
     val path = rememberSignalPath()
     val upNext = if ((withQueue || designed) && queue.current >= 0) queue.entries.drop(queue.current + 1) else emptyList()
     // 1.1.2: the design's transport, on the playback service
-    val shuffling by PlaylistManager.shuffling.collectAsState()
-    val repeating by PlaylistManager.repeating.collectAsState()
-    val context2 = LocalContext.current
-    val barActions = remember(context2) { ServicePlayerBarActions(context2) }
-    val transport = if (!designed) null else PanelTransport(
-        shuffling = shuffling,
-        repeating = repeating != PlaybackStateCompat.REPEAT_MODE_NONE,
-        repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
-        onTogglePlay = barActions::togglePlayPause,
-        onPrevious = barActions::previous,
-        onNext = barActions::next,
-        onShuffle = barActions::shuffle,
-        onRepeat = barActions::cycleRepeat,
-    )
+    val transport = if (designed) rememberPanelTransport() else null
+    // 1.6.0: what plays decides its buttons; an episode has no stars, and its show's name leads to the show
+    val what = rememberPlayingTransport(media)
+    val podcast = what.kind == PlayingKind.Episode
+    val key = media?.takeIf { !podcast }?.let(::statsKey)
     val inks = rememberEbruInks(media)
     // S-1004: the lyrics in place of the artwork and the queue, until turned off
     var lyricsShown by rememberSaveable { mutableStateOf(false) }
@@ -496,7 +497,7 @@ fun MusicNowPlaying(
         NowPlayingInfo(
             title = it.nowPlaying ?: it.title ?: "",
             artist = it.artistName,
-            album = it.albumName,
+            album = if (podcast) null else it.albumName,
             format = path?.let { p -> formatLine(p) },
             lengthMs = length,
             playing = nowPlaying.playing,
@@ -504,6 +505,7 @@ fun MusicNowPlaying(
             chapters = chapters,
             rate = playbackRate(),
             bitPerfect = path?.bitPerfect == true,
+            transport = what,
         )
     }
     // 1.6.0: the rating's window, opened by the stars
@@ -537,17 +539,42 @@ fun MusicNowPlaying(
         onStepChapter = { forward -> ChapterSteps.step(forward) },
         onSeekToMs = PlaybackActions::seekToMs,
         // the music view beside the pane opens the artist's or the album's tracks; the pane stays
-        onOpenArtist = artistLink?.let { link -> { MusicLinks.open(link) } },
-        onOpenAlbum = albumLink?.let { link -> { MusicLinks.open(link) } },
+        onOpenArtist = if (podcast) PlayerLinks::openShow else artistLink?.let { link -> { MusicLinks.open(link) } },
+        onOpenAlbum = albumLink?.takeIf { !podcast }?.let { link -> { MusicLinks.open(link) } },
         below = below,
         transport = transport,
         upNextFrom = queue.current + 1,
         inks = inks,
+        onQueue = onQueue,
     )
     if (rating && media != null && key != null) {
         val track = remember(media) { media.toTrack(null) }
         RatingDialog(listOf(track), stats, onRate = { stars -> TrackStatsIndex.rate(context, key, stars) }, onDismiss = { rating = false })
     }
+}
+
+/** The panel's buttons on the playback service: its transport's, and (1.6.0) its strip's. */
+@Composable
+internal fun rememberPanelTransport(): PanelTransport {
+    val shuffling by PlaylistManager.shuffling.collectAsState()
+    val repeating by PlaylistManager.repeating.collectAsState()
+    val context = LocalContext.current
+    val bar = remember(context) { ServicePlayerBarActions(context) }
+    return PanelTransport(
+        shuffling = shuffling,
+        repeating = repeating != PlaybackStateCompat.REPEAT_MODE_NONE,
+        repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
+        onTogglePlay = bar::togglePlayPause,
+        onPrevious = bar::previous,
+        onNext = bar::next,
+        onShuffle = bar::shuffle,
+        onRepeat = bar::cycleRepeat,
+        onSkip = bar::skip,
+        onSpeed = bar::setSpeed,
+        // a renderer's volume is the device's own (S-1302), as in the bar
+        volume = if (rememberCastDevice() == null) PlaybackService.instance?.userVolume else null,
+        onVolume = bar::setVolume,
+    )
 }
 
 /** "FLAC 24/96": the source as the engine reads it. 1.6.0: without the output, which "Sinyal yolu" shows. */

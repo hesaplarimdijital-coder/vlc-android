@@ -123,6 +123,7 @@ import app.nagmedar.ui.onboarding.rememberAccessController
 import app.nagmedar.ui.onboarding.scanSources
 import app.nagmedar.ui.playback.PlaybackActions
 import app.nagmedar.ui.playback.PlayerBar
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.playback.QueuePage
 import app.nagmedar.ui.playback.QueuePanelState
 import app.nagmedar.ui.playback.QueueSheet
@@ -443,15 +444,17 @@ private fun NagmedarMain(
         }
         val openNowPlaying: (NavKind) -> Unit = { navKind ->
             val page = PlaybackActions.nowPlayingDestination()
-            if (page == Destination.Music) {
+            // 1.6.0: a podcast's episode has the phone's player too, with its own buttons (it had it as music); in a window
+            // with a rail or the sidebar it opens its show's page, no longer Müzik
+            val inPlayer = page == Destination.Music || (page == Destination.Podcasts && nowPlaying.media?.type == MediaWrapper.TYPE_AUDIO)
+            when {
+                page == null -> Unit
                 // on a phone the mini player grown; 1.0.2: on a tablet and a desktop window the big player over the window
-                when {
-                    navKind == NavKind.BottomBar -> scope.launch { expandingPlayer.expand() }
-                    short -> windowPlayer = true
-                    else -> showPanel()
-                }
-            } else if (page != null) {
-                navigator.navigate(page)
+                inPlayer && navKind == NavKind.BottomBar -> scope.launch { expandingPlayer.expand() }
+                inPlayer && short -> windowPlayer = true
+                page == Destination.Music -> showPanel()
+                page == Destination.Podcasts -> PlayerLinks.openShow()
+                else -> navigator.navigate(page)
             }
         }
         val closePlayer: () -> Unit = {
@@ -464,6 +467,22 @@ private fun NagmedarMain(
             if (musicLink == null) return@LaunchedEffect
             closePlayer()
             navigator.navigate(Destination.Music)
+        }
+        // 1.6.0: a player's link to the show whose episode plays, or to the playlist the music plays from
+        val showAsked = PlayerLinks.show
+        LaunchedEffect(showAsked) {
+            if (!showAsked) return@LaunchedEffect
+            PlayerLinks.showTaken()
+            closePlayer()
+            // a show not subscribed to has no page to open by itself: the Podcasts, where it was opened from
+            PodcastCenter.playing.value?.let { PodcastCenter.requestOpen(it.feedId) }
+            if (navigator.currentRoute != Destination.Podcasts.route) navigator.navigate(Destination.Podcasts)
+        }
+        val playlistAsked = PlayerLinks.playlist
+        LaunchedEffect(playlistAsked) {
+            if (playlistAsked == null) return@LaunchedEffect
+            closePlayer()
+            if (navigator.currentRoute != Destination.Playlists.route) navigator.navigate(Destination.Playlists)
         }
         // nothing plays any more (stopped from the notification, the queue's end): the phone's player goes back to the
         // strip, so that the next track starts on the mini player with the bottom bar shown, not expanded at once
@@ -1052,7 +1071,8 @@ class AppActions(
                 openRadioRecordings()
             }
             ShortcutId.ToggleSidebar -> prefs.updateSidebarCollapsed(!prefs.sidebarCollapsed)
-            ShortcutId.PlayQueue -> queuePanel.toggle()
+            // 1.6.0: Müzik's side panel, while it is on screen, turns to the queue itself
+            ShortcutId.PlayQueue -> if (queuePanel.open || !screenCommands.toggleQueue()) queuePanel.toggle()
             // Desktop Kit 1.0: the music view's inspector, where the window shows one
             ShortcutId.ToggleInspector -> return screenCommands.toggleInspector()
             // S-1504: the card of keys; its button leads to the editor in Settings

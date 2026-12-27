@@ -71,6 +71,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,6 +114,8 @@ import app.nagmedar.ui.playback.PlayFrom
 import app.nagmedar.ui.playback.PlaySource
 import app.nagmedar.ui.playback.PlaySources
 import app.nagmedar.ui.playback.PlayerBarActions
+import app.nagmedar.ui.playback.PlayerLinks
+import app.nagmedar.ui.playback.PlayingKind
 import app.nagmedar.ui.playback.ProgressTimeline
 import app.nagmedar.ui.playback.ServicePlayerBarActions
 import app.nagmedar.ui.playback.TimelineStyle
@@ -128,6 +131,7 @@ import app.nagmedar.ui.playback.rememberPlayQueue
 import app.nagmedar.ui.playback.rememberPlaybackProgress
 import app.nagmedar.ui.playback.rememberPlayingChapters
 import app.nagmedar.ui.playback.rememberPlayingLength
+import app.nagmedar.ui.playback.rememberPlayingTransport
 import app.nagmedar.ui.rememberNagmedarPreferences
 import app.nagmedar.ui.sleep.SleepTimerButton
 import app.nagmedar.ui.sleep.SleepTimerDialog
@@ -156,9 +160,11 @@ import org.videolan.vlc.media.PlaylistManager
  * (the lyrics, the visualiser, the sleep timer, the equaliser, the rating); the artwork large, settling back a little
  * while paused; the line of the lyrics being sung; the title with the artist and the album, and the button that puts
  * the track in a playlist; a slim timeline over a faint band of the waveform; the controls low, where one thumb reaches
- * them; under them where it plays (casting) and the format, which opens the signal path (1.6.0), sharing and the queue.
+ * them; under them the format, which opens the signal path (1.6.0), where it plays (casting), the lyrics and the queue.
  * 1.6.0: the names are whole: the title takes two lines where one does not hold it, the artist and the album stand under
- * each other, and what is still too long scrolls ([PlayingName]). The artwork swiped left plays the next track and right the previous; a pull down, or Back, closes
+ * each other, and what is still too long scrolls ([PlayingName]); what it plays from opens on a tap ([onOpenFrom]); a
+ * podcast's episode has the same page with its own buttons ([NowPlayingInfo.transport]: its speed, back and forward by
+ * seconds, the sleep timer) and without what is music's (the lyrics, the stars, the format). The artwork swiped left plays the next track and right the previous; a pull down, or Back, closes
  * the player: in the phone's expanding sheet ([LocalPlayerSheet]) the sheet's own drag and Back do, so that the
  * player goes down with the finger in one piece (1.0); 1.0.3: standing alone, the window it lies in pulls it as a sheet
  * ([WindowPlayer]). Held sideways, the artwork is on the left and the rest beside it. The artist and the album open their
@@ -203,6 +209,8 @@ fun PhonePlayer(
     tint: Color? = null,
     /** Where what plays comes from; null: "Şimdi çalıyor". */
     from: PlaySource? = null,
+    /** 1.6.0: opens [from]: the album, the artist, the playlist, the show. */
+    onOpenFrom: (() -> Unit)? = null,
     /** S-1004: the line of the synced lyrics being sung, under the artwork (a tap opens the lyrics); null for none. */
     lyricLine: (@Composable (Modifier) -> Unit)? = null,
     /** S-804: the round button beside the title, which puts what plays in a playlist. */
@@ -230,17 +238,12 @@ fun PhonePlayer(
     val insets = LocalWindowRootInsets.current?.padding ?: WindowInsets.safeDrawing
     // 1.2.0: what plays, when it is a file whose tags can be edited
     val playingMedia = rememberNowPlaying().media
-    val editTarget = remember(playingMedia) {
-        playingMedia?.takeIf { it.type == MediaWrapper.TYPE_AUDIO }?.let { media -> media.uri?.toString()?.let { TagTarget.of(it, media.title, media.artistName) } }
+    val podcast = info.transport.kind == PlayingKind.Episode
+    val editTarget = remember(playingMedia, podcast) {
+        playingMedia?.takeIf { !podcast }?.takeIf { it.type == MediaWrapper.TYPE_AUDIO }?.let { media -> media.uri?.toString()?.let { TagTarget.of(it, media.title, media.artistName) } }
     }
     val menu: () -> List<MenuEntry> = {
         listOfNotNull(
-            // S-1004
-            if (lyrics != null && onLyricsShown != null) {
-                MenuEntry.Item(res.getString(R.string.nag_lyrics_title), { onLyricsShown(!lyricsShown) }, icon = NagIcons.Lyrics, checked = lyricsShown)
-            } else {
-                null
-            },
             // S-611: the lyrics come first; turned on, the visualiser takes their place
             if (visualizer != null && onVisualizerShown != null) {
                 MenuEntry.Item(
@@ -255,12 +258,15 @@ fun PhonePlayer(
             } else {
                 null
             },
-            MenuEntry.Item(res.getString(R.string.nag_sc_sleep_timer), { sleepOpen = true }, icon = NagIcons.Sleep),
+            // 1.6.0: a podcast has it among its buttons
+            if (podcast) null else MenuEntry.Item(res.getString(R.string.nag_sc_sleep_timer), { sleepOpen = true }, icon = NagIcons.Sleep),
             onEqualizer?.let { MenuEntry.Item(res.getString(R.string.nag_sc_equalizer), it, icon = NagIcons.Equalizer) },
             // S-808
             onRate?.let { MenuEntry.Item(res.getString(R.string.nag_rate), it, icon = NagIcons.Star) },
             // 1.2.0: the tag editor on what plays, a page over the window
             editTarget?.let { target -> MenuEntry.Item(res.getString(R.string.nag_tag_edit), { TagEditRequest.openPage(listOf(target)) }, icon = NagIcons.Edit) },
+            // 1.6.0: from the bottom row, where the lyrics are now
+            onShare?.let { MenuEntry.Item(res.getString(R.string.nag_player_share), it, icon = NagIcons.Share) },
         )
     }
     BoxWithConstraints(
@@ -325,7 +331,7 @@ fun PhonePlayer(
         val topRow: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().padding(vertical = dimens.gapXs), verticalAlignment = Alignment.CenterVertically) {
                 NagIconButton(NagIcons.ChevronDown, stringResource(R.string.nag_player_close), onClose, modifier = Modifier.testTag("phone-player-close"))
-                Overline(from, info.playing, Modifier.weight(1f).padding(horizontal = dimens.gapXs))
+                Overline(from, info.playing, onOpenFrom, Modifier.weight(1f).padding(horizontal = dimens.gapXs))
                 IconMenuButton(NagIcons.MoreVertical, stringResource(R.string.nag_more_actions), menu, modifier = Modifier.testTag("phone-player-more"))
             }
             // S-1302
@@ -352,8 +358,13 @@ fun PhonePlayer(
                 size = transport,
                 repeatOne = repeatOne,
                 horizontalArrangement = Arrangement.SpaceBetween,
+                transport = info.transport,
             )
-            BottomRow(info, actions, canCast || casting != null, casting, onShare, onSignalPath)
+            BottomRow(
+                info, actions, canCast || casting != null, casting, onSignalPath,
+                lyricsShown = lyricsShown,
+                onLyrics = onLyricsShown?.takeIf { lyrics != null }?.let { show -> { show(!lyricsShown) } },
+            )
         }
         if (wide) {
             // 1.0.2: the top row across the window; under it the artwork as large as the height allows and the words
@@ -436,24 +447,47 @@ private class PlayerParts(
     val artworkMax: Dp,
 )
 
-/** "Albümden çalınıyor" over the album's name; "Şimdi çalıyor" alone when the queue does not say where from. */
+/**
+ * "Albümden çalınıyor" over the album's name; "Şimdi çalıyor" alone when the queue does not say where from. 1.6.0: it
+ * opens what it names ([onOpen]).
+ */
 @Composable
-private fun Overline(from: PlaySource?, playing: Boolean, modifier: Modifier = Modifier) {
+private fun Overline(from: PlaySource?, playing: Boolean, onOpen: (() -> Unit)?, modifier: Modifier = Modifier) {
     val colors = NagTheme.colors
     val label = when (from?.from) {
         PlayFrom.Album -> R.string.nag_player_from_album
         PlayFrom.Artist -> R.string.nag_player_from_artist
         PlayFrom.Playlist -> R.string.nag_player_from_playlist
         PlayFrom.Queue -> R.string.nag_player_from_queue
+        PlayFrom.Podcast -> R.string.nag_player_from_podcast
         null -> R.string.nag_now_playing
     }
     val name = from?.name?.takeIf { it.isNotBlank() }
-    Column(modifier.semantics(mergeDescendants = true) {}.testTag("phone-player-from"), horizontalAlignment = Alignment.CenterHorizontally) {
+    val opens = when (from?.from) {
+        PlayFrom.Album -> R.string.nag_music_open_album
+        PlayFrom.Artist -> R.string.nag_music_open_artist
+        PlayFrom.Playlist -> R.string.nag_player_open_list
+        PlayFrom.Podcast -> R.string.nag_player_open_show
+        PlayFrom.Queue, null -> null
+    }
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(NagTheme.dimens.radiusControl)
+    val link = if (onOpen == null || name == null || opens == null) {
+        Modifier.semantics(mergeDescendants = true) {}
+    } else {
+        Modifier
+            .heightIn(min = NagTheme.dimens.minTarget)
+            .focusRing(state, shape)
+            .background(stateBackground(state), shape)
+            .nagClickable(interaction, onOpen, onClickLabel = stringResource(opens))
+    }
+    Column(modifier.then(link).testTag("phone-player-from"), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         if (name == null) {
             Text(stringResource(label), style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         } else {
             Text(stringResource(label), style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            PlayingName(name, NagTheme.type.bodyStrong, colors.text, playing)
+            PlayingName(name, NagTheme.type.bodyStrong, colors.text, playing, hovered = state.hovered)
         }
     }
 }
@@ -462,7 +496,8 @@ private fun Overline(from: PlaySource?, playing: Boolean, modifier: Modifier = M
  * The artwork, as large as the room allows (it comes forward while playing, settles back paused): swiped sideways it
  * changes the track; a drag down is the sheet's or the window's around the player, which closes it. Or the lyrics or
  * the visualiser in its place, which take their own touches. 1.0.3: on a phone the artwork flies from the mini
- * player's as the player opens ([playerSharedElement]).
+ * player's as the player opens ([playerSharedElement]). 1.6.0: it changes the track only while there is one to change to:
+ * with nothing after the last, and under a podcast's episode, it gives a little and springs back.
  */
 @Composable
 private fun Stage(parts: PlayerParts, modifier: Modifier) {
@@ -483,6 +518,7 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
     val leaving = remember { Animatable(1f) }
     var handover by remember { mutableStateOf<Job?>(null) }
     val latestActions by rememberUpdatedState(parts.actions)
+    val steps by rememberUpdatedState(parts.info.transport)
     val latestClose by rememberUpdatedState(parts.onClose)
     val next = stringResource(R.string.nag_next)
     val previous = stringResource(R.string.nag_previous)
@@ -491,9 +527,9 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
     BoxWithConstraints(
         modifier
             .semantics {
-                customActions = listOf(
-                    CustomAccessibilityAction(next) { latestActions.next(); true },
-                    CustomAccessibilityAction(previous) { latestActions.previous(); true },
+                customActions = listOfNotNull(
+                    if (steps.next) CustomAccessibilityAction(next) { latestActions.next(); true } else null,
+                    if (steps.previous) CustomAccessibilityAction(previous) { latestActions.previous(); true } else null,
                     CustomAccessibilityAction(close) { latestClose(); true },
                 )
             }
@@ -511,8 +547,8 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
                 }
                 val end: () -> Unit = {
                     val change: (() -> Unit)? = when {
-                        dx <= -sideways -> latestActions::next
-                        dx >= sideways -> latestActions::previous
+                        dx <= -sideways && steps.next -> latestActions::next
+                        dx >= sideways && steps.previous -> latestActions::previous
                         else -> null
                     }
                     if (change != null) {
@@ -536,7 +572,9 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
                 detectHorizontalDragGestures(onDragStart = start, onDragEnd = end, onDragCancel = cancel) { change, amount ->
                     change.consume()
                     dx += amount
-                    scope.launch { swipe.snapTo(dx) }
+                    val goes = if (dx < 0f) steps.next else steps.previous
+                    val moved = if (goes) dx else dx * RESISTED
+                    scope.launch { swipe.snapTo(moved) }
                 }
             },
         contentAlignment = Alignment.Center,
@@ -655,20 +693,35 @@ private fun RoundIconButton(icon: ImageVector, contentDescription: String, onCli
 }
 
 /**
- * Where it plays and what else: the cast button (S-1302) and the format on the left (1.6.0: the file's alone; a tap
- * opens the signal path, which has the output); the sleep timer's time while it runs (S-1007), sharing and the queue on
- * the right.
+ * The format on the left (1.6.0: the file's alone; a tap opens the signal path, which has the output); on the right the
+ * sleep timer's time while it runs (S-1007), the cast button (S-1302), the lyrics (S-1004; 1.6.0: from the menu, in
+ * sharing's place) and the queue. A podcast's episode has neither the format nor the lyrics, and its timer above.
  */
 @Composable
-private fun BottomRow(info: NowPlayingInfo, actions: PlayerBarActions, cast: Boolean, casting: CastDevice?, onShare: (() -> Unit)?, onSignalPath: (() -> Unit)?) {
+private fun BottomRow(
+    info: NowPlayingInfo,
+    actions: PlayerBarActions,
+    cast: Boolean,
+    casting: CastDevice?,
+    onSignalPath: (() -> Unit)?,
+    lyricsShown: Boolean,
+    onLyrics: (() -> Unit)?,
+) {
     val dimens = NagTheme.dimens
+    val podcast = info.transport.kind == PlayingKind.Episode
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        if (cast) CastButton(casting, actions::cast)
-        Box(Modifier.weight(1f).padding(horizontal = dimens.gapXs)) {
-            if (info.format != null) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format"))
+        Box(Modifier.weight(1f).padding(end = dimens.gapXs)) {
+            if (info.format != null && !podcast) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format"))
         }
-        SleepTimerButton(onlyWhileRunning = true)
-        if (onShare != null) NagIconButton(NagIcons.Share, stringResource(R.string.nag_player_share), onShare, modifier = Modifier.testTag("phone-share"))
+        if (!podcast) SleepTimerButton(onlyWhileRunning = true)
+        if (cast) CastButton(casting, actions::cast)
+        if (onLyrics != null && !podcast) {
+            NagIconButton(
+                NagIcons.Lyrics, stringResource(R.string.nag_lyrics_title), onLyrics,
+                modifier = Modifier.semantics { selected = lyricsShown }.testTag("phone-lyrics"),
+                selected = lyricsShown,
+            )
+        }
         NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, shortcut = ShortcutId.PlayQueue)
     }
 }
@@ -678,6 +731,9 @@ private const val PAUSED_SCALE = 0.88f
 
 /** How far the artwork fades as it is swiped aside. */
 private const val SWIPE_FADE = 0.6f
+
+/** How much of the finger's way the artwork follows towards a side with no track. */
+private const val RESISTED = 1f / 3f
 
 /** A sideways swipe this long changes the track. */
 private val SWIPE = 80.dp
@@ -756,7 +812,10 @@ fun PhonePlayerHost(
     // S-808: its stars
     val stats by TrackStatsIndex.stats.collectAsState()
     LaunchedEffect(Unit) { TrackStatsIndex.follow(context) }
-    val key = statsKey(media)
+    // 1.6.0: what plays decides the buttons; an episode is no music of the library: no stars, no lyrics, no playlist
+    val what = rememberPlayingTransport(media)
+    val podcast = what.kind == PlayingKind.Episode
+    val key = if (podcast) null else statsKey(media)
     val latestQueue by rememberUpdatedState(onQueue)
     // S-1004: the lyrics in place of the artwork, until turned off
     var lyricsShown by rememberSaveable { mutableStateOf(false) }
@@ -775,8 +834,20 @@ fun PhonePlayerHost(
     // where it plays from: the album, artist or playlist the queue was started from, while it plays one of theirs
     val queue = rememberPlayQueue()
     val started = PlaySources.started
-    val from = remember(started, media, queue.entries) {
-        PlaySources.playingFrom(started, PlaySources.locationOf(media), queue.entries.mapNotNull { entry -> entry.media?.let(PlaySources::locationOf) })
+    val from = remember(started, media, queue.entries, podcast) {
+        if (podcast) {
+            PlaySource(PlayFrom.Podcast, media.artistName.orEmpty())
+        } else {
+            PlaySources.playingFrom(started, PlaySources.locationOf(media), queue.entries.mapNotNull { entry -> entry.media?.let(PlaySources::locationOf) })
+        }
+    }
+    // 1.6.0 (D4): the album's and the artist's as their names under the title, a playlist by its name
+    val openFrom: (() -> Unit)? = when (from?.from) {
+        PlayFrom.Album -> albumLink?.let { link -> { MusicLinks.open(link) } }
+        PlayFrom.Artist -> ({ MusicLinks.open(sourceArtist(from.name, artistLink)) })
+        PlayFrom.Playlist -> ({ PlayerLinks.openPlaylist(from.name) })
+        PlayFrom.Podcast -> PlayerLinks::openShow
+        PlayFrom.Queue, null -> null
     }
     val tint = rememberArtworkColor(media)
     // Desktop Kit 1.0: the player takes the artwork's accent too; in the phone's sheet it has it from the mini player's
@@ -786,7 +857,7 @@ fun PhonePlayerHost(
             info = NowPlayingInfo(
                 title = media.nowPlaying ?: media.title ?: "",
                 artist = media.artistName,
-                album = media.albumName,
+                album = if (podcast) null else media.albumName,
                 format = path?.let { formatLine(it) },
                 // 1.0.3: the player's length for a file the library has none for
                 lengthMs = rememberPlayingLength(media, nowPlaying.playing),
@@ -795,6 +866,7 @@ fun PhonePlayerHost(
                 chapters = rememberPlayingChapters(),
                 rate = playbackRate(),
                 bitPerfect = path?.bitPerfect == true,
+                transport = what,
             ),
             progress = { progress },
             waveform = waveform,
@@ -809,7 +881,7 @@ fun PhonePlayerHost(
                 ContextMenuArea(coverMenu, accessibilityLabel = coverLabel) { Artwork(media, size, corner = NagTheme.dimens.radiusCard, video = false, crossfade = true) }
             },
             onRate = key?.let { { rating = true } },
-            lyrics = { lyricsModifier -> PlayingLyrics(lyricsModifier, onFullScreen = onFullScreenLyrics) },
+            lyrics = if (podcast) null else ({ lyricsModifier -> PlayingLyrics(lyricsModifier, onFullScreen = onFullScreenLyrics) }),
             lyricsShown = lyricsShown,
             onLyricsShown = { lyricsShown = it },
             canCast = rememberCastingEnabled(),
@@ -820,13 +892,14 @@ fun PhonePlayerHost(
             visualizerShown = prefs.visualizer.music,
             onVisualizerShown = { prefs.updateVisualizer(prefs.visualizer.copy(music = it)) },
             // the music view opens the artist's or the album's tracks; the player closes for it
-            onOpenArtist = artistLink?.let { link -> { MusicLinks.open(link) } },
-            onOpenAlbum = albumLink?.let { link -> { MusicLinks.open(link) } },
+            onOpenArtist = if (podcast) PlayerLinks::openShow else artistLink?.let { link -> { MusicLinks.open(link) } },
+            onOpenAlbum = albumLink?.takeIf { !podcast }?.let { link -> { MusicLinks.open(link) } },
             tint = tint,
             from = from,
+            onOpenFrom = openFrom,
             // the line sung opens the lyrics over the window, or in the artwork's place
-            lyricLine = { lineModifier -> PlayingLyricLine(onClick = { onFullScreenLyrics?.invoke() ?: run { lyricsShown = true } }, modifier = lineModifier) },
-            onAddToPlaylist = { adding = true },
+            lyricLine = if (podcast) null else ({ lineModifier -> PlayingLyricLine(onClick = { onFullScreenLyrics?.invoke() ?: run { lyricsShown = true } }, modifier = lineModifier) }),
+            onAddToPlaylist = if (podcast) null else ({ adding = true }),
             onShare = { share(context, scope, media) },
             onEqualizer = onEqualizer,
             onSignalPath = { signalPath = true },
@@ -844,6 +917,13 @@ fun PhonePlayerHost(
 private fun AccentUnless(given: Boolean, seed: Color?, content: @Composable () -> Unit) {
     if (given) content() else ArtworkAccent(seed, content)
 }
+
+/**
+ * 1.6.0: the artist [name] what plays was started from: its own group first (the track's artist may be another than who
+ * its album is filed under), then the track's ([link]).
+ */
+internal fun sourceArtist(name: String, link: MusicLink?): MusicLink =
+    MusicLink(MusicView.Artists, (listOf(MusicLibrary.artistKey(name)) + link?.keys.orEmpty()).distinct())
 
 /** What plays shared with the system's sheet: the file itself where there is one, its address otherwise. */
 private fun share(context: Context, scope: CoroutineScope, media: MediaWrapper) {

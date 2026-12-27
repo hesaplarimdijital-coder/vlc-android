@@ -143,6 +143,8 @@ import org.videolan.tools.NAGMEDAR_MEDIA3_SESSION
 import org.videolan.tools.NAGMEDAR_VOLUME
 import org.videolan.tools.putSingle
 import app.nagmedar.playback.SessionButton
+import app.nagmedar.playback.NextPress
+import app.nagmedar.playback.NextRule
 import app.nagmedar.playback.SessionButtons
 import app.nagmedar.session.Media3SessionHost
 import app.nagmedar.session.SessionAction
@@ -807,7 +809,7 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
                 } else loadLastAudioPlaylist()
             }
             ACTION_REMOTE_BACKWARD -> previous(false)
-            ACTION_REMOTE_FORWARD -> next()
+            ACTION_REMOTE_FORWARD -> skipToNext()
             ACTION_REMOTE_STOP -> stop()
             ACTION_REMOTE_SEEK_FORWARD -> seek(getTime() + intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
             ACTION_REMOTE_SEEK_BACKWARD -> seek(getTime() - intent.getLongExtra(EXTRA_SEEK_DELAY, 0L) * 1000L)
@@ -1338,7 +1340,24 @@ class PlaybackService : MediaBrowserServiceCompat(), LifecycleOwner, CoroutineSc
     }
 
     @MainThread
-    fun next(force: Boolean = true) = playlistManager.next(force)
+    fun next(force: Boolean = true) {
+        // Nağmedar 1.6.0: asked for from outside the queue's own end, "next" with nothing after it never stops what plays
+        if (hasNext()) playlistManager.next(force)
+    }
+
+    /**
+     * Nağmedar 1.6.0: "next" pressed, on any surface (the bars, the keys, a headset, the notification, Android Auto, the
+     * widget, remote access): [NextRule] says what comes of it. It never stops what plays.
+     */
+    @MainThread
+    fun skipToNext() {
+        if (!playlistManager.hasCurrentMedia()) return
+        when (NextRule.of(hasNext(), playlistManager.nextIsCurrent(), isEpisodePlaying, isSeekable, getTime(), length)) {
+            NextPress.Goes -> next()
+            NextPress.Forward -> seek(SessionButtons.episodeSeek(forward = true, getTime(), length), fromUser = true)
+            NextPress.Stays -> Unit
+        }
+    }
 
     @MainThread
     fun previous(force: Boolean) = playlistManager.previous(force)

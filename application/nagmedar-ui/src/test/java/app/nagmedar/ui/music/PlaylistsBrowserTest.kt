@@ -22,6 +22,7 @@ import androidx.compose.ui.test.withKeyDown
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.UndoBarState
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.shell.LocalWidthClass
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.theme.InputMode
@@ -92,6 +93,22 @@ class PlaylistsBrowserTest {
         // Oynat plays the open playlist from its start
         compose.onNode(hasText("Oynat") and hasClickAction()).performClick()
         assertEquals(listOf(listOf("Gece Yolcusu", "Yağmur") to 0), played)
+    }
+
+    /** 1.6.0 (D4): the phone's player names the playlist it plays from; tapped, that list is open, whichever was. */
+    @Test
+    fun aPlaylistAskedForByAPlayerIsOpened() {
+        show(FakePlaylistStore("Akşam" to listOf(0, 1, 2), "Yol" to listOf(3, 4)))
+        row("Yağmur").assertDoesNotExist()
+        compose.runOnIdle { PlayerLinks.openPlaylist("Yol") }
+        compose.waitForIdle()
+        row("Yağmur").assertExists()
+        assertEquals(null, PlayerLinks.playlist)
+        // one that is gone: nothing changes, and it is not asked for again
+        compose.runOnIdle { PlayerLinks.openPlaylist("Silinen") }
+        compose.waitForIdle()
+        row("Yağmur").assertExists()
+        assertEquals(null, PlayerLinks.playlist)
     }
 
     @Test

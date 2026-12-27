@@ -398,6 +398,14 @@
     <string name="nag_player_from_artist">Playing from artist</string>
     <string name="nag_player_from_playlist">Playing from playlist</string>
     <string name="nag_player_from_queue">Playing from the queue</string>
+    <!-- 1.6.0: while a podcast episode plays; the show\'s name under it -->
+    <string name="nag_player_from_podcast">Playing from podcast</string>
+    <string name="nag_player_open_show">Open the show\'s page</string>
+    <string name="nag_player_open_list">Open the playlist</string>
+    <string name="nag_player_skip_back">%d seconds back</string>
+    <string name="nag_player_skip_forward">%d seconds forward</string>
+    <string name="nag_player_speed">Speed: %1$s</string>
+    <string name="nag_player_queue_all">All</string>
     <string name="nag_nothing_playing">Nothing is playing</string>
     <string name="nag_play">Play</string>
     <string name="nag_pause">Pause</string>
