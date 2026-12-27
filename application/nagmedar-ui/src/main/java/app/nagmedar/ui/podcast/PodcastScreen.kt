@@ -1,5 +1,6 @@
 package app.nagmedar.ui.podcast
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -65,6 +67,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -244,7 +247,7 @@ fun PodcastsContent(
             val shown = page ?: retained
             // 1.0.8: the panes' own choice, which needs the room of both as well as a wide window
             if (LocalDetailBeside.current && episodeOpen && shown != null) {
-                PodcastPageView(shown, fullScreen = false, actions = actions, downloads = model.downloads, selected = model.episodeId, refreshing = model.refreshingOf(shown))
+                PodcastPageView(shown, fullScreen = false, actions = actions, downloads = model.downloads, selected = model.episodeId, refreshing = model.refreshingOf(shown), year = model.year)
             } else {
                 PodcastList(model, actions, focus, onSearch)
             }
@@ -260,7 +263,7 @@ fun PodcastsContent(
                     DetailTransition(
                         detail = model.episodeId,
                         onBack = actions.onCloseEpisode,
-                        list = { shownPage?.let { PodcastPageView(it, fullScreen = true, actions = actions, downloads = model.downloads, refreshing = model.refreshingOf(it)) } },
+                        list = { shownPage?.let { PodcastPageView(it, fullScreen = true, actions = actions, downloads = model.downloads, refreshing = model.refreshingOf(it), year = model.year) } },
                     ) { _ ->
                         // closing, the page that was open stays until it has gone
                         EpisodeDetailPane(if (model.episodeId == null) model.copy(episode = held.ui) else model, fullScreen = true, actions, listening)
@@ -269,7 +272,7 @@ fun PodcastsContent(
             } else if (episodeOpen) {
                 EpisodeDetailPane(model, fullScreen = false, actions, listening)
             } else {
-                shownPage?.let { PodcastPageView(it, fullScreen = false, actions = actions, downloads = model.downloads, refreshing = model.refreshingOf(it)) }
+                shownPage?.let { PodcastPageView(it, fullScreen = false, actions = actions, downloads = model.downloads, refreshing = model.refreshingOf(it), year = model.year) }
             }
         },
         widthKey = if (episodeOpen) "podcast-episode" else "podcast-page",
@@ -279,6 +282,9 @@ fun PodcastsContent(
         // 1.0.3: a phone's show opens from its row's cover (and from its tile, which grows into the page's header)
         sharedElements = true,
     )
+    // 1.6.0: Back first closes the search of the show's episodes, then the page (registered when the search opens: after
+    // the panes' own)
+    if (page?.view?.searching == true && !episodeOpen) BackHandler { actions.onEpisodeQuery(null) }
     model.add?.let { AddAddressDialog(it, actions.onAddSubmit, actions.onAddDismiss) }
     model.importing?.let { ImportDialog(it, actions.onImportDismiss) }
     model.showSettings?.let { ShowSettingsDialog(it, actions) }
@@ -344,7 +350,7 @@ private fun PodcastList(model: PodcastScreenModel, actions: PodcastActions, focu
                 // top over them shows whole)
                 PodcastTab.Subscriptions -> kept.SaveableStateProvider(tab) {
                     PullToRefresh(model.refreshing, actions.onRefresh, enabled = touch && !subscriptions.isNullOrEmpty()) {
-                        Subscriptions(subscriptions, grid, actions, margin)
+                        Subscriptions(model, grid, actions, margin)
                     }
                 }
             }
@@ -496,12 +502,49 @@ internal fun PanelRoom(modifier: Modifier = Modifier, panel: @Composable () -> U
 }
 
 @Composable
-private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequester, modifier: Modifier = Modifier) {
+private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequester) {
+    PodcastField(
+        query = query,
+        placeholder = stringResource(R.string.nag_pod_search_placeholder),
+        onChange = actions.onQueryChange,
+        onEnter = actions.onSearch,
+        // Escape empties the field; with it empty the key belongs to the shell
+        onEscape = {
+            if (query.isEmpty()) {
+                false
+            } else {
+                actions.onClearSearch()
+                true
+            }
+        },
+        focus = focus,
+        tag = "podcast-search",
+        closeLabel = stringResource(R.string.nag_search_clear),
+        onClose = actions.onClearSearch.takeIf { query.isNotEmpty() },
+    )
+}
+
+/** A search field of the podcasts' pages: [placeholder] is its name too; [onClose] is the button at its end, while there is one. */
+@Composable
+internal fun PodcastField(
+    query: String,
+    placeholder: String,
+    onChange: (String) -> Unit,
+    onEscape: () -> Boolean,
+    focus: FocusRequester,
+    tag: String,
+    closeLabel: String,
+    onClose: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    /** Enter's; none, and it only puts the keyboard away. */
+    onEnter: (() -> Unit)? = null,
+) {
     val focusManager = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val shape = RoundedCornerShape(dimens.radiusControl)
-    val placeholder = stringResource(R.string.nag_pod_search_placeholder)
+    val enter = onEnter ?: { keyboard?.hide() }
     Row(
         modifier
             .heightIn(min = dimens.minTarget.coerceAtLeast(44.dp))
@@ -513,15 +556,14 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
         Icon(NagIcons.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
                 value = query,
-                onValueChange = actions.onQueryChange,
+                onValueChange = onChange,
                 singleLine = true,
                 textStyle = NagTheme.type.body.copy(color = colors.text),
                 cursorBrush = SolidColor(colors.accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { actions.onSearch() }),
+                keyboardActions = KeyboardActions(onSearch = { enter() }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focus)
@@ -530,24 +572,25 @@ private fun SearchField(query: String, actions: PodcastActions, focus: FocusRequ
                         if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                         when (event.key) {
                             Key.Enter, Key.NumPadEnter -> {
-                                actions.onSearch()
+                                enter()
                                 true
                             }
-                            // Escape empties the field; with it empty the key belongs to the shell
-                            Key.Escape -> if (query.isNotEmpty()) {
-                                actions.onClearSearch()
-                                true
-                            } else {
-                                false
-                            }
+                            Key.Escape -> onEscape()
                             else -> false
                         }
                     }
                     .semantics { contentDescription = placeholder }
-                    .testTag("podcast-search"),
+                    .testTag(tag),
+                // the whole height of the frame takes the finger, not the line of text alone
+                decorationBox = { field ->
+                    Box(Modifier.heightIn(min = dimens.minTarget.coerceAtLeast(44.dp)), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        field()
+                    }
+                },
             )
         }
-        if (query.isNotEmpty()) NagIconButton(NagIcons.Close, stringResource(R.string.nag_search_clear), actions.onClearSearch)
+        if (onClose != null) NagIconButton(NagIcons.Close, closeLabel, onClose)
     }
 }
 
@@ -588,10 +631,13 @@ private fun Results(search: SearchUi.Found, model: PodcastScreenModel, actions: 
 // ---------------------------------------------------------------- subscriptions
 
 @Composable
-private fun Subscriptions(subscriptions: List<PodcastFeedSummary>?, grid: Boolean, actions: PodcastActions, margin: Dp) {
+private fun Subscriptions(model: PodcastScreenModel, grid: Boolean, actions: PodcastActions, margin: Dp) {
     val res = LocalContext.current.resources
+    val subscriptions = model.subscriptions
+    val shelves = model.shelves
     when {
-        subscriptions == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        // 1.6.0: with what stands over them: the covers do not move down a moment after they came
+        subscriptions == null || (shelves == null && subscriptions.isNotEmpty()) -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LoadingState(res.getString(R.string.nag_pod_loading), Modifier.padding(top = NagTheme.dimens.gapL))
         }
         subscriptions.isEmpty() -> PanelRoom {
@@ -603,8 +649,12 @@ private fun Subscriptions(subscriptions: List<PodcastFeedSummary>?, grid: Boolea
                 secondary = StateAction(stringResource(R.string.nag_pod_menu_import), actions.onImport),
             )
         }
-        grid -> SubscriptionGrid(subscriptions, actions, margin)
-        else -> SubscriptionList(subscriptions, actions, margin)
+        else -> {
+            val few = if (currentWidthClass() == WidthClass.Compact) FRESH_PHONE else FRESH_WIDE
+            var all by rememberSaveable { mutableStateOf(false) }
+            val over = shelfPieces(shelves ?: PodcastShelves(), model.downloads, actions, model.year, margin, if (grid) TILE_PAD else ROW_PAD, few, all) { all = it }
+            if (grid) SubscriptionGrid(subscriptions, over, actions, margin) else SubscriptionList(subscriptions, over, actions, margin)
+        }
     }
 }
 
@@ -616,7 +666,7 @@ private fun subscriptionMenu(res: android.content.res.Resources, summary: Podcas
 )
 
 @Composable
-private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions, margin: Dp) {
+private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, over: List<ShelfPiece>, actions: PodcastActions, margin: Dp) {
     val dimens = NagTheme.dimens
     val appear = rememberListAppear()
     // 1.0.8 (Desktop Kit 2.8.0): one stop of the Tab key, a scrollbar for the mouse, and covers as large as the user makes
@@ -626,6 +676,7 @@ private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: P
     // 1.0.8: the Podcastler entry tapped again: to the top
     OnReselect { if (reduced) grid.scrollToItem(0) else grid.animateScrollToItem(0) }
     val stops = rememberGridStops(grid, subscriptions.map { it.feed.id })
+    StayAtStart(over.firstOrNull()?.key, { grid.firstVisibleItemIndex == 0 && grid.firstVisibleItemScrollOffset == 0 }) { grid.requestScrollToItem(0) }
     val zoom = rememberGridZoom(150.dp, key = "podcasts")
     stops.Around(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
@@ -636,6 +687,11 @@ private fun SubscriptionGrid(subscriptions: List<PodcastFeedSummary>, actions: P
             horizontalArrangement = Arrangement.spacedBy(dimens.gapM),
             verticalArrangement = Arrangement.spacedBy(dimens.gapM),
         ) {
+            over.forEach { piece ->
+                item(key = piece.key, span = { GridItemSpan(maxLineSpan) }, contentType = "shelf") {
+                    Box(stops.lead) { piece.content() }
+                }
+            }
             gridItemsIndexed(subscriptions, key = { _, summary -> summary.feed.id }) { index, summary ->
                 SubscriptionTile(summary, actions, Modifier.listAppear(appear, index).then(stops.cell(summary.feed.id)))
             }
@@ -690,19 +746,21 @@ private fun SubscriptionTile(summary: PodcastFeedSummary, actions: PodcastAction
 }
 
 @Composable
-private fun SubscriptionList(subscriptions: List<PodcastFeedSummary>, actions: PodcastActions, margin: Dp) {
+private fun SubscriptionList(subscriptions: List<PodcastFeedSummary>, over: List<ShelfPiece>, actions: PodcastActions, margin: Dp) {
     val dimens = NagTheme.dimens
     val appear = rememberListAppear()
     // 1.0.8 (Desktop Kit 2.8.0): the Podcastler entry tapped again: to the top; a scrollbar for the mouse
     val list = rememberLazyListState()
     val reduced = NagTheme.motion.reduced
     OnReselect { if (reduced) list.scrollToItem(0) else list.animateScrollToItem(0) }
+    list.StayAtStart(over.firstOrNull()?.key)
     LazyColumn(
         Modifier.fillMaxSize().testTag("podcast-list").verticalScrollbar(list),
         state = list,
         contentPadding = PaddingValues(horizontal = margin - 8.dp, vertical = dimens.gapS) + LocalShellBottomPadding.current,
         verticalArrangement = Arrangement.spacedBy(dimens.gapXs),
     ) {
+        over.forEach { piece -> item(key = piece.key, contentType = "shelf") { piece.content() } }
         itemsIndexed(subscriptions, key = { _, summary -> summary.feed.id }) { index, summary ->
             SubscriptionRow(summary, actions, Modifier.listAppear(appear, index).widthIn(max = ListWidth))
         }

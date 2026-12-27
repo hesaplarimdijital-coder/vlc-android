@@ -88,7 +88,8 @@ fun NagIconButton(
  * The play button of a row (podcast episodes, recordings): an accent-filled circle (1.1.0; a
  * rounded box before) with the play glyph on it, always drawn so, with or without hover, so it is found at a glance in a list
  * whose tap opens the item. The hit area is 48 dp by touch and 36 dp with a pointer; the box in
- * it is 6 dp smaller.
+ * it is 6 dp smaller. 1.6.0: [icon] is what a press does (a pause where the row's item plays); not [filled], the circle is
+ * its edge alone: in a list where the filled one tells the item that plays from the others (podcast episodes).
  */
 @Composable
 fun NagPlayButton(
@@ -96,6 +97,8 @@ fun NagPlayButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector = NagIcons.Play,
+    filled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
@@ -106,6 +109,9 @@ fun NagPlayButton(
     // with a mouse the hover and the press show at once (Desktop Kit 0.2.1)
     val fill by animateInteractionColor(
         when {
+            !filled && state.pressed -> colors.pressed
+            !filled && state.hovered -> colors.hover
+            !filled -> colors.surfaceRaised.copy(alpha = 0f)
             state.pressed -> lerp(colors.accent, colors.onAccent, 0.24f)
             state.hovered -> lerp(colors.accent, colors.onAccent, 0.12f)
             else -> colors.accent
@@ -120,10 +126,11 @@ fun NagPlayButton(
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier.size(hit - 6.dp).focusRing(state, shape).background(fill, shape),
+            Modifier.size(hit - 6.dp).focusRing(state, shape).background(fill, shape)
+                .then(if (filled) Modifier else Modifier.border(1.dp, colors.controlBorder, shape)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(NagIcons.Play, contentDescription = contentDescription, tint = colors.onAccent, modifier = Modifier.size(dimens.icon))
+            Icon(icon, contentDescription = contentDescription, tint = if (filled) colors.onAccent else colors.text, modifier = Modifier.size(dimens.icon))
         }
         if (!LocalInTooltipArea.current) HoverTooltip(state.hovered && !state.pressed, contentDescription, null, focused = state.focused && !state.pressed)
     }

@@ -1,6 +1,5 @@
 package app.nagmedar.ui.podcast
 
-import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,17 +10,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,27 +39,22 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.ui.R
-import app.nagmedar.ui.audio.locale
 import app.nagmedar.ui.components.IconMenuButton
 import app.nagmedar.ui.components.ListAppear
 import app.nagmedar.ui.components.LoadingState
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.MenuPopup
-import app.nagmedar.ui.components.MoreButton
 import app.nagmedar.ui.components.NagButton
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
-import app.nagmedar.ui.components.NagPlayButton
 import app.nagmedar.ui.components.PullToRefresh
 import app.nagmedar.ui.components.StateAction
 import app.nagmedar.ui.components.StatePanel
@@ -71,27 +65,17 @@ import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.listAppear
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.rememberListAppear
-import app.nagmedar.ui.components.stateBackground
-import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.components.toneColors
 import app.nagmedar.ui.covers.CoverTile
-import app.nagmedar.ui.input.ContextMenuArea
-import app.nagmedar.ui.library.MediaFile
-import app.nagmedar.ui.library.fileMenuEntries
-import app.nagmedar.ui.library.formatDuration
 import app.nagmedar.ui.playback.PlayButton
 import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.shell.LocalShellBottomPadding
-import app.nagmedar.ui.shell.WidthClass
-import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.shell.detailSharedCard
 import app.nagmedar.ui.shell.detailSharedElement
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
-import java.text.DateFormat
-import java.text.NumberFormat
-import java.util.Date
+import java.util.Calendar
 
 /**
  * S-1101: a podcast's page: its cover, who makes it, how many episodes are new, then the episodes, the newest first, each
@@ -102,7 +86,9 @@ import java.util.Date
  * 1.6.0: under the show's name one row of buttons: "Abone" (a tap offers "Abonelikten çık") and the episode to go on with
  * or the newest; its settings, its web page, where to support it and its RSS address are behind the page's "⋮". A show
  * not subscribed to ([PodcastPage.preview]) has the same page: "Abone ol" is its main button, its episodes play, and what
- * is kept of a subscription's (new, played, downloads, settings) is not there.
+ * is kept of a subscription's (new, played, downloads, settings) is not there. Over the episodes, and staying as they
+ * scroll, which of them are listed, in which order, and their search ([EpisodeTools]); while it is open the show's top
+ * gives its room to what is found.
  */
 @Composable
 internal fun PodcastPageView(
@@ -113,14 +99,14 @@ internal fun PodcastPageView(
     selected: Long? = null,
     /** 1.0.8: the show being read again (a pull on its page, or every subscription's). */
     refreshing: Boolean = false,
+    /** 1.6.0: this year: its episodes' dates are said without it. */
+    year: Int = Calendar.getInstance().get(Calendar.YEAR),
 ) {
-    val res = LocalContext.current.resources
-    val dimens = NagTheme.dimens
     val feed = page.summary.feed
-    val dates = remember(res.configuration) { DateFormat.getDateInstance(DateFormat.MEDIUM, res.locale()) }
+    val dates = rememberEpisodeDates(year)
     // 1.0.3: on a phone a show's episodes arrive in turn (again once they are read after the skeleton)
     // (1.6.0: by its address: subscribed to on its page, it is the same show)
-    val appear = rememberListAppear(FeedUrl.key(feed.feedUrl), page.episodes == null)
+    val appear = rememberListAppear(FeedUrl.key(feed.feedUrl), page.listing == null)
     // 1.0.8 (Desktop Kit 2.8.0): a finger pulling the page down reads the show again
     PullToRefresh(refreshing, { actions.onRefreshShow(feed.id) }, enabled = NagTheme.inputMode == InputMode.Touch && page.episodes != null) { PageList(page, fullScreen, actions, downloads, selected, appear, dates) }
 }
@@ -133,28 +119,49 @@ private fun PageList(
     downloads: Map<Long, DownloadProgress>,
     selected: Long?,
     appear: ListAppear,
-    dates: DateFormat,
+    dates: EpisodeDates,
 ) {
     val dimens = NagTheme.dimens
     val feed = page.summary.feed
-    LazyColumn(
-        Modifier.fillMaxSize().background(NagTheme.colors.background).testTag("podcast-page"),
-        contentPadding = PaddingValues(bottom = dimens.gapL) + LocalShellBottomPadding.current,
-    ) {
-        item(key = "top") { PageTop(page, fullScreen, actions) }
-        val episodes = page.episodes
-        val failure = page.preview?.failure
-        if (failure != null) {
-            item(key = "failed") { PageFailed(failure) { actions.onRefreshShow(feed.id) } }
-        } else if (episodes == null) {
-            item(key = "loading") { LoadingState(stringResource(R.string.nag_pod_episodes_loading), Modifier.padding(horizontal = dimens.pagePadding - dimens.gapL), posters = 0) }
-        } else {
-            itemsIndexed(episodes, key = { _, episode -> episode.id }) { index, episode ->
-                EpisodeRow(page.preview != null, feed, episode, dates, actions, DownloadUi.of(episode, downloads[episode.id]), episode.id == selected, Modifier.listAppear(appear, index))
+    val list = rememberLazyListState()
+    val listing = page.listing
+    // listed otherwise (a filter, the order, other words), the rows start again under their tools; the list would follow
+    // the episode that was the first in sight to wherever it is now
+    val listed = remember { Listed(listing?.view) }
+    SideEffect {
+        if (listing != null && listed.view != listing.view) {
+            if (listed.view != null && list.firstVisibleItemIndex > 0) list.requestScrollToItem(1)
+            listed.view = listing.view
+        }
+    }
+    UnderPinned(list, TOOLS) { pinned ->
+        LazyColumn(
+            Modifier.fillMaxSize().background(NagTheme.colors.background).testTag("podcast-page"),
+            state = list,
+            contentPadding = PaddingValues(bottom = dimens.gapL) + LocalShellBottomPadding.current,
+        ) {
+            item(key = "top") { PageTop(page, fullScreen, actions) }
+            val failure = page.preview?.failure
+            if (failure != null) {
+                item(key = "failed") { PageFailed(failure) { actions.onRefreshShow(feed.id) } }
+            } else if (listing == null) {
+                item(key = "loading") { LoadingState(stringResource(R.string.nag_pod_episodes_loading), Modifier.padding(horizontal = dimens.pagePadding - dimens.gapL), posters = 0) }
+            } else {
+                stickyHeader(key = TOOLS, contentType = TOOLS) { pinned { EpisodeTools(page, actions) } }
+                if (listing.episodes.isEmpty()) item(key = "none") { NoEpisodes(listing.view) }
+                itemsIndexed(listing.episodes, key = { _, episode -> episode.id }, contentType = { _, _ -> "episode" }) { index, episode ->
+                    EpisodeRow(page, episode, dates, actions, DownloadUi.of(episode, downloads[episode.id]), episode.id == selected, Modifier.listAppear(appear, index))
+                }
             }
         }
     }
 }
+
+/** The key of what stays over the episodes. */
+private const val TOOLS = "tools"
+
+/** How the rows on show were listed; plain: a change of it draws nothing. */
+private class Listed(var view: EpisodeView?)
 
 /** 1.6.0: why the feed of a show not subscribed to could not be read, and again. */
 @Composable
@@ -189,6 +196,17 @@ private fun PageTop(page: PodcastPage, fullScreen: Boolean, actions: PodcastActi
                 actions.onClosePage,
                 modifier = Modifier.testTag("podcast-page-close"),
             )
+            // while its episodes are searched the show is its name alone
+            if (page.view.searching) {
+                Text(
+                    feed.title,
+                    style = type.title,
+                    color = colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = dimens.gapS).semantics { heading() },
+                )
+            }
             IconMenuButton(
                 NagIcons.MoreVertical,
                 stringResource(R.string.nag_pod_more),
@@ -196,6 +214,7 @@ private fun PageTop(page: PodcastPage, fullScreen: Boolean, actions: PodcastActi
                 modifier = Modifier.testTag("podcast-page-more"),
             )
         }
+        if (page.view.searching) return@Column
         // 1.0.3: on a phone the show's tile grows into this header, its cover flies to this one
         Row(
             Modifier.detailSharedCard(podcastCardKey(feed.feedUrl)),
@@ -249,96 +268,6 @@ private fun PageTop(page: PodcastPage, fullScreen: Boolean, actions: PodcastActi
                     )
                     .testTag("podcast-description"),
             )
-        }
-    }
-}
-
-@Composable
-private fun EpisodeRow(
-    preview: Boolean,
-    feed: PodcastFeed,
-    episode: PodcastEpisode,
-    dates: DateFormat,
-    actions: PodcastActions,
-    download: DownloadUi,
-    selected: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    val context = LocalContext.current
-    val res = context.resources
-    val colors = NagTheme.colors
-    val dimens = NagTheme.dimens
-    val interaction = remember { MutableInteractionSource() }
-    val state = interaction.collectState()
-    val shape = RoundedCornerShape(dimens.radiusControl)
-    val played = episode.played
-    val fresh = !preview && !played && episode.addedAt > feed.subscribedAt
-    // the episode page's rule: "Devam et · 0:43" where it was left, else "Oynat" (a row starts it, never pauses it)
-    val playWord = playLabel(res, PlaybackRules.playButton(episode.positionMs, played, now = null, durationMs = episode.durationMs))
-    val meta = listOfNotNull(
-        episode.publishedAt.takeIf { it > 0 }?.let { dates.format(Date(it)) },
-        episode.durationMs.takeIf { it > 0 }?.let { formatDuration(it) },
-    ).joinToString(" · ")
-    val menu = {
-        listOfNotNull(
-            MenuEntry.Item(playWord, { actions.onPlay(feed, episode) }, icon = NagIcons.Play),
-            MenuEntry.Item(res.getString(R.string.nag_pod_open_episode), { actions.onOpenEpisode(episode.id) }, icon = NagIcons.Info),
-            if (preview) null else downloadEntry(res, episode, download, actions),
-            if (preview) {
-                null
-            } else {
-                MenuEntry.Item(
-                    res.getString(if (played) R.string.nag_pod_mark_unplayed else R.string.nag_pod_mark_played),
-                    { actions.onSetPlayed(episode.id, !played) },
-                    icon = NagIcons.Check,
-                )
-            },
-            MenuEntry.Item(res.getString(R.string.nag_pod_copy_episode_address), { actions.onCopy(episode.audioUrl) }),
-        ) + downloadedFileEntries(context, episode, download)
-    }
-    ContextMenuArea(
-        entries = menu,
-        accessibilityLabel = res.getString(R.string.nag_pod_actions),
-        modifier = modifier.fillMaxWidth().padding(horizontal = dimens.gapS),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 64.dp)
-                .focusRing(state, shape)
-                .background(stateBackground(state, selected), shape)
-                .nagClickable(interaction, { actions.onOpenEpisode(episode.id) }, onClickLabel = res.getString(R.string.nag_pod_open_episode))
-                .padding(start = 8.dp, top = 6.dp, bottom = 6.dp)
-                .testTag("podcast-episode"),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            // 1.6.0: whether it was played is known of a subscription's episodes alone
-            if (!preview) Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                if (played) {
-                    Icon(NagIcons.Check, contentDescription = stringResource(R.string.nag_pod_played), tint = colors.textTertiary, modifier = Modifier.size(16.dp))
-                } else {
-                    val unplayed = stringResource(R.string.nag_pod_unplayed)
-                    Box(Modifier.size(8.dp).background(colors.accent, CircleShape).semantics { contentDescription = unplayed })
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                Text(
-                    episode.title,
-                    style = if (played) NagTheme.type.body else NagTheme.type.bodyStrong,
-                    color = if (played) colors.textSecondary else colors.text,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (meta.isNotEmpty()) Text(meta, style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (fresh) ToneBadge(stringResource(R.string.nag_pod_new_badge), StateTone.Info, Modifier.testTag("podcast-episode-new"))
-            DownloadMark(download)
-            NagPlayButton(playWord, { actions.onPlay(feed, episode) }, modifier = Modifier.testTag("podcast-play"))
-            // a phone's episode ends with "⋯": the same menu as the long press, as a sheet (Desktop Kit 1.0)
-            if (currentWidthClass() == WidthClass.Compact) {
-                MoreButton(groups = { menu().toActionGroups() }, title = episode.title)
-            }
         }
     }
 }
@@ -457,47 +386,6 @@ private fun SubscribedButton(feed: PodcastFeed, actions: PodcastActions) {
             offset = IntOffset(0, height + 4),
             minWidth = 180.dp,
             focusFirst = byKeys,
-        )
-    }
-}
-
-/** The menu line of an episode's download: download, stop it, or delete the file, by where it stands. */
-private fun downloadEntry(res: android.content.res.Resources, episode: PodcastEpisode, download: DownloadUi, actions: PodcastActions): MenuEntry.Item = when (download) {
-    DownloadUi.None, DownloadUi.Failed -> MenuEntry.Item(res.getString(R.string.nag_pod_download), { actions.onDownload(episode.id) }, icon = NagIcons.Downloads)
-    DownloadUi.Queued, is DownloadUi.Running -> MenuEntry.Item(res.getString(R.string.nag_pod_download_stop), { actions.onCancelDownload(episode.id) }, icon = NagIcons.Close)
-    is DownloadUi.Done -> MenuEntry.Item(res.getString(R.string.nag_pod_download_delete), { actions.onDeleteDownload(episode.id) }, icon = NagIcons.Delete, destructive = true)
-}
-
-/** A downloaded episode's file: shared ("Paylaş…") or shown in its folder ("Dosyada göster"); nothing before it is down. */
-private fun downloadedFileEntries(context: Context, episode: PodcastEpisode, download: DownloadUi): List<MenuEntry> {
-    val location = episode.downloadPath?.takeIf { download is DownloadUi.Done } ?: return emptyList()
-    val file = MediaFile(DownloadFiles.uriOf(location), video = DownloadFiles.mimeOf(episode).startsWith("video/"), name = episode.title)
-    val entries = fileMenuEntries(context, file)
-    return if (entries.isEmpty()) entries else listOf(MenuEntry.Separator) + entries
-}
-
-/** What a row says of its episode's download: nothing before it, a few words while it waits or runs, a mark once it is on the device or failed. */
-@Composable
-private fun DownloadMark(download: DownloadUi) {
-    val colors = NagTheme.colors
-    when (download) {
-        DownloadUi.None -> Unit
-        DownloadUi.Queued -> Text(stringResource(R.string.nag_pod_download_queued_short), style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-download-mark"))
-        is DownloadUi.Running -> {
-            val percent = download.progress?.fraction?.let { NumberFormat.getPercentInstance(LocalContext.current.resources.locale()).format(it.toDouble()) }
-            Text(percent ?: stringResource(R.string.nag_pod_download_starting), style = NagTheme.type.labelSmall, color = colors.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("podcast-download-mark"))
-        }
-        is DownloadUi.Done -> Icon(
-            NagIcons.Downloads,
-            contentDescription = stringResource(R.string.nag_pod_download_done_short),
-            tint = toneColors(StateTone.Success).icon,
-            modifier = Modifier.size(16.dp).testTag("podcast-download-mark"),
-        )
-        DownloadUi.Failed -> Icon(
-            NagIcons.Warning,
-            contentDescription = stringResource(R.string.nag_pod_download_failed_short),
-            tint = toneColors(StateTone.Warning).icon,
-            modifier = Modifier.size(16.dp).testTag("podcast-download-mark"),
         )
     }
 }

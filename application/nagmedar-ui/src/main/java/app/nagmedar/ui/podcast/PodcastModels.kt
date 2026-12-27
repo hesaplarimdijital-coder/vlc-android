@@ -7,6 +7,7 @@ import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
 import app.nagmedar.ui.playback.PlayButton
 import app.nagmedar.ui.playback.PlaybackRules
+import java.util.Calendar
 
 /** 1.6.0: the Podcasts page's two lists: the shows subscribed to, and the popular ones of a country. */
 enum class PodcastTab {
@@ -78,6 +79,7 @@ sealed interface ImportUi {
 /**
  * The podcast page: the show and its episodes (null while they are read). 1.6.0: a show not subscribed to has the same
  * page, with [preview]; [head] is the episode the page's own play button is about, [playing] the one the player has.
+ * The page lists its [listing]: the episodes as [view] has them (null while they are worked out for the first time).
  */
 @Immutable
 data class PodcastPage(
@@ -86,9 +88,14 @@ data class PodcastPage(
     val preview: PreviewUi? = null,
     val playing: PagePlaying? = null,
     val head: PodcastEpisode? = headEpisode(episodes.orEmpty(), playing?.episodeId),
-    /** The button of [head] was pressed and the player is opening it. */
-    val starting: Boolean = false,
-)
+    /** The episode whose play button was pressed and that the player is opening. */
+    val startingId: Long? = null,
+    val view: EpisodeView = EpisodeView(),
+    val listing: EpisodeListing? = episodes?.let { EpisodeListing.of(it, view) },
+) {
+    /** It is [head] that is being opened. */
+    val starting: Boolean get() = startingId != null && startingId == head?.id
+}
 
 /** 1.6.0: a page opened before "Abone ol" ([hit]: what the button subscribes to): how that goes ([subscribing]), why its feed could not be read ([failure]). */
 @Immutable
@@ -160,7 +167,7 @@ data class Listening(val positionMs: Long, val lengthMs: Long, val playing: Bool
 data class EpisodeDetailUi(
     val feed: PodcastFeed,
     val episode: PodcastEpisode,
-    /** The show notes after sanitising; empty for an episode with none. */
+    /** The show notes after sanitising; empty for an episode with none, and while they are read ([notesLoading]). */
     val notes: List<NoteBlock>,
     val chapters: ExtraUi<List<Chapter>>,
     val transcript: ExtraUi<Transcript>,
@@ -173,6 +180,8 @@ data class EpisodeDetailUi(
     val skipForwardSeconds: Int = 30,
     /** The device has no network: what is not downloaded cannot be played or read. */
     val offline: Boolean = false,
+    /** 1.6.0: the feed has notes for it, and they are being read: their tab has its place already. */
+    val notesLoading: Boolean = false,
 ) {
     /** 1.6.0: the episode of a show not subscribed to: it plays, and has no download, no played mark, no show's settings. */
     val preview: Boolean get() = episode.previewed
@@ -204,6 +213,10 @@ data class PodcastScreenModel(
     /** 1.6.0: the tab chosen; null until one is: [shownTab]. */
     val tab: PodcastTab? = null,
     val discover: DiscoverUi = DiscoverUi(),
+    /** 1.6.0: what stands over the subscriptions; null while it is read. */
+    val shelves: PodcastShelves? = PodcastShelves(),
+    /** 1.6.0: this year: a date of it is said without its year. */
+    val year: Int = Calendar.getInstance().get(Calendar.YEAR),
 ) {
     /** 1.6.0: the tab the page shows; null while the subscriptions, which tell it, are read. */
     val shownTab: PodcastTab? get() = tab ?: subscriptions?.let(PodcastTab::first)
@@ -230,7 +243,6 @@ class PodcastActions(
     val onClosePage: () -> Unit = {},
     val onUnsubscribe: (Long) -> Unit = {},
     val onCopy: (String) -> Unit = {},
-    val onPlay: (PodcastFeed, PodcastEpisode) -> Unit = { _, _ -> },
     val onSetPlayed: (Long, Boolean) -> Unit = { _, _ -> },
     val onAdd: () -> Unit = {},
     val onAddSubmit: (String) -> Unit = {},
@@ -242,7 +254,7 @@ class PodcastActions(
     /** S-205: the episode's page, and back from it. */
     val onOpenEpisode: (Long) -> Unit = {},
     val onCloseEpisode: () -> Unit = {},
-    /** S-205: play or pause the episode that is loaded, else start it. */
+    /** S-205: play or pause the episode that is loaded, else start it. 1.6.0: every episode's play button, a row's too. */
     val onTogglePlay: (PodcastFeed, PodcastEpisode) -> Unit = { _, _ -> },
     /** S-205: play the episode from [ms] (a chapter, a line of the transcript). */
     val onPlayAt: (PodcastFeed, PodcastEpisode, Long) -> Unit = { _, _, _ -> },
@@ -277,4 +289,10 @@ class PodcastActions(
     val onCountry: (String) -> Unit = {},
     val onCategory: (Int?) -> Unit = {},
     val onRetryChart: () -> Unit = {},
+    /** 1.6.0: which of the open show's episodes are listed, in which order (the oldest first), and the words looked for (null closes the search). */
+    val onEpisodeFilter: (EpisodeFilter) -> Unit = {},
+    val onEpisodeOrder: (Boolean) -> Unit = {},
+    val onEpisodeQuery: (String?) -> Unit = {},
+    /** 1.6.0: an episode of the shelves opened: the page of its show (the first id) with the episode's own over it. */
+    val onOpenShelved: (Long, Long) -> Unit = { _, _ -> },
 )

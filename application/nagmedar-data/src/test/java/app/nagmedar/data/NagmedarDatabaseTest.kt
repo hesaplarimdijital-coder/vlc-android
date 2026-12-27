@@ -139,6 +139,12 @@ class NagmedarDatabaseTest {
         assertEquals(listOf("f", "c"), podcasts.newEpisodeList(10).map { it.guid })
         assertEquals(listOf("f"), podcasts.newEpisodeList(1).map { it.guid })
 
+        // 1.6.0: the Podcasts page's shelves follow the same two
+        runBlocking {
+            assertEquals(podcasts.inProgress(), podcasts.observeInProgress().first())
+            assertEquals(podcasts.newEpisodeList(10), podcasts.observeNewEpisodes(10).first())
+        }
+
         // every title with its show, the newest first
         val titles = podcasts.episodeTitles()
         assertEquals(listOf("f", "e", "d", "c", "b", "a").map { "Bölüm $it" }, titles.map { it.title })

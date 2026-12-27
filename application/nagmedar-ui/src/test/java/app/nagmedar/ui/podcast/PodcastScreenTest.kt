@@ -7,12 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -25,6 +27,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -77,7 +80,19 @@ class PodcastScreenTest {
         onCopy = { calls += "copy:$it" },
         onRefreshShow = { calls += "again:$it" },
         onUnsubscribe = { calls += "unsubscribe:$it" },
-        onPlay = { _: PodcastFeed, episode: PodcastEpisode -> calls += "play:${episode.title}" },
+        onEpisodeFilter = {
+            calls += "filter:$it"
+            narrow { view -> view.copy(filter = it) }
+        },
+        onEpisodeOrder = {
+            calls += "oldest:$it"
+            narrow { view -> view.copy(oldestFirst = it) }
+        },
+        onEpisodeQuery = {
+            calls += "find:$it"
+            narrow { view -> view.copy(query = it) }
+        },
+        onOpenShelved = { feedId, id -> calls += "shelved:$feedId:$id" },
         onOpenEpisode = { calls += "open-episode:$it" },
         onSetPlayed = { id, played -> calls += "played:$id:$played" },
         onAdd = { calls += "add" },
@@ -89,6 +104,13 @@ class PodcastScreenTest {
         onImport = { calls += "import" },
         onClosePage = { calls += "close" },
     )
+
+    /** The open page listed otherwise, as the controller does it. */
+    private fun narrow(change: (EpisodeView) -> EpisodeView) {
+        val page = model.page!!
+        val view = change(page.view)
+        model = model.copy(page = page.copy(view = view, listing = EpisodeListing.of(page.episodes!!, view)))
+    }
 
     private fun show() {
         compose.setContent {
@@ -242,12 +264,168 @@ class PodcastScreenTest {
         model = PodcastSamples.model(page = PodcastSamples.page)
         show()
         compose.onAllNodesWithTag("podcast-episode").assertCountEquals(PodcastSamples.episodes.size)
-        // three are new, two listened to
+        // three are new, two listened to; 1.6.0: a new one has its dot and no "Yeni" beside it
         compose.onAllNodesWithTag("podcast-episode-new", useUnmergedTree = true).assertCountEquals(3)
+        compose.onAllNodesWithContentDescription(text(R.string.nag_pod_played), useUnmergedTree = true).assertCountEquals(2)
+        compose.onNodeWithText(text(R.string.nag_pod_new_badge)).assertDoesNotExist()
+        compose.onNodeWithText("11 Eki · 1 sa 2 dk", useUnmergedTree = true).assertExists()
         compose.onAllNodesWithTag("podcast-play")[0].performClick()
         compose.onAllNodesWithTag("podcast-episode")[1].performClick()
         // a tap on the row opens the episode's page; playing is the play button's
-        assertEquals(listOf("play:Üçüncü gece: Neva Kâr", "open-episode:9"), calls)
+        assertEquals(listOf("toggle:Üçüncü gece: Neva Kâr", "open-episode:9"), calls)
+    }
+
+    @Test
+    fun aHalfHeardEpisodeSaysWhatIsLeftAndHasNoDot() {
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun))
+        show()
+        // 74:03 long, left at 12:40
+        compose.onNodeWithText("1 sa 2 dk kaldı", useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithTag("podcast-heard", useUnmergedTree = true).assertCountEquals(1)
+        compose.onAllNodesWithTag("podcast-episode-new", useUnmergedTree = true).assertCountEquals(2)
+    }
+
+    @Test
+    fun theRowThatPlaysPausesAndTheOneThatOpensWaits() {
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun, playing = PagePlaying(8, playing = true)))
+        show()
+        val pause = text(R.string.nag_pod_ep_pause)
+        compose.onAllNodes(hasTestTag("podcast-play") and hasContentDescription(pause)).assertCountEquals(1)
+        compose.onNode(hasTestTag("podcast-play") and hasContentDescription(pause)).performClick()
+        assertEquals(listOf("toggle:Gece yarısı sohbeti: bir bestenin doğuşu"), calls)
+        // paused, it goes on; the others start
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun, playing = PagePlaying(8, playing = false, positionMs = 90_000, lengthMs = 48 * 60_000L + 3_000)))
+        compose.onNode(hasTestTag("podcast-play") and hasContentDescription("Devam et · 1:30")).assertExists()
+        compose.onNodeWithText("47 dk kaldı", useUnmergedTree = true).assertExists()
+        // pressed, the player opening it
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun, startingId = 10))
+        compose.onAllNodesWithTag("podcast-play")[0].assertIsNotEnabled()
+        compose.onAllNodesWithTag("podcast-play")[1].assertIsEnabled()
+    }
+
+    // ------------------------------------------------------------ 1.6.0: the episodes narrowed
+
+    private fun rows() = compose.onAllNodesWithTag("podcast-episode")
+
+    @Test
+    fun theEpisodesAreFilteredAndTurnedRound() {
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun))
+        show()
+        compose.onNodeWithText(text(R.string.nag_pod_filter_unplayed)).performClick()
+        rows().assertCountEquals(3)
+        compose.onNodeWithText(text(R.string.nag_pod_filter_downloaded)).performClick()
+        rows().assertCountEquals(1)
+        compose.onNodeWithText(text(R.string.nag_pod_filter_all)).performClick()
+        rows().assertCountEquals(5)
+        compose.onNodeWithContentDescription("Sıralama: En yeni").performClick()
+        compose.onNodeWithContentDescription("Sıralama: En eski").assertExists()
+        rows()[0].performClick()
+        assertEquals(listOf("filter:Unplayed", "filter:Downloaded", "filter:All", "oldest:true", "open-episode:6"), calls)
+    }
+
+    @Test
+    fun aFilterWithNothingSaysSo() {
+        model = PodcastSamples.model(page = PodcastSamples.page)
+        show()
+        compose.onNodeWithText(text(R.string.nag_pod_filter_downloaded)).performClick()
+        compose.onNodeWithText(text(R.string.nag_pod_downloaded_none)).assertExists()
+        compose.onNodeWithText(text(R.string.nag_pod_filter_all)).performClick()
+        rows().assertCountEquals(5)
+    }
+
+    @Test
+    fun theSearchTakesTheKeyboardAndEscapeClosesIt() {
+        model = PodcastSamples.model(page = PodcastSamples.page)
+        show()
+        compose.onNodeWithTag("podcast-episode-search-open").performClick()
+        val field = compose.onNodeWithTag("podcast-episode-search")
+        field.assertIsFocused()
+        // the show's top gives way to what is found
+        compose.onNodeWithTag("podcast-page-play").assertDoesNotExist()
+        field.performTextInput("gece itri")
+        rows().assertCountEquals(1)
+        field.performTextInput("x")
+        compose.onNodeWithText("için bölüm bulunamadı", substring = true).assertExists()
+        field.performKeyInput { pressKey(Key.Escape) }
+        compose.onNodeWithTag("podcast-episode-search").assertDoesNotExist()
+        rows().assertCountEquals(5)
+        compose.onNodeWithTag("podcast-page-play").assertExists()
+        assertEquals("find:null", calls.last())
+    }
+
+    @Test
+    fun backClosesTheSearchThenThePage() {
+        model = PodcastSamples.model(page = PodcastSamples.page)
+        show()
+        compose.onNodeWithTag("podcast-episode-search-open").performClick()
+        compose.onNodeWithTag("podcast-episode-search").assertExists()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        assertEquals(listOf("find:", "find:null"), calls)
+    }
+
+    /** Forty episodes scrolled down: the tools stay over them, and a row the keyboard goes back up to is not behind them. */
+    @Test
+    fun theToolsStayOverTheEpisodes() {
+        val many = List(40) { PodcastSamples.episodes[0].copy(id = 100L + it, guid = "uzun-$it", title = "Bölüm ${40 - it}") }
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, many))
+        show()
+        compose.onNodeWithTag("podcast-page").performScrollToNode(hasText("Bölüm 5"))
+        compose.onNodeWithTag("podcast-page-play").assertDoesNotExist()
+        compose.onNodeWithTag("podcast-episode-order").assertIsDisplayed()
+        val tools = compose.onNodeWithTag("podcast-episode-tools").fetchSemanticsNode().boundsInRoot
+        assertEquals("at the page's top", compose.onNodeWithTag("podcast-page").fetchSemanticsNode().boundsInRoot.top, tools.top, 1f)
+        // turned round, the rows start again under the tools
+        compose.onNodeWithTag("podcast-episode-order").performClick()
+        compose.waitForIdle()
+        val first = compose.onNode(hasTestTag("podcast-episode") and hasText("Bölüm 1")).fetchSemanticsNode().boundsInRoot
+        assertEquals("the oldest, right under them", tools.bottom, first.top, 2f)
+    }
+
+    // ------------------------------------------------------------ 1.6.0: the shelves
+
+    @Test
+    fun whatWasHalfHeardGoesOnAtOneTap() {
+        model = PodcastSamples.model(shelves = PodcastSamples.shelves)
+        show()
+        compose.onNodeWithText(text(R.string.nag_pod_shelf_continue)).assertExists()
+        compose.onNodeWithText("23 dk kaldı", useUnmergedTree = true).assertExists()
+        compose.onAllNodesWithTag("podcast-continue")[0].performClick()
+        assertEquals(listOf("toggle:İkinci gece: Itrî ve mirası"), calls)
+        compose.onAllNodesWithTag("podcast-continue")[0].performMouseInput { rightClick() }
+        compose.onNodeWithText(text(R.string.nag_pod_mark_played)).performClick()
+        assertEquals("played:9:true", calls.last())
+    }
+
+    @Test
+    fun theNewEpisodesAreFiveAndThenAll() {
+        model = PodcastSamples.model(shelves = PodcastSamples.shelves)
+        show()
+        compose.onAllNodesWithTag("podcast-shelf-new").assertCountEquals(FRESH_WIDE)
+        compose.onAllNodesWithTag("podcast-shelf-new")[1].performClick()
+        assertEquals(listOf("shelved:6:61"), calls)
+        compose.onNode(hasTestTag("podcast-shelf-new") and hasText("Makam Dersleri", substring = true)).assertExists()
+        compose.onNodeWithTag("podcast-shelf-all").performClick()
+        compose.onNodeWithTag("podcast-grid").performScrollToNode(hasText("Bir haritanın hikâyesi"))
+        compose.onNodeWithTag("podcast-grid").performScrollToNode(hasTestTag("podcast-shelf-all"))
+        compose.onNodeWithTag("podcast-shelf-all").assertTextEquals(text(R.string.nag_pod_less)).performClick()
+        compose.onNodeWithText("Bir haritanın hikâyesi").assertDoesNotExist()
+    }
+
+    @Test
+    fun anEmptyShelfIsNotThere() {
+        model = PodcastSamples.model(shelves = PodcastSamples.shelves.copy(continuing = emptyList(), fresh = PodcastSamples.shelves.fresh.take(2)))
+        show()
+        compose.onNodeWithText(text(R.string.nag_pod_shelf_continue)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.nag_pod_shelf_new)).assertExists()
+        // two are all there are
+        compose.onNodeWithTag("podcast-shelf-all").assertDoesNotExist()
+        model = PodcastSamples.model()
+        compose.onNodeWithText(text(R.string.nag_pod_shelf_new)).assertDoesNotExist()
+        compose.onAllNodesWithTag("podcast-tile")[0].assertIsDisplayed()
+        // come over a list at its top, they are in sight
+        model = PodcastSamples.model(shelves = PodcastSamples.shelves)
+        compose.onNodeWithText(text(R.string.nag_pod_shelf_continue)).assertIsDisplayed()
     }
 
     @Test
@@ -292,10 +470,14 @@ class PodcastScreenTest {
         compose.onAllNodesWithTag("podcast-play")[1].performClick()
         compose.onNodeWithTag("podcast-page-play").performClick()
         compose.onNodeWithTag("podcast-page-subscribe").assertTextEquals(text(R.string.nag_pod_subscribe)).performClick()
-        assertEquals(listOf("play:117 · Son vapuru kaçıranlar", "toggle:118 · Fırıncının saati", "subscribe:Gece Kuşları"), calls)
+        assertEquals(listOf("toggle:117 · Son vapuru kaçıranlar", "toggle:118 · Fırıncının saati", "subscribe:Gece Kuşları"), calls)
         // what is kept of a subscription alone is not there: new, played, downloads, settings
         compose.onAllNodesWithTag("podcast-episode-new", useUnmergedTree = true).assertCountEquals(0)
-        compose.onAllNodesWithContentDescription(text(R.string.nag_pod_unplayed), useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithContentDescription(text(R.string.nag_pod_played), useUnmergedTree = true).assertCountEquals(0)
+        // nor what is played or on the device; the order and the search are
+        compose.onNodeWithTag("podcast-episode-filters").assertDoesNotExist()
+        compose.onNodeWithTag("podcast-episode-order").assertExists()
+        compose.onNodeWithTag("podcast-episode-search-open").assertExists()
         compose.onNodeWithTag("podcast-page-more").performClick()
         compose.onNodeWithText(text(R.string.nag_pod_show_settings)).assertDoesNotExist()
         compose.onNodeWithText(text(R.string.nag_pod_web_page)).assertExists()
