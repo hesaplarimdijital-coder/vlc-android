@@ -1,0 +1,416 @@
+2709 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+2709 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+561 W/system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1635 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 2 weak references
+1188 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1635 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1410 W/ogle.android.as: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+3508 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+3508 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+3508 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+3508 W/.nagmedar.debug: Verification of java.lang.Object kotlinx.coroutines.sync.MutexImpl.lockSuspend(java.lang.Object, kotlin.coroutines.Continuation) took 146.610ms (381.96 bytecodes/s) (3440B approximate peak alloc)
+3508 W/.nagmedar.debug: Verification of org.videolan.libvlc.util.VLCUtil$ElfData org.videolan.libvlc.util.VLCUtil.readLib(java.io.File) took 164.650ms (753.11 bytecodes/s) (4584B approximate peak alloc)
+3508 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+3508 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+3508 W/HWUI: Unknown dataspace 0
+1107 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1107 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3508 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+561 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+1188 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 W/.nagmedar.debug: Verification of androidx.core.view.accessibility.AccessibilityNodeInfoCompat$StructuredDataInfoCompat androidx.core.view.accessibility.AccessibilityNodeInfoCompat.getStructuredDataInfo() took 110.708ms (280.01 bytecodes/s) (3336B approximate peak alloc)
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1188 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1635 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1635 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 W/VLC: [00007fbcd7a6a290/112f] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a76f50/1133] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a6ab90/1134] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a76f50/1135] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a290/1136] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a786f0/1138] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6ab90/113a] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a76f50/113b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a290/113c] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a786f0/113d] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6ab90/113e] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a76f50/113f] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a6a290/1140] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6ab90/1142] libvlc access: cannot insert stream filter record
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+561 E/NotificationService: Package enqueue rate is 6.917432. Shedding 0|app.nagmedar.debug|43|null|10209. package=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7b510/1151] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:48): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7af70/1153] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:49): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7b510/1157] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:50): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7af70/1159] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:51): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7b510/115c] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:54): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7af70/115f] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:55): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7b510/1162] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:56): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7af70/1164] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7b510/1168] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a83550/1169] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/116b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/116c] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7c3b0/116e] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:60): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7bab0/1172] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:61): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7c3b0/1175] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:62): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/VLC: [00007fbcd7a7bab0/117a] libvlc access: cannot insert stream filter record
+3508 W/AndroidMedialib: type=1400 audit(0.0:63): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 E/VLC: [00007fbcd7a7c3b0/117f] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3508 E/VLC: [00007fbbb7aea9d0/117f] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7aea9d0/117f] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a843f0/1180] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/AndroidMedialib: type=1400 audit(0.0:64): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 E/VLC: [00007fbcd7a82230/1182] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3508 E/VLC: [00007fbbb7aea9d0/1182] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7aea9d0/1182] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a7b090/1183] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/AndroidMedialib: type=1400 audit(0.0:70): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:71): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:72): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:73): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:74): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:86): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:87): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:88): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:89): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:90): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:97): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:98): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:99): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:100): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:101): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:109): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:110): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:111): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:112): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3508 W/AndroidMedialib: type=1400 audit(0.0:113): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+1107 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 W/VLC: [00007fbcd7a7bab0/1208] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1209] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a7bab0/120b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/120c] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/120d] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/120e] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/120f] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1216] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/1218] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/121a] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/121b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/121c] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a7bab0/121e] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/121f] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/1224] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1225] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/1227] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1229] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/122a] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/122b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/122d] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/122f] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/1230] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1231] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/1232] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1233] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a843f0/1234] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1235] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7bab0/1236] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1237] libvlc access: cannot insert stream filter record
+3508 E/VLC: [00007fbcd7a843f0/1238] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/1238] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/1238] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a82c50/1239] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 E/VLC: [00007fbcd7a7bab0/123a] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/123a] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/123a] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a7d7f0/123b] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3508 W/VLC: [00007fbcd7a652b0/124b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1250] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a652b0/1251] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1256] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/1257] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1259] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/125b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/125c] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/125d] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/125e] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/1260] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1261] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a652b0/1265] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1266] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/1269] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/126a] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/126b] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/126d] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/126f] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1270] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/1271] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1273] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/1275] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1276] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/127e] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1283] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a693f0/1285] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/1286] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a652b0/1288] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/1289] libvlc access: cannot insert stream filter record
+3508 E/VLC: [00007fbcd7a693f0/128c] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/128c] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/128c] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a7d7f0/128d] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 E/VLC: [00007fbcd7a652b0/128f] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/128f] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/128f] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a82c50/1290] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a7d7f0/12bb] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12bc] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a82c50/12bd] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12be] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12bf] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12c0] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12c1] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12c2] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12c3] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12c5] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12c6] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12c7] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 W/VLC: [00007fbcd7a7d7f0/12cc] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12cd] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12cf] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12d0] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12d4] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12d5] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12d6] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12d7] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12d9] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12da] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12db] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12dc] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12dd] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12de] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a82c50/12df] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a6a830/12e0] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a7d7f0/12e3] libvlc access: cannot insert stream filter record
+3508 W/VLC: [00007fbcd7a653d0/12e4] libvlc access: cannot insert stream filter record
+3508 E/VLC: [00007fbcd7a82c50/12e8] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/12e8] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/12e8] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a6a830/12e9] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3508 E/VLC: [00007fbcd7a82c50/12ea] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3508 E/VLC: [00007fbbb7b24d70/12ea] libvlc input: Your media can't be opened
+3508 E/VLC: [00007fbbb7b24d70/12ea] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3508 W/VLC: [00007fbcd7a6a830/12eb] libvlc access: cannot insert stream filter record
+3508 W/VLC/medialibrary: [T#140441160747200] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3508 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+1188 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+561 W/ActivityTaskManager: Force removing ActivityRecord{4d6c5e8 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t8 f}}: app died, no saved state
+561 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+561 W/InputManager-JNI: Input channel object 'e74e1c2 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+561 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+561 W/WindowManager: Exception thrown during dispatchAppVisibility Window{e74e1c2 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+5237 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+5237 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+5237 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+5237 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+5237 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+5237 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+5237 W/HWUI: Unknown dataspace 0
+5237 W/.nagmedar.debug: Verification of void app.nagmedar.ui.music.MusicScreenKt.MusicBrowser-rpjkMjA(app.nagmedar.ui.music.MusicLibrary, app.nagmedar.ui.music.MusicBrowserState, app.nagmedar.ui.music.MusicActions, androidx.compose.ui.Modifier, int, app.nagmedar.ui.music.MusicInspectorContent, app.nagmedar.ui.components.InspectorState, java.util.Map, java.util.List, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function3, float, kotlin.jvm.functions.Function5, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int, int) took 133.187ms (47647.16 bytecodes/s) (257728B approximate peak alloc)
+5237 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 E/SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[NagmedarActivity]#0) as ready
+5237 E/SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[NagmedarActivity]#1) as ready
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+561 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+1353 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+1635 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inShadowParams
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5237 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@e3e9c80
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5237 W/InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=app.nagmedar.debug
+5237 W/FrameTracker: Missed App frame:UNKNOWN: 74, 24643, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nagmedar.debug>
+5237 W/FrameTracker: Missed SF frame:UNKNOWN: 74, 24643, 0, CUJ=J<IME_INSETS_SHOW_ANIMATION::0@1@app.nagmedar.debug>
+5237 W/RemoteInputConnectionImpl: requestCursorUpdates on inactive InputConnection
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5237 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=ImeCallback=ImeOnBackInvokedCallback@99187845 Callback=android.window.IOnBackInvokedCallback$Stub$Proxy@a9760a5
+5237 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@8b65329
+561 W/InputManager-JNI: Input channel object '3cea076 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+561 W/WindowManager: container Window{3cea076 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity}does not have a surface
+561 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name inClipPlane
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name inUnionPlane
+5237 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name inRoundCapCenters
+561 W/JobScheduler: Job didn't exist in JobStore: 1086644 {androidx.work.systemjobscheduler} #u0a209/0 @androidx.work.systemjobscheduler@app.nagmedar.debug/androidx.work.impl.background.systemjob.SystemJobService
+1188 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+5237 E/FrameTracker: force finish cuj, time out: J<IME_INSETS_HIDE_ANIMATION::1@1@app.nagmedar.debug>
+5237 W/.nagmedar.debug: Cleared Reference was only reachable from finalizer (only reported once)
+1076 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+1076 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1076 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.apk' with 1 weak references
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1076 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
+6086 W/ziparchive: Unable to open '/data/app/~~hO4ARAqGhBd08KaKwJVCIw==/app.nagmedar.debug-BDUEc6OYJc2INVS9XBdPYQ==/base.dm': No such file or directory
