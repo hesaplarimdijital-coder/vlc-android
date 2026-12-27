@@ -34,6 +34,11 @@ data class PodcastEpisodeTitle(
     @ColumnInfo(name = "published_at") val publishedAt: Long,
 )
 
+/** The episodes left in the middle, and the new ones: one query each for Android Auto's lists and the Podcasts page's shelves. */
+private const val EPISODES_IN_PROGRESS = "SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0"
+private const val EPISODES_NEW = "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
+    "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
+
 @Dao
 abstract class PodcastDao {
     @Query("SELECT * FROM podcast_feed ORDER BY title COLLATE NOCASE")
@@ -124,15 +129,20 @@ abstract class PodcastDao {
     abstract fun episodeAt(location: String): PodcastEpisode?
 
     /** 1.0: the episodes left in the middle, not played and with a place kept (Android Auto's "Devam eden bölümler"). */
-    @Query("SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0")
+    @Query(EPISODES_IN_PROGRESS)
     abstract fun inProgress(): List<PodcastEpisode>
 
+    /** 1.6.0: [inProgress], followed: the Podcasts page's "Devam et". */
+    @Query(EPISODES_IN_PROGRESS)
+    abstract fun observeInProgress(): Flow<List<PodcastEpisode>>
+
     /** 1.0: the new episodes, unplayed and added by a refresh after the subscription, the newest first (Android Auto's "Yeni bölümler"). */
-    @Query(
-        "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
-            "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit",
-    )
+    @Query(EPISODES_NEW)
     abstract fun newEpisodeList(limit: Int): List<PodcastEpisode>
+
+    /** 1.6.0: [newEpisodeList], followed: the Podcasts page's "Yeni bölümler". */
+    @Query(EPISODES_NEW)
+    abstract fun observeNewEpisodes(limit: Int): Flow<List<PodcastEpisode>>
 
     /** 1.0: every episode's title, the newest first: what Android Auto's search and voice requests compare. */
     @Query("SELECT id, feed_id, title, published_at FROM podcast_episode ORDER BY published_at DESC")

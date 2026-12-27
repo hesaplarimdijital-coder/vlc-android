@@ -57,7 +57,7 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
     DialogCard(stringResource(R.string.nag_pod_show_settings), Modifier.testTag("podcast-show-settings"), cardWidth = 480.dp) {
         Text(feed.title, style = NagTheme.type.label, color = colors.textSecondary, maxLines = 2)
         Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState())) {
-            SettingRow(stringResource(R.string.nag_pod_set_speed), subtitle = stringResource(R.string.nag_pod_set_speed_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_speed)) {
                 MenuButton(
                     speedLabel(feed.speed, locale),
                     entries = {
@@ -72,7 +72,7 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
                     modifier = Modifier.testTag("podcast-set-speed"),
                 )
             }
-            SettingRow(stringResource(R.string.nag_pod_set_intro), subtitle = stringResource(R.string.nag_pod_set_intro_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_intro)) {
                 SecondsMenu(feed.skipIntroSeconds, "podcast-set-intro") { actions.onSetPlayback(feed.id, feed.speed, it, feed.skipOutroSeconds) }
             }
             SettingRow(stringResource(R.string.nag_pod_set_outro), subtitle = stringResource(R.string.nag_pod_set_outro_hint)) {
@@ -89,7 +89,7 @@ internal fun ShowSettingsSurface(feed: PodcastFeed, actions: PodcastActions) {
                     modifier = Modifier.testTag("podcast-set-boost"),
                 )
             }
-            SettingRow(stringResource(R.string.nag_pod_set_notify), subtitle = stringResource(R.string.nag_pod_set_notify_hint)) {
+            SettingRow(stringResource(R.string.nag_pod_set_notify)) {
                 NagSwitch(
                     checked = feed.notify,
                     onCheckedChange = { actions.onSetNotify(feed.id, it) },

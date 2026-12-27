@@ -50,10 +50,18 @@ class GridStops internal constructor(private val state: LazyGridState, private v
     /** On a cover's own buttons: reached from the cover (and with the mouse), not by Tab. */
     val buttons: Modifier = Modifier.focusProperties { canFocus = !TabNavigation.active }
 
-    /** On the grid itself: Tab from anywhere in it leaves it. */
+    private var leading = false
+
+    /**
+     * 1.6.0: on what stands over the covers within the same grid (the Podcasts' shelves): its controls are stops of their
+     * own, one after another, and Tab goes on from the last of them to the covers.
+     */
+    val lead: Modifier = Modifier.onFocusChanged { leading = it.hasFocus }
+
+    /** On the grid itself: Tab from anywhere among its covers leaves it. */
     val grid: Modifier = Modifier
         .onFocusChanged { hop.inside = it.hasFocus }
-        .onPreviewKeyEvent { hop.handle(it, focusManager) }
+        .onPreviewKeyEvent { !leading && hop.handle(it, focusManager) }
 }
 
 /** [GridStops] for the grid of [state] whose covers have [keys] (as the grid's item keys), [selected] the one selected. */
