@@ -1125,8 +1125,11 @@ class Smoke:
         music = [n for n in self.app_nodes(nodes) if n.text.strip() == s["nag_nav_music"] and n.center[1] > h * 0.8]
         if not music:
             return []
-        y = max(n.center[1] for n in music)
-        row = [n for n in self.app_nodes(nodes) if n.text.strip() and abs(n.center[1] - y) <= 16]
+        first = max(music, key=lambda n: n.center[1])
+        y = first.center[1]
+        # the page runs on behind the bar, and a row of its list can stand at the labels' height: the bar comes after the page
+        mine = self.app_nodes(nodes)
+        row = [n for n in mine[next(i for i, n in enumerate(mine) if n is first):] if n.text.strip() and abs(n.center[1] - y) <= 16]
         return [n.text.strip() for n in sorted(row, key=lambda n: n.b[0])]
 
     def has_bottom_bar(self, nodes):
