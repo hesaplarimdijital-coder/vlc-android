@@ -564,7 +564,8 @@ internal fun Masthead(counts: String?, title: String? = null) {
             modifier = onItsLine.semantics { heading() },
         )
         if (counts != null) {
-            Text(counts, style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // clear of a tail under the title's line ("Radyo")
+            Text(counts, modifier = Modifier.padding(top = 6.dp), style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
