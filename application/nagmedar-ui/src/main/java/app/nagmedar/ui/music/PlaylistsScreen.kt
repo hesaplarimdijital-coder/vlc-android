@@ -94,6 +94,7 @@ import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.library.MediaRepository
 import app.nagmedar.ui.playback.PlayFrom
 import app.nagmedar.ui.playback.PlaySource
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.screens.PageHeader
 import app.nagmedar.ui.shell.LocalShellBottomPadding
 import app.nagmedar.ui.shell.PLAYLISTS_PANE
@@ -288,6 +289,27 @@ fun PlaylistsBrowser(
     val open = state.open
     val openKey = shownSmart?.let { "s:${it.id}" } ?: open?.let { "p:${it.id}" }
     LaunchedEffect(openKey) { renaming = false }
+    // 1.6.0: a player's "Çalma listesinden çalınıyor" tapped: that list, by its name; the overview when it is gone
+    val asked = PlayerLinks.playlist
+    val smartRead = smart == null || smart.lists != null
+    LaunchedEffect(asked, playlists == null, smartRead) {
+        if (asked == null || playlists == null || !smartRead) return@LaunchedEffect
+        PlayerLinks.playlistTaken(asked)
+        val playlist = playlists.firstOrNull { it.name == asked }
+        val smartList = smartLists.firstOrNull { it.name == asked }
+        when {
+            playlist != null -> {
+                openSmart = null
+                state.openList(playlist.id)
+                detail = true
+            }
+            smartList != null -> {
+                openSmart = smartList.id
+                detail = true
+            }
+            else -> detail = false
+        }
+    }
     val cards = remember(playlists, state.glances, smartLists, smartTracks, stats) {
         PlaylistCards.build(playlists.orEmpty(), state.glances, smartLists, smartTracks, stats)
     }

@@ -133,6 +133,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
         fun hasMedia() = mediaList.size() != 0
         val repeating = MutableStateFlow(PlaybackStateCompat.REPEAT_MODE_NONE)
         val shuffling = MutableStateFlow(false)
+
+        /** Nağmedar 1.6.0: whether something follows what plays: the players' "next" is there to be pressed. */
+        val nextAvailable = MutableStateFlow(true)
     }
 
     private val medialibrary by lazy(LazyThreadSafetyMode.NONE) { Medialibrary.getInstance() }
@@ -182,6 +185,7 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
      * playback stops after this item.
      */
     private fun syncEngineNext() {
+        nextAvailable.value = nextIndex != -1
         if (engine !== musicEngine) return
         val next = when {
             stopAfter == currentIndex -> null
@@ -815,6 +819,9 @@ class PlaylistManager(val service: PlaybackService) : MediaWrapperList.EventList
     fun hasPrevious() = prevIndex != -1
 
     fun hasNext() = nextIndex != -1
+
+    /** Nağmedar 1.6.0: what follows is what plays, again (a queue of one that repeats). */
+    fun nextIsCurrent() = nextIndex != -1 && nextIndex == currentIndex
 
     @MainThread
     override fun onItemAdded(index: Int, mrl: String) {

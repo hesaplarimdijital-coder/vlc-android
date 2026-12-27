@@ -135,7 +135,7 @@ object RemoteAccessWebSockets {
             PLAY -> service?.play()
             PAUSE -> service?.pause()
             PREVIOUS -> service?.previous(false)
-            NEXT -> service?.next()
+            NEXT -> service?.skipToNext()
             PREVIOUS10 -> service?.let { it.seek((it.getTime() - 10000).coerceAtLeast(0), fromUser = true) }
             NEXT10 -> service?.let { it.seek((it.getTime() + 10000).coerceAtMost(it.length), fromUser = true) }
             SHUFFLE -> service?.shuffle()

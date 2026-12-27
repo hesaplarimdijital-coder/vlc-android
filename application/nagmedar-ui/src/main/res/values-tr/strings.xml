@@ -379,6 +379,14 @@
     <string name="nag_player_from_artist">Sanatçıdan çalınıyor</string>
     <string name="nag_player_from_playlist">Çalma listesinden çalınıyor</string>
     <string name="nag_player_from_queue">Sıradan çalınıyor</string>
+    <!-- 1.6.0: podcast bölümü çalarken; altında programın adı -->
+    <string name="nag_player_from_podcast">Podcastten çalınıyor</string>
+    <string name="nag_player_open_show">Programın sayfasını aç</string>
+    <string name="nag_player_open_list">Çalma listesini aç</string>
+    <string name="nag_player_skip_back">%d saniye geri</string>
+    <string name="nag_player_skip_forward">%d saniye ileri</string>
+    <string name="nag_player_speed">Hız: %1$s</string>
+    <string name="nag_player_queue_all">Tümü</string>
     <string name="nag_nothing_playing">Çalan bir şey yok</string>
     <string name="nag_play">Oynat</string>
     <string name="nag_pause">Duraklat</string>

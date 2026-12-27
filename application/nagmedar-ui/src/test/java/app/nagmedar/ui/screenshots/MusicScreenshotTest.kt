@@ -5,9 +5,11 @@ import app.nagmedar.ui.music.MusicLayout
 import app.nagmedar.ui.library.ScanState
 import app.nagmedar.ui.music.PhoneMusicPage
 import app.nagmedar.ui.music.WideMusicPage
+import app.nagmedar.ui.music.PanelStrip
 import app.nagmedar.ui.music.PanelTransport
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -72,11 +74,15 @@ import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.videolan.medialibrary.MLServiceLocator
+import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.vlc.media.PlaylistManager
 import java.util.Locale
 
 /**
@@ -176,6 +182,8 @@ class MusicScreenshotTest {
         current = 0,
     )
 
+    private val panelButtons = PanelTransport(shuffling = true, repeating = false, repeatOne = false, {}, {}, {}, {}, {}, volume = 70)
+
     /** The inspector's tabs on samples, as the app's on the playback service: what plays is [playing] ("Neva Kâr"). */
     private val inspector = MusicInspectorContent(
         tags = { subject ->
@@ -192,8 +200,9 @@ class MusicScreenshotTest {
                     artwork = { size -> Artwork(null, size, corner = 8.dp, video = false) },
                     onRate = {},
                     below = { TrackTags(neva, MusicSamples.stats, Modifier.padding(top = 12.dp), replayGain = MusicSamples.gains[neva.uri]) },
-                    transport = PanelTransport(shuffling = true, repeating = false, repeatOne = false, {}, {}, {}, {}, {}),
+                    transport = panelButtons,
                     upNextFrom = 1,
+                    onQueue = {},
                 )
             } else {
                 TrackInspector(
@@ -220,7 +229,14 @@ class MusicScreenshotTest {
             )
         },
         queue = { QueuePanel(queue.entries, queue.current, queue, onClose = null, modifier = Modifier.fillMaxSize(), background = NagTheme.colors.surface) },
+        // 1.6.0: what plays under the panel's other views
+        strip = { onOpen -> PanelStrip(playing, { 0.38f }, panelButtons, onOpen, artwork = { size -> Artwork(null, size, corner = 8.dp, video = false) }) },
     )
+
+    @After
+    fun nothingPlays() {
+        compose.runOnUiThread { PlaylistManager.currentPlayedMedia.value = null }
+    }
 
     /** 1.1.2: the design's "new" count on the podcasts' entry. */
     private val designBadges = mapOf(Destination.Podcasts to NavIconBadge(3, "3 yeni bölüm"))
@@ -253,11 +269,13 @@ class MusicScreenshotTest {
         }
     }
 
-    /** S-1004 in the inspector's lyrics tab: the line sung lit, a delay set. */
+    /** S-1004 in the inspector's lyrics tab: the line sung lit, a delay set; 1.6.0: what plays in the strip under them. */
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
     fun lyricsDex() {
         val library = library("tr")
         val album = library.groups(MusicView.Albums).first { it.title == "Gece Yolcusu" }.key
+        val media = MLServiceLocator.getAbstractMediaWrapper(Uri.parse(neva.uri)).apply { type = MediaWrapper.TYPE_AUDIO }
+        compose.runOnUiThread { PlaylistManager.currentPlayedMedia.value = media }
         capture("music-lyrics-dex-dark", ThemeMode.Dark, InputMode.Pointer) {
             TestShell(WidthClass.Large, startDestination = Destination.Music, floatingPlayer = true) { _, _ ->
                 Library(library, MusicBrowserState(view = MusicView.Albums, group = album), inspector, remember { InspectorState(384f, initialTab = 2) })

@@ -49,7 +49,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -80,14 +79,24 @@ import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.input.ShortcutId
 import app.nagmedar.ui.input.ShortcutRegistry
 import app.nagmedar.ui.library.formatDuration
+import app.nagmedar.ui.playback.PlayingKind
+import app.nagmedar.ui.playback.PlayingTransport
 import app.nagmedar.ui.playback.QueueEntry
+import app.nagmedar.ui.playback.SkipButton
+import app.nagmedar.ui.playback.SpeedButton
+import app.nagmedar.ui.playback.VolumeControl
 import app.nagmedar.ui.playback.softLevels
 import app.nagmedar.ui.playback.waveShape
+import app.nagmedar.ui.sleep.SleepMoonButton
 import app.nagmedar.ui.theme.BodoniHeadline
+import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagTheme
 import kotlin.math.max
 
-/** 1.1.2 (the design's tablet page): what the panel's transport shows and does. */
+/**
+ * 1.1.2 (the design's tablet page): what the panel's transport shows and does. 1.6.0: a podcast's buttons ([onSkip] by
+ * seconds, [onSpeed]), and the volume ([volume] null: none, a renderer has its own).
+ */
 @Immutable
 class PanelTransport(
     val shuffling: Boolean,
@@ -98,6 +107,10 @@ class PanelTransport(
     val onNext: () -> Unit,
     val onShuffle: () -> Unit,
     val onRepeat: () -> Unit,
+    val onSkip: (seconds: Int) -> Unit = {},
+    val onSpeed: (Float) -> Unit = {},
+    val volume: Int? = null,
+    val onVolume: (Int) -> Unit = {},
 )
 
 /** The vinyl's colours: a record is black in either theme. */
@@ -118,7 +131,8 @@ private const val TURN_MS = 1_800f
  * the album ([links]), under each other where they do not fit on one line; the waveform's bars, the played part in the ink, a tap or a drag
  * seeking ([onSeek]); the times; the transport ([transport]: shuffle, previous, play, next, repeat); "Sıradaki" with the
  * next four ([upNext], [onPlayUpNext], numbered from [upNextFrom]); [below] (the visualiser, the format, the stars, the
- * tags). 1.6.0: no keys at its foot: play's are in its tooltip, all of them on the shortcut card (Ctrl+/).
+ * tags). 1.6.0: no keys at its foot: play's are in its tooltip, all of them on the shortcut card (Ctrl+/); with a pointer
+ * the volume under the transport; "Sıradaki" leads to the whole queue ([onQueue]).
  */
 @Composable
 internal fun DesignedPlaying(
@@ -134,6 +148,7 @@ internal fun DesignedPlaying(
     inks: EbruInks,
     links: Links,
     modifier: Modifier = Modifier,
+    onQueue: (() -> Unit)? = null,
     below: @Composable () -> Unit = {},
 ) {
     val colors = NagTheme.colors
@@ -163,10 +178,17 @@ internal fun DesignedPlaying(
             Spacer(Modifier.height(6.dp))
             Times(progress, info.lengthMs)
             Spacer(Modifier.height(16.dp))
-            Transport(info.playing, transport)
+            Transport(info, transport)
+            // 1.6.0: with a mouse or a touchpad only: a tablet in the hand has its own keys
+            if (transport.volume != null && NagTheme.inputMode == InputMode.Pointer) {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth().testTag("panel-volume"), verticalAlignment = Alignment.CenterVertically) {
+                    VolumeControl(transport.volume, transport.onVolume, Modifier.weight(1f))
+                }
+            }
             if (upNext.isNotEmpty()) {
-                Spacer(Modifier.height(26.dp))
-                UpNext(upNext, upNextFrom, onPlayUpNext)
+                Spacer(Modifier.height(if (onQueue != null) 14.dp else 26.dp))
+                UpNext(upNext, upNextFrom, onPlayUpNext, onQueue)
             }
             below()
             Spacer(Modifier.height(16.dp))
@@ -301,16 +323,66 @@ private fun Times(progress: () -> Float, lengthMs: Long) {
     }
 }
 
-/** Shuffle, previous, play or pause in the ink, next, repeat; shuffle and repeat in the ink with a dot while on. */
+/**
+ * Shuffle, previous, play or pause in the ink, next, repeat; shuffle and repeat in the ink with a dot while on. 1.6.0: a
+ * podcast's episode has its speed, back and forward by seconds and the sleep timer in their places. In a panel too narrow
+ * for the five side by side (its divider goes down to 260 dp) the outer two stand under the others: none is lost.
+ */
 @Composable
-private fun Transport(playing: Boolean, transport: PanelTransport) {
+private fun Transport(info: NowPlayingInfo, actions: PanelTransport) {
+    val what = info.transport
+    val podcast = what.kind == PlayingKind.Episode
+    val first: @Composable () -> Unit = {
+        if (podcast) {
+            SpeedButton(what.speed, actions.onSpeed, 48.dp)
+        } else {
+            ModeButton(NagIcons.Shuffle, stringResource(R.string.nag_shuffle), actions.shuffling, ShortcutId.Shuffle, actions.onShuffle, "panel-shuffle")
+        }
+    }
+    val middle: @Composable () -> Unit = {
+        PanelSteps(what, actions) { PlayButton(info.playing, actions.onTogglePlay, 64.dp) }
+    }
+    val last: @Composable () -> Unit = {
+        if (podcast) {
+            SleepMoonButton(48.dp, 22.dp)
+        } else {
+            ModeButton(NagIcons.Repeat, stringResource(R.string.nag_repeat), actions.repeating, ShortcutId.Repeat, actions.onRepeat, "panel-repeat", one = actions.repeatOne)
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("panel-transport")) {
+        if (maxWidth >= TRANSPORT_WIDTH) {
+            Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                first()
+                middle()
+                last()
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) { middle() }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    first()
+                    last()
+                }
+            }
+        }
+    }
+}
+
+/** Four targets of 48 dp and play's 64. */
+private val TRANSPORT_WIDTH = 256.dp
+
+/** 1.6.0: [play] between previous and next, or a podcast's seconds back and forward: the panel's transport and its strip. */
+@Composable
+internal fun PanelSteps(what: PlayingTransport, actions: PanelTransport, play: @Composable () -> Unit) {
     val colors = NagTheme.colors
-    Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        ModeButton(NagIcons.Shuffle, stringResource(R.string.nag_shuffle), transport.shuffling, ShortcutId.Shuffle, transport.onShuffle, "panel-shuffle")
-        NagIconButton(NagIcons.Previous, stringResource(R.string.nag_previous), transport.onPrevious, Modifier.testTag("panel-previous"), size = 48.dp, iconSize = 24.dp, tint = colors.text, shortcut = ShortcutId.Previous)
-        PlayButton(playing, transport.onTogglePlay)
-        NagIconButton(NagIcons.Next, stringResource(R.string.nag_next), transport.onNext, Modifier.testTag("panel-next"), size = 48.dp, iconSize = 24.dp, tint = colors.text, shortcut = ShortcutId.Next)
-        ModeButton(NagIcons.Repeat, stringResource(R.string.nag_repeat), transport.repeating, ShortcutId.Repeat, transport.onRepeat, "panel-repeat", one = transport.repeatOne)
+    if (what.kind == PlayingKind.Episode) {
+        SkipButton(forward = false, what.backSeconds, { actions.onSkip(-what.backSeconds) }, 48.dp)
+        play()
+        SkipButton(forward = true, what.forwardSeconds, { actions.onSkip(what.forwardSeconds) }, 48.dp)
+    } else {
+        NagIconButton(NagIcons.Previous, stringResource(R.string.nag_previous), actions.onPrevious, Modifier.testTag("panel-previous"), size = 48.dp, iconSize = 24.dp, tint = colors.text, shortcut = ShortcutId.Previous)
+        play()
+        NagIconButton(NagIcons.Next, stringResource(R.string.nag_next), actions.onNext, Modifier.testTag("panel-next"), enabled = what.canNext, size = 48.dp, iconSize = 24.dp, tint = colors.text, shortcut = ShortcutId.Next)
     }
 }
 
@@ -328,20 +400,20 @@ private fun ModeButton(icon: androidx.compose.ui.graphics.vector.ImageVector, la
     }
 }
 
-/** Play or pause: 64 dp in the ink, its shadow under it; its key in its tooltip (1.6.0; it stood at the panel's foot). */
+/** Play or pause: [size] (64 dp; the strip's 48) in the ink, its shadow under it; its key in its tooltip (1.6.0; it stood at the panel's foot). */
 @Composable
-private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
+internal fun PlayButton(playing: Boolean, onClick: () -> Unit, size: Dp, modifier: Modifier = Modifier) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val label = stringResource(if (playing) R.string.nag_pause else R.string.nag_play)
     val keys = ShortcutRegistry.chordLabel(ShortcutId.PlayPause, LocalContext.current.resources)
     Box(
-        Modifier
-            .size(64.dp)
+        modifier
+            .size(size)
             .pressScale(state.pressed)
             .focusRing(state, CircleShape)
-            .shadow(12.dp, CircleShape)
+            .shadow(if (size > 48.dp) 12.dp else 4.dp, CircleShape)
             .background(colors.accent, CircleShape)
             .background(if (state.pressed) colors.onAccent.copy(alpha = 0.16f) else if (state.hovered) colors.onAccent.copy(alpha = 0.08f) else Color.Transparent, CircleShape)
             .nagClickable(interaction, onClick, onClickLabel = label)
@@ -349,27 +421,47 @@ private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
             .testTag("panel-play"),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(if (playing) NagIcons.Pause else NagIcons.Play, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(28.dp))
+        Icon(if (playing) NagIcons.Pause else NagIcons.Play, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(size * 0.44f))
         HoverTooltip(state.hovered && !state.pressed, label, keys, focused = state.focused && !state.pressed)
     }
 }
 
-/** "Sıradaki" and the next four tracks, numbered as the queue has them; a tap plays one. */
+/**
+ * "Sıradaki" and the next four tracks, numbered as the queue has them; a tap plays one. 1.6.0: the heading, "Tümü" at its
+ * end, opens the whole queue ([onAll]).
+ */
 @Composable
-private fun UpNext(upNext: List<QueueEntry>, from: Int, onPlay: (Int) -> Unit) {
+private fun UpNext(upNext: List<QueueEntry>, from: Int, onPlay: (Int) -> Unit, onAll: (() -> Unit)?) {
     val colors = NagTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val interaction = remember { MutableInteractionSource() }
+        val state = interaction.collectState()
+        val shape = RoundedCornerShape(10.dp)
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onAll == null) {
+                        Modifier.height(24.dp)
+                    } else {
+                        Modifier.outset(12.dp).height(48.dp).focusRing(state, shape).clip(shape).background(stateBackground(state)).nagClickable(interaction, onAll).padding(horizontal = 12.dp).testTag("panel-up-next")
+                    },
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Text(stringResource(R.string.nag_queue_title), style = designText(15f, 20f, WideTitleWeight), color = colors.text, modifier = Modifier.weight(1f))
-            Text(
-                pluralStringResource(R.plurals.nag_tracks_count, upNext.size, upNext.size),
-                style = designText(13f, 18f),
-                color = colors.textTertiary,
-                maxLines = 1,
-            )
+            if (onAll != null) Text(stringResource(R.string.nag_player_queue_all), style = designText(14f, 20f, FontWeight.SemiBold), color = colors.accentText, maxLines = 1)
         }
         upNext.take(UP_NEXT_SHOWN).forEachIndexed { i, entry -> UpNextRow(from + i + 1, entry) { onPlay(i) } }
     }
+}
+
+/** Reaches [by] past the panel's margin on either side. */
+private fun Modifier.outset(by: Dp): Modifier = layout { measurable, constraints ->
+    val extra = by.roundToPx() * 2
+    val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
+    layout(constraints.maxWidth, placeable.height) { placeable.place(-by.roundToPx(), 0) }
 }
 
 /** How many of the next tracks the panel lists (the design's four). */
@@ -384,12 +476,8 @@ private fun UpNextRow(number: Int, entry: QueueEntry, onPlay: () -> Unit) {
     val tnum = "tnum"
     Row(
         Modifier
-            .layout { measurable, constraints ->
-                // the row's hover reaches 12 dp past the panel's margin, as the design's
-                val extra = 24.dp.roundToPx()
-                val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra))
-                layout(constraints.maxWidth, placeable.height) { placeable.place(-12.dp.roundToPx(), 0) }
-            }
+            // the row's hover reaches 12 dp past the panel's margin, as the design's
+            .outset(12.dp)
             .height(48.dp)
             .focusRing(state, shape)
             .clip(shape)

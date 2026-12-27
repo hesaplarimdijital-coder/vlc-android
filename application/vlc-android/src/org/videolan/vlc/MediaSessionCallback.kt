@@ -382,7 +382,7 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
 
     override fun onSkipToNext() = when {
         playbackService.isPodcastMode -> jumpToTimelineEntry(false)
-        else -> playbackService.next()
+        else -> playbackService.skipToNext()
     }
 
     override fun onSkipToPrevious() = when {

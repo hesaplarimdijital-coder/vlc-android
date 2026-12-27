@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,10 +17,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -44,6 +47,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -61,6 +65,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -268,9 +273,16 @@ fun WorkstationLayout(
     }
 }
 
-/** One tab of an [InspectorPane]: its stable [id] and what it says. */
+/**
+ * One tab of an [InspectorPane]: its stable [id] and what it says. 1.6.0: with an [icon] it has a button of its own beside
+ * the header's "⋯", which turns the pane to it and, pressed again, back to the first tab.
+ */
 @Immutable
-data class InspectorTab(val id: String, val label: String)
+data class InspectorTab(val id: String, val label: String, val icon: ImageVector? = null)
+
+/** 1.6.0: a line under the header's name that is a button: what is left of the sleep timer. */
+@Immutable
+data class InspectorStatus(val icon: ImageVector, val text: String, val label: String, val onClick: () -> Unit)
 
 /**
  * The inspector of a [WorkstationLayout] (Desktop Kit 1.0): a row of [tabs] (the selected one
@@ -291,10 +303,12 @@ fun InspectorPane(
      * the pane in capitals; the menu lists them, then these entries, then the pane's hiding ([onCollapse]).
      */
     menu: (@Composable () -> List<MenuEntry>)? = null,
+    /** 1.6.0: with [menu]: under the name in the header; null for nothing. */
+    status: InspectorStatus? = null,
     content: @Composable (InspectorTab) -> Unit,
 ) {
     if (menu != null) {
-        MenuInspectorPane(tabs, selected, onSelect, modifier, onCollapse, background, menu(), content)
+        MenuInspectorPane(tabs, selected, onSelect, modifier, onCollapse, background, menu(), status, content)
         return
     }
     val dimens = NagTheme.dimens
@@ -387,7 +401,10 @@ fun InspectorPane(
     }
 }
 
-/** [InspectorPane] with its tabs in the header's menu (1.1.2, the design's): the chosen one's name, "⋯", the content. */
+/**
+ * [InspectorPane] with its tabs in the header's menu (1.1.2, the design's): the chosen one's name, (1.6.0) the buttons of
+ * the tabs that have an icon, "⋯", the content. A pane too narrow for the name beside them has it on two lines.
+ */
 @Composable
 private fun MenuInspectorPane(
     tabs: List<InspectorTab>,
@@ -397,6 +414,7 @@ private fun MenuInspectorPane(
     onCollapse: (() -> Unit)?,
     background: Color,
     extra: List<MenuEntry>,
+    status: InspectorStatus?,
     content: @Composable (InspectorTab) -> Unit,
 ) {
     val colors = NagTheme.colors
@@ -420,21 +438,36 @@ private fun MenuInspectorPane(
     }
     Column(modifier.fillMaxSize().background(background).semantics { paneTitle = label }.testTag("inspector")) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 20.dp).height(48.dp),
+            Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 20.dp).heightIn(min = 48.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val title = tabs.getOrNull(index)?.label.orEmpty()
-            Text(
-                remember(title, locale) { title.uppercase(locale) },
-                style = NagTheme.type.overline,
-                color = colors.textTertiary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).clearAndSetSemantics {
-                    heading()
-                    text = AnnotatedString(title)
-                },
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    remember(title, locale) { title.uppercase(locale) },
+                    style = NagTheme.type.overline,
+                    color = colors.textTertiary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clearAndSetSemantics {
+                        heading()
+                        text = AnnotatedString(title)
+                    },
+                )
+                if (status != null) StatusLine(status)
+            }
+            tabs.forEachIndexed { i, tab ->
+                if (tab.icon != null) {
+                    val on = i == index
+                    NagIconButton(
+                        tab.icon,
+                        tab.label,
+                        { onSelect(if (on) 0 else i) },
+                        Modifier.semantics { this.selected = on }.testTag("inspector-open-${tab.id}"),
+                        selected = on,
+                    )
+                }
+            }
             Box(Modifier.onSizeChanged { anchor = it.height }) {
                 NagIconButton(NagIcons.MoreHorizontal, stringResource(R.string.nag_music_options), { open = true }, Modifier.testTag("inspector-menu"), selected = open)
                 MenuPopup(visible = open, onDismiss = { open = false }, entries = if (open) entries else emptyList(), offset = IntOffset(0, anchor))
@@ -446,6 +479,33 @@ private fun MenuInspectorPane(
             Crossfade(targetState = tab, animationSpec = spec, label = "inspectorTab", modifier = Modifier.fillMaxSize()) { shownTab ->
                 Box(Modifier.fillMaxSize()) { content(shownTab) }
             }
+        }
+    }
+}
+
+/** The header's [status]: its icon and words, small, a target as high as a line's with the name's above it. */
+@Composable
+private fun StatusLine(status: InspectorStatus) {
+    val colors = NagTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val state = interaction.collectState()
+    val shape = RoundedCornerShape(NagTheme.dimens.radiusSmall)
+    Row(
+        Modifier
+            .heightIn(min = NagTheme.dimens.minTarget)
+            .nagClickable(interaction, status.onClick, onClickLabel = status.label)
+            .semantics(mergeDescendants = true) { contentDescription = status.label + ": " + status.text }
+            .testTag("inspector-status"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(
+            Modifier.focusRing(state, shape).background(stateBackground(state), shape).padding(vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(status.icon, contentDescription = null, tint = colors.accentText, modifier = Modifier.size(14.dp))
+            Text(status.text, style = NagTheme.type.mono, color = colors.accentText, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }
