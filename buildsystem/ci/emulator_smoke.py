@@ -1658,11 +1658,14 @@ class Smoke:
         """Follows the walk's feed (--feed) by the Podcasts' "Add by RSS address…" when no podcast is followed: 1.6.0, the
         first line of the page's ⋮ (a phone's is the chip over the band)."""
         s = self.strings[self.lang]
-        more = self.by_id(nodes, "podcast-more") or self.by_id(nodes, "music-options")
-        if not self.check("the Podcasts' ⋮", bool(more)):
-            return nodes
-        nodes = self.step("The Podcasts' ⋮", lambda: self.tap(more[0]), wait=1.0)
-        add = [n for n in self.app_nodes(nodes) if n.text.strip() == s["nag_pod_add"]]
+        # (up to 1.5.0 a button of its own)
+        add = self.by_id(nodes, "podcast-add")
+        if not add:
+            more = self.by_id(nodes, "podcast-more") or self.by_id(nodes, "music-options")
+            if not self.check("the Podcasts' ⋮", bool(more)):
+                return nodes
+            nodes = self.step("The Podcasts' ⋮", lambda: self.tap(more[0]), wait=1.0)
+            add = [n for n in self.app_nodes(nodes) if n.text.strip() == s["nag_pod_add"]]
         if not self.check("the Podcasts' ⋮ has '%s'" % s["nag_pod_add"], bool(add)):
             self.key(4)
             return self.step("Back from the Podcasts' ⋮")
@@ -3127,6 +3130,85 @@ class Smoke:
         self.check("the panel's player keeps its buttons beside a long title", not {"panel-play", "panel-seek"} & set(missing), "missing: %s" % (", ".join(missing) or "none"))
         self.step("The tablet's panel with the long title")
         self.key(127)
+
+    def sounding(self):
+        """The system's own word on whether a player of the app is started (dumpsys audio), whatever the app says."""
+        uid = re.search(r"userId=(\d+)|appId=(\d+)", self.sh("dumpsys package %s | grep -m1 -E 'userId=|appId='" % self.pkg))
+        uid = next((g for g in uid.groups() if g), "none") if uid else "none"
+        out = self.sh("dumpsys audio | grep 'AudioPlaybackConfiguration'", timeout=30)
+        return any("u/pid:%s/" % uid in line and "state:started" in line for line in out.splitlines())
+
+    def pass_play_state(self):
+        """1.6.0, on demand (passes=play-state; the workflow's ref input walks an older app): the features pass saw the app
+        play a track while all of it said "paused", and no pause worked. Again and again, something played and paused, then a
+        track of the Music tapped: does the app's media session say that it plays when the system says that it sounds, and
+        does a pause then stop it? First from track to track, then from a podcast's episode to a track. Rounds are taps at
+        places read once, so that they are quick. play-state.md lists every round."""
+        self.cur_pass, self.lang = "play-state", "en"
+        s = self.strings["en"]
+        self.sh("am force-stop " + self.pkg)
+        self.set_display("1080x2400", "420")
+        self.three_button_navigation()
+        self.ensure_library()
+        nodes = self.open_music()
+        nodes, _ = self.wait_for(lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith("Profile track")], 40)
+        h = self.screen_size(nodes)[1]
+        rows = [n.center for n in self.app_nodes(nodes) if n.text.startswith("Profile track") and n.center[1] < h * 0.72][:3]
+        bar = self.by_id(nodes, "phone-player") or [n for n in self.app_nodes(nodes) if n.center[1] > h * 0.85]
+        place = {n.text.strip(): n.center for n in bar if n.text.strip()}
+        shows = s.get("nag_nav_podcasts_short") or s["nag_nav_podcasts"]
+        if not self.check("the places to tap were read", len(rows) == 3 and s["nag_nav_music"] in place and shows in place, "%s; %s" % (rows, sorted(place))):
+            return
+        tap = lambda at: self.sh("input tap %d %d" % at)
+        lines = []
+
+        def round_of(kind, n, before):
+            before()
+            time.sleep(3.0)
+            self.key(127, record=False)
+            time.sleep(1.0)
+            if kind == "episode":
+                tap(place[s["nag_nav_music"]])
+                time.sleep(1.2)
+            tap(rows[1 + n % 2])
+            time.sleep(4.0)
+            sounds, says = self.sounding(), self.session_playing()
+            self.key(127, record=False)
+            time.sleep(1.5)
+            stopped = not self.sounding()
+            lines.append((kind, n + 1, sounds, says, stopped))
+            self.log("play-state: %s %d: sounds %s, says it plays %s, paused by the key %s" % lines[-1])
+            if sounds and (not says or not stopped):
+                self.step("Stuck: %s, round %d" % (kind, n + 1))
+                self.key(86, record=False)  # the media key Stop: the next round starts clean
+                time.sleep(1.5)
+
+        for n in range(20):
+            if self.over_time():
+                break
+            round_of("track", n, lambda: tap(rows[0]))
+        self.step("After the rounds from track to track")
+        nodes = self.podcast_page() or []
+        play = [n.center for n in self.by_id(nodes, "podcast-play")]
+        if self.check("an episode's play button on the show's page", bool(play)):
+            def episode():
+                tap(place[shows])
+                time.sleep(1.2)
+                tap(play[0])
+            for n in range(20):
+                if self.over_time():
+                    break
+                round_of("episode", n, episode)
+            self.step("After the rounds from an episode to a track")
+        with open(os.path.join(self.out, "play-state.md"), "w", encoding="utf-8") as f:
+            f.write("| from | round | sounds | the session says it plays | the pause key stops it |\n|---|---|---|---|---|\n")
+            f.write("".join("| %s | %d | %s | %s | %s |\n" % l for l in lines))
+        for kind in ("track", "episode"):
+            mine = [l for l in lines if l[0] == kind]
+            heard = [l for l in mine if l[2]]
+            stuck = [l for l in heard if not l[3] or not l[4]]
+            self.check("from a paused %s to a track: what sounds is said to play, and a pause stops it" % kind, bool(heard) and not stuck,
+                       "%d of %d rounds stuck (%d rounds sounded)" % (len(stuck), len(mine), len(heard)))
 
     def pass_back_button(self):
         """1.0.4, on demand (passes=back-button, either build; the workflow's ref input walks an older app with this
