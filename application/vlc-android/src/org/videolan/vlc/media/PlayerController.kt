@@ -1,6 +1,8 @@
 package org.videolan.vlc.media
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.support.v4.media.session.PlaybackStateCompat
 import android.util.Log
 import android.widget.Toast
@@ -63,7 +65,7 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
     override fun play() {
         if (mediaplayer.hasMedia() && !mediaplayer.isReleased) mediaplayer.play()
         // 1.6.0: pressed on what sounds already: libVLC has nothing to do and nothing to say
-        correctState()
+        checkState()
     }
 
     override fun pause(): Boolean {
@@ -108,8 +110,8 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
             audioDelay.casting = hasRenderer
             if (audioDelay.outputLatencyUs != 0L) applyAudioDelay()
             // 1.6.0: a player that was only paused starts the media given to it by itself, before play(): it can have
-            // said so already, to nobody. Looked at once the caller is done with this start
-            launch(Dispatchers.Main) { correctState() }
+            // said so already, to nobody
+            checkState()
         }
     }
 
@@ -119,7 +121,8 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
      * libVLC 4 says Playing once, when its own state changes. Lost (the listener is off while [startPlayback] gives it
      * the media), it was never said again, not for the items after it either: one that replaces a playing one changes
      * nothing for libVLC. Every button, the notification and the session said "paused" over music that no pause could
-     * stop. Called after a start; and, whatever else loses it, as long as the time runs and when play is pressed.
+     * stop. Looked at after a start ([checkState]); and, whatever else loses it, as long as the time runs and when play
+     * is pressed.
      */
     private fun correctState() {
         if (playbackState == PlaybackStateCompat.STATE_PLAYING || !sounds) return
@@ -129,6 +132,16 @@ class PlayerController(val context: Context, private val createPlayer: (() -> Me
         val length = mediaplayer.length
         if (length > 0L) onEvent(EngineEvent(MediaPlayer.Event.LengthChanged, length))
         onEvent(EngineEvent(MediaPlayer.Event.Playing, 0L))
+    }
+
+    private val mainThread = Handler(Looper.getMainLooper())
+
+    /**
+     * [correctState] once the caller is done, and behind what libVLC has said meanwhile: its events come through the
+     * main thread's queue as well, so a Playing not heard by then was lost.
+     */
+    private fun checkState() {
+        mainThread.post { if (sounds) mainThread.post { correctState() } }
     }
 
     private fun resetPlaybackState(time: Long, duration: Long) {
