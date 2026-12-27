@@ -25,6 +25,10 @@ violations). The walk, in passes (a size and a language each):
                panel on what plays (panel_player). The big player over the window (1.0.2) is a phone's
                turned sideways since: phone-en and phone-tr open and close it there (big_player)
   phone-tr     every destination and Settings in Turkish, the bottom bar and the ⋯ pages
+  features     1.6.0, a job of its own: the version's new ways on a fresh phone (the Podcasts' Discover, a show opened
+               without following it and followed from its page, the Radio's Discover, an artist's page and its
+               album, the search by touch, a setting's ⓘ, a long title in the players), then the artist's page and
+               the panel on a tablet (pass_features)
   sheet-trials (on demand) the phone's track sheet dragged down again and again by `input swipe`, by
                drag() and by a stalled swipe, with the moves the system delivered (sheet-trials.md)
   glass        (on demand, debug build) the user's glass decision: the phone in three-button
@@ -1124,7 +1128,7 @@ class Smoke:
 
     def check_bottom_bar(self, nodes):
         s = self.strings[self.lang]
-        want = [s["nag_nav_music"], s["nag_nav_podcasts_short"], s["nag_nav_radio"], s["nag_nav_more"]]
+        want = [s["nag_nav_music"], s["nag_nav_podcasts"], s["nag_nav_radio"], s["nag_nav_more"]]
         got = self.bottom_bar(nodes)
         return self.check("bottom bar is %s" % " · ".join(want), got == want, "seen: %s" % (" · ".join(got) or "no bar"))
 
@@ -1473,19 +1477,18 @@ class Smoke:
             # the walk goes on from the mini player
             self.key(4)
             nodes = self.step("Back: the full player closed")
-        # 1.0.2: along the bar's seek bar the same swipe seeks, the track stays
+        # 1.6.0: the card's waveform takes no touch of its own: a swipe along it changes the track, as on the words (1.0.2 to
+        # 1.5.0 it sought, and the track had to stay)
         seek = self.by_id(nodes, "mini-player-seek")
-        if self.check("the bar's seek bar", bool(seek)):
-            time.sleep(1.5)
-            nodes = self.nodes(self.dump())
+        if self.check("the bar's waveform", bool(seek)):
+            time.sleep(1.0)
             before = self.mini_title(nodes)
-            sb = self.by_id(nodes, "mini-player-seek")[0].b if self.by_id(nodes, "mini-player-seek") else seek[0].b
+            sb = seek[0].b
             sy = (sb[1] + sb[3]) // 2
-            sx0, sx1 = sb[0] + int((sb[2] - sb[0]) * 0.8), sb[0] + int((sb[2] - sb[0]) * 0.2)
-            nodes = self.step("Swipe along the bar's seek bar", lambda: self.sh("input swipe %d %d %d %d 300" % (sx0, sy, sx1, sy)), wait=2)
-            after = self.mini_title(nodes)
-            self.check("a swipe along the seek bar does not change the track", after == before and not self.by_id(nodes, "phone-player"),
-                       "%s → %s" % (before, after))
+            sx0, sx1 = sb[0] + int((sb[2] - sb[0]) * 0.55), sb[0] + int((sb[2] - sb[0]) * 0.03)
+            self.step("Swipe along the bar's waveform", lambda: self.sh("input swipe %d %d %d %d 300" % (sx0, sy, sx1, sy)), wait=2)
+            nodes, after = self.wait_for(changed, 6)
+            self.check("a swipe along the waveform changes the track, as on the card's words", bool(after), "%s → %s" % (before, after or self.mini_title(nodes)))
             if self.by_id(nodes, "phone-player"):
                 self.key(4)
                 self.step("Back: the full player closed")
@@ -1644,13 +1647,25 @@ class Smoke:
             return nodes
         return self.back_button_check("the full player", "phone-player")
 
+    def subscriptions_tab(self, nodes):
+        """1.6.0: the followed shows are under the page's Subscriptions tab (it opens on Discover while none is followed)."""
+        tab = self.by_id(nodes, "podcast-tab-subscriptions")
+        if tab and not any(self.by_id(nodes, t) for t in ("podcast-row", "podcast-tile", "podcast-page")):
+            return self.step("Podcasts: Subscriptions", lambda: self.tap(tab[0]), wait=1.0)
+        return nodes
+
     def follow_podcast(self, nodes):
-        """Follows the walk's feed (--feed) by the Podcasts' "Add by address" when no podcast is followed."""
+        """Follows the walk's feed (--feed) by the Podcasts' "Add by RSS address…" when no podcast is followed: 1.6.0, the
+        first line of the page's ⋮ (a phone's is the chip over the band)."""
         s = self.strings[self.lang]
-        add = self.by_id(nodes, "podcast-add")
-        if not add:
-            self.warnings.append("[%s] no 'podcast-add' on the Podcasts" % self.cur_pass)
+        more = self.by_id(nodes, "podcast-more") or self.by_id(nodes, "music-options")
+        if not self.check("the Podcasts' ⋮", bool(more)):
             return nodes
+        nodes = self.step("The Podcasts' ⋮", lambda: self.tap(more[0]), wait=1.0)
+        add = [n for n in self.app_nodes(nodes) if n.text.strip() == s["nag_pod_add"]]
+        if not self.check("the Podcasts' ⋮ has '%s'" % s["nag_pod_add"], bool(add)):
+            self.key(4)
+            return self.step("Back from the Podcasts' ⋮")
         nodes = self.step("Add a podcast by its address", lambda: self.tap(add[0]))
         field = [n for n in self.app_nodes(nodes) if n.rid.endswith("podcast-add-field") or n.cls == "android.widget.EditText"]
         if not self.check("the podcast address field", bool(field)):
@@ -1672,10 +1687,10 @@ class Smoke:
         own (Settings) hides the phone's bottom bar, and is left first."""
         s = self.strings[self.lang]
         self.back_to_tabs()
-        self.open_label(s["nag_nav_podcasts_short"]) or self.open_label(s["nag_nav_podcasts"])
+        self.open_label(s["nag_nav_podcasts"])
         nodes = self.step("Podcasts")
-        self.check("the Podcasts open", bool(self.by_id(nodes, "podcast-add") or self.by_id(nodes, "podcast-list")
-                                             or self.by_id(nodes, "podcast-grid") or self.by_id(nodes, "podcast-row")))
+        self.check("the Podcasts open", bool(self.by_id(nodes, "podcast-tabs") or self.by_id(nodes, "podcast-page")))
+        nodes = self.subscriptions_tab(nodes)
         if not self.a.feed:
             return None
         if not (self.by_id(nodes, "podcast-row") or self.by_id(nodes, "podcast-tile")):
@@ -1774,8 +1789,7 @@ class Smoke:
         s = self.strings[self.lang]
         self.open_label(s["nag_nav_radio"])
         nodes = self.step("Radio")
-        ids = {"radio-tabs", "radio-list", "radio-offline", "radio-none", "radio-retry"}
-        self.check("the Radio opens", any(self.by_id(nodes, i) for i in ids))
+        self.check("the Radio opens", bool(self.by_id(nodes, "radio-tabs")))
 
     def phone_player(self):
         """1.0's phone: sheets, the pages, a track played, the list's frames, the player's drag, 1.0.4's Back button on the
@@ -2258,7 +2272,7 @@ class Smoke:
                 time.sleep(2)
                 # a page change once the mode changed: the glass switched on at run time over a still page draws only after
                 # the page is drawn anew (Haze 2.0.1: the content records itself after the bar's last draw)
-                self.open_label(s["nag_nav_podcasts_short"], via_more=False)
+                self.open_label(s["nag_nav_podcasts"], via_more=False)
                 time.sleep(1.5)
                 nodes = self.open_music()
                 self.glass_top(nodes)
@@ -2436,7 +2450,7 @@ class Smoke:
             self.play_track(nodes)
             time.sleep(2)
             self.key(85)
-            for route, label in (("music", s["nag_nav_music"]), ("podcasts", s["nag_nav_podcasts_short"]), ("radio", s["nag_nav_radio"]),
+            for route, label in (("music", s["nag_nav_music"]), ("podcasts", s["nag_nav_podcasts"]), ("radio", s["nag_nav_radio"]),
                                  ("playlists", s["nag_nav_playlists"]), ("search", None), ("settings", s["nag_nav_settings"]),
                                  ("more", s["nag_nav_more"])):
                 if self.over_time():
@@ -2874,6 +2888,244 @@ class Smoke:
         if self.combo(113, 55):  # Ctrl+, settings
             self.step("Settings (Ctrl+,)")
 
+    # ---------------------------------------------------------------- 1.6.0: what the version brought
+
+    def resolves(self, what, loaded, failed, seconds=75):
+        """A list the network fills: within [seconds] it shows what it read ([loaded], tags) or says that it could not
+        ([failed], tags); the emulator's network may fail, an endless wait may not. (nodes, "loaded" / "failed" / None)."""
+        def state(ns):
+            return "loaded" if any(self.by_id(ns, t) for t in loaded) else "failed" if any(self.by_id(ns, t) for t in failed) else None
+        started = time.time()
+        nodes, how = self.wait_for(state, seconds)
+        nodes = self.step("%s: %s" % (what, how or "still waiting"))
+        self.check("%s: read, or said that it could not be" % what, how is not None, "%s after %.0f s" % (how or "neither", time.time() - started))
+        if how == "failed":
+            self.warnings.append("[%s] %s could not be read here (the network, or the app): see step %d" % (self.cur_pass, what, self.n))
+        return nodes, how
+
+    def pass_features(self):
+        """1.6.0, of the default walk, a job of its own: the version's new ways, each walked once on a fresh app. A phone: the
+        Podcasts open on Discover, a popular show is opened, the walk's feed opened by its address without following it
+        (its episodes, one played), then followed from its page; the Radio opens on Discover; an artist, an album of the
+        artist's page and Back; the search by touch finds a track and plays it; a setting's explanation opens and closes;
+        a title longer than the card scrolls, and the players still show and control it. A tablet: the artist's page, and
+        the panel with the long title. What the internet's directories answer is not checked, only that the app comes to
+        an end with it (resolves)."""
+        self.cur_pass, self.lang = "features", "en"
+        self.sh("am force-stop " + self.pkg)
+        self.set_display("1080x2400", "420")
+        self.three_button_navigation()
+        self.ensure_library()
+        for part in (self.podcast_discover, self.radio_discover, self.artist_page, self.touch_search, self.setting_explained, self.long_title):
+            if self.over_time():
+                self.check("the new things were all walked", False, "out of time before %s" % part.__name__)
+                return
+            self.back_to_tabs()
+            part()
+        # the tablet's window, the long title still in the player
+        self.set_display(None, None)
+        self.rotate(0)
+        self.launch(force=False)
+        self.artist_page()
+        self.long_title_panel()
+
+    def podcast_discover(self):
+        s = self.strings[self.lang]
+        self.open_label(s["nag_nav_podcasts"])
+        nodes = self.step("Podcasts (nothing followed)", wait=1.5)
+        tab = self.by_id(nodes, "podcast-tab-discover")
+        self.check("with nothing followed the Podcasts open on Discover", bool(tab) and tab[0].selected, "the tab: %s" % (tab and tab[0].selected))
+        nodes, how = self.resolves("The popular podcasts", ("podcast-chart",), ("podcast-discover-failed",))
+        if how == "loaded":
+            shows = self.by_id(nodes, "podcast-result") or self.by_id(nodes, "podcast-chart-tile")
+            if self.check("Discover lists shows", bool(shows), "%d in sight" % len(shows)):
+                self.step("A popular show opened", lambda: self.tap(shows[0]), wait=1.0)
+                nodes, how = self.resolves("The popular show's page", ("podcast-episode",), ("podcast-page-failed",))
+                self.check("the popular show's page is open, not followed", bool(self.by_id(nodes, "podcast-page")) and not self.by_id(nodes, "podcast-page-subscribed"))
+                if how == "loaded":
+                    self.check("the page offers to subscribe", bool(self.by_id(nodes, "podcast-page-subscribe")))
+                self.key(4)
+                nodes = self.step("Back from the popular show")
+        # the walk's own feed by its address in the search field: served by the runner, so this must work
+        field = self.by_id(nodes, "podcast-search")
+        if not self.a.feed or not self.check("the Podcasts' search field", bool(field)):
+            return
+        self.tap(field[0])
+        time.sleep(0.8)
+        self.type_text(self.a.feed)
+        self.key(66)
+        nodes, there = self.wait_for(lambda ns: self.by_id(ns, "podcast-page") and self.by_id(ns, "podcast-episode"), 30)
+        if there and self.keyboard_shown():
+            self.key(4, record=False)
+            time.sleep(0.8)
+        nodes = self.step("The feed's page, opened by its address")
+        episodes = self.by_id(nodes, "podcast-episode")
+        subscribe = self.by_id(nodes, "podcast-page-subscribe")
+        if not self.check("a show opens by its address with its episodes, not followed", len(episodes) == 3 and bool(subscribe) and not self.by_id(nodes, "podcast-page-subscribed"),
+                          "%d episodes; Subscribe: %s" % (len(episodes), bool(subscribe))):
+            return
+        play = self.by_id(nodes, "podcast-page-play")
+        if self.check("the unfollowed show's play button", bool(play)):
+            self.step("The latest episode played without following", lambda: self.tap(play[0]), wait=2.0)
+            nodes, named = self.wait_for(lambda ns: "Episode 3" in (self.mini_title(ns) or ""), 25)
+            self.check("an episode plays without a subscription", bool(named) and self.session_playing(), "the bar: %s" % self.mini_title(nodes))
+            subscribe = self.by_id(nodes, "podcast-page-subscribe") or subscribe
+        self.step("Subscribe on the show's page", lambda: self.tap(subscribe[0]), wait=1.5)
+        nodes, done = self.wait_for(lambda ns: self.by_id(ns, "podcast-page-subscribed"), 20)
+        self.check("the show is followed from its page, which stays open", bool(done) and bool(self.by_id(nodes, "podcast-episode")))
+        self.key(127)  # paused: a playing bar makes every dump wait
+        self.key(4)
+        nodes = self.subscriptions_tab(self.step("Back from the followed show"))
+        self.check("the followed show is under Subscriptions", bool(self.by_id(nodes, "podcast-row") or self.by_id(nodes, "podcast-tile")))
+
+    def radio_discover(self):
+        s = self.strings[self.lang]
+        self.open_label(s["nag_nav_radio"])
+        nodes = self.step("Radio (no favourites)", wait=1.5)
+        nodes, tab = self.wait_for(lambda ns: self.by_id(ns, "radio-tab-discover"), 6)
+        self.check("without favourites the Radio opens on Discover", bool(tab) and tab[0].selected)
+        self.resolves("The radio directory", ("radio-list",), ("radio-offline", "radio-busy", "radio-error", "radio-none"))
+
+    def artist_page(self):
+        """An artist from the Music's Artists, an album from the artist's page, Back to the artist, Back to the artists."""
+        s = self.strings[self.lang]
+        wide = " (tablet)" if self.screen_size(self.nodes(self.dump()))[0] >= 1600 else ""
+        artist, album = "Nagmedar Artist 2", "Profile album 3"
+        nodes = self.open_music(tracks=False)
+        label = s["nag_music_view_artists"]
+        tab = [n for n in self.app_nodes(nodes) if n.text.strip() == label]
+        if not self.check("the Music's Artists tab%s" % wide, bool(tab)):
+            return
+        nodes = self.step("Music: Artists%s" % wide, lambda: self.tap(tab[0]), wait=1.2)
+        named = lambda ns, text: [n for n in self.app_nodes(ns) if n.text.strip() == text]
+        nodes, row = self.wait_for(lambda ns: named(ns, artist), 6)
+        if not self.check("%s among the artists%s" % (artist, wide), bool(row)):
+            return
+        self.step("The artist opened%s" % wide, lambda: self.tap(row[0]), wait=1.2)
+        # a wide window's page has the album's cover beside its headings: the page is known by its album and its artist
+        on_artist = lambda ns: self.by_id(ns, "music-artist") and named(ns, album)
+        nodes, there = self.wait_for(on_artist, 8)
+        self.check("the artist's page lists the artist's albums%s" % wide, bool(there), "the artist's page: %s" % bool(self.by_id(nodes, "music-artist")))
+        if not there:
+            return
+        nodes = self.step("The album opened from the artist's page%s" % wide, lambda: self.tap(there[0]), wait=1.2)
+        tracks = lambda ns: sorted({n.text.strip() for n in self.app_nodes(ns) if n.text.startswith("Profile track")})
+        nodes, opened = self.wait_for(lambda ns: tracks(ns) and all(t.startswith("Profile track 3.") for t in tracks(ns)) and not self.by_id(ns, "music-artist"), 8)
+        self.check("the album opens over the artist, with its own tracks%s" % wide, bool(opened), ", ".join(tracks(nodes)[:4]))
+        self.key(4)
+        nodes = self.step("Back from the album%s" % wide, wait=1.2)
+        nodes, again = self.wait_for(on_artist, 6)
+        self.check("Back from the album shows the artist again%s" % wide, bool(again))
+        play = self.by_id(nodes, "music-play")
+        if self.check("the artist's page has its Play%s" % wide, bool(play)):
+            nodes = self.step("The artist played%s" % wide, lambda: self.tap(play[0]), wait=2.0)
+            self.check("the artist's Play plays%s" % wide, self.session_playing())
+            self.key(127)
+        self.key(4)
+        nodes = self.step("Back from the artist%s" % wide, wait=1.2)
+        nodes, listed = self.wait_for(lambda ns: named(ns, "Nagmedar Artist 1") and named(ns, artist) and not self.by_id(ns, "music-artist"), 6)
+        self.check("Back from the artist shows the artists%s" % wide, bool(listed))
+
+    def touch_search(self):
+        """The search page by touch: a track found by its title and played."""
+        nodes = self.search_results("track%s2.5")
+        row = [n for n in self.app_nodes(nodes or []) if n.text.strip() == "Profile track 2.5"]
+        if self.check("the search by touch finds a track", bool(row)):
+            self.step("The found track tapped", lambda: self.tap(row[0]), wait=2.0)
+            nodes, playing = self.wait_for(lambda ns: "Profile track 2.5" in (self.mini_title(ns) or ""), 10)
+            self.check("the found track plays", bool(playing), "the bar: %s" % self.mini_title(nodes))
+            self.key(127)
+        self.key(4)
+        self.step("Back from the search")
+
+    def setting_explained(self):
+        """A setting's ⓘ opens its explanation in place and closes it."""
+        s = self.strings[self.lang]
+        if not self.check("Settings is found", self.open_label(s["nag_nav_settings"])):
+            return
+        nodes = self.step("Settings (for an explanation)", wait=1.0)
+        w, h = self.screen_size(nodes)
+        clear = lambda ns: [n for n in self.by_id(ns, "explain") if h * 0.15 < n.center[1] < h * 0.75]
+        for _ in range(25):
+            if clear(nodes):
+                break
+            self.glass_drag(w // 2, int(h * 0.75), int(h * 0.30))
+            nodes = self.nodes(self.settle(0.4))
+        button = clear(nodes)
+        if not self.check("a setting with an ⓘ", bool(button)):
+            return
+        self.check("the explanation is closed at first", not self.by_id(nodes, "explanation"))
+        nodes = self.step("The ⓘ tapped", lambda: self.tap(button[0]))
+        self.check("the ⓘ opens the explanation", bool(self.by_id(nodes, "explanation")))
+        button = clear(nodes) or button
+        nodes = self.step("The ⓘ tapped again", lambda: self.tap(button[0]))
+        self.check("the ⓘ closes the explanation", not self.by_id(nodes, "explanation"))
+
+    LONG_TITLE = "A title much longer than the player's card is wide"
+
+    def long_title(self):
+        """A file whose title is longer than the card (the workflow's long-title.mp3), opened from outside, the animations on:
+        its title moves in the card (two pictures of it differ), rests again, and the player plays, pauses and opens."""
+        src = os.path.join(self.a.media or "", "long-title.mp3")
+        if not self.check("the walk's file with a long title", os.path.exists(src), src):
+            return
+        path = "/sdcard/Music/long-title.mp3"
+        self.adb("push", src, path, timeout=120)
+        self.step("A file with a long title opened", lambda: self.sh(
+            "am start -a android.intent.action.VIEW -d file://%s -t audio/mpeg -p %s" % (path, self.pkg), timeout=60), wait=5)
+        named = lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith(self.LONG_TITLE) and any(self.inside(n, m.b) for m in self.by_id(ns, "mini-player"))]
+        nodes, title = self.wait_for(named, 15)
+        if not self.check("the card names the long title", bool(title), "the bar: %s" % self.mini_title(nodes)):
+            return
+        w, h = self.screen_size(nodes)
+        mini = self.by_id(nodes, "mini-player")[0].b
+        box = (max(title[0].b[0], mini[0]), title[0].b[1], min(title[0].b[2], mini[0] + int((mini[2] - mini[0]) * 0.65)), title[0].b[3])
+        play = self.by_id(nodes, "mini-player-play")
+        # the runs begin when a title starts to play: the app opened anew on it with the animations on
+        self.animations(True)
+        try:
+            self.sh("input tap %d %d" % play[0].center if play else "input keyevent 85")
+            time.sleep(1.0)
+            shots = self.raw_shots("input tap %d %d ; " % play[0].center + " ; ".join("sleep 1.2 ; screencap -p /sdcard/nag-b%d.png" % i for i in range(1, 9)),
+                                   8, "%03d-features-long-title" % (self.n + 1)) if play else []
+        finally:
+            self.animations(False)
+        changes = [self.page_change(a, b, box, w) for a, b in zip(shots, shots[1:])]
+        self.check("a title longer than the card scrolls while it plays", any(c is not None and c > 0.02 for c in changes),
+                   "of the title's place changed between pictures: %s" % ", ".join("?" if c is None else "%.1f %%" % (c * 100) for c in changes))
+        nodes = self.step("The long title in the card (the animations off)")
+        play = self.by_id(nodes, "mini-player-play")
+        if self.check("the card with a long title keeps its play button", bool(play)):
+            self.key(126)
+            time.sleep(1.0)
+            self.step("The card's button (pause)", lambda: self.tap(play[0]))
+            self.check("the card's button pauses the long title", self.session_stops(6)[0])
+        if not self.has_bottom_bar(self.nodes(self.dump())):
+            return
+        words = named(self.nodes(self.dump()))
+        if words:
+            nodes = self.step("The full player with the long title", lambda: self.sh("input tap %d %d" % (box[0] + 60, (box[1] + box[3]) // 2)), wait=1.5)
+            nodes, up = self.wait_for(lambda ns: self.by_id(ns, "phone-player"), 6)
+            shown = [n for n in self.app_nodes(nodes) if n.text.startswith(self.LONG_TITLE)]
+            self.check("the full player shows the long title", bool(up) and bool(shown))
+            if up:
+                self.key(4)
+                self.step("Back from the full player (the long title)")
+
+    def long_title_panel(self):
+        """The tablet's panel with the long title: named in it, its buttons all there."""
+        path = "/sdcard/Music/long-title.mp3"
+        self.step("The long title opened on the tablet", lambda: self.sh(
+            "am start -a android.intent.action.VIEW -d file://%s -t audio/mpeg -p %s" % (path, self.pkg), timeout=60), wait=5)
+        nodes = self.open_music(tracks=False)
+        nodes, shown = self.wait_for(lambda ns: [n for n in self.app_nodes(ns) if n.text.startswith(self.LONG_TITLE)
+                                                 and any(self.inside(n, b.b) for b in self.by_id(ns, "inspector"))], 8)
+        self.check("the tablet's panel names the long title", bool(shown))
+        missing = [t for t in ("panel-shuffle", "panel-previous", "panel-play", "panel-next", "panel-repeat", "panel-seek") if not self.by_id(nodes, t)]
+        self.check("the panel's player keeps its buttons beside a long title", not {"panel-play", "panel-seek"} & set(missing), "missing: %s" % (", ".join(missing) or "none"))
+        self.step("The tablet's panel with the long title")
+        self.key(127)
+
     def pass_back_button(self):
         """1.0.4, on demand (passes=back-button, either build; the workflow's ref input walks an older app with this
         walk): the system's Back button of the three-button navigation, touched where the owner touches it
@@ -3031,8 +3283,9 @@ class Smoke:
         and that the bottom bar is shown again (1.0.5: the page's scroll slid it away, and one show's list cannot
         scroll to call it back)."""
         self.key(4)
-        nodes, rows = self.wait_for(lambda ns: self.by_id(ns, "podcast-row") or self.by_id(ns, "podcast-tile"), 8)
+        nodes, rows = self.wait_for(lambda ns: self.by_id(ns, "podcast-tabs"), 8)
         nodes = self.step("Back on the Podcasts (%s)" % what, wait=1.0)
+        nodes = self.subscriptions_tab(nodes)
         rows = self.by_id(nodes, "podcast-row") or self.by_id(nodes, "podcast-tile")
         self.check("Back from the show's page shows the Podcasts again (%s)" % what, bool(rows) and not self.by_id(nodes, "podcast-page"),
                    "%d show(s) listed" % len(rows))
@@ -3065,7 +3318,7 @@ class Smoke:
         try:
             self.launch()
             self.back_to_tabs()
-            self.open_label(s["nag_nav_podcasts_short"]) or self.open_label(s["nag_nav_podcasts"])
+            self.open_label(s["nag_nav_podcasts"])
             nodes = self.step("Podcasts (the animations on)", wait=1.2)
             if not self.a.feed:
                 self.check("a feed to follow (--feed)", False, "the walk was started without one")
@@ -3117,7 +3370,7 @@ class Smoke:
         if not shows(nodes):
             return
         # the other way in: the shows as covers, the tile grows into the page's header
-        more = self.by_id(nodes, "podcast-more")
+        more = self.by_id(nodes, "podcast-more") or self.by_id(nodes, "music-options")
         if more:
             nodes = self.step("The Podcasts' menu", lambda: self.tap(more[0]), wait=1.0)
             covers = [n for n in self.app_nodes(nodes) if n.text.strip() == s["nag_pod_view_grid"]]
@@ -3331,7 +3584,7 @@ class Smoke:
         nodes = self.step("The car's media app: Nağmedar's first tab", wait=6.0)
         # said by the car's media app: the app's own window has tabs of the same names
         said = {n.text.strip() for n in nodes if n.pkg == CAR_MEDIA} | {n.desc.strip() for n in nodes if n.pkg == CAR_MEDIA}
-        tabs = {"music": [s["nag_nav_music"]], "podcasts": [s["nag_nav_podcasts"], s["nag_nav_podcasts_short"]],
+        tabs = {"music": [s["nag_nav_music"]], "podcasts": [s["nag_nav_podcasts"]],
                 "radio": [s["nag_nav_radio"]], "recent": [s["nag_music_view_recent"]]}
         shown = [k for k, labels in tabs.items() if any(l in said for l in labels)]
         self.check("the car's media app shows the app's tabs", len(shown) >= 3,

@@ -25,7 +25,7 @@
 # are missing: the app has to say so and keep working, and that is part of what is checked.
 #
 # 1.0.3: the walk is split in two jobs per API level, each with its own build and emulator: "tablet"
-# (tablet-en, workstation, phone-tr) and "phone" (phone-en), each about 25 minutes of walk against its
+# (tablet-en, workstation, phone-tr) and "phone" (phone-en), each about 30 minutes of walk against its
 # 38-minute deadline. A pass of the "passes" input outside both groups (sheet-trials: the phone's track
 # sheet dragged again and again, 1.0.2's flaky check's evidence; 1.0.4's back-button: the system's Back
 # button of the three-button navigation held and tapped on an episode's page, a podcast's and the full
@@ -66,9 +66,9 @@ on:
         type: string
         default: ''
       passes:
-        description: 'Passes of the walk (tablet-en,phone-en,workstation,phone-tr; sheet-trials, back-button, page-opens, notice-swipe, search on demand; auto-shots on an Android Automotive image)'
+        description: 'Passes of the walk (tablet-en,phone-en,workstation,phone-tr,features; sheet-trials, back-button, page-opens, notice-swipe, search on demand; auto-shots on an Android Automotive image)'
         type: string
-        default: 'tablet-en,phone-en,workstation,phone-tr'
+        default: 'tablet-en,phone-en,workstation,phone-tr,features'
       build:
         description: 'Build walked: debug, or personal (R8, the release-type build)'
         type: choice
@@ -113,19 +113,20 @@ jobs:
       - id: plan
         env:
           LEVELS: ${{ inputs.api_levels || '35' }}
-          PASSES: ${{ inputs.passes || 'tablet-en,phone-en,workstation,phone-tr' }}
+          PASSES: ${{ inputs.passes || 'tablet-en,phone-en,workstation,phone-tr,features' }}
           PROFILE: ${{ inputs.baseline_profile && 'true' || 'false' }}
           SUFFIX: ${{ inputs.build == 'personal' && '-personal' || '' }}
         run: |
           # 1.0.3: one job per API level and group of passes, each with its own emulator and evidence branch: the
           # tablet's group (tablet-en, workstation, phone-tr) and the phone's (phone-en) take about as long, ~25 min
           # each; passes outside both groups (sheet-trials) make a group of their own. The Baseline Profile is made on
-          # one emulator: the first level asked.
+          # one emulator: the first level asked. 1.6.0: "features", what the version brought, is a job of its own: the
+          # phone's has no minutes left for it.
           python3 -c '
           import json, os
           levels = [x.strip() for x in os.environ["LEVELS"].split(",") if x.strip()] or ["35"]
           passes = [x.strip() for x in os.environ["PASSES"].split(",") if x.strip()]
-          groups = [("tablet", ["tablet-en", "workstation", "phone-tr"]), ("phone", ["phone-en"])]
+          groups = [("tablet", ["tablet-en", "workstation", "phone-tr"]), ("phone", ["phone-en"]), ("features", ["features"])]
           # the emulator every walk has: a tablet with the Google APIs, at the API level asked (image: the level of
           # the system image when it is named otherwise than the platform; no apostrophes here, the shell quotes this)
           phone = {"image": "", "target": "google_apis", "profile": "pixel_tablet"}
@@ -263,6 +264,10 @@ jobs:
           mkdir -p "$RUNNER_TEMP/media"
           ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=300" -ac 1 -b:a 32k -metadata title="Smoke tone" \
             -metadata artist="Nagmedar QA" -metadata album="Smoke" "$RUNNER_TEMP/media/tone.mp3"
+          # 1.6.0: a title longer than any player is wide, which scrolls there
+          ffmpeg -loglevel error -f lavfi -i "sine=frequency=520:duration=300" -ac 1 -b:a 32k \
+            -metadata title="A title much longer than the player's card is wide, so that it has to move to be read to its end" \
+            -metadata artist="Nagmedar QA" -metadata album="Smoke" "$RUNNER_TEMP/media/long-title.mp3"
           ls -l "$RUNNER_TEMP/media"
           music="$RUNNER_TEMP/music" feed="$RUNNER_TEMP/feed"
           mkdir -p "$music" "$feed"
