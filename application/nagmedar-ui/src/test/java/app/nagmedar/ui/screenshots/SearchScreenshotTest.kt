@@ -84,20 +84,20 @@ class SearchScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun tablet() = capture("search-tablet-dark", WidthClass.Expanded, ThemeMode.Dark, InputMode.Touch, "ada")
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phone() = capture("search-phone-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, "ada")
 
     @Test @Config(qualifiers = "tr-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun syntax() = capture("search-empty-light", WidthClass.Large, ThemeMode.Light, InputMode.Pointer, "", tap = "search-syntax")
 
     /** 1.6.0: on a phone the podcasts and the stations under the music, and the commands behind their chip. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phoneEveryKind() = capture("search-phone-dark-all", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch, "gece")
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phoneCommands() = capture("search-phone-light-commands", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, "", tap = "search-commands")
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phoneEmpty() = capture("search-phone-light-empty", WidthClass.Compact, ThemeMode.Light, InputMode.Touch, "")
 
     /** 1.6.0: a tablet's wide window by touch opens the page too, not the palette. */

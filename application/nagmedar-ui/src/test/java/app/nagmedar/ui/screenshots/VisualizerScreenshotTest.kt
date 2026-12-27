@@ -136,7 +136,7 @@ class VisualizerScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phonePlayer() {
         val state = still()
         capture("visualizer-phone-dark-vu", ThemeMode.Dark, InputMode.Touch) {
@@ -175,7 +175,7 @@ class VisualizerScreenshotTest {
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun scopeDexEnglish() = fullScreen("visualizer-full-dex-dark-scope-en", ThemeMode.Dark, InputMode.Pointer, VisualizerKind.Scope, "≈ 1.4% of the battery an hour at 60 fps")
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun vuPhone() = fullScreen("visualizer-full-phone-light-vu", ThemeMode.Light, InputMode.Touch, VisualizerKind.Vu, "≈ 15 fps'de saatte pilin %0,3 kadarı")
 
     private fun settings(name: String, theme: ThemeMode, input: InputMode, changed: Boolean) {

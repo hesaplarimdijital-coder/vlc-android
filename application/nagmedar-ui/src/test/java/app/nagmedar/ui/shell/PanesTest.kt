@@ -242,7 +242,7 @@ class PanesTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun overTheListOnPhonesAndBackReturnsToItsPlace() {
         panes(input = InputMode.Touch)
         compose.runOnIdle { list.requestScrollToItem(50) }

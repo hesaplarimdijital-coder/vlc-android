@@ -105,7 +105,7 @@ class BackupScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun restoredPhone() = capture("restore-done-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             RestoreSurface(

@@ -163,7 +163,7 @@ class NetworkBrowserTest {
 
     /** 1.0.3: under the phone's top bar, whose arrow goes up a folder as Back does, the open folder's trail has no arrow of its own. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun underThePhonesTopBarTheFolderHasNoArrowOfItsOwn() {
         showOnAPhone(NavKind.BottomBar)
         compose.onNodeWithText("Salondaki NAS").performClick()
@@ -172,7 +172,7 @@ class NetworkBrowserTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun whereNoBarHasAnArrowTheTrailKeepsItsOwn() {
         showOnAPhone(null)
         compose.onNodeWithText("Salondaki NAS").performClick()

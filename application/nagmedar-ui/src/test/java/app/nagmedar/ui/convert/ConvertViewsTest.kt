@@ -122,7 +122,7 @@ class ConvertViewsTest {
 
     /** S-1407 on a phone: every control of the window and of the line 48 dp at least, and named. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun touchTargetsAndNames() {
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Light, inputMode = InputMode.Touch) {

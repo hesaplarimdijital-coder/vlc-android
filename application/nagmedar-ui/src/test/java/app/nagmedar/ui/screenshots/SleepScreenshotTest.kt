@@ -92,7 +92,7 @@ class SleepScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun timerRunningPhoneEnglish() {
         val timer = timer().apply { start(minutes = 45, atTrackEnd = true, fade = true) }
         capture("sleep-timer-running-phone-light-en", ThemeMode.Light, InputMode.Touch) {

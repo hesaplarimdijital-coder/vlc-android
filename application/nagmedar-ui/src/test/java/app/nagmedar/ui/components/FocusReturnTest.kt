@@ -93,7 +93,7 @@ class FocusReturnTest {
 
     /** The phone's "Sıradaki", a page over the whole window: closed with Back, the focus is where it was. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-mdpi-keysexposed-qwerty")
+    @Config(qualifiers = "tr-w360dp-h780dp-mdpi-keysexposed-qwerty")
     fun aPageOverTheWindowGivesTheFocusBack() {
         val queue = FakeQueue(FakeQueue.sample, current = 0)
         window(WidthClass.Compact, overlay = {

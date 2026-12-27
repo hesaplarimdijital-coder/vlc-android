@@ -42,7 +42,7 @@ import org.robolectric.annotation.GraphicsMode
 /** 1.0.8 (Desktop Kit 2.8.0, DeskMail's request 14): a list pulled down is read again, with a finger only. */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+@Config(qualifiers = "tr-w360dp-h780dp-mdpi")
 class PullToRefreshTest {
 
     @get:Rule

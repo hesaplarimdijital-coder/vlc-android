@@ -82,7 +82,7 @@ class StatesTest {
         checkTargets(24.dp)
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun touchStateTargets() {
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Light, inputMode = InputMode.Touch) {

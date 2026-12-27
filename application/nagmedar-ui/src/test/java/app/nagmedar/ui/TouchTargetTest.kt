@@ -83,7 +83,7 @@ class TouchTargetTest {
         assertTrue("$what: ${small.joinToString("; ")}", small.isEmpty())
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-mdpi")
     fun phoneShell() {
         touch { TestShell(WidthClass.Compact, startDestination = Destination.Music) }
         assertTargets("phone shell")
@@ -95,7 +95,7 @@ class TouchTargetTest {
         assertTargets("tablet shell")
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-mdpi")
     fun upNext() {
         val queue = FakeQueue(FakeQueue.sample, current = 0)
         touch { QueuePanel(queue.entries, queue.current, queue, onClose = {}, modifier = Modifier.fillMaxSize()) }

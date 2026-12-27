@@ -192,35 +192,35 @@ class ArtistScreenshotTest {
 
     // ------------------------------------------------------------ a phone
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phone() = capture("music-artist-phone-dark", ThemeMode.Dark, InputMode.Touch) { Phone(ada()) }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneScrolled() = capture("music-artist-phone-dark-tracks", ThemeMode.Dark, InputMode.Touch, act = { scrollTo("Martı") }) { Phone(ada()) }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneOthers() = capture("music-artist-phone-light-others", ThemeMode.Light, InputMode.Touch, act = { scrollTo("Rüzgâra Karşı") }) { Phone(ada()) }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneMostPlayed() = capture("music-artist-phone-light-plays", ThemeMode.Light, InputMode.Touch, act = { scrollTo("Oda") }) { Phone(ada(order = ArtistOrder.Plays)) }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneEnglish() = capture("music-artist-phone-light-en", ThemeMode.Light, InputMode.Touch) { Phone(ada(), "en") }
 
     @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi", fontScale = 1.3f)
     fun phoneNarrowLargeText() = capture("music-artist-phone-narrow-large-dark", ThemeMode.Dark, InputMode.Touch) { Phone(ada()) }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneAlbum() = capture("music-artist-phone-dark-album", ThemeMode.Dark, InputMode.Touch) {
         Phone(ada().apply { openAlbum(ArtistSamples.ada, ArtistSamples.album("Tuz ve Kül")) })
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneCompilation() = capture("music-artist-phone-light-compilation", ThemeMode.Light, InputMode.Touch) {
         Phone(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Boğaz'da Bir Akşam")))
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneArtists() = capture("music-artists-phone-dark", ThemeMode.Dark, InputMode.Touch) { Phone(MusicBrowserState(view = MusicView.Artists)) }
 
     /** The track that plays on an album's page (the design's: its bars, on the selection's colour); nothing plays in the page's own shots. */
@@ -234,10 +234,10 @@ class ArtistScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phonePlaying() = capture("music-album-phone-dark-playing", ThemeMode.Dark, InputMode.Touch) { PlayingAlbum() }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phonePlayingLight() = capture("music-album-phone-light-playing", ThemeMode.Light, InputMode.Touch) { PlayingAlbum() }
 
     // ------------------------------------------------------------ a tablet and DeX
