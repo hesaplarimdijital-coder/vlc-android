@@ -1237,8 +1237,6 @@ class Smoke:
         seen = {t.split("\n")[0].strip() for t in self.texts(nodes)}
         self.check("⋯ opens the More page", all(x in seen for x in rows) and bool(self.page_title(nodes, s["nag_nav_more"]))
                    and self.has_bottom_bar(nodes), "seen: %s" % ", ".join(x for x in rows if x in seen))
-        self.top_bar_colour_check(nodes, s["nag_nav_more"])
-        nodes = self.nodes(self.settle(0.6))
         settings = self.find(nodes, s["nag_nav_settings"])
         if not self.check("Settings on the More page", settings is not None):
             return
@@ -1246,6 +1244,8 @@ class Smoke:
         self.check("Settings is a page of its own: no bottom bar", not self.has_bottom_bar(nodes) and bool(self.page_title(nodes, s["nag_nav_settings"])),
                    "bottom bar: %s" % ("shown" if self.has_bottom_bar(nodes) else "none"))
         self.check("Settings has a back arrow", bool(self.back_arrow(nodes)))
+        # 1.6.0: read on Settings: More's tiles fit the screen and scroll nothing under the bar
+        self.top_bar_colour_check(nodes, s["nag_nav_settings"])
         self.key(4)
         nodes = self.step("Back from Settings", wait=1.2)
         self.check("Back from Settings shows More", bool(self.page_title(nodes, s["nag_nav_more"])) and self.has_bottom_bar(nodes),
@@ -2982,8 +2982,10 @@ class Smoke:
         s = self.strings[self.lang]
         self.open_label(s["nag_nav_radio"])
         nodes = self.step("Radio (no favourites)", wait=1.5)
-        nodes, tab = self.wait_for(lambda ns: self.by_id(ns, "radio-tab-discover"), 6)
-        self.check("without favourites the Radio opens on Discover", bool(tab) and tab[0].selected)
+        # the tab's tag is on the node around the one that says it is chosen
+        chosen = lambda ns: [n for t in self.by_id(ns, "radio-tab-discover") for n in self.app_nodes(ns) if n.selected and self.inside(n, t.b)]
+        nodes, tab = self.wait_for(chosen, 6)
+        self.check("without favourites the Radio opens on Discover", bool(tab))
         self.resolves("The radio directory", ("radio-list",), ("radio-offline", "radio-busy", "radio-error", "radio-none"))
 
     def artist_page(self):
