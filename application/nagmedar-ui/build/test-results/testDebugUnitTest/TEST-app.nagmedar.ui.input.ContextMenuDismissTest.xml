@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.input.ContextMenuDismissTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:35:00.409Z" hostname="runnervmee2he" time="0.367">
+  <properties/>
+  <testcase name="aClickOutsideClosesTheMenuWhereItIsAndDoesNothingElse" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.075"/>
+  <testcase name="escapeClosesTheMenu" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.047"/>
+  <testcase name="aLongPressStillOpensTheMenu" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.045"/>
+  <testcase name="aRightClickOutsideOpensOneMenuThereAndTheOldOneNeverMovesThere" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.075"/>
+  <testcase name="aRightClickElsewhereOnTheSameRowOpensItThere" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.072"/>
+  <testcase name="choosingAnItemClosesTheMenu" classname="app.nagmedar.ui.input.ContextMenuDismissTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

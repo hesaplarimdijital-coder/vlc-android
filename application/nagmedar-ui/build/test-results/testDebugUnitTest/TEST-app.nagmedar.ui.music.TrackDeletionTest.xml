@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.TrackDeletionTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:35:49.601Z" hostname="runnervmee2he" time="0.255">
+  <properties/>
+  <testcase name="cancelDeletesNothingAndACueSheetsTrackAloneCannotBe" classname="app.nagmedar.ui.music.TrackDeletionTest" time="0.066"/>
+  <testcase name="theQuestionCountsTheFilesAndDeleteHandsThemOver" classname="app.nagmedar.ui.music.TrackDeletionTest" time="0.043"/>
+  <testcase name="aTrackJustRetaggedIsNotDeletedWithItsOldAlbum" classname="app.nagmedar.ui.music.TrackDeletionTest" time="0.081"/>
+  <testcase name="nothingLeftIsNotAskedAbout" classname="app.nagmedar.ui.music.TrackDeletionTest" time="0.032"/>
+  <testcase name="aTrackThatLeavesTheAlbumUnderTheQuestionStays" classname="app.nagmedar.ui.music.TrackDeletionTest" time="0.031"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

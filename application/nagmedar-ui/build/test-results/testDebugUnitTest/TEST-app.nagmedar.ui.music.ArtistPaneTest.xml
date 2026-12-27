@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.ArtistPaneTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:35:15.924Z" hostname="runnervmee2he" time="3.462">
+  <properties/>
+  <testcase name="aWideAlbumPlaysItself" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.185"/>
+  <testcase name="besideTheArtistsTheAlbumOpensInThePane" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.265"/>
+  <testcase name="aWideWindowsTopFoldsOverAnOpenGroupAndComesBack" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.155"/>
+  <testcase name="theTracksOrderIsThePagesAndOynatsAndIsKept" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.177"/>
+  <testcase name="theChosenTabTappedGoesToTheTop" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.137"/>
+  <testcase name="aWindowCrossingAWidthKeepsTheAlbumOverTheArtist" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.236"/>
+  <testcase name="theChosenTabTakesTheListToItsTop" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.089"/>
+  <testcase name="theWayBackNamesThePageOnceItsHeaderHasGone" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.069"/>
+  <testcase name="aWideArtistsAlbumOpensOverTheirPage" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.203"/>
+  <testcase name="aPhonesOpenGroupHasItsOwnMenu" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.136"/>
+  <testcase name="aTabletsTargetsAreAFingers" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.061"/>
+  <testcase name="theConverterOpensOverAPhonesPage" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.144"/>
+  <testcase name="theMenusLinksStayOnTheArtistsPage" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.115"/>
+  <testcase name="aPhonesTracksHaveTheirNamesAndTheirCounts" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.198"/>
+  <testcase name="theWayBackNamesAPageOpenedFromAListAtItsTop" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.169"/>
+  <testcase name="theColumnsMenuIsOfTheColumnsShown" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.066"/>
+  <testcase name="theWayBackFromAnAlbumIsTheArtist" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.147"/>
+  <testcase name="theChosenTabClosesTheOpenGroup" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.15"/>
+  <testcase name="anAlbumsArtistIsWholeInItsHeader" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.049"/>
+  <testcase name="noFrameShowsTheWholeTopWhenAGroupOpensFromAScrolledList" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.221"/>
+  <testcase name="anAlbumOpensOverTheArtistAndBackReturnsToThem" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.109"/>
+  <testcase name="theAlbumsTurnOldestFirst" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.054"/>
+  <testcase name="aWideAlbumsArtistIsWholeInItsHeader" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.04"/>
+  <testcase name="aGuestHasAPageToGoTo" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.083"/>
+  <testcase name="aPhonesArtistShowsTheAlbumsThenTheTracksUnderThem" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.12"/>
+  <testcase name="aPhonesTargetsAreAFingers" classname="app.nagmedar.ui.music.ArtistPaneTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

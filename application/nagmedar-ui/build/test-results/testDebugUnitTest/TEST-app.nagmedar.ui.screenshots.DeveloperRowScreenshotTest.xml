@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.DeveloperRowScreenshotTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T08:36:44.622Z" hostname="runnervmee2he" time="0.093">
+  <properties/>
+  <testcase name="dexEnglish" classname="app.nagmedar.ui.screenshots.DeveloperRowScreenshotTest" time="0.042"/>
+  <testcase name="phone" classname="app.nagmedar.ui.screenshots.DeveloperRowScreenshotTest" time="0.049"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
