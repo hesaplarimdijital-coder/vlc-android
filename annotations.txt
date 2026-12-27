@@ -1,0 +1,4 @@
+::warning title=Emulator: the system's ANR (play-state, step 2)::com.google.android.googlesdksetup com.google.android.googlesdksetup isn't responding Close app Wait
+::warning title=Emulator: the system's ANR (play-state, step 2)::com.google.android.googlesdksetup com.google.android.googlesdksetup isn't responding Close app Wait
+::warning title=Emulator: the system's ANR (play-state, step 1)::com.google.android.googlesdksetup Reason: Input dispatching timed out (Application does not have a focused window).
+::notice title=Emulator Ekran görüntüleri ve rapor::passed: 9 steps, 0 crash/ANR, 0 StrictMode, 0/3 checks failed, 3 system ANR/crash, 0 warnings, 25 min. Evidence: branch ci/emulator-personal-play-state, report.md

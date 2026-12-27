@@ -1,0 +1,217 @@
+2893 W/ziparchive: Unable to open '/data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.dm': No such file or directory
+2893 W/ziparchive: Unable to open '/data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.dm': No such file or directory
+2929 W/dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context-fds=11:12 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --compact-dex-level=none --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:app.nagmedar.debug,app-version-name:1.5.0,app-version-code:14010508,art-version:350820300
+1180 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 2 weak references
+571 W/system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 2 weak references
+571 W/system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 2 weak references
+1180 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1563 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 3 weak references
+1180 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1122 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1180 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1122 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+3779 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+3779 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+3779 E/.nagmedar.debug: Not starting debugger since process cannot load the jdwp agent.
+3779 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+3779 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+3779 W/HWUI: Unknown dataspace 0
+3779 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+1424 W/ogle.android.as: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1378 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+571 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+1563 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1378 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+571 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+1122 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1378 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+3779 W/VLC: [00007560473ac5d0/11ee] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b31d0/11f2] libvlc access: cannot insert stream filter record
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3779 W/VLC: [00007560473aee50/11f3] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b31d0/11f4] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473ac5d0/11f5] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b2450/11f6] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473aee50/11f7] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b31d0/11f8] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473ac5d0/11f9] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b2450/11fb] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473aee50/11fc] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473b31d0/11fd] libvlc access: cannot insert stream filter record
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3779 W/VLC: [00007560473ac5d0/11fe] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473aee50/1200] libvlc access: cannot insert stream filter record
+571 E/NotificationService: Package enqueue rate is 5.0585303. Shedding 0|app.nagmedar.debug|43|null|10209. package=app.nagmedar.debug
+3779 W/VLC: [00007560473ac5d0/1206] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bb8d0/120b] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:52): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bc770/1218] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:53): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473aced0/1219] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bcbf0/1225] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:54): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:55): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473be030/122a] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bcbf0/122e] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:56): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bcbf0/1230] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bc1d0/1232] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bb330/1235] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bc1d0/1237] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473bc1d0/1239] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:61): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bc1d0/123d] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:62): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bcbf0/1240] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:63): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bc1d0/1242] libvlc access: cannot insert stream filter record
+3779 W/VLC: [00007560473ae430/1243] libvlc access: cannot insert stream filter record
+3779 W/AndroidMedialib: type=1400 audit(0.0:64): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 E/VLC: [00007560473aced0/1245] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3779 E/VLC: [00007561b73e45d0/1245] libvlc input: Your media can't be opened
+3779 E/VLC: [00007561b73e45d0/1245] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3779 W/AndroidMedialib: type=1400 audit(0.0:65): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/VLC: [00007560473bbf90/1246] libvlc access: cannot insert stream filter record
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3779 E/VLC: [00007560473bbf90/1248] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3779 E/VLC: [00007561b73e45d0/1248] libvlc input: Your media can't be opened
+3779 E/VLC: [00007561b73e45d0/1248] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3779 W/VLC: [00007560473acdb0/1249] libvlc access: cannot insert stream filter record
+3779 W/VLC/medialibrary: [T#129052567238848] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3779 W/AndroidMedialib: type=1400 audit(0.0:76): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:77): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:78): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:79): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:91): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:92): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:93): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:94): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:95): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+1563 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1180 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+3779 W/AndroidMedialib: type=1400 audit(0.0:112): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:113): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:114): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:115): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 W/AndroidMedialib: type=1400 audit(0.0:116): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106611 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3779 W/.nagmedar.debug: Missing inline cache for java.lang.Object app.nagmedar.ui.NagmedarAppKt$$ExternalSyntheticLambda74.invoke$app$nagmedar$ui$onboarding$FirstRunKt$$ExternalSyntheticLambda33(java.lang.Object, java.lang.Object, java.lang.Object)
+3779 W/.nagmedar.debug: Missing inline cache for java.lang.Object app.nagmedar.ui.NagmedarAppKt$$ExternalSyntheticLambda74.invoke$app$nagmedar$ui$onboarding$FirstRunKt$$ExternalSyntheticLambda33(java.lang.Object, java.lang.Object, java.lang.Object)
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3779 W/.nagmedar.debug: Missing inline cache for void androidx.navigation.internal.NavControllerImpl.updateBackStackLifecycle$navigation_runtime()
+3779 W/.nagmedar.debug: Missing inline cache for void androidx.navigation.internal.NavControllerImpl.updateBackStackLifecycle$navigation_runtime()
+3779 W/.nagmedar.debug: Missing inline cache for void androidx.navigation.internal.NavControllerImpl.updateBackStackLifecycle$navigation_runtime()
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3779 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+571 W/ActivityTaskManager: Force removing ActivityRecord{422e409 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t8 f}}: app died, no saved state
+571 W/InputManager-JNI: Input channel object 'dc746b1 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+571 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+1378 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+571 W/WindowManager: Exception thrown during dispatchAppVisibility Window{dc746b1 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+5104 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+5104 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+5104 E/.nagmedar.debug: Not starting debugger since process cannot load the jdwp agent.
+5104 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+5104 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+5104 W/HWUI: Unknown dataspace 0
+5104 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+571 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+5104 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+1089 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1089 W/AudioMediaPlayerWrapper: onPlaybackStateChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~ANZJqbGjMYYgSW4dRqUlZA==/app.nagmedar.debug-OY-LrfJQImU09chjdky-XQ==/base.apk' with 1 weak references
+1089 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1089 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
