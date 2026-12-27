@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A problem that VLC for Android has as well
+    url: https://code.videolan.org/videolan/vlc-android/-/issues
+    about: Problems in libVLC or in VLC for Android itself belong in VideoLAN's tracker.
+  - name: A security problem
+    url: https://github.com/hesaplarimdijital-coder/vlc-android/security/policy
+    about: Please do not describe it in a public issue; the security policy says how to report it.

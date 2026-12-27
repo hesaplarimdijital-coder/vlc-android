@@ -155,6 +155,36 @@ Hedef 37 ile gelenler (1.0.3'te devrede):
 
 Hedef iki yerde yazar: `settings.gradle` dosyasında `targetSdk`, `build.gradle` dosyasında `targetSdkVersion`. 36'ya dönmek bu ikisini değiştirmektir (izin ve alarm sayfası kendiliğinden kapanır). Emülatör iş akışı her sürümde Android 17 imajında da yürür: `-f 'inputs[api_levels]=35,37.0'`. Emülatör Samsung'un One UI'ını çalıştırmaz: One UI 9'a özgü olanlar (Now Bar, kilit ekranının oynatıcısı, DeX'in masaüstleri ve üst-alt yaslaması) cihaz test listesindedir.
 
+## Herkese açık yayın: hazırlık (27 Aralık 2026)
+
+27 Aralık 2026'da Nağmedar'ın açık kaynak olarak yayımlanmasına karar verdiniz. Depo zaten herkese açıktı; bu bölüm onun bir özgür yazılım projesi gibi görünmesi için yapılanları ve geriye kalanları sayar.
+
+**Depoda hazır olanlar:** [`README.md`](../../README.md) (ne olduğu, 1.6.0'ın ekran görüntüleri, özellikler, durum, gizlilik, derleme, VLC ile ilişki, lisans; alttaki özgün VLC README'si kalktı), [`CONTRIBUTING.md`](../../CONTRIBUTING.md), [`SECURITY.md`](../../SECURITY.md), sorun bildirme formları ve PR şablonu (`.github/`).
+
+**Yalnızca sizin yapabilecekleriniz** (GitHub'ın ayarları; CI ve yardımcı oturumlar bunlara yazamaz):
+
+1. Depo sayfasında “About”un yanındaki dişli. **Description** hâlâ VLC'ninki; yerine:
+
+   ```
+   Nağmedar: an audio-only player for Android phones, tablets and Samsung DeX. Music, podcasts and radio, built on VLC for Android (libVLC 4) with a new Jetpack Compose interface.
+   ```
+
+   **Topics:** `android` `music-player` `audio-player` `podcast-player` `internet-radio` `vlc` `libvlc` `jetpack-compose` `kotlin` `samsung-dex` `android-tablet` `android-auto` `bit-perfect` `gapless-playback` `usb-dac` `lyrics` `tag-editor`
+2. Settings › General › Features: **Issues** işaretli olsun. Çatallarda kapalı gelir; uygulamanın Hakkında sayfasındaki “Sorun bildir” düğmesi ve README bu sayfaya gönderir.
+3. Settings › Advanced Security: **Private vulnerability reporting** açık olsun; `SECURITY.md` güvenlik bildirimlerini oraya yönlendirir.
+4. İsteğe bağlı: deponun adı (`vlc-android`) Settings › General › Repository name ile `nagmedar` yapılabilir. GitHub eski adresleri yönlendirir, hiçbir şey bozulmaz; ardından derleme betiklerindeki, README'deki ve uygulamadaki adresler yeni ada çevrilmelidir.
+5. İmza anahtarı: aşağıda “İmzalı sürüm › Bir kez: imza anahtarı”. Herkese açık APK yalnızca sizin anahtarınızla imzalanır; kişisel ve debug derlemeleri depodaki ortak anahtarla imzalıdır ve dağıtılmamalıdır.
+
+**İlk herkese açık APK'dan önce uygulamada bakılacaklar:**
+
+- Lisans metni. Etiket düzenleyicinin çekirdeği (`application/nagmedar-tags`) Metadator'dan gelir ve AGPL-3.0'dır; uygulamanın geri kalanı GPL-2.0-ya-da-sonrasıdır. İkisi birlikte ancak 3. sürümde buluşur (README › Licence). Hakkında sayfası ise bütün uygulama için “GPL'nin 2. sürümü ya da sonrası” der, üçüncü taraf listesinde de Metadator yoktur: ikisi düzeltilmelidir. Bu bir hukuk görüşü değildir; yayından önce bir bilene sormaya değer.
+- Uzaktan erişim sayfası. AGPL, programı ağ üzerinden kullananlara kaynak koduna giden bir yol gösterilmesini ister; tarayıcıdaki sayfada kaynak koduna bağlantı olup olmadığına bakılmalıdır.
+- İmzalı sürümün ABI'leri. İş dört ABI'nin APK'sını üretir; müzik motoru yalnızca arm64'te vardır, ötekilerde müzik libVLC ile çalar.
+- API anahtarları. Podcast Index araması ve Last.fm scrobble'ı derleme sırasında verilen anahtarlarla açılır; herkese açık bir APK'daki anahtar APK'dan okunabilir.
+- Kendi kurulumunuz. İmzalı sürüm (`app.nagmedar`) kişisel sürümden (`app.nagmedar.debug`) ayrı bir uygulamadır; ayarlar ve listeler Ayarlar › Yedekleme ile taşınır.
+
+**Yayımlarken:** imzalı taslak hazır olunca notlarını gözden geçirip Releases sayfasında siz yayımlarsınız (CI yayımlamaz). README'deki “No public APK yet” satırı, bu bölümün başı ve `CHANGELOG.md`'nin girişindeki “Hiçbir sürüm yayımlanmaz” cümlesi o gün güncellenir.
+
 ## İmzalı sürüm (S-1503, şimdilik kullanılmıyor)
 
 Her MVP bir sürümdür: MVP1 0.1.0, MVP2 0.2.0 ve sonrası aynı sırayla. İmzalı APK'lar **yalnızca taslak GitHub sürümlerine** gider. Taslakları yalnızca depoya yazabilenler (şimdilik yalnızca siz) görür. CI hiçbir sürümü yayımlamaz ve imzalı APK'yı artefakt olarak yüklemez. Herkese açık yayın ve F-Droid derlemesi sonraya bırakıldı (12 Ekim 2026). Nağmedar 1.0 kişisel sürümle teslim edilir; imzalı sürüm `app.nagmedar` kimliğiyle ayrı bir uygulama olarak kurulurdu.

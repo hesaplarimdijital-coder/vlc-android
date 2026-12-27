@@ -1,5 +1,7 @@
 # Değişiklik günlüğü
 
+*Release notes, in Turkish, newest first. They are written to the project's maintainer, which is why they say “you” (“siz”) and quote his requests. The [README](README.md) says in English what Nağmedar is.*
+
 Nağmedar'ın sürümleri, en yenisi üstte. 1.0'dan beri sürüm yalnızca depo sahibinin iki cihazı (Galaxy S24, Galaxy Tab S11 Ultra) için kişisel olarak derlenir: R8 ve Baseline Profile ile iyileştirilmiş bir release APK'sı, depodaki ortak anahtarla imzalı. Bu yüzden önceki deneme derlemesinin üzerine güncelleme olarak kurulur, bütün veriler yerinde kalır. Hiçbir sürüm yayımlanmaz. Bir sürümün nasıl hazırlandığı: [`buildsystem/release/README.md`](buildsystem/release/README.md).
 
 ## 1.6.0 (27 Aralık 2026)

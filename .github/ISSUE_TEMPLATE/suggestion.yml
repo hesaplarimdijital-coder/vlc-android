@@ -1,0 +1,22 @@
+name: Suggestion
+description: Something Nağmedar could do, or do better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Turkish (Türkçe yazabilirsiniz).
+
+        Nağmedar is an audio player made by one person for his own devices; what goes into it is the maintainer's decision. A suggestion that says what you are trying to do has the best chance.
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like, and what for
+      description: The situation you are in, what you would like Nağmedar to do, and how you manage today.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, if it matters
+      placeholder: "a tablet with a keyboard, Android Auto, a USB DAC…"

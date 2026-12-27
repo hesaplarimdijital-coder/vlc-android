@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in Nağmedar does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. You can write in English or Turkish (Türkçe yazabilirsiniz).
+
+        For a security problem please do not use this form: see the security policy (SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Settings › About and licences shows it. Please also say where the build came from (your own build, a release).
+      placeholder: "1.6.0, my own debug build"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: "Galaxy S24, Android 16"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: For a playback problem, the file's format and whether the music engine is on (Settings › Music). For an interface problem, a screenshot.
