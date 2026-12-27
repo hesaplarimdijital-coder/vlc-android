@@ -349,6 +349,11 @@ private fun Transport(info: NowPlayingInfo, actions: PanelTransport) {
             ModeButton(NagIcons.Repeat, stringResource(R.string.nag_repeat), actions.repeating, ShortcutId.Repeat, actions.onRepeat, "panel-repeat", one = actions.repeatOne)
         }
     }
+    // 1.6.0: a station has play alone, as in the bars
+    if (what.kind == PlayingKind.Station) {
+        Box(Modifier.fillMaxWidth().testTag("panel-transport"), contentAlignment = Alignment.Center) { middle() }
+        return
+    }
     BoxWithConstraints(Modifier.fillMaxWidth().testTag("panel-transport")) {
         if (maxWidth >= TRANSPORT_WIDTH) {
             Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -379,6 +384,8 @@ internal fun PanelSteps(what: PlayingTransport, actions: PanelTransport, play: @
         SkipButton(forward = false, what.backSeconds, { actions.onSkip(-what.backSeconds) }, 48.dp)
         play()
         SkipButton(forward = true, what.forwardSeconds, { actions.onSkip(what.forwardSeconds) }, 48.dp)
+    } else if (what.kind == PlayingKind.Station) {
+        play()
     } else {
         NagIconButton(NagIcons.Previous, stringResource(R.string.nag_previous), actions.onPrevious, Modifier.testTag("panel-previous"), size = 48.dp, iconSize = 24.dp, tint = colors.text, shortcut = ShortcutId.Previous)
         play()

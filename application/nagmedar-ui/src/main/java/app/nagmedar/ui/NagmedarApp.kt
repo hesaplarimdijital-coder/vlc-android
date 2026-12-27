@@ -445,6 +445,8 @@ private fun NagmedarMain(
             MusicPanelRequest.ask()
             navigator.navigate(Destination.Music)
         }
+        // 1.6.0: a podcast's episode has its show's page there, whether the bar's button asked or the window grew wide
+        val openWide: () -> Unit = { PlayerLinks.openWide(PlaybackActions.nowPlayingDestination(), showPanel) }
         val openNowPlaying: (NavKind) -> Unit = { navKind ->
             val page = PlaybackActions.nowPlayingDestination()
             // 1.6.0: a podcast's episode has the phone's player too, with its own buttons (it had it as music); in a window
@@ -455,8 +457,7 @@ private fun NagmedarMain(
                 // on a phone the mini player grown; 1.0.2: on a tablet and a desktop window the big player over the window
                 inPlayer && navKind == NavKind.BottomBar -> scope.launch { expandingPlayer.expand() }
                 inPlayer && short -> windowPlayer = true
-                page == Destination.Music -> showPanel()
-                page == Destination.Podcasts -> PlayerLinks.openShow()
+                inPlayer || page == Destination.Podcasts -> openWide()
                 else -> navigator.navigate(page)
             }
         }
@@ -501,7 +502,7 @@ private fun NagmedarMain(
             when {
                 navKindNow != NavKind.BottomBar && expandingPlayer.currentValue == PlayerValue.Expanded -> {
                     expandingPlayer.snapTo(PlayerValue.Collapsed)
-                    if (panelPlayer) showPanel() else windowPlayer = true
+                    if (panelPlayer) openWide() else windowPlayer = true
                 }
                 navKindNow == NavKind.BottomBar && windowPlayer -> {
                     windowPlayer = false
@@ -509,7 +510,7 @@ private fun NagmedarMain(
                 }
                 panelPlayer && windowPlayer -> {
                     windowPlayer = false
-                    showPanel()
+                    openWide()
                 }
             }
         }
@@ -1156,7 +1157,8 @@ class AppActions(
     /** What plays [deltaMs] on (back when negative); false when nothing plays. */
     fun seekBy(deltaMs: Long): Boolean {
         val service = PlaybackService.instance ?: return false
-        service.seek((service.getTime() + deltaMs).coerceAtLeast(0L), fromUser = true)
+        // 1.6.0: as a podcast's buttons go: held or pressed again the steps add up, and none ends what plays
+        service.skip(deltaMs)
         return true
     }
 

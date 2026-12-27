@@ -36,12 +36,4 @@ object SessionButtons {
             if (speedButtons) add(SessionButton.Speed)
         }
     }
-
-    /** Where [SessionButton.EpisodeBack] or [SessionButton.EpisodeForward] go from [timeMs] in a media of [lengthMs] (0: unknown). */
-    fun episodeSeek(forward: Boolean, timeMs: Long, lengthMs: Long): Long = if (forward) {
-        val to = timeMs + EPISODE_FORWARD_S * 1_000L
-        if (lengthMs > 0) to.coerceAtMost(lengthMs) else to
-    } else {
-        (timeMs - EPISODE_BACK_S * 1_000L).coerceAtLeast(0L)
-    }
 }

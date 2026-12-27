@@ -98,7 +98,7 @@ class PlayingEpisodeTest {
     }
 
     @Test
-    fun aStreamWithoutALengthIsAStation() {
+    fun aStreamWithoutALengthAloneIsAStation() {
         assertEquals(setOf(PlayingKind.Station), kinds(media("https://radio.example.org/live")).toSet())
     }
 

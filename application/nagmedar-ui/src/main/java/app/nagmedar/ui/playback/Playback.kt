@@ -167,17 +167,16 @@ object PlaybackActions {
         PlaybackService.instance?.setUserVolume(volume)
     }
 
-    /** S-1004: to [ms] of the current media (a line of its lyrics). */
+    /** S-1004: to [ms] of the current media (a line of its lyrics). 1.6.0: not before its length is known: libVLC would take it for the end. */
     fun seekToMs(ms: Long) {
         val service = PlaybackService.instance ?: return
         val length = service.length
-        service.seek(if (length > 0) ms.coerceIn(0L, length) else ms.coerceAtLeast(0L), fromUser = true)
+        if (length > 0) service.seek(ms.coerceIn(0L, length), fromUser = true)
     }
 
-    /** 1.6.0: [seconds] on in what plays, back when negative (a podcast's buttons). */
+    /** 1.6.0: [seconds] on in what plays, back when negative (a podcast's buttons): quick presses add up, none ends it ([PlaybackService.skip]). */
     fun skip(seconds: Int) {
-        val service = PlaybackService.instance ?: return
-        seekToMs(service.getTime() + seconds * 1_000L)
+        PlaybackService.instance?.skip(seconds * 1_000L)
     }
 
     /** 1.6.0: the speed the user chooses: an episode's show keeps it (as one set with the keys). */

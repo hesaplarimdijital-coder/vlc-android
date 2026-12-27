@@ -1,5 +1,8 @@
 package app.nagmedar.ui.lyrics
 
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.geometry.Rect
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -220,7 +223,7 @@ private fun SyncedLines(lyrics: Lyrics, timeMs: () -> Long, onSeek: ((Long) -> U
         LazyColumn(
             state = list,
             contentPadding = PaddingValues(top = maxHeight * 0.3f, bottom = maxHeight * 0.6f),
-            modifier = Modifier.fillMaxSize().fadingEdges(FADE, NagTheme.colors.background).testTag("lyrics-lines"),
+            modifier = Modifier.fillMaxSize().fadingEdges(FADE).testTag("lyrics-lines"),
         ) {
             itemsIndexed(lyrics.lines) { index, line ->
                 LyricRow(
@@ -284,7 +287,7 @@ private fun LyricRow(
 private fun PlainLines(lyrics: Lyrics, large: Boolean) {
     val colors = NagTheme.colors
     val style = if (large) lineStyle(true).copy(fontWeight = FontWeight.Normal) else NagTheme.type.body
-    LazyColumn(Modifier.fillMaxSize().fadingEdges(FADE, colors.background).testTag("lyrics-lines"), contentPadding = PaddingValues(vertical = NagTheme.dimens.gapS)) {
+    LazyColumn(Modifier.fillMaxSize().fadingEdges(FADE).testTag("lyrics-lines"), contentPadding = PaddingValues(vertical = NagTheme.dimens.gapS)) {
         itemsIndexed(lyrics.lines) { index, line ->
             if (line.text.isEmpty()) {
                 Spacer(Modifier.height(NagTheme.dimens.gapM))
@@ -532,20 +535,22 @@ private fun rememberPlayingLyrics(): PlayingLyricsState {
 }
 
 /**
- * The lists' ends fade into [color] over [edge]: the lines come and go rather than being cut. A
- * veil of the background over the lines, which every renderer draws alike.
+ * The lists' ends fade out over [edge]: the lines come and go rather than being cut. 1.6.0: cut out of the lines
+ * themselves, as the scrolling names' ends are; the veil of the page's colour showed on the side panel's ground.
  */
-private fun Modifier.fadingEdges(edge: Dp, color: Color): Modifier = drawWithContent {
-    drawContent()
+private fun Modifier.fadingEdges(edge: Dp): Modifier = drawWithContent {
     val height = edge.toPx()
-    if (height * 2 < size.height) {
-        drawRect(Brush.verticalGradient(0f to color, 1f to color.copy(alpha = 0f), startY = 0f, endY = height), size = Size(size.width, height))
-        drawRect(
-            Brush.verticalGradient(0f to color.copy(alpha = 0f), 1f to color, startY = size.height - height, endY = size.height),
-            topLeft = Offset(0f, size.height - height),
-            size = Size(size.width, height),
-        )
+    if (height * 2 >= size.height) {
+        drawContent()
+        return@drawWithContent
     }
+    val canvas = drawContext.canvas
+    canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+    drawContent()
+    val end = size.height - height
+    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = height), size = Size(size.width, height), blendMode = BlendMode.DstIn)
+    drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = end, endY = size.height), Offset(0f, end), Size(size.width, height), blendMode = BlendMode.DstIn)
+    canvas.restore()
 }
 
 /** How far the lists' ends fade. */

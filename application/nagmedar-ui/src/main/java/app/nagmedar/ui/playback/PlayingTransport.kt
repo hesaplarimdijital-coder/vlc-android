@@ -20,26 +20,8 @@ import org.videolan.tools.Settings
 import org.videolan.vlc.PlaybackService
 import org.videolan.vlc.media.PlaylistManager
 
-/** 1.6.0: what plays, as far as the players' buttons go. */
-enum class PlayingKind {
-    /** Music, and any file: shuffle, previous, next, repeat. */
-    Track,
-
-    /** A podcast's episode: its speed, back and forward by seconds, the sleep timer. */
-    Episode,
-
-    /** A stream on the air: play and stop alone; there is nothing before it or after it. */
-    Station;
-
-    companion object {
-        /** [episode]: the audio of a podcast's episode, streamed or not; [live]: a stream without a length ([PlayingLength.live]). */
-        fun of(episode: Boolean, live: Boolean): PlayingKind = when {
-            episode -> Episode
-            live -> Station
-            else -> Track
-        }
-    }
-}
+/** 1.6.0: what plays, by the one rule the players' buttons and the service's "next" share: [app.nagmedar.playback.PlayingKind]. */
+typealias PlayingKind = app.nagmedar.playback.PlayingKind
 
 /**
  * 1.6.0 (the owner's findings Y1 and Y9): which buttons the players have for what plays, decided once
@@ -55,6 +37,8 @@ data class PlayingTransport(
     val forwardSeconds: Int = 30,
     /** The speed an episode plays at. */
     val speed: Float = 1f,
+    /** On the air: "Canlı yayın" in the seek bar's place. A station is; a live stream in a queue too, with the queue's buttons. */
+    val live: Boolean = kind == PlayingKind.Station,
 ) {
     /** The queue's own steps: an episode and a station have none. */
     val previous: Boolean get() = kind == PlayingKind.Track
@@ -66,9 +50,11 @@ data class PlayingTransport(
 fun rememberPlayingTransport(media: MediaWrapper?): PlayingTransport {
     val canNext by PlaylistManager.nextAvailable.collectAsState()
     val episode = rememberIsEpisode(media)
-    val live = media != null && PlayingLength.live(media.length, media.uri?.scheme, episode)
-    val kind = PlayingKind.of(episode, live)
-    if (kind != PlayingKind.Episode) return PlayingTransport(kind, canNext)
+    // the length as the service finds it: a track played from the network has none at first
+    val item = rememberPlayingItem(media)
+    val live = item != null && PlayingLength.live(item.lengthMs, media?.uri?.scheme, episode)
+    val kind = PlayingKind.of(episode, live, radio = item?.radio == true, others = item?.others == true)
+    if (kind != PlayingKind.Episode) return PlayingTransport(kind, canNext, live = live || kind == PlayingKind.Station)
     val seconds = rememberSkipSeconds()
     return PlayingTransport(kind, canNext, seconds.first, seconds.second, rememberPlayingSpeed())
 }

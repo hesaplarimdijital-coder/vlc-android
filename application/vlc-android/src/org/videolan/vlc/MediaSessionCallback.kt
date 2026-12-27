@@ -37,6 +37,7 @@ import android.view.KeyEvent
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
+import app.nagmedar.playback.PlayingKind
 import app.nagmedar.playback.SessionButtons
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.isActive
@@ -134,6 +135,12 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
                     prevActionSeek = false
                 }
             }
+            return true
+        }
+        // 1.6.0: with nothing after the episode the session offers no "next" (its own 30 s button stands there), and Android
+        // drops a headset's key for what is not offered: taken here
+        if (keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT && !playbackService.hasNext() && playbackService.playingKind == PlayingKind.Episode) {
+            if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) onSkipToNext()
             return true
         }
         return super.onMediaButtonEvent(mediaButtonEvent)
@@ -242,9 +249,9 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
             CUSTOM_ACTION_REWIND -> onRewind()
             CUSTOM_ACTION_FAST_FORWARD -> onFastForward()
             // 1.0: an episode's 15 s back and 30 s forward
-            CUSTOM_ACTION_EPISODE_BACK -> seek(SessionButtons.episodeSeek(forward = false, playbackService.getTime(), playbackService.length))
+            CUSTOM_ACTION_EPISODE_BACK -> playbackService.skip(-SessionButtons.EPISODE_BACK_S * ONE_SECOND)
             CUSTOM_ACTION_EPISODE_FORWARD -> {
-                seek(SessionButtons.episodeSeek(forward = true, playbackService.getTime(), playbackService.length))
+                playbackService.skip(SessionButtons.EPISODE_FORWARD_S * ONE_SECOND)
                 checkForSeekFailure(forward = true)
             }
             CUSTOM_ACTION_SHUFFLE -> if (playbackService.canShuffle()) playbackService.shuffle()
@@ -381,7 +388,8 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
     override fun onStop() = playbackService.stop()
 
     override fun onSkipToNext() = when {
-        playbackService.isPodcastMode -> jumpToTimelineEntry(false)
+        // 1.6.0: an episode goes on by its seconds, as the bars' button in next's place does; not to a chapter or a bookmark
+        playbackService.isPodcastMode && playbackService.playingKind != PlayingKind.Episode -> jumpToTimelineEntry(false)
         else -> playbackService.skipToNext()
     }
 
@@ -393,12 +401,12 @@ internal class MediaSessionCallback(private val playbackService: PlaybackService
     override fun onSeekTo(pos: Long) = seek(if (pos < 0) playbackService.getTime() + pos else pos)
 
     override fun onFastForward() {
-        seek((playbackService.getTime() + Settings.audioJumpDelay * ONE_SECOND).coerceAtMost(playbackService.length))
+        playbackService.skip(Settings.audioJumpDelay * ONE_SECOND)
         checkForSeekFailure(forward = true)
     }
 
     override fun onRewind() {
-        seek((playbackService.getTime() - Settings.audioJumpDelay * ONE_SECOND).coerceAtLeast(0))
+        playbackService.skip(-Settings.audioJumpDelay * ONE_SECOND)
         checkForSeekFailure(forward = false)
     }
 

@@ -43,14 +43,4 @@ class SessionButtonsTest {
         // before Android 13 the notification draws its own buttons; the session keeps the car's
         assertEquals(listOf(Shuffle, Repeat), SessionButtons.of(episode = false, carMode = false, systemControls = false))
     }
-
-    @Test
-    fun anEpisodesSkipsStayInsideIt() {
-        assertEquals(45_000L, SessionButtons.episodeSeek(forward = false, timeMs = 60_000, lengthMs = 600_000))
-        assertEquals(0L, SessionButtons.episodeSeek(forward = false, timeMs = 9_000, lengthMs = 600_000))
-        assertEquals(90_000L, SessionButtons.episodeSeek(forward = true, timeMs = 60_000, lengthMs = 600_000))
-        assertEquals(600_000L, SessionButtons.episodeSeek(forward = true, timeMs = 590_000, lengthMs = 600_000))
-        // a length not known yet does not hold it back
-        assertEquals(40_000L, SessionButtons.episodeSeek(forward = true, timeMs = 10_000, lengthMs = 0))
-    }
 }

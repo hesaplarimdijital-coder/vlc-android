@@ -13,6 +13,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.videolan.medialibrary.MLServiceLocator
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
 import org.videolan.vlc.media.MediaUtils
+import org.videolan.vlc.media.RadioHook
 
 /** A station and the address it plays from, handed to the playback service. */
 data class StationStream(val station: Station, val url: String)
@@ -46,6 +47,8 @@ object RadioSession {
     val playing: StateFlow<StationStream?> = current
 
     internal fun started(stream: StationStream) {
+        // 1.6.0: the service knows it for a station too, whatever it is told of its length
+        RadioHook.station = Uri.parse(stream.url).toString()
         current.value = stream
     }
 }
