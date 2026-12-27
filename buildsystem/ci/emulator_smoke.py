@@ -3078,7 +3078,9 @@ class Smoke:
             play = self.by_id(nodes, "podcast-play")
             if not self.check("the followed show's episodes to play (%s)" % state, bool(play)):
                 return
-            self.step("An episode played (then %s)" % state, lambda: self.tap(play[-1]), wait=2.0)
+            # each time an episode not heard yet (they are a minute long: one gone on with ends at once)
+            one = play[-1] if state == "playing" else play[len(play) // 2]
+            self.step("An episode played (then %s)" % state, lambda: self.tap(one), wait=2.0)
             nodes, on = self.wait_for(lambda ns: "Episode" in (self.mini_title(ns) or ""), 25)
             if not self.check("the episode is in the player (%s)" % state, bool(on), "the bar: %s" % self.mini_title(nodes)):
                 return
