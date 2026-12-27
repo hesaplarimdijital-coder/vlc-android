@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -306,27 +307,35 @@ private fun LyricsFooter(lyrics: Lyrics?, onDelay: ((Long) -> Unit)?, onFullScre
             val stepText = stringResource(R.string.nag_lyrics_delay_value, delayNumber(step, locale).removePrefix("+"))
             val earlier = stringResource(R.string.nag_lyrics_earlier, stepText)
             val later = stringResource(R.string.nag_lyrics_later, stepText)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
-                Text(stringResource(R.string.nag_lyrics_delay), style = NagTheme.type.labelSmall, color = colors.textSecondary)
-                NagButton(
-                    delayNumber(-step, locale),
-                    { onDelay(lyrics.offsetMs - step) },
-                    modifier = Modifier.semantics { contentDescription = earlier }.testTag("lyrics-earlier"),
-                )
+            // 1.6.0: in a side panel too narrow for all of it the buttons go under their name, whole
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(dimens.gapXs), verticalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
                 Text(
-                    stringResource(R.string.nag_lyrics_delay_value, delayNumber(lyrics.offsetMs, locale)),
-                    style = NagTheme.type.mono,
-                    color = if (lyrics.offsetMs == 0L) colors.textTertiary else colors.text,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 56.dp).testTag("lyrics-delay"),
+                    stringResource(R.string.nag_lyrics_delay),
+                    style = NagTheme.type.labelSmall,
+                    color = colors.textSecondary,
+                    modifier = Modifier.align(Alignment.CenterVertically),
                 )
-                NagButton(
-                    delayNumber(step, locale),
-                    { onDelay(lyrics.offsetMs + step) },
-                    modifier = Modifier.semantics { contentDescription = later }.testTag("lyrics-later"),
-                )
-                if (lyrics.offsetMs != 0L) {
-                    NagIconButton(NagIcons.Close, stringResource(R.string.nag_lyrics_delay_reset), { onDelay(0) }, size = 28.dp, iconSize = 14.dp, modifier = Modifier.testTag("lyrics-delay-reset"))
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dimens.gapXs)) {
+                    NagButton(
+                        delayNumber(-step, locale),
+                        { onDelay(lyrics.offsetMs - step) },
+                        modifier = Modifier.semantics { contentDescription = earlier }.testTag("lyrics-earlier"),
+                    )
+                    Text(
+                        stringResource(R.string.nag_lyrics_delay_value, delayNumber(lyrics.offsetMs, locale)),
+                        style = NagTheme.type.mono,
+                        color = if (lyrics.offsetMs == 0L) colors.textTertiary else colors.text,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.widthIn(min = 56.dp).testTag("lyrics-delay"),
+                    )
+                    NagButton(
+                        delayNumber(step, locale),
+                        { onDelay(lyrics.offsetMs + step) },
+                        modifier = Modifier.semantics { contentDescription = later }.testTag("lyrics-later"),
+                    )
+                    if (lyrics.offsetMs != 0L) {
+                        NagIconButton(NagIcons.Close, stringResource(R.string.nag_lyrics_delay_reset), { onDelay(0) }, size = 28.dp, iconSize = 14.dp, modifier = Modifier.testTag("lyrics-delay-reset"))
+                    }
                 }
             }
         }
