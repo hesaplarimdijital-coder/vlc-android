@@ -403,7 +403,7 @@ private fun NagmedarMain(
     // a media's "Dosyada göster": This device opens at its folder (and takes the request)
     val deviceReveal = DeviceRequests.reveal
     LaunchedEffect(deviceReveal) {
-        if (deviceReveal != null) navigator.navigate(Destination.Device)
+        if (deviceReveal != null) navigator.show(Destination.Device)
     }
     LaunchedEffect(requestedDestination) {
         if (requestedDestination == NAGMEDAR_DESTINATION_NOW_PLAYING) {

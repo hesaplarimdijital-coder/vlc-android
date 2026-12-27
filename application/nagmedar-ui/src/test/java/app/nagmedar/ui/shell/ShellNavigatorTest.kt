@@ -96,6 +96,18 @@ class ShellNavigatorTest {
         on(Destination.Music)
     }
 
+    /** "Dosyada göster" beside the sidebar, where Bu cihaz is a tab: its folders, not the search page left on it. */
+    @Test
+    fun aFileShownInItsFolderIsNotTheSearchLeftThere() {
+        shell()
+        compose.runOnIdle { navigator.navKind = NavKind.Sidebar }
+        compose.runOnIdle { navigator.selectTab(Destination.Device) }
+        compose.runOnIdle { navigator.open(Destination.Search) }
+        compose.runOnIdle { navigator.selectTab(Destination.Music) }
+        compose.runOnIdle { navigator.show(Destination.Device) }
+        on(Destination.Device)
+    }
+
     /** A phone turned sideways, a window widened: what was a page is a tab there; the tab under it and Back still answer. */
     private fun turned(to: NavKind) = compose.runOnIdle { navigator.navKind = to }
 
