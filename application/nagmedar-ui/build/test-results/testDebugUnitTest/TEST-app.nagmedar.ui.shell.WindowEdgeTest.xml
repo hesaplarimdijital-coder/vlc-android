@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.shell.WindowEdgeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:08:00.042Z" hostname="runnervmee2he" time="1.121">
+  <properties/>
+  <testcase name="aSettingsPage" classname="app.nagmedar.ui.shell.WindowEdgeTest" time="0.106"/>
+  <testcase name="widerPhone" classname="app.nagmedar.ui.shell.WindowEdgeTest" time="0.276"/>
+  <testcase name="threeButtonNavigation" classname="app.nagmedar.ui.shell.WindowEdgeTest" time="0.387"/>
+  <testcase name="bottomInsetsThatDisagree" classname="app.nagmedar.ui.shell.WindowEdgeTest" time="0.081"/>
+  <testcase name="gestureNavigation" classname="app.nagmedar.ui.shell.WindowEdgeTest" time="0.267"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

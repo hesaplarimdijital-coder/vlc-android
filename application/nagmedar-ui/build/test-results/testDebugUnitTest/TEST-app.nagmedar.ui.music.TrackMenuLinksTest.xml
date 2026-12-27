@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.TrackMenuLinksTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:06:39.501Z" hostname="runnervmee2he" time="0.091">
+  <properties/>
+  <testcase name="noWayToThePageOneIsOn" classname="app.nagmedar.ui.music.TrackMenuLinksTest" time="0.042"/>
+  <testcase name="aGroupsActionsHaveTheSameMenu" classname="app.nagmedar.ui.music.TrackMenuLinksTest" time="0.027"/>
+  <testcase name="aTracksMenuLeadsToItsAlbumAndItsArtist" classname="app.nagmedar.ui.music.TrackMenuLinksTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

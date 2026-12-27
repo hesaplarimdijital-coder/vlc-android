@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.ArtistPageTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:06:23.777Z" hostname="runnervmee2he" time="0.03">
+  <properties/>
+  <testcase name="thePageIsMadeOnce" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.006"/>
+  <testcase name="theTracksInTheirThreeOrders" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.005"/>
+  <testcase name="aLongDiscographyShowsItsFirstRows" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.007"/>
+  <testcase name="theAlbumsOfOthersTheArtistIsOn" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="theNamesANameStandsFor" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="theTracksWithoutAnArtistAreAPageToo" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.001"/>
+  <testcase name="whereATrackLeads" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <testcase name="anArtistOnOthersAlbumsAloneHasAPage" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.003"/>
+  <testcase name="theOwnAlbumsNewestFirstTheUndatedLast" classname="app.nagmedar.ui.music.ArtistPageTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

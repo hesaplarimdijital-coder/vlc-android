@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.tags.LosslessCardTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T04:08:01.455Z" hostname="runnervmee2he" time="0.118">
+  <properties/>
+  <testcase name="aFakeSaysWhereItsSoundStopsAndWhatItWasMadeFrom" classname="app.nagmedar.ui.tags.LosslessCardTest" time="0.055"/>
+  <testcase name="whileItLooksAndWhenItCannotRead" classname="app.nagmedar.ui.tags.LosslessCardTest" time="0.034"/>
+  <testcase name="aRealOneFillsTheBand" classname="app.nagmedar.ui.tags.LosslessCardTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
