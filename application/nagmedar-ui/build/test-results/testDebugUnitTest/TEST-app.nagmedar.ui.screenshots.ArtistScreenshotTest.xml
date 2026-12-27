@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.ArtistScreenshotTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:31.641Z" hostname="runnervmee2he" time="21.523">
+  <properties/>
+  <testcase name="phoneCompilation" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.131"/>
+  <testcase name="phoneAlbum" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.111"/>
+  <testcase name="phoneArtists" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.103"/>
+  <testcase name="phoneOthers" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.127"/>
+  <testcase name="phonePlaying" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.08"/>
+  <testcase name="tablet" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.201"/>
+  <testcase name="tabletArtists" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.139"/>
+  <testcase name="phonePlayingLight" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.095"/>
+  <testcase name="tabletUpright" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.121"/>
+  <testcase name="dexMostPlayed" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.172"/>
+  <testcase name="tabletScrolled" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.133"/>
+  <testcase name="dex" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.152"/>
+  <testcase name="phone" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.139"/>
+  <testcase name="phoneNarrowLargeText" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.144"/>
+  <testcase name="tabletAlbum" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.131"/>
+  <testcase name="tabletBeside" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.152"/>
+  <testcase name="phoneScrolled" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.121"/>
+  <testcase name="phoneEnglish" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.142"/>
+  <testcase name="phoneMostPlayed" classname="app.nagmedar.ui.screenshots.ArtistScreenshotTest" time="1.124"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

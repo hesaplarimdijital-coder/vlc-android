@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.PhonePlayerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:01.499Z" hostname="runnervmee2he" time="0.417">
+  <properties/>
+  <testcase name="aPodcastHasItsOwnButtonsAndItsShow" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.075"/>
+  <testcase name="afterTheLastTrackASwipeSpringsBack" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.054"/>
+  <testcase name="aPodcastsArtworkSwipesNowhere" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.052"/>
+  <testcase name="theAddButtonIsLevelWithTheTitlesFirstLine" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.04"/>
+  <testcase name="theSourcesArtistIsAskedForFirst" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.023"/>
+  <testcase name="theLyricsAreAButtonAndSharingIsInTheMenu" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.059"/>
+  <testcase name="aSwipeOnTheArtworkChangesTheTrack" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.046"/>
+  <testcase name="theQueueNamesNothingToOpen" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.029"/>
+  <testcase name="whatItPlaysFromOpensIt" classname="app.nagmedar.ui.music.PhonePlayerTest" time="0.033"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

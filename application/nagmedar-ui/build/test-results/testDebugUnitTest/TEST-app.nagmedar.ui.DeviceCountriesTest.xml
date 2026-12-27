@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.DeviceCountriesTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:45:43.842Z" hostname="runnervmee2he" time="4.181">
+  <properties/>
+  <testcase name="whatIsNoCountrysCodeIsPassedOver" classname="app.nagmedar.ui.DeviceCountriesTest" time="3.073"/>
+  <testcase name="theNetworksThenTheSimsThenTheLanguagesRegion" classname="app.nagmedar.ui.DeviceCountriesTest" time="0.177"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Intent = Intent { act=android.telephony.action.NETWORK_COUNTRY_CHANGED (has extras) }; Matching wrappers: []
+Intent = Intent { act=android.telephony.action.NETWORK_COUNTRY_CHANGED (has extras) }; Matching wrappers: []
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screenshots.AppearanceScreenshotTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:31.480Z" hostname="runnervmee2he" time="0.154">
+  <properties/>
+  <testcase name="phoneDarkWallpaper" classname="app.nagmedar.ui.screenshots.AppearanceScreenshotTest" time="0.046"/>
+  <testcase name="dexOledWallpaper" classname="app.nagmedar.ui.screenshots.AppearanceScreenshotTest" time="0.047"/>
+  <testcase name="tabletLight" classname="app.nagmedar.ui.screenshots.AppearanceScreenshotTest" time="0.059"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

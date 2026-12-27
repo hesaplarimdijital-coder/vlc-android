@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.SidePanelTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:03.112Z" hostname="runnervmee2he" time="0.585">
+  <properties/>
+  <testcase name="theNextTracksHeadingLeadsToTheWholeQueue" classname="app.nagmedar.ui.music.SidePanelTest" time="0.029"/>
+  <testcase name="ctrlLTurnsThePanelToTheQueueAndBack" classname="app.nagmedar.ui.music.SidePanelTest" time="0.051"/>
+  <testcase name="aNarrowPanelsStripKeepsItsButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.027"/>
+  <testcase name="aNarrowHeaderKeepsItsButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.02"/>
+  <testcase name="aNarrowPanelKeepsAPodcastsToo" classname="app.nagmedar.ui.music.SidePanelTest" time="0.026"/>
+  <testcase name="aPodcastHasItsOwnButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.029"/>
+  <testcase name="nextRestsAfterTheLastTrack" classname="app.nagmedar.ui.music.SidePanelTest" time="0.025"/>
+  <testcase name="whatPlaysStaysUnderEveryViewButItsOwn" classname="app.nagmedar.ui.music.SidePanelTest" time="0.045"/>
+  <testcase name="theLyricsAndTheQueueHaveTheirButtons" classname="app.nagmedar.ui.music.SidePanelTest" time="0.051"/>
+  <testcase name="aNarrowPanelKeepsEveryButton" classname="app.nagmedar.ui.music.SidePanelTest" time="0.039"/>
+  <testcase name="theSleepTimerIsInTheMenuAndWhatIsLeftInTheHeader" classname="app.nagmedar.ui.music.SidePanelTest" time="0.107"/>
+  <testcase name="theDesignsPanelHasThemInOneRow" classname="app.nagmedar.ui.music.SidePanelTest" time="0.034"/>
+  <testcase name="withNothingPlayingThereIsNoStrip" classname="app.nagmedar.ui.music.SidePanelTest" time="0.024"/>
+  <testcase name="byTouchTheTabletsKeysAreTheVolume" classname="app.nagmedar.ui.music.SidePanelTest" time="0.027"/>
+  <testcase name="aMouseHasTheVolumeAFingerHasNot" classname="app.nagmedar.ui.music.SidePanelTest" time="0.025"/>
+  <testcase name="aSelectedTracksTagsHaveTheStripTooAndItAsksForWhatPlays" classname="app.nagmedar.ui.music.SidePanelTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

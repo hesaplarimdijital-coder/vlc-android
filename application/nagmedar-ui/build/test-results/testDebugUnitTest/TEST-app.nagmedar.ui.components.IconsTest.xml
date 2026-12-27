@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.components.IconsTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:46:15.599Z" hostname="runnervmee2he" time="0.064">
+  <properties/>
+  <testcase name="iconsStayInsideTheirGrid" classname="app.nagmedar.ui.components.IconsTest" time="0.029"/>
+  <testcase name="onlyDirectionalIconsMirror" classname="app.nagmedar.ui.components.IconsTest" time="0.015"/>
+  <testcase name="everyIconIsListedOnceByItsName" classname="app.nagmedar.ui.components.IconsTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

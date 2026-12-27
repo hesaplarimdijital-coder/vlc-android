@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.network.LocalNetworkPermissionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:04.887Z" hostname="runnervmee2he" time="0.331">
+  <properties/>
+  <testcase name="aServerOnTheInternetOpensWithoutIt" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.124"/>
+  <testcase name="refusedForGoodAServerThatCannotBeReachedSaysWhy" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.04"/>
+  <testcase name="theServersPaneSaysWhyAndAsks" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.038"/>
+  <testcase name="eachStateHasItsWords" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.017"/>
+  <testcase name="aWindowPutsAQuestionOnceAndOnlyWhileItIsRecent" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.02"/>
+  <testcase name="aServerOnTheLocalNetworkAsksAndOpensOnceGiven" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.052"/>
+  <testcase name="withThePermissionNothingIsSaid" classname="app.nagmedar.ui.network.LocalNetworkPermissionTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

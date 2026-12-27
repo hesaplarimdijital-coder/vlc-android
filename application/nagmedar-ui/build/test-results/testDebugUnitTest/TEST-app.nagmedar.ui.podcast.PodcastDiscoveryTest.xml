@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.podcast.PodcastDiscoveryTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:20.018Z" hostname="runnervmee2he" time="0.193">
+  <properties/>
+  <testcase name="theDevicesCountryIsTheFirstApplePublishesAListFor" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.014"/>
+  <testcase name="anAddressTypedWithoutItsSchemeIsTriedBothWays" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.018"/>
+  <testcase name="applesListIsReadWithItsFeeds" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.014"/>
+  <testcase name="theCategoriesAreTheFullestFirstInTheAppsLanguage" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.018"/>
+  <testcase name="aFeedIsReadOnceForAWhile" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.02"/>
+  <testcase name="aFileThatIsNoChartIsNone" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.016"/>
+  <testcase name="aChartOutlivesTheApp" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.016"/>
+  <testcase name="onlyTheFeedsReadLastAreKept" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.013"/>
+  <testcase name="theLastChartIsThereWithoutANetwork" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.011"/>
+  <testcase name="aClockSetBackDoesNotKeepAChartForEver" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.011"/>
+  <testcase name="aChartIsAskedForOnceInSixHours" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.012"/>
+  <testcase name="theCountryChosenIsRemembered" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.018"/>
+  <testcase name="aFeedThatMovedGoesByBothAddresses" classname="app.nagmedar.ui.podcast.PodcastDiscoveryTest" time="0.009"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

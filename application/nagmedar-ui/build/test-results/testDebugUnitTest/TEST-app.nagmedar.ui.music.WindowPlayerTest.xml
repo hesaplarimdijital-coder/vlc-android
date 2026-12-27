@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.music.WindowPlayerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:04.190Z" hostname="runnervmee2he" time="0.374">
+  <properties/>
+  <testcase name="theArtworkAndTheWordsOpenItTooAndAPullDownAnywhereClosesIt" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.07"/>
+  <testcase name="aDesktopWindowsCaptionBarStaysTheWindows" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.076"/>
+  <testcase name="aShortPullSpringsBack" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.062"/>
+  <testcase name="escClosesItOnADesktop" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.054"/>
+  <testcase name="theBarsButtonOpensTheBigPlayerOnATabletAndBackClosesIt" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.054"/>
+  <testcase name="anUprightTabletsMiniPlayerOpensItAsTheRailDid" classname="app.nagmedar.ui.music.WindowPlayerTest" time="0.056"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

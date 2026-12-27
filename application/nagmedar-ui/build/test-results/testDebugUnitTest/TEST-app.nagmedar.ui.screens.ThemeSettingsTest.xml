@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.nagmedar.ui.screens.ThemeSettingsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-27T03:47:30.834Z" hostname="runnervmee2he" time="0.13">
+  <properties/>
+  <testcase name="choicesApplyAtOnce" classname="app.nagmedar.ui.screens.ThemeSettingsTest" time="0.066"/>
+  <testcase name="theWallpaperColourIsOffered" classname="app.nagmedar.ui.screens.ThemeSettingsTest" time="0.063"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
