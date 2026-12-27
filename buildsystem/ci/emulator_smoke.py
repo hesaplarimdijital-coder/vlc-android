@@ -2916,7 +2916,8 @@ class Smoke:
         an end with it (resolves)."""
         self.cur_pass, self.lang = "features", "en"
         self.sh("am force-stop " + self.pkg)
-        self.set_display("1080x2400", "420")
+        # the owner's phone (Galaxy S24): 360 x 780 dp, its three buttons
+        self.set_display("1080x2340", "480")
         self.three_button_navigation()
         self.ensure_library()
         for part in (self.podcast_discover, self.radio_discover, self.artist_page, self.touch_search, self.setting_explained, self.long_title):
