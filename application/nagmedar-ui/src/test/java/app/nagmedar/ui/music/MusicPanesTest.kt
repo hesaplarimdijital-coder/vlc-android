@@ -248,10 +248,13 @@ class MusicPanesTest {
         // alone: its tracks, the albums under them out of sight (1.1.1: a phone's way back is the page's chip, and Back)
         compose.onNodeWithTag("music-tracks").assertIsDisplayed()
         assertStillAt(top, topOnScreen("Parça", 40))
-        // the medium width shows it alone as well, still where it was
+        // the medium width shows it alone as well, still at its end. 1.6.0 (Y7): over the groups the album has the toolbar's
+        // room too, two rows of it: a list at its end shows them above the ones it had
         width = WidthClass.Medium
         compose.waitForIdle()
-        assertStillAt(top, topOnScreen("Parça", 40))
+        assertTrue(onScreen("Parça 40"))
+        val now = topOnScreen("Parça", 40)
+        assertTrue("the list's first row was $top, is $now", now in top - 2..top + 1)
     }
 
     @Test

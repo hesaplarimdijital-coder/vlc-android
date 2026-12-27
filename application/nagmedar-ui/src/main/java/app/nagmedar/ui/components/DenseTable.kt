@@ -262,6 +262,11 @@ fun <T> DenseTable(
      * starts the rows at the top.
      */
     order: Any? = sort,
+    /**
+     * 1.6.0: what stands over a row in the list, part of its item: the heading of the rows that start with it (an artist's
+     * tracks under their albums); null for a row without one. The rows stay one list to the keyboard and the selection.
+     */
+    rowHeading: ((T, Int) -> (@Composable () -> Unit)?)? = null,
 ) {
     // 1.0.8: another order starts the rows at the top. Keyed rows keep the one first in view in view, wherever the new
     // order puts it: a drive sorted by size kept its first folder by name (Alarms) in view, last in that order, and
@@ -621,10 +626,21 @@ fun <T> DenseTable(
                         checkWidth = if (checks) checkWidth else null,
                     )
                 }
-                if (rowMenu != null) {
-                    ContextMenuArea(entries = { rowMenu(item, index) }, modifier = place, accessibilityLabel = rowMenuLabel, asSheet = rowMenuAsSheet) { row(Modifier) }
+                val content = @Composable { outer: Modifier ->
+                    if (rowMenu != null) {
+                        ContextMenuArea(entries = { rowMenu(item, index) }, modifier = outer, accessibilityLabel = rowMenuLabel, asSheet = rowMenuAsSheet) { row(Modifier) }
+                    } else {
+                        row(outer)
+                    }
+                }
+                val heading = rowHeading?.invoke(item, index)
+                if (heading == null) {
+                    content(place)
                 } else {
-                    row(place)
+                    Column(place) {
+                        heading()
+                        content(Modifier)
+                    }
                 }
             }
         }

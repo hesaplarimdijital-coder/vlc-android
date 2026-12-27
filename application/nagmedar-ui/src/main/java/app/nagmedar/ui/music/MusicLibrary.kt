@@ -119,6 +119,9 @@ data class MusicGroup(val key: String, val title: String?, val artist: String?, 
     /** The albums of an artist's group, or the artists of an album's. */
     val albumCount: Int get() = tracks.mapTo(HashSet()) { it.album.orEmpty() }.size
 
+    /** 1.6.0: the albums of an artist's group that have a name, as the artist's page shows them (tracks without one are no album). */
+    val namedAlbums: Int get() = tracks.mapNotNullTo(HashSet()) { t -> t.album?.takeIf { it.isNotBlank() }?.let { MusicLibrary.albumKey(null, it) } }.size
+
     /** 1.1.1: when its newest track was added (the "Eklenme" order); 0 for none known. */
     val addedAt: Long get() = tracks.maxOfOrNull { epochMillis(it.addedAt) } ?: 0L
 }
@@ -278,6 +281,71 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
             )
         }
         return synchronized(this) { groupOrders.getOrPut(key) { ordered } }
+    }
+
+    /** 1.6.0: the artists' pages made so far ([artistPage]). */
+    private val artistPages = HashMap<Pair<String, TechFilter>, ArtistPage>()
+
+    /** The page of [artist] under [filter] when it has been made already. */
+    fun madeArtistPage(artist: String, filter: TechFilter = TechFilter()): ArtistPage? = synchronized(this) { artistPages[artist to filter] }
+
+    /**
+     * 1.6.0: the page of the artist with the key [artist] under [filter]; null when nothing of the artist passes it. The
+     * tracks without an artist (the key "") are one more: their albums are those filed under no one. Safe from any thread.
+     */
+    fun artistPage(artist: String, filter: TechFilter = TechFilter()): ArtistPage? {
+        madeArtistPage(artist, filter)?.let { return it }
+        val group = artist(artist, filter) ?: return null
+        // the albums' own order is by their names: the sort by year keeps it within a year
+        val albums = groups(MusicView.Albums, filter).filter { it.title != null }.sortedByDescending { it.year ?: Int.MIN_VALUE }
+        val guest = guestAlbums[artist].orEmpty()
+        val (own, others) = albums.filter { it.key in guest || (it.artist?.let(::artistKey) ?: "") == artist }
+            .partition { (it.artist?.let(::artistKey) ?: "") == artist }
+        val page = ArtistPage(group, own, others.filter { album -> album.tracks.any { artist in performerKeys(it) } })
+        return synchronized(this) {
+            artistPages[artist to filter] ?: page.also {
+                if (artistPages.size >= MAX_ORDERS) artistPages.clear()
+                artistPages[artist to filter] = it
+            }
+        }
+    }
+
+    /**
+     * 1.6.0: the artist with the key [artist] as the Artists view groups them; one no album is filed under (on a
+     * compilation alone), who is not in that view, with the tracks they are named on. Null for one the library, or
+     * [filter], has nothing of.
+     */
+    fun artist(artist: String, filter: TechFilter = TechFilter()): MusicGroup? {
+        groups(MusicView.Artists, filter).firstOrNull { it.key == artist }?.let { return it }
+        if (artist.isEmpty() || artist !in guestAlbums) return null
+        val named = tracks.filter { filter.matches(it) && artist in performerKeys(it) }
+        if (named.isEmpty()) return null
+        val name = named.firstNotNullOfOrNull { t -> t.artist?.let { a -> namesOf(a).firstOrNull { fold(it) == artist } } } ?: return null
+        return MusicGroup(artist, name, null, null, sortedTracks(named, collator()))
+    }
+
+    /** The names a name in the tags stands for ([performers]), cut once for each name. */
+    private val cutNames = java.util.concurrent.ConcurrentHashMap<String, List<String>>()
+
+    private fun namesOf(name: String): List<String> = cutNames.getOrPut(name) { performers(name) }
+
+    /** The keys of the artists [track] is by: its own artist's names and its album's. */
+    private fun performerKeys(track: Track): Set<String> = listOfNotNull(track.artist, track.filedArtist).flatMapTo(HashSet()) { n -> namesOf(n).map(::fold) }
+
+    /** By an artist's key, the albums filed under another name with a track the artist is named on. */
+    private val guestAlbums: Map<String, Set<String>> by lazy {
+        val out = HashMap<String, HashSet<String>>()
+        tracks.forEach { track ->
+            if (track.album.isNullOrBlank()) return@forEach
+            val filed = track.filedArtist ?: return@forEach
+            val own = track.artist?.takeIf { it.isNotBlank() }
+            // most tracks: one name, the album's own
+            if ((own == null || own == filed) && namesOf(filed).size == 1) return@forEach
+            val home = fold(filed)
+            val album = albumKey(filed, track.album)
+            performerKeys(track).forEach { if (it != home) out.getOrPut(it) { HashSet() } += album }
+        }
+        out
     }
 
     /** The tracks by uri, made once (by whichever thread asks first). */

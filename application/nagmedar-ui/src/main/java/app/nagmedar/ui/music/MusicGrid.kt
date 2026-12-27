@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainWidth
@@ -70,7 +71,6 @@ import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.covers.rememberCover
 import app.nagmedar.ui.input.ContextMenuArea
 import app.nagmedar.ui.shell.LocalShellBottomPadding
-import app.nagmedar.ui.shell.OnReselect
 import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.shell.plus
@@ -79,6 +79,7 @@ import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.SemiBoldPlus
 import java.util.Calendar
 import kotlin.math.min
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 
 /** 1.1.0 (Ebru): how the library shows its groups: their covers in a grid, or rows beside their tracks. */
@@ -250,6 +251,8 @@ internal class GroupGridWords(
     val nameless: @Composable () -> String = { "#" },
     /** How many groups a letter has, as TalkBack hears it ("5 albüm"). */
     val count: @Composable (Int) -> String = { it.toString() },
+    /** 1.6.0: the artists: their pictures are round ([ArtistArt]), an album's cover square. */
+    val round: Boolean = false,
 )
 
 /** One item of the grid: a letter over the groups it starts, or a group. */
@@ -335,6 +338,8 @@ internal fun GroupGrid(
     chipsRoom: Dp = 0.dp,
     /** 1.1.2 (the design's tablet page): a group played from its cover's button, which a pointer resting on it brings. */
     onPlay: ((MusicGroup) -> Unit)? = null,
+    /** 1.6.0: the chosen tab tapped again ([OnAgain]). */
+    tops: SharedFlow<Unit>? = null,
 ) {
     val dimens = NagTheme.dimens
     val compact = currentWidthClass() == WidthClass.Compact
@@ -342,7 +347,7 @@ internal fun GroupGrid(
     val reduced = NagTheme.motion.reduced
     val density = LocalDensity.current
     val room = with(density) { chipsRoom.roundToPx() }
-    OnReselect { if (reduced) gridState.scrollToItem(0) else gridState.animateScrollToItem(0) }
+    OnAgain(tops) { if (reduced) gridState.scrollToItem(0) else gridState.animateScrollToItem(0) }
     val side = dimens.pagePadding
     val locale = app.nagmedar.ui.library.currentLocale()
     val nameless = words.nameless()
@@ -436,6 +441,7 @@ internal fun GroupGrid(
                             Modifier.padding(bottom = if (compact) 18.dp else 16.dp),
                             wide = !compact,
                             onPlay = onPlay?.let { play -> { play(entry.group) } },
+                            round = words.round,
                         ) { onOpen(entry.group) }
                     }
                 }
@@ -513,10 +519,11 @@ internal fun LetterHeading(letter: String, said: String, modifier: Modifier = Mo
 /**
  * One group of the grid: its cover, name, line and trace, one target. 1.1.2 (the design's tablet page): a tablet's
  * ([wide]) name a size smaller; a pointer resting on it (or the keyboard's focus) brings the ink's play button on its
- * cover, which plays it ([onPlay]).
+ * cover, which plays it ([onPlay]). 1.6.0: an artist's picture [round], the words in the middle under it; without its
+ * listening [trace] on an artist's page.
  */
 @Composable
-private fun GroupCard(
+internal fun GroupCard(
     group: MusicGroup,
     title: String,
     line: String,
@@ -525,6 +532,8 @@ private fun GroupCard(
     modifier: Modifier = Modifier,
     wide: Boolean = false,
     onPlay: (() -> Unit)? = null,
+    round: Boolean = false,
+    trace: Boolean = true,
     onOpen: () -> Unit,
 ) {
     val colors = NagTheme.colors
@@ -543,16 +552,25 @@ private fun GroupCard(
     ) {
         // 1.1.1 (the design): the playing group's cover in the ink's ring
         Box(Modifier.fillMaxWidth().aspectRatio(1f)) {
-            GroupCover(group, Modifier.fillMaxSize().coverRing(playsHere, colors.accent, 6.dp))
+            if (round) {
+                ArtistArt(group, letter = 56f, Modifier.fillMaxSize().roundRing(playsHere, colors.accent), read = 176.dp)
+            } else {
+                GroupCover(group, Modifier.fillMaxSize().coverRing(playsHere, colors.accent, 6.dp))
+            }
             if (onPlay != null && (state.hovered || state.focused || glyphState.hovered || glyphState.focused)) {
                 InkPlayButton(stringResource(R.string.nag_play) + ": " + title, onPlay, Modifier.align(Alignment.BottomEnd).padding(8.dp), side = 44.dp, interaction = glyph)
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(8.dp))
-        ListeningTrace(group.tracks, stats, playing, Modifier.fillMaxWidth())
+        val words = if (round) Modifier.fillMaxWidth() else Modifier
+        val align = if (round) TextAlign.Center else TextAlign.Start
+        Text(title, style = if (wide) designText(14f, 19f, SemiBoldPlus) else designText(15f, 20f, SemiBoldPlus), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = align, modifier = words)
+        Text(line, style = designText(13f, 18f), color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = words)
+        if (trace) {
+            Spacer(Modifier.height(8.dp))
+            ListeningTrace(group.tracks, stats, playing, Modifier.fillMaxWidth())
+        }
     }
 }
 

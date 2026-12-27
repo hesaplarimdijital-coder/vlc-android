@@ -130,6 +130,30 @@ class CollapsingTopTest {
     }
 
     /**
+     * 1.6.0: a page that stood over the list closes: the header folds as the list had left it, also one that only grows
+     * back into place (nothing of it was left over the page); a pull brings it down as ever, and it stays down.
+     */
+    @Test
+    fun foldedAgainItGrowsBackFolded() {
+        val state = CollapsingTopState().apply { instant = true }
+        state.resized(0f)
+        state.fold()
+        state.resized(40f)
+        assertEquals(1f, state.fraction, 0.001f)
+        state.resized(300f)
+        assertEquals(1f, state.fraction, 0.001f)
+        state.connection.onPostScroll(Offset.Zero, Offset(0f, 300f), NestedScrollSource.UserInput)
+        assertEquals(0f, state.fraction, 0.001f)
+        state.resized(320f)
+        assertEquals(0f, state.fraction, 0.001f)
+        // shown again before it was measured: the last word counts
+        state.fold()
+        state.expand()
+        state.resized(200f)
+        assertEquals(0f, state.fraction, 0.001f)
+    }
+
+    /**
      * 1.1.6: the same with a finger: the list pulled back to its top and a little past it (a third of the header shows),
      * held still and let go: the header comes all the way down (1.1.3-1.1.5: it folded away again, no band on the list).
      */

@@ -29,6 +29,8 @@ Sözlüğü testler denetler:
 | yan dosya | sidecar file | | | Parçayla aynı adlı .lrc dosyası, parçanın klasöründe; düzenleyici sözleri “Dosyanın yanına (.lrc)” ya da “Etikete” yazar, önceki sözler hiç silinmez |
 | sanatçı | artist | | | |
 | albüm | album | | | |
+| Yer aldığı albümler | Appears on | konuk olduğu albümler | featured on | Sanatçının sayfasında (1.6.0) başka bir adla kayıtlı albümlerden, bir parçasında sanatçının adı geçenler: “A feat. B”, “A & B” ya da derlemedeki kendi parçası |
+| Albüme git, Sanatçıya git | Go to the album, Go to the artist | | | Parçanın ve albümün menüsünde (1.6.0) |
 | çalma listesi | playlist | oynatma listesi, oynatma listeleri | | Kısa yerlerde “liste”: “Yeni liste”, “Listeye ekle…”, “Listeden kaldır” |
 | içe aktarmak, dışa aktarmak | import, export | | | Dosyadan okumak, dosyaya yazmak: çalma listeleri (M3U, M3U8, PLS, XSPF), kısayollar, cihaz profilleri |
 | Sıradaki | Up next | kuyruk, oynatma sırası | play queue | Sıradaki parçaların paneli ve onu açan kısayol (Ctrl+L) |

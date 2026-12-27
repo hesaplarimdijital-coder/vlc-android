@@ -1079,6 +1079,8 @@
     <string name="nag_sort_year">By year</string>
     <string name="nag_sort_added">By date added</string>
     <string name="nag_sort_duration">By length</string>
+    <!-- 1.6.0: an artist's tracks, the most played first -->
+    <string name="nag_sort_plays">Most played</string>
     <string name="nag_sort_dir_az">A to Z</string>
     <string name="nag_sort_dir_za">Z to A</string>
     <string name="nag_sort_dir_new">Newest first</string>
@@ -1093,7 +1095,6 @@
     <!-- 1.1.2 (the design's tablet page) -->
     <string name="nag_music_search">Search music</string>
     <string name="nag_music_search_hint">Album, artist or track</string>
-    <string name="nag_music_played_of">%1$d of %2$d tracks played</string>
     <plurals name="nag_music_length_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -1204,6 +1205,10 @@
     <string name="nag_music_filter_depth">Bit depth</string>
     <string name="nag_music_filter_rate">Sample rate</string>
     <string name="nag_music_back">Back to the list</string>
+    <!-- 1.6.0: an artist's page: the way back from an album opened on it, the others' albums the artist is on, the rest of a long list of albums -->
+    <string name="nag_music_back_artist">Back to the artist</string>
+    <string name="nag_music_appears_on">Appears on</string>
+    <string name="nag_music_albums_all">Show all (%1$d)</string>
     <string name="nag_column_album_artist">Album artist</string>
     <string name="nag_column_genre">Genre</string>
     <string name="nag_column_composer">Composer</string>
@@ -1221,6 +1226,9 @@
     <string name="nag_music_position">%1$s of %2$s</string>
     <string name="nag_music_open_artist">Show the artist\'s tracks</string>
     <string name="nag_music_open_album">Show the album\'s tracks</string>
+    <!-- 1.6.0: a track's and an album's menu -->
+    <string name="nag_music_go_album">Go to the album</string>
+    <string name="nag_music_go_artist">Go to the artist</string>
     <string name="nag_music_link_missing">This track is not in the music library</string>
     <string name="nag_time_remaining">−%1$s</string>
     <!-- S-804: playlists -->

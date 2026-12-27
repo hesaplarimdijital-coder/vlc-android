@@ -20,18 +20,41 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import app.nagmedar.ui.theme.NagTheme
 
 /**
- * Words that open something (a player's artist and album): underlined under the pointer and with the focus, which
+ * Words that open something (an album's artist on its page): underlined under the pointer and with the focus, which
  * draws the ring around them; reached by Tab, opened by Enter or Space; [clickLabel] says what a click does. Without
- * [onClick], plain text. 1.6.0: the name of what plays, which scrolls where it does not fit ([PlayingName]): only the
- * words move, what takes the click stays where it is.
+ * [onClick], plain text. Too long, they end in "…": only the name of what plays scrolls ([PlayingLink]).
  */
 @Composable
-private fun LinkText(
+fun LinkText(
+    text: String,
+    onClick: (() -> Unit)?,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
+    clickLabel: String? = null,
+    maxLines: Int = 1,
+) {
+    if (onClick == null) {
+        Text(text, style = style, color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, modifier = modifier)
+        return
+    }
+    LinkTarget(onClick, style, color, modifier, clickLabel) { linkStyle, linkColor, _ ->
+        Text(text, style = linkStyle, color = linkColor, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * 1.6.0: a [LinkText] that names what plays (the players' artist and album), which scrolls where it does not fit
+ * ([PlayingName]): only the words move, what takes the click stays where it is.
+ */
+@Composable
+private fun PlayingLink(
     text: String,
     onClick: (() -> Unit)?,
     style: TextStyle,
@@ -48,6 +71,30 @@ private fun LinkText(
         PlayingName(text, style, color, playing, modifier, item = item, turns = turns)
         return
     }
+    LinkTarget(onClick, style, color, modifier, clickLabel) { linkStyle, linkColor, hovered ->
+        PlayingName(
+            text,
+            style = linkStyle,
+            color = linkColor,
+            playing = playing,
+            modifier = Modifier.offset { IntOffset(0, lower()) },
+            item = item,
+            hovered = hovered,
+            turns = turns,
+        )
+    }
+}
+
+/** What takes a link's click; [words] are given the style and the colour of its state, and whether the pointer is over it. */
+@Composable
+private fun LinkTarget(
+    onClick: () -> Unit,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier,
+    clickLabel: String?,
+    words: @Composable (style: TextStyle, color: Color, hovered: Boolean) -> Unit,
+) {
     val colors = NagTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
@@ -62,16 +109,7 @@ private fun LinkText(
             .testTag("link"),
         contentAlignment = Alignment.CenterStart,
     ) {
-        PlayingName(
-            text,
-            style = if (lit) style.copy(textDecoration = TextDecoration.Underline) else style,
-            color = if (lit || state.pressed) colors.text else color,
-            playing = playing,
-            modifier = Modifier.offset { IntOffset(0, lower()) },
-            item = item,
-            hovered = state.hovered,
-            turns = turns,
-        )
+        words(if (lit) style.copy(textDecoration = TextDecoration.Underline) else style, if (lit || state.pressed) colors.text else color, state.hovered)
     }
 }
 
@@ -120,11 +158,11 @@ fun ArtistAlbumLine(
         modifier = modifier,
         content = {
             if (shownArtist != null) {
-                LinkText(shownArtist, onArtist, style, color, playing, item, turns, Modifier.layoutId(ARTIST), artistLabel) { artistLower }
+                PlayingLink(shownArtist, onArtist, style, color, playing, item, turns, Modifier.layoutId(ARTIST), artistLabel) { artistLower }
             }
             if (shownArtist != null && shownAlbum != null) Text(" · ", style = style, color = color, maxLines = 1, modifier = Modifier.layoutId(DOT))
             if (shownAlbum != null) {
-                LinkText(shownAlbum, onAlbum, style, color, playing, item, turns, Modifier.layoutId(ALBUM), albumLabel) { albumLower }
+                PlayingLink(shownAlbum, onAlbum, style, color, playing, item, turns, Modifier.layoutId(ALBUM), albumLabel) { albumLower }
             }
         },
     ) { measurables, constraints ->
