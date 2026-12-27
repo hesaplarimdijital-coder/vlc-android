@@ -412,7 +412,7 @@ private fun NagmedarMain(
             return@LaunchedEffect
         }
         val destination = Destination.entries.firstOrNull { it.route == requestedDestination } ?: return@LaunchedEffect
-        navigator.navigate(destination)
+        navigator.show(destination)
         onDestinationShown()
     }
     // what each section shows by its folders (Settings › Library)
@@ -443,7 +443,7 @@ private fun NagmedarMain(
         val short = LocalHeightClass.current == HeightClass.Compact
         val showPanel: () -> Unit = {
             MusicPanelRequest.ask()
-            navigator.navigate(Destination.Music)
+            navigator.show(Destination.Music)
         }
         // 1.6.0: a podcast's episode has its show's page there, whether the bar's button asked or the window grew wide
         val openWide: () -> Unit = { PlayerLinks.openWide(PlaybackActions.nowPlayingDestination(), showPanel) }
@@ -458,7 +458,7 @@ private fun NagmedarMain(
                 inPlayer && navKind == NavKind.BottomBar -> scope.launch { expandingPlayer.expand() }
                 inPlayer && short -> windowPlayer = true
                 inPlayer || page == Destination.Podcasts -> openWide()
-                else -> navigator.navigate(page)
+                else -> navigator.show(page)
             }
         }
         val closePlayer: () -> Unit = {
@@ -690,7 +690,7 @@ private fun NagmedarMain(
                                 ),
                             )
                             // S-804: the medialibrary's playlists, a tab each
-                            Destination.Playlists -> PlaylistsScreen(repository, undo = undo, onBrowseMusic = { shellNavigator.navigate(Destination.Music) })
+                            Destination.Playlists -> PlaylistsScreen(repository, undo = undo, onBrowseMusic = { shellNavigator.show(Destination.Music) })
                             // S-1105: the radio directory's search
                             Destination.Radio -> RadioScreen(
                                 searchRequested = radioSearchRequested,
@@ -1080,12 +1080,12 @@ class AppActions(
                 Notices.show(context, message)
             }
             ShortcutId.RadioSearch -> {
-                navigator.navigate(Destination.Radio)
+                navigator.show(Destination.Radio)
                 openRadioSearch()
             }
             // S-1101: the search field of Podcasts has the keyboard
             ShortcutId.PodcastSearch -> {
-                navigator.navigate(Destination.Podcasts)
+                navigator.show(Destination.Podcasts)
                 PodcastCenter.requestSearchFocus()
             }
             // S-1104: the chapters of the podcast episode that plays
@@ -1094,7 +1094,7 @@ class AppActions(
             // S-1107: the station on the air recorded, or its recording stopped
             ShortcutId.RadioRecord -> toggleRadioRecording()
             ShortcutId.RadioRecordings -> {
-                navigator.navigate(Destination.Radio)
+                navigator.show(Destination.Radio)
                 openRadioRecordings()
             }
             ShortcutId.ToggleSidebar -> prefs.updateSidebarCollapsed(!prefs.sidebarCollapsed)

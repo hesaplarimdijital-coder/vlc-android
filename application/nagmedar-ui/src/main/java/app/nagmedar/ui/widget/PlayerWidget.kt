@@ -61,8 +61,23 @@ class PlayerWidget : AppWidgetProvider() {
     }
 }
 
-/** What the widget shows: the media's title and its artist (or what it is), whether it plays, its cover. */
-internal data class WidgetState(val title: String?, val subtitle: String?, val playing: Boolean, val hasMedia: Boolean, val coverPath: String?)
+/** What the widget shows: the media's title and its artist (or what it is), whether it plays, its cover; [connecting]: a station before its sound (1.6.0). */
+internal data class WidgetState(
+    val title: String?,
+    val subtitle: String?,
+    val playing: Boolean,
+    val hasMedia: Boolean,
+    val coverPath: String?,
+    val connecting: Boolean = false,
+)
+
+/** The word under the title where there is no artist; none while a station connects: it is neither playing nor paused. */
+internal fun WidgetState.word(): Int? = when {
+    !hasMedia -> R.string.nag_widget_idle
+    playing -> R.string.nag_widget_playing
+    connecting -> null
+    else -> R.string.nag_widget_paused
+}
 
 /**
  * Draws the widgets placed from the playback service's state: [PlayerWidgetObserver] asks while
@@ -92,18 +107,19 @@ internal object PlayerWidgets {
         val app = context.applicationContext
         AppScope.launch {
             job?.cancel()
-            draw(app, (last ?: WidgetState(null, null, false, false, null)).copy(playing = false))
+            draw(app, (last ?: WidgetState(null, null, false, false, null)).copy(playing = false, connecting = false))
         }
     }
 
     private suspend fun stateOf(service: PlaybackService?): WidgetState {
-        val media = service?.currentMediaWrapper ?: return last?.copy(playing = false) ?: WidgetState(null, null, false, false, null)
+        val media = service?.currentMediaWrapper ?: return last?.copy(playing = false, connecting = false) ?: WidgetState(null, null, false, false, null)
         val subtitle = service.artist?.takeIf { it.isNotBlank() } ?: service.album?.takeIf { it.isNotBlank() }
         val title = service.title ?: media.title
         val playing = service.isPlaying
+        val connecting = media.type == MediaWrapper.TYPE_STREAM && !playing && !service.isPaused
         // the kept cover is looked for on the disk: off the main thread (the service's start asks from it)
         val coverPath = if (media.type == MediaWrapper.TYPE_VIDEO) null else withContext(Dispatchers.IO) { CoverHook.artwork(media) }
-        return WidgetState(title, subtitle, playing, true, coverPath)
+        return WidgetState(title, subtitle, playing, true, coverPath, connecting)
     }
 
     private suspend fun draw(context: Context, state: WidgetState) {
@@ -150,13 +166,8 @@ internal object PlayerWidgets {
 
     private fun views(context: Context, @LayoutRes layout: Int, state: WidgetState, cover: Bitmap?): RemoteViews {
         val views = RemoteViews(context.packageName, layout)
-        val said = when {
-            !state.hasMedia -> R.string.nag_widget_idle
-            state.playing -> R.string.nag_widget_playing
-            else -> R.string.nag_widget_paused
-        }
         views.setTextViewText(R.id.nag_widget_title, state.title ?: context.getString(R.string.app_name))
-        views.setTextViewText(R.id.nag_widget_subtitle, state.subtitle ?: context.getString(said))
+        views.setTextViewText(R.id.nag_widget_subtitle, state.subtitle ?: state.word()?.let(context::getString).orEmpty())
         if (cover != null) views.setImageViewBitmap(R.id.nag_widget_cover, cover) else views.setImageViewResource(R.id.nag_widget_cover, R.drawable.nagmedar_widget_no_cover)
         views.setImageViewResource(R.id.nag_widget_play, if (state.playing) R.drawable.nagmedar_pip_pause else R.drawable.nagmedar_pip_play)
         views.setContentDescription(R.id.nag_widget_play, context.getString(if (state.playing) R.string.nag_pause else R.string.nag_play))

@@ -476,7 +476,7 @@ fun NagmedarShell(
                         navigator::selectTab,
                         iconBadges = iconBadges,
                         // 1.0.8: the screen's main action at the rail's top, named by a tooltip
-                        action = primary?.let { action -> { PrimaryActionButton(action, extended = false, height = 48.dp) } },
+                        action = primary?.let { action -> { PrimaryActionButton(action, extended = false, height = RAIL_ACTION) } },
                         // 1.1.5: below a desktop window's caption bar, out from under the system's app chip
                         caption = caption,
                         // 1.6.0: what has no room there is in "Daha fazla"

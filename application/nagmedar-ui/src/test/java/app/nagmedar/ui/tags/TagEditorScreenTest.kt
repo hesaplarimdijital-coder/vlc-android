@@ -244,6 +244,27 @@ class TagEditorScreenTest {
         assertEquals(listOf("8f1c2d3e-0000-4000-8000-000000000002"), saved["MUSICBRAINZ_TRACKID"])
     }
 
+    /** 1.6.0: with no other identifier to write there is no box, but the one left out is still said. */
+    @Test
+    fun anIdentifierLeftOutIsSaidWhenItIsTheOnlyOne() {
+        tags.put(sampleRef("01.flac"), "TITLE" to listOf("Bir Sana Bir Bana"), "MUSICBRAINZ_ARTISTID" to listOf("sanatçı", "öteki"))
+        val found = musicBrainzMatch().copy(identifiers = mapOf("MUSICBRAINZ_ARTISTID" to "sanatçı"))
+        compose.setContent {
+            NagmedarTheme {
+                CompositionLocalProvider(LocalTagFiles provides fake.files, LocalTagLookups provides fakeTagLookups(found)) {
+                    TagEditorPane(listOf(sampleTarget("01.flac")))
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-find-info").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-lookup-result-0").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("tag-lookup-field-musicbrainz").assertDoesNotExist()
+        compose.onNodeWithText("Dosyadaki farklı 1 kimlik olduğu gibi kalır").assertExists()
+    }
+
     @Test
     fun nothingSelectedIsSaid() {
         compose.setContent {

@@ -66,6 +66,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -391,8 +392,10 @@ fun NavRail(
     // 1.6.0: the labels stay whole at every text size; "Çalma listeleri" goes on a second line
     val labelStyle = rememberNavLabelStyle(entries.map { stringResource(it.label) }, NagTheme.type.caption, dimens.railWidth - RAIL_LABEL_PADDING * 2, wraps = true)
     val belowChip = if (caption.showsAppChip()) caption?.height ?: 0.dp else 0.dp
+    val heights = railItemHeights(Destination.railEntries, labelStyle)
+    val footerHeight = railItemHeights(Destination.railFooter, labelStyle).sum()
     Row(modifier.fillMaxHeight()) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .width(dimens.railWidth)
                 .fillMaxHeight()
@@ -400,34 +403,52 @@ fun NavRail(
                 .semantics { paneTitle = label }
                 .padding(top = belowChip)
                 .padding(vertical = dimens.gapS),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BrandMark(Modifier.padding(vertical = dimens.gapS).size(28.dp).testTag("rail-mark"))
-            if (action != null) {
-                Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
+            // 1.6.0: a screen's action takes the mark's place where the room of both would cost an entry (the playlists on a
+            // phone on its side)
+            val markHeight = RAIL_MARK + dimens.gapS * 2
+            val actionTakesMark = action != null && with(LocalDensity.current) {
+                val room = constraints.maxHeight - footerHeight - markHeight.roundToPx()
+                railFit(heights, room - (RAIL_ACTION + dimens.gapXs + dimens.gapS).roundToPx()) < railFit(heights, room)
             }
-            var shown by remember { mutableStateOf(Destination.railEntries) }
-            val heights = railItemHeights(Destination.railEntries, labelStyle)
-            BoxWithConstraints(Modifier.weight(1f)) {
-                val fitting = Destination.railEntries.take(railFit(heights, constraints.maxHeight))
-                SideEffect {
-                    if (shown != fitting) shown = fitting
-                    onShown(fitting)
-                }
-                Column(Modifier.selectableGroup(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    fitting.filter { it != Destination.Search }.forEach { destination ->
-                        RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (action != null && actionTakesMark) {
+                    // as high as the mark's place: what it is higher by reaches into the rail's own space over it
+                    Box(
+                        Modifier.layout { measurable, constraints ->
+                            val button = measurable.measure(constraints)
+                            val lift = (button.height - markHeight.roundToPx()).coerceIn(0, dimens.gapS.roundToPx())
+                            layout(button.width, button.height - lift) { button.place(0, -lift) }
+                        },
+                    ) { action() }
+                } else {
+                    BrandMark(Modifier.padding(vertical = dimens.gapS).size(RAIL_MARK).testTag("rail-mark"))
+                    if (action != null) {
+                        Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
                     }
                 }
-                if (Destination.Search in fitting) {
-                    Box(Modifier.align(Alignment.BottomCenter).testTag("rail-search")) {
-                        RailItem(Destination.Search, selected = false, badge = null, labelStyle, role = Role.Button, onClick = onSearch)
+                var shown by remember { mutableStateOf(Destination.railEntries) }
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    val fitting = Destination.railEntries.take(railFit(heights, constraints.maxHeight))
+                    SideEffect {
+                        if (shown != fitting) shown = fitting
+                        onShown(fitting)
+                    }
+                    Column(Modifier.selectableGroup(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        fitting.filter { it != Destination.Search }.forEach { destination ->
+                            RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                        }
+                    }
+                    if (Destination.Search in fitting) {
+                        Box(Modifier.align(Alignment.BottomCenter).testTag("rail-search")) {
+                            RailItem(Destination.Search, selected = false, badge = null, labelStyle, role = Role.Button, onClick = onSearch)
+                        }
                     }
                 }
-            }
-            val lit = if (selected in Destination.rail && selected !in shown) Destination.More else selected
-            Destination.railFooter.forEach { destination ->
-                RailItem(destination, destination == lit, badgeOf(destination, iconBadges, shown + Destination.railFooter), labelStyle) { onSelect(destination) }
+                val lit = if (selected in Destination.rail && selected !in shown) Destination.More else selected
+                Destination.railFooter.forEach { destination ->
+                    RailItem(destination, destination == lit, badgeOf(destination, iconBadges, shown + Destination.railFooter), labelStyle) { onSelect(destination) }
+                }
             }
         }
         VerticalRule(Modifier.fillMaxHeight())
@@ -507,6 +528,10 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
 }
 
 // ---------------------------------------------------------------- large/extra-large: sidebar
+
+/** The rail's mark, and a screen's action under it or in its place. */
+private val RAIL_MARK = 28.dp
+internal val RAIL_ACTION = 48.dp
 
 /** Beside a label of the rail. */
 private val RAIL_LABEL_PADDING = 4.dp
