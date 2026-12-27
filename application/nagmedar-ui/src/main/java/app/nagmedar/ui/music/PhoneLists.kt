@@ -288,7 +288,8 @@ private fun PhoneGroupRow(
                         group.title == null -> colors.textSecondary
                         else -> colors.text
                     },
-                    maxLines = if (largeText()) 2 else 1,
+                    // 1.6.0: a name takes two lines before it is cut, in every list of a phone; the line under it one
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 val large = largeText()

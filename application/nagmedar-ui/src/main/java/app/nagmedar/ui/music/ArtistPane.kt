@@ -529,7 +529,7 @@ private fun OtherAlbumRow(args: ArtistPageArgs, album: MusicGroup, modifier: Mod
         ) {
             GroupCover(album, Modifier.size(48.dp), read = 72.dp)
             Column(Modifier.weight(1f)) {
-                Text(title, style = designText(15f, 20f, FontWeight.SemiBold), color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = designText(15f, 20f, FontWeight.SemiBold), color = colors.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 val line = listOfNotNull(album.artist, album.year?.toString()).joinToString(" · ")
                 ArtistFirstLine(line, album.artist, designText(13f, 17f), colors.textSecondary)
             }
@@ -563,7 +563,7 @@ private fun SectionHeading(args: ArtistPageArgs, section: ArtistSection, modifie
             album?.title ?: stringResource(R.string.nag_music_unknown_album),
             style = designText(15f, 20f, FontWeight.SemiBold),
             color = if (album == null) colors.textSecondary else colors.text,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )

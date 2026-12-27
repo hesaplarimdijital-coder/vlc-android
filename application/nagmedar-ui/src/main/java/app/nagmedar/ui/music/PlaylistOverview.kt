@@ -232,7 +232,7 @@ private fun PlaylistGridCard(
                     card.name,
                     style = NagTheme.type.bodyStrong,
                     color = if (selected) colors.onSelection else colors.text,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -288,7 +288,7 @@ private fun PlaylistRowCard(
                         card.name,
                         style = NagTheme.type.bodyStrong,
                         color = if (selected) colors.onSelection else colors.text,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(

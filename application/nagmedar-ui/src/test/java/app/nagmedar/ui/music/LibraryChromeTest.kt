@@ -446,4 +446,35 @@ class LibraryChromeTest {
         compose.waitForIdle()
         assertWhole(long)
     }
+
+    /**
+     * In a card of the owner's phone (140 dp) two lines are the limit, by decision: a longer name ends in "…" there (its album's
+     * page has it whole), rather than a third line that would push the next row away. The year under it is whole at any size.
+     */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aNarrowCardsNameStopsAtTwoLines() {
+        val long = "Gece Yolcusu (Yeniden Düzenlenmiş Baskı)"
+        show(albums(), shown = MusicLibrary(MusicSamples.tracks.map { if (it.album == "Gece Yolcusu") it.copy(album = long) else it }, Locale.forLanguageTag("tr")))
+        val name = layoutOf(long)
+        assertEquals(2, name.lineCount)
+        assertTrue(name.isLineEllipsized(1))
+        compose.onNodeWithTag("music-grid").performScrollToNode(hasText("Çeşitli Sanatçılar · 2004", substring = true))
+        // the artist gives way, on one line
+        val line = compose.onNodeWithText("Çeşitli Sanatçılar · 2004", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        assertTrue("${line.width} × ${line.height}", line.width <= 142.dp && line.height < 24.dp)
+    }
+
+    /** The albums' and the artists' rows: a long name on two lines. */
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun aPhonesRowsNamesTakeTwoLines() {
+        val long = "Gece Yolcusu (Yeniden Düzenlenmiş)"
+        val some = MusicLibrary(MusicSamples.tracks.map { if (it.album == "Gece Yolcusu") it.copy(album = long, artist = "Cemre Kaya ve Uzak Şehirler Orkestrası") else it }, Locale.forLanguageTag("tr"))
+        val state = show(albums(MusicLayout.List), shown = some)
+        compose.onNodeWithTag("music-groups").performScrollToNode(hasText(long))
+        assertEquals(2, layoutOf(long).lineCount)
+        assertWhole(long)
+        compose.runOnIdle { state.open(MusicView.Artists) }
+        compose.waitForIdle()
+        assertEquals(2, layoutOf("Cemre Kaya ve Uzak Şehirler Orkestrası").lineCount)
+    }
 }
