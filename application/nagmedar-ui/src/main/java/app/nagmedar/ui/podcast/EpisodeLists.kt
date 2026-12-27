@@ -128,12 +128,12 @@ data class PodcastShelves(
         fun continuing(inProgress: List<PodcastEpisode>, heard: List<Long>): List<PodcastEpisode> =
             CarPodcasts.continuing(inProgress.filter { it.positionMs >= PlaybackRules.RESUME_MIN_MS }, heard) { null }.take(MAX_CONTINUING)
 
-        /** The shelves of the shows subscribed to; a new episode that is on the first shelf is not on the second as well, nor one heard to its end ([leftAtItsEnd]). */
+        /** The shelves of the shows subscribed to; a new episode that is on the first shelf is not on the second as well. */
         fun of(shows: List<PodcastFeedSummary>, continuing: List<PodcastEpisode>, fresh: List<PodcastEpisode>): PodcastShelves {
             val feeds = shows.associate { it.feed.id to it.feed }
             val begun = continuing.mapTo(HashSet()) { it.id }
             fun List<PodcastEpisode>.shelf() = mapNotNull { row -> feeds[row.feedId]?.let { ShelfEpisode(it, row) } }
-            return PodcastShelves(continuing.shelf(), fresh.filter { it.id !in begun && !it.leftAtItsEnd }.shelf())
+            return PodcastShelves(continuing.shelf(), fresh.filter { it.id !in begun }.shelf())
         }
     }
 }

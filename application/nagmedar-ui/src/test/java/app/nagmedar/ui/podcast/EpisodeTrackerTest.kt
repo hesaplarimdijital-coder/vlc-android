@@ -128,8 +128,8 @@ class EpisodeTrackerTest {
         assertEquals(listOf(TrackerCommand.SavePosition(7, 560_000)), look(time = 560_000, playing = false))
         look(time = 575_000, playing = true)
         val commands = look(context = episode(id = 8), time = 100, location = "https://cdn.example.org/b.mp3")
-        // it was already marked played at 575 s; leaving only keeps the place (1.6.0: it said "not played", and Room took it at its word)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000)), commands)
+        // it was marked played and its place saved at 575 s: leaving has nothing to add (1.6.0: it said "not played", and Room took it at its word)
+        assertTrue(commands.isEmpty())
     }
 
     /** 1.6.0: once marked, no save has a word on it: not the next one due, nor a pause, nor the last. */
@@ -139,7 +139,7 @@ class EpisodeTrackerTest {
         assertEquals(listOf(TrackerCommand.SavePosition(7, 575_000, true)), look(time = 575_000))
         assertEquals(listOf(TrackerCommand.SavePosition(7, 580_000)), look(time = 580_000, afterMs = 5_000))
         assertEquals(listOf(TrackerCommand.SavePosition(7, 581_000)), look(time = 581_000, playing = false))
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 581_000)), tracker.end())
+        assertTrue("said already", tracker.end().isEmpty())
     }
 
     /** 1.6.0: started again a played episode is not played: said once, with its first save. */
@@ -232,10 +232,10 @@ class EpisodeTrackerTest {
     fun aResetToZeroAfterTheEndIsNotAPlace() {
         look(episode(), time = 100)
         look(time = 590_000)
+        look(time = 591_000)
         assertTrue(look(time = 0, playing = false).isEmpty())
         val commands = look(context = episode(id = 8), time = 100, location = "https://cdn.example.org/b.mp3")
-        assertEquals(1, commands.count { it is TrackerCommand.SavePosition })
-        assertEquals(590_000L, (commands.single { it is TrackerCommand.SavePosition } as TrackerCommand.SavePosition).positionMs)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 591_000)), commands)
     }
 
     @Test
@@ -264,9 +264,10 @@ class EpisodeTrackerTest {
     fun theServiceGoingWhileItIsOpenedAgainKeepsThePlaceItReached() {
         look(episode(), time = 100)
         look(time = 120_000)
-        look(time = 120_000, playing = false)
+        assertEquals(listOf(TrackerCommand.SavePosition(7, 120_000)), look(time = 120_000, playing = false))
         tracker.reopened(now)
         look(time = 0, playing = false)
-        assertEquals(listOf(TrackerCommand.SavePosition(7, 120_000)), tracker.end())
+        // it is saved already, and no other is
+        assertTrue(tracker.end().isEmpty())
     }
 }

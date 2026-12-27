@@ -47,8 +47,9 @@ internal fun PodcastDao.save(command: TrackerCommand.SavePosition) {
  * needs: its show's speed once it has started, the intro skipped (or the place it was left found) when it was
  * not started at the right place, the place saved every few seconds and whenever it pauses, stops or changes,
  * the episode marked played in its last 5 % or its outro, and the next one started when the outro begins. 1.6.0: the
- * mark is made once and stays: only a played episode started again from its beginning loses it (a repeat of it by the
- * player is no such start), and what the listener marks meanwhile is left alone. A
+ * mark is made once and stays: a played episode loses it when it is started again from its beginning (a repeat of it by
+ * the player is no such start), and one marked in this playback also when the listener goes back out of its last part (a
+ * look at the end is no hearing of it); what the listener marks meanwhile is left alone. A
  * speed the listener sets while it plays becomes the show's. It holds no clock and no service: the caller gives
  * the facts of each look and does what comes back, so every rule is tested.
  */
@@ -68,6 +69,15 @@ class EpisodeTracker {
 
     /** 1.6.0: a played episode was started again: the next save takes its mark away. */
     private var startedAgain = false
+
+    /** 1.6.0: it was started again in this playback: played before, it is not so now. */
+    private var begunAgain = false
+
+    /** 1.6.0: the mark was given in this playback, to an episode that had none. */
+    private var given = false
+
+    /** 1.6.0: the place last saved; null before the first save. */
+    private var savedAt: Long? = null
     private var finished = false
     private var reopening = false
 
@@ -91,6 +101,9 @@ class EpisodeTracker {
             wasPlaying = false
             markedPlayed = false
             startedAgain = false
+            begunAgain = false
+            given = false
+            savedAt = null
             finished = false
             reopening = false
         }
@@ -101,6 +114,8 @@ class EpisodeTracker {
             // 1.6.0: its show was unsubscribed from and is back (or subscribed to again): its rows are new ones
             this.context = context
             markedPlayed = false
+            given = false
+            savedAt = null
         }
         val episode = this.context ?: return out
         if (reopening) return reopenedLook(timeMs, lengthMs, playing, rate, nowMs, out)
@@ -131,9 +146,13 @@ class EpisodeTracker {
             wasPlaying = false
             return out
         }
-        // gone back to its beginning; from its very end (or its outro) it is the player that repeats it
-        val repeated = finished || lastLength - lastTime <= REPEAT_MS
-        if (playing && (markedPlayed || context?.played == true) && !repeated && !atTheBeginning(episode, lastTime, lengthMs) && atTheBeginning(episode, timeMs, lengthMs)) startAgain()
+        val atBeginning = atTheBeginning(episode, timeMs, lengthMs)
+        // at its beginning after its very end (or its outro): it is the player that repeats it
+        val repeated = atBeginning && (finished || lastLength - lastTime <= REPEAT_MS)
+        val wentBack = given && PlaybackRules.isPlayed(lastTime, lastLength, episode.outroSeconds) && !PlaybackRules.isPlayed(timeMs, lengthMs, episode.outroSeconds)
+        val fromItsBeginning = playing && (markedPlayed || context?.played == true) && atBeginning && !atTheBeginning(episode, lastTime, lengthMs)
+        if (!repeated && (wentBack || fromItsBeginning)) startAgain()
+        if (!markedPlayed) given = begunAgain || !(context ?: episode).played
         lastTime = timeMs
         lastLength = lengthMs
         followRate(episode, rate, nowMs, out)
@@ -169,6 +188,7 @@ class EpisodeTracker {
 
     private fun startAgain() {
         startedAgain = true
+        begunAgain = true
         markedPlayed = false
     }
 
@@ -177,6 +197,7 @@ class EpisodeTracker {
         val mark = if (played && !markedPlayed) true else if (startedAgain) false else null
         if (played) markedPlayed = true
         startedAgain = false
+        savedAt = timeMs
         return TrackerCommand.SavePosition(episode.episodeId, timeMs, mark)
     }
 
@@ -228,11 +249,16 @@ class EpisodeTracker {
         out += TrackerCommand.SaveSpeed(episode.feedId, chosen)
     }
 
-    /** The episode that was playing is left: where it got to, played when it went far enough. */
+    /**
+     * The episode that was playing is left: where it got to, played when it went far enough. 1.6.0: nothing when that is
+     * said already: marked unplayed while it was paused at its end, it has no place any more, and gets none back.
+     */
     private fun leave(out: MutableList<TrackerCommand>) {
         val episode = context ?: return
         if (!applied || lastLength <= 0) return
-        out += save(episode, lastTime, PlaybackRules.isPlayed(lastTime, lastLength, episode.outroSeconds))
+        val played = PlaybackRules.isPlayed(lastTime, lastLength, episode.outroSeconds)
+        if (lastTime == savedAt && !startedAgain && (markedPlayed || !played)) return
+        out += save(episode, lastTime, played)
     }
 
     companion object {
