@@ -1934,10 +1934,21 @@ class Smoke:
                 self.check("the open button shows the hidden panel again", bool(shown))
             else:
                 self.combo(113, 37)
-        # back to This device by its sidebar entry: the tab keeps its folder
+        # back to This device by its sidebar entry: up to 1.5.0 the page starts at its places again (the folder is not kept
+        # while another tab shows), so the walk opens the folder once more; an app that keeps it goes straight on
+        internal, folder, tone = s["nag_device_internal"], "Music", "tone.mp3"
         self.open_label(s["nag_nav_device"], via_more=False)
         nodes = self.step("This device again")
-        nodes, _ = self.wait_for(lambda ns: self.in_tag(ns, "device-trail", s["nag_device_internal"]), 8)
+        nodes, there = self.wait_for(lambda ns: self.in_tag(ns, "device-table", tone) or self.in_tag(ns, "device-places", internal), 8)
+        if not self.in_tag(nodes, "device-table", tone):
+            self.warnings.append("[%s] This device forgot its open folder while the Music showed (step %d)" % (self.cur_pass, self.n))
+            drive = self.in_tag(nodes, "device-places", internal)
+            rows = files = []
+            if drive:
+                nodes, rows = self.tap_until("Open %s again (after the player)" % internal, drive[0], lambda ns: self.in_tag(ns, "device-table", folder))
+            if rows:
+                nodes, files = self.tap_until("Open its Music folder again (after the player)", rows[0], lambda ns: self.in_tag(ns, "device-table", tone))
+            self.check("This device opens the folder again after the player", bool(files))
         return nodes
 
     def session_stops(self, seconds):
