@@ -103,7 +103,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -547,15 +546,22 @@ internal fun PhoneMusicTopOnly(inks: EbruInks, statusTop: Dp, modifier: Modifier
 @Composable
 internal fun Masthead(counts: String?, title: String? = null) {
     val colors = NagTheme.colors
+    // 1.6.0 (Y6): the title as tall as its line: a text is never laid out lower than its font, and Bodoni's is half as tall
+    // again, empty over and under the words
+    val line = NagTheme.type.masthead.lineHeight
+    val onItsLine = Modifier.layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val height = placeable.height.coerceAtMost(line.roundToPx())
+        layout(placeable.width, height) { placeable.place(0, (height - placeable.height) / 2) }
+    }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             title ?: stringResource(R.string.nag_music_masthead),
-            // 1.6.0 (Y6): on its line's height, without the room Bodoni asks over and under it
-            style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em, lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)),
+            style = NagTheme.type.masthead.copy(letterSpacing = (-0.015).em),
             color = colors.text,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.semantics { heading() },
+            modifier = onItsLine.semantics { heading() },
         )
         if (counts != null) {
             Text(counts, style = designText(14f, 20f), color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
