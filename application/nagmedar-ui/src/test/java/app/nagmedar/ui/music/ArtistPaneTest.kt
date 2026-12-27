@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -126,9 +127,30 @@ class ArtistPaneTest {
         compose.waitForIdle()
     }
 
+    /** The page's list: a phone's own, a wide window's in its table. */
+    private fun page() = compose.onNode(hasScrollToNodeAction() and (hasTestTag("music-artist") or hasAnyAncestor(hasTestTag("music-artist"))))
+
     private fun scrollTo(text: String) {
-        compose.onNodeWithTag("music-artist").performScrollToNode(hasText(text))
+        page().performScrollToNode(hasText(text))
         compose.waitForIdle()
+    }
+
+    /** A link is looked for off the main thread: until the page has taken it. */
+    private fun linkTaken() {
+        compose.waitForIdle()
+        compose.waitUntil(5_000) { MusicLinks.pending == null }
+        compose.waitForIdle()
+    }
+
+    private fun follow(link: MusicLink) {
+        compose.runOnIdle { MusicLinks.open(link) }
+        linkTaken()
+    }
+
+    /** The artist's name in an album's header. */
+    private fun tapTheAlbumsArtist() {
+        compose.onNode(hasText("Ada Karan") and hasClickAction() and hasTestTag("link")).performClick()
+        linkTaken()
     }
 
     /** Whether [text] is on the screen now, a covered page's not. */
@@ -196,8 +218,16 @@ class ArtistPaneTest {
         compose.onNode(hasContentDescription("Sanatçıya dön")).performClick()
         compose.waitForIdle()
         assertNull(state.album)
-        // the page where it was left, not back at its top
         assertTrue(onScreen("Uzak Sinyal"))
+        // from far down the page: back where it was left, not at its top
+        scrollTo("Kuyu")
+        assertFalse(onScreen("4 albüm · 38 parça"))
+        compose.onNode(isHeading() and hasText("Gece Mavisi") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        compose.waitForIdle()
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
+        back()
+        assertNull(state.album)
+        assertTrue(onScreen("Kuyu"))
         assertFalse(onScreen("4 albüm · 38 parça"))
     }
 
@@ -210,7 +240,7 @@ class ArtistPaneTest {
         assertEquals(38, played.last().titles.size)
         assertEquals(listOf("Tuz ve Kül", "Fener"), played.last().titles.take(2))
         assertEquals(PlaySource(PlayFrom.Artist, "Ada Karan"), played.last().from)
-        compose.onNodeWithTag("music-artist").performScrollToNode(hasTestTag("artist-order"))
+        page().performScrollToNode(hasTestTag("artist-order"))
         compose.onNodeWithTag("artist-order").performClick()
         compose.waitForIdle()
         tap("En çok çalınan")
@@ -276,23 +306,19 @@ class ArtistPaneTest {
     fun theMenusLinksStayOnTheArtistsPage() {
         val state = show(ada())
         val kuyu = ArtistSamples.tracks.first { it.title == "Kuyu" }
-        compose.runOnIdle { MusicLinks.open(MusicLinks.albumOf(kuyu)!!) }
-        compose.waitForIdle()
+        follow(MusicLinks.albumOf(kuyu)!!)
         assertEquals(MusicView.Artists, state.view)
         assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)
         // the artist's name on the album's page: back on the artist's
-        compose.onNode(hasText("Ada Karan") and hasClickAction() and hasTestTag("link")).performClick()
-        compose.waitForIdle()
+        tapTheAlbumsArtist()
         assertNull(state.album)
         assertEquals(ArtistSamples.ada, state.group)
         // a player's album link goes to the albums, as before
-        compose.runOnIdle { MusicLinks.open(MusicLink(MusicView.Albums, listOf(ArtistSamples.album("Gece Mavisi")))) }
-        compose.waitForIdle()
+        follow(MusicLink(MusicView.Albums, listOf(ArtistSamples.album("Gece Mavisi"))))
         assertEquals(MusicView.Albums, state.view)
         assertEquals(ArtistSamples.album("Gece Mavisi"), state.group)
         // from there the artist's name opens the artist
-        compose.onNode(hasText("Ada Karan") and hasClickAction() and hasTestTag("link")).performClick()
-        compose.waitForIdle()
+        tapTheAlbumsArtist()
         assertEquals(MusicView.Artists, state.view)
         assertEquals(ArtistSamples.ada, state.group)
     }
@@ -302,8 +328,7 @@ class ArtistPaneTest {
     fun aGuestHasAPageToGoTo() {
         val state = show(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Boğaz'da Bir Akşam")))
         val track = ArtistSamples.tracks.first { it.title == "Vapur Saati" }
-        compose.runOnIdle { MusicLinks.open(MusicLinks.artistOf(track)!!) }
-        compose.waitForIdle()
+        follow(MusicLinks.artistOf(track)!!)
         assertEquals("deniz su", state.group)
         assertTrue(onScreen("Yer aldığı albümler") && onScreen("Boğaz'da Bir Akşam") && onScreen("Vapur Saati"))
         assertFalse("Albümler" in headings())
@@ -390,7 +415,7 @@ class ArtistPaneTest {
         assertNull(state.album)
         assertTrue(onScreen("4 albüm · 38 parça"))
         // and Back, from an album's heading over the tracks
-        compose.onNodeWithTag("music-artist").performScrollToNode(hasText("Kuyu"))
+        scrollTo("Kuyu")
         compose.onAllNodes(isHeading() and hasText("Gece Mavisi") and hasClickAction()).onFirst().performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         assertEquals(ArtistSamples.album("Gece Mavisi"), state.album?.group)

@@ -321,7 +321,8 @@ private fun DesignedPlays(plays: Int, inPlayingAlbum: Boolean, selected: Boolean
     val colors = NagTheme.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         if (plays > 0) {
-            Box(Modifier.width((4 + plays.coerceAtMost(10) * 4).dp).height(4.dp).background(if (inPlayingAlbum) colors.accent else colors.textTertiary, RoundedCornerShape(2.dp)))
+            // 1.6.0: short enough for the count beside it, which comes first (34 plays read "3" in DeX's narrower column)
+            Box(Modifier.weight(1f, fill = false).width((4 + plays.coerceAtMost(10) * 2.4f).dp).height(4.dp).background(if (inPlayingAlbum) colors.accent else colors.textTertiary, RoundedCornerShape(2.dp)))
         }
         Text(if (plays > 0) plays.toString() else "—", style = designText(12f, 16f).copy(fontFeatureSettings = "tnum"), color = if (selected) colors.onSelection else colors.textTertiary, maxLines = 1)
     }

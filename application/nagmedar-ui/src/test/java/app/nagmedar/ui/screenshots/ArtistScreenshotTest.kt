@@ -10,18 +10,22 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.ui.TestShell
 import app.nagmedar.ui.components.rememberInspectorState
+import app.nagmedar.ui.components.rememberListAppear
+import app.nagmedar.ui.components.rememberMultiSelection
 import app.nagmedar.ui.covers.CoverCenter
 import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.library.ScanState
@@ -39,6 +43,7 @@ import app.nagmedar.ui.music.NowPlayingInfo
 import app.nagmedar.ui.music.NowPlayingPanel
 import app.nagmedar.ui.music.PanelTransport
 import app.nagmedar.ui.music.PhoneMusicPage
+import app.nagmedar.ui.music.PhoneTrackList
 import app.nagmedar.ui.music.Track
 import app.nagmedar.ui.music.WideMusicPage
 import app.nagmedar.ui.playback.Artwork
@@ -180,7 +185,8 @@ class ArtistScreenshotTest {
     }
 
     private fun scrollTo(text: String) {
-        compose.onNodeWithTag("music-artist").performScrollToNode(hasText(text))
+        // a phone's own list, a wide window's in its table
+        compose.onNode(hasScrollToNodeAction() and (hasTestTag("music-artist") or hasAnyAncestor(hasTestTag("music-artist")))).performScrollToNode(hasText(text))
         compose.waitForIdle()
     }
 
@@ -215,12 +221,24 @@ class ArtistScreenshotTest {
     }
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
-    fun phoneMenu() = capture("music-artist-phone-dark-menu", ThemeMode.Dark, InputMode.Touch, act = { compose.onNodeWithTag("music-options").performClick() }) {
-        Phone(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Gece Mavisi")))
+    fun phoneArtists() = capture("music-artists-phone-dark", ThemeMode.Dark, InputMode.Touch) { Phone(MusicBrowserState(view = MusicView.Artists)) }
+
+    /** The track that plays on an album's page (the design's: its bars, on the selection's colour); nothing plays in the page's own shots. */
+    @Composable
+    private fun PlayingAlbum() {
+        val library = library("tr")
+        val album = library.groups(MusicView.Albums).first { it.title == "Tuz ve Kül" }
+        PhoneTrackList(
+            album, album.tracks, MusicBrowserState(view = MusicView.Albums, group = album.key), NoMusicActions, rememberMultiSelection(), rememberLazyListState(),
+            leading = null, chipsRoom = 24.dp, playing = album.tracks[2].uri, page = true, appear = rememberListAppear(),
+        )
     }
 
     @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
-    fun phoneArtists() = capture("music-artists-phone-dark", ThemeMode.Dark, InputMode.Touch) { Phone(MusicBrowserState(view = MusicView.Artists)) }
+    fun phonePlaying() = capture("music-album-phone-dark-playing", ThemeMode.Dark, InputMode.Touch) { PlayingAlbum() }
+
+    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    fun phonePlayingLight() = capture("music-album-phone-light-playing", ThemeMode.Light, InputMode.Touch) { PlayingAlbum() }
 
     // ------------------------------------------------------------ a tablet and DeX
 
@@ -234,10 +252,7 @@ class ArtistScreenshotTest {
     fun dex() = capture("music-artist-dex-light", ThemeMode.Light, InputMode.Pointer) { Wide(ada()) }
 
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
-    fun dexMostPlayed() = capture("music-artist-dex-dark-plays", ThemeMode.Dark, InputMode.Pointer, act = {
-        compose.onNodeWithTag("artist-order").performClick()
-        compose.waitForIdle()
-    }) { Wide(ada(order = ArtistOrder.Plays)) }
+    fun dexMostPlayed() = capture("music-artist-dex-dark-plays", ThemeMode.Dark, InputMode.Pointer) { Wide(ada(order = ArtistOrder.Plays)) }
 
     @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi")
     fun tabletAlbum() = capture("music-artist-tablet-dark-album", ThemeMode.Dark, InputMode.Touch) {

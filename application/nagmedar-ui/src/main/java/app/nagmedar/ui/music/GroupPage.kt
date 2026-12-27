@@ -180,6 +180,8 @@ internal fun WideGroupHeader(
     ContextMenuArea(entries = menu, modifier = modifier.fillMaxWidth().testTag("music-group-header"), accessibilityLabel = stringResource(R.string.nag_more_actions)) {
         BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
             val oneLine = maxWidth >= ONE_LINE_FROM
+            // what stands first without the way back is in line with what the page has under it
+            val start = Modifier.padding(start = 8.dp)
             val back: @Composable () -> Unit = {
                 if (onBack != null) NagIconButton(NagIcons.ChevronLeft, backLabel, onBack, Modifier.testTag("music-back"))
             }
@@ -191,7 +193,7 @@ internal fun WideGroupHeader(
                 MoreButton(groups = { menu().toActionGroups() }, modifier = Modifier.testTag("music-group-menu"), title = title)
             }
             if (oneLine) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().then(if (onBack == null) start else Modifier), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     back()
                     GroupPicture(group, view, 80.dp)
                     GroupWords(group, view, title, stats, playing, onArtist, large = true, Modifier.weight(1f).padding(start = 6.dp))
@@ -201,13 +203,13 @@ internal fun WideGroupHeader(
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.fillMaxWidth().then(if (onBack == null) start else Modifier), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         back()
                         GroupPicture(group, view, 64.dp)
                         GroupWords(group, view, title, stats, playing, onArtist, large = false, Modifier.weight(1f).padding(start = 6.dp))
                         more()
                     }
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(start.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pills()
                         Box(Modifier.weight(1f))
                         tools()
