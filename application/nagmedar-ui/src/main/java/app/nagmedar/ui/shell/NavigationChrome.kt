@@ -45,10 +45,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -64,7 +66,9 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -78,8 +82,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -113,6 +119,7 @@ import app.nagmedar.ui.theme.BodoniHeadline
 import app.nagmedar.ui.theme.GlassMode
 import app.nagmedar.ui.theme.NagGlass
 import app.nagmedar.ui.theme.LocalMotionTier
+import app.nagmedar.ui.theme.NagDimens
 import app.nagmedar.ui.theme.NagMotion
 import app.nagmedar.ui.theme.NagTheme
 import app.nagmedar.ui.theme.SemiBoldPlus
@@ -361,7 +368,9 @@ private fun NavIndicator(selected: Boolean, state: InteractionState, shape: Roun
  * The rail of a medium or expanded window: the mark, the screen's main action, the entries. 1.1.5: where a desktop
  * window's [caption] bar has the system's app chip (the app's icon and name; DeX, Android's desktop windows) over the
  * rail's top, the rail's chrome reaches up under it and its mark and entries start below it (the two Nağmedar marks lay
- * one over the other there).
+ * one over the other there). 1.6.0: an entry the window has no room for (a phone on its side) is not cut at the foot or
+ * hidden under it: it is in "Daha fazla", which is told by [onShown] which entries the rail has, and lit for it. "Ara"
+ * ([onSearch]) is over "Daha fazla" where all the entries leave it room, as at the sidebar's foot.
  */
 @Composable
 fun NavRail(
@@ -373,16 +382,20 @@ fun NavRail(
     /** 1.0.8 (Desktop Kit 2.8.0): the screen's main action above the entries ([ShellPrimaryAction]). */
     action: (@Composable () -> Unit)? = null,
     caption: CaptionBar? = null,
+    onShown: (List<Destination>) -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val label = stringResource(R.string.nag_main_navigation)
-    val entries = Destination.rail + Destination.railFooter
+    val entries = Destination.railEntries + Destination.railFooter
     // 1.6.0: the labels stay whole at every text size; "Çalma listeleri" goes on a second line
     val labelStyle = rememberNavLabelStyle(entries.map { stringResource(it.label) }, NagTheme.type.caption, dimens.railWidth - RAIL_LABEL_PADDING * 2, wraps = true)
     val belowChip = if (caption.showsAppChip()) caption?.height ?: 0.dp else 0.dp
+    val heights = railItemHeights(Destination.railEntries, labelStyle)
+    val footerHeight = railItemHeights(Destination.railFooter, labelStyle).sum()
     Row(modifier.fillMaxHeight()) {
-        Column(
+        BoxWithConstraints(
             modifier = Modifier
                 .width(dimens.railWidth)
                 .fillMaxHeight()
@@ -390,30 +403,91 @@ fun NavRail(
                 .semantics { paneTitle = label }
                 .padding(top = belowChip)
                 .padding(vertical = dimens.gapS),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BrandMark(Modifier.padding(vertical = dimens.gapS).size(28.dp).testTag("rail-mark"))
-            if (action != null) {
-                Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
+            // 1.6.0: a screen's action takes the mark's place where the room of both would cost an entry (the playlists on a
+            // phone on its side)
+            val markHeight = RAIL_MARK + dimens.gapS * 2
+            val actionTakesMark = action != null && with(LocalDensity.current) {
+                val room = constraints.maxHeight - footerHeight - markHeight.roundToPx()
+                railFit(heights, room - (RAIL_ACTION + dimens.gapXs + dimens.gapS).roundToPx()) < railFit(heights, room)
             }
-            Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).selectableGroup(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Destination.rail.forEach { destination ->
-                    RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+            Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (action != null && actionTakesMark) {
+                    // as high as the mark's place: what it is higher by reaches into the rail's own space over it
+                    Box(
+                        Modifier.layout { measurable, constraints ->
+                            val button = measurable.measure(constraints)
+                            val lift = (button.height - markHeight.roundToPx()).coerceIn(0, dimens.gapS.roundToPx())
+                            layout(button.width, button.height - lift) { button.place(0, -lift) }
+                        },
+                    ) { action() }
+                } else {
+                    BrandMark(Modifier.padding(vertical = dimens.gapS).size(RAIL_MARK).testTag("rail-mark"))
+                    if (action != null) {
+                        Box(Modifier.padding(top = dimens.gapXs, bottom = dimens.gapS)) { action() }
+                    }
                 }
-            }
-            Destination.railFooter.forEach { destination ->
-                RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                var shown by remember { mutableStateOf(Destination.railEntries) }
+                BoxWithConstraints(Modifier.weight(1f)) {
+                    val fitting = Destination.railEntries.take(railFit(heights, constraints.maxHeight))
+                    SideEffect {
+                        if (shown != fitting) shown = fitting
+                        onShown(fitting)
+                    }
+                    Column(Modifier.selectableGroup(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        fitting.filter { it != Destination.Search }.forEach { destination ->
+                            RailItem(destination, destination == selected, badgeOf(destination, iconBadges, entries), labelStyle) { onSelect(destination) }
+                        }
+                    }
+                    if (Destination.Search in fitting) {
+                        Box(Modifier.align(Alignment.BottomCenter).testTag("rail-search")) {
+                            RailItem(Destination.Search, selected = false, badge = null, labelStyle, role = Role.Button, onClick = onSearch)
+                        }
+                    }
+                }
+                val lit = if (selected in Destination.rail && selected !in shown) Destination.More else selected
+                Destination.railFooter.forEach { destination ->
+                    RailItem(destination, destination == lit, badgeOf(destination, iconBadges, shown + Destination.railFooter), labelStyle) { onSelect(destination) }
+                }
             }
         }
         VerticalRule(Modifier.fillMaxHeight())
     }
 }
 
+/** 1.6.0: how many of the rail's entries, [heights] high in order, are whole in [room]. */
+internal fun railFit(heights: List<Int>, room: Int): Int {
+    var used = 0
+    return heights.takeWhile { height ->
+        used += height
+        used <= room
+    }.size
+}
+
+/** 1.6.0: how high [RailItem] draws each of [entries], in pixels: the icon's pill over the name on its one or two lines. */
 @Composable
-private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, onClick: () -> Unit) {
+private fun railItemHeights(entries: List<Destination>, labelStyle: TextStyle): List<Int> {
+    val dimens = NagTheme.dimens
+    val density = LocalDensity.current
+    val measurer = rememberTextMeasurer()
+    val names = entries.map { stringResource(it.label) }
+    // as the name's Text has it
+    val style = LocalTextStyle.current.merge(labelStyle)
+    return remember(names, style, dimens, density, measurer) {
+        with(density) {
+            val width = Constraints(maxWidth = (dimens.railWidth - RAIL_LABEL_PADDING * 2).roundToPx())
+            names.map { name ->
+                val words = measurer.measure(name, style, maxLines = 2, constraints = width, density = density).size.height
+                (RAIL_ITEM_PADDING.roundToPx() * 2 + RAIL_PILL_HEIGHT.roundToPx() + RAIL_LABEL_GAP.roundToPx() + words).coerceAtLeast(railItemMinHeight(dimens).roundToPx())
+            }
+        }
+    }
+}
+
+private fun railItemMinHeight(dimens: NagDimens): Dp = dimens.minTarget.coerceAtLeast(52.dp)
+
+@Composable
+private fun RailItem(destination: Destination, selected: Boolean, badge: NavIconBadge?, labelStyle: TextStyle, role: Role = Role.Tab, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val state = interaction.collectState()
     val colors = NagTheme.colors
@@ -422,14 +496,15 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
     Column(
         modifier = Modifier
             .width(dimens.railWidth)
-            .heightIn(min = dimens.minTarget.coerceAtLeast(52.dp))
-            .semantics { this.selected = selected }
-            .nagClickable(interaction, onClick, role = Role.Tab)
-            .padding(vertical = 4.dp),
+            .heightIn(min = railItemMinHeight(dimens))
+            // "Ara" is a button, not a tab that can be the chosen one
+            .semantics { if (role == Role.Tab) this.selected = selected }
+            .nagClickable(interaction, onClick, role = role)
+            .padding(vertical = RAIL_ITEM_PADDING),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        NavIndicator(selected, state, pill, Modifier.width(48.dp).height(28.dp)) {
+        NavIndicator(selected, state, pill, Modifier.width(48.dp).height(RAIL_PILL_HEIGHT)) {
             Icon(
                 destination.icon,
                 contentDescription = null,
@@ -438,7 +513,7 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
             )
             IconBadge(badge, dimens.icon, ring = colors.chrome)
         }
-        Spacer(Modifier.height(2.dp))
+        Spacer(Modifier.height(RAIL_LABEL_GAP))
         val name = stringResource(destination.label)
         Text(
             text = name,
@@ -454,8 +529,17 @@ private fun RailItem(destination: Destination, selected: Boolean, badge: NavIcon
 
 // ---------------------------------------------------------------- large/extra-large: sidebar
 
+/** The rail's mark, and a screen's action under it or in its place. */
+private val RAIL_MARK = 28.dp
+internal val RAIL_ACTION = 48.dp
+
 /** Beside a label of the rail. */
 private val RAIL_LABEL_PADDING = 4.dp
+
+/** Over and under an entry of the rail, its icon's pill, and between that and the name. */
+private val RAIL_ITEM_PADDING = 4.dp
+private val RAIL_PILL_HEIGHT = 28.dp
+private val RAIL_LABEL_GAP = 2.dp
 
 /** Widths the sidebar can be dragged to (S-303). */
 val SidebarWidthRange = 200f..360f
@@ -771,7 +855,8 @@ private fun SidebarRow(
                     text = label,
                     style = base.copy(fontWeight = if (selected) SemiBoldPlus else FontWeight.Medium),
                     color = animateStateColor(if (selected) colors.onSelection else colors.textSecondary, "sidebarLabel"),
-                    maxLines = 1,
+                    // 1.6.0: in large text on two lines before it is cut; on one while the sidebar moves, so that no row jumps
+                    maxLines = if (open < 1f) 1 else 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
@@ -817,10 +902,13 @@ fun PageTopBar(
     menus: List<MenuSpec> = emptyList(),
     /** 1.1.1: a phone's status bar over the bar, which its surface reaches under ([app.nagmedar.ui.shell.WindowRootInsets.top]). */
     statusBar: WindowInsets? = null,
+    /** 1.6.0: Settings, on a phone's "Daha fazla", where their tile can lie under the mini player; null: no button. */
+    onSettings: (() -> Unit)? = null,
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
     val motion = NagTheme.motion
+    val latestSettings by rememberUpdatedState(onSettings)
     val latestBack by rememberUpdatedState(onBack)
     val latestSearch by rememberUpdatedState(onSearch)
     Box(modifier.fillMaxWidth().then(if (glass == null) Modifier.background(colors.background) else Modifier.topBarGlass(glass, scrolled()))) {
@@ -871,6 +959,15 @@ fun PageTopBar(
             ) { shown ->
                 Text(shown, style = NagTheme.type.headline, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().semantics { heading() })
+            }
+            // before the magnifier, which keeps its place from page to page
+            AnimatedVisibility(
+                visible = onSettings != null,
+                enter = fadeIn(NagMotion.fade(tier, tween(NagMotion.CROSSFADE, delayMillis = NagMotion.FADE_OUT))),
+                exit = fadeOut(NagMotion.fade(tier, tween(NagMotion.FADE_OUT))),
+                label = "topBarSettings",
+            ) {
+                NagIconButton(NagIcons.Settings, stringResource(R.string.nag_nav_settings), { latestSettings?.invoke() }, Modifier.captionTarget(caption).testTag("top-bar-settings"))
             }
             AnimatedVisibility(
                 visible = onSearch != null,

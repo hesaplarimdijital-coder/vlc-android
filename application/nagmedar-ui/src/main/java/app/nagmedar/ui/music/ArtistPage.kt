@@ -34,7 +34,7 @@ class ArtistSection(val album: MusicGroup?, val tracks: List<Track>)
  * artist's own, those filed under the artist, newest first and the undated last. [appearsOn]: the albums filed under
  * another name with a track the artist is named on ([performers]), as whole albums, in the same order. An album is in one
  * of the two: a track by "Ada feat. Deniz" or "Ada & Deniz" without an album artist's tag, on an album by the name of one of
- * Ada's own, is on hers and among her tracks ([leads]). Tracks without an album's name are in neither, only among the tracks.
+ * Ada's own and in its folder, is on hers and among her tracks ([leads]). Tracks without an album's name are in neither, only among the tracks.
  */
 @Immutable
 class ArtistPage(val artist: MusicGroup, val albums: List<MusicGroup>, val appearsOn: List<MusicGroup>) {
@@ -129,7 +129,7 @@ internal class ArtistOrderKey(
 
 /**
  * [artist]'s page of [library] under [filter], null when it has none: made at once when nothing of the artist is on screen
- * yet, off the main thread when only the library changed (as the groups are); meanwhile the page on screen is cut to what
+ * yet and it is ready ([MusicLibrary.artistsReady]; until then the artist's own albums, [MusicLibrary.ownPage]), off the main thread when only the library changed (as the groups are); meanwhile the page on screen is cut to what
  * [library] still has of it ([MusicLibrary.still]): no track that has left it is shown, played or deleted from it.
  */
 @Composable
@@ -138,7 +138,8 @@ internal fun rememberArtistPage(library: MusicLibrary, artist: String?, filter: 
     if (artist == null) return null
     library.madeArtistPage(artist, filter)?.let { return held.keep(artist, filter, it) }
     val last = held.page.takeIf { held.artist == artist && held.filter == filter }
-    val now = if (last == null) null else remember(library, last) { library.still(last, filter) }
+    val now = (if (last == null) null else remember(library, last) { library.still(last, filter) })
+        ?: if (library.artistsReady(filter)) null else remember(library, artist, filter) { library.ownPage(artist, filter) }
     if (now == null) return library.artistPage(artist, filter)?.let { held.keep(artist, filter, it) }
     val made by produceState<MadePage?>(null, library, artist, filter) {
         value = MadePage(library, artist, filter, withContext(Dispatchers.Default) { library.artistPage(artist, filter) })

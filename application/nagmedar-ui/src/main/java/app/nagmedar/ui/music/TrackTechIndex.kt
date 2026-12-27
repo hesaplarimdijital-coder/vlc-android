@@ -64,6 +64,11 @@ object TrackTechIndex {
     /** Files left to probe in the update under way. */
     val remaining: StateFlow<Int> = _remaining.asStateFlow()
 
+    private val _loaded = MutableStateFlow(false)
+
+    /** 1.6.0: whether what earlier starts read is in [tech] yet: until then a depth, a rate or a composer is not known, not absent. */
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     private val lock = Mutex()
 
     @Volatile
@@ -85,7 +90,11 @@ object TrackTechIndex {
     /** Loads what is known, then probes the [uris] that are new or changed. */
     suspend fun update(context: Context, uris: List<String>) = withContext(Dispatchers.IO) {
         lock.withLock {
-            val dao = runCatching { NagmedarDatabase.get(context).audioTech() }.getOrNull() ?: return@withLock
+            val dao = runCatching { NagmedarDatabase.get(context).audioTech() }.getOrNull() ?: run {
+                // nothing kept to wait for
+                _loaded.value = true
+                return@withLock
+            }
             val cache = known ?: dao.all().associateByTo(HashMap()) { it.mediaUri }.also { rows ->
                 // published before it is known: a reader that finds it known finds it published ([known])
                 _tech.value = rows.values.mapNotNull { row -> row.toTech()?.let { row.mediaUri to it } }.toMap()
@@ -94,6 +103,7 @@ object TrackTechIndex {
                 _gains.update { read -> stored + read }
                 known = rows
             }
+            _loaded.value = true
             if (!MusicEngine.available) return@withLock
             val stale = uris.mapNotNull { uri ->
                 val stamp = stamp(context, Uri.parse(uri)) ?: return@mapNotNull null

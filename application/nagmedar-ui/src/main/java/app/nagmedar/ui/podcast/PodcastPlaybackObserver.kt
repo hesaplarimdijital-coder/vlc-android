@@ -6,6 +6,7 @@ import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastDao
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.playback.PlaybackEngine
+import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.auto.CarIds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,6 +54,8 @@ class PodcastPlaybackObserver : PlaybackObserver {
 
             override fun engineVolume(volume: Int): Int = booster.listenerSets(volume)
         }
+        // 1.6.0: a skip forward stops short of the outro, which ends the episode
+        ResumeHook.outroStart = EpisodeOutro::startOf
         // a stream that drops before its end is no end: opened again where it was
         val recovery = DropoutRecovery(ServiceDropoutHost(service)) { tracker.reopened(System.currentTimeMillis()) }.also { this.recovery = it }
         ResumeHook.dropout = recovery
@@ -86,6 +89,7 @@ class PodcastPlaybackObserver : PlaybackObserver {
                         heard(app, service, it)
                     }
                 }
+                EpisodeOutro.plays(location.takeIf { context != null }, context?.outroSeconds ?: 0)
                 val time = service.getTime()
                 val length = service.length
                 recovery.look(location, context, time, length, playing)
@@ -105,6 +109,8 @@ class PodcastPlaybackObserver : PlaybackObserver {
         ResumeHook.owner = null
         ResumeHook.volume = null
         ResumeHook.dropout = null
+        ResumeHook.outroStart = null
+        EpisodeOutro.plays(null, 0)
         recovery?.end()
         recovery = null
         runCatching { booster.end() }
@@ -179,4 +185,20 @@ class PodcastPlaybackObserver : PlaybackObserver {
             return null
         }
     }
+}
+
+/** 1.6.0: the outro its show skips of the episode that plays, as the observer last looked it up. */
+internal object EpisodeOutro {
+    private class Playing(val location: String, val seconds: Int)
+
+    @Volatile
+    private var playing: Playing? = null
+
+    fun plays(location: String?, outroSeconds: Int) {
+        playing = location?.let { Playing(it, outroSeconds) }
+    }
+
+    /** Where the outro of the episode at [location] begins, [lengthMs] long; null: it has none, or it is another media. */
+    fun startOf(location: String, lengthMs: Long): Long? =
+        playing?.takeIf { it.location == location }?.let { PlaybackRules.outroStartMs(lengthMs, it.seconds) }
 }

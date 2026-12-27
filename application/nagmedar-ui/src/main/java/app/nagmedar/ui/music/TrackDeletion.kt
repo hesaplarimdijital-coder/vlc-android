@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -103,6 +104,15 @@ object TrackDeletion {
 @Composable
 fun TrackDeleteHost(delete: (List<MediaWrapper>) -> Unit = defaultDelete()) {
     val ask = TrackDeleteRequest.pending ?: return
+    val context = LocalContext.current
+    // 1.6.0: all of it has left the group under the question: no question about nothing
+    if (ask.tracks.isEmpty()) {
+        LaunchedEffect(ask) {
+            TrackDeleteRequest.answered()
+            Notices.show(context, R.string.nag_delete_nothing)
+        }
+        return
+    }
     DeleteTracksDialog(
         ask,
         onDelete = {

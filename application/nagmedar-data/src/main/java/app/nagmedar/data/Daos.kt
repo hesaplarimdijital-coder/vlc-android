@@ -39,18 +39,20 @@ const val PLAYED_PERCENT = 95
 
 /**
  * 1.6.0: whether the place kept of an episode is where one counts as played: one heard to its end by a version before,
- * which took the mark away again. A press starts it from its beginning, so it is not one left in the middle, nor new, nor
- * unplayed. [AT_ITS_END] is the same in SQL. What deletes downloads goes by [PodcastEpisode.played] alone.
+ * which took the mark away again. It is not one left in the middle, nor new, nor unplayed. The length is the feed's: where
+ * the file is longer the place is not lost, playing finds it by the real length; a place beyond twice the length says that
+ * the length is wrong, and nothing of where the end is. [AT_ITS_END] is the same in SQL. What deletes downloads goes by
+ * [PodcastEpisode.played] alone.
  */
-val PodcastEpisode.leftAtItsEnd: Boolean get() = durationMs > 0 && positionMs * 100 >= durationMs * PLAYED_PERCENT
+val PodcastEpisode.leftAtItsEnd: Boolean get() = durationMs > 0 && positionMs * 100 >= durationMs * PLAYED_PERCENT && positionMs <= durationMs * 2
 
 /** [leftAtItsEnd] of a row of podcast_episode. */
-private const val AT_ITS_END = "(duration_ms > 0 AND position_ms * 100 >= duration_ms * $PLAYED_PERCENT)"
+private const val AT_ITS_END = "(duration_ms > 0 AND position_ms * 100 >= duration_ms * $PLAYED_PERCENT AND position_ms <= duration_ms * 2)"
 
 /** The episodes left in the middle, and the new ones: one query each for Android Auto's lists and the Podcasts page's shelves. */
 private const val EPISODES_IN_PROGRESS = "SELECT * FROM podcast_episode WHERE played = 0 AND position_ms > 0"
 private const val EPISODES_NEW = "SELECT e.* FROM podcast_episode e JOIN podcast_feed f ON f.id = e.feed_id " +
-    "WHERE e.played = 0 AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
+    "WHERE e.played = 0 AND NOT $AT_ITS_END AND e.added_at > f.subscribed_at ORDER BY e.published_at DESC LIMIT :limit"
 
 @Dao
 abstract class PodcastDao {

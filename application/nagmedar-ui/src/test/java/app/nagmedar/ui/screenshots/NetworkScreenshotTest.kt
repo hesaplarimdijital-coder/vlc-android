@@ -175,6 +175,36 @@ class NetworkScreenshotTest {
         },
     ) { Opened { } }
 
+    /** 1.6.0: the owner's phone. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun signInOwnersPhoneEnglish() = capture("network-signin-s24-dark-en", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) { Opened { it.openFtp() } }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun signInOwnersPhone() = capture("network-signin-s24-light", WidthClass.Compact, ThemeMode.Light, InputMode.Touch) { Opened { it.openFtp() } }
+
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
+    fun noLanOwnersPhone() = capture("network-nolan-s24-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) {
+        SampleNetworkBrowser(lan = LanState.NoLan)
+    }
+
+    /** The last of the protocols chosen: whole, as the others are. */
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xxhdpi")
+    fun addServerOwnersPhoneEnglish() = capture(
+        "network-add-s24-light-en",
+        WidthClass.Compact,
+        ThemeMode.Light,
+        InputMode.Touch,
+        overlay = {
+            val draft = remember {
+                ServerDraft().apply {
+                    protocol = NetworkProtocol.WebDavs
+                    typeHost("cloud.example.org")
+                }
+            }
+            ServerDialogSurface(draft, onSave = {}, onCancel = {})
+        },
+    ) { Opened { } }
+
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun folderDexEnglish() = capture("network-dex-light-en", WidthClass.Large, ThemeMode.Light, InputMode.Pointer) { Opened { it.openNas() } }
 

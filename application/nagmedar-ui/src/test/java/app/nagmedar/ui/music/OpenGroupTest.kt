@@ -26,6 +26,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.rightClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.nagmedar.ui.components.InspectorState
 import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.rememberInspectorState
 import app.nagmedar.ui.library.ScanState
@@ -66,6 +67,8 @@ class OpenGroupTest {
     private var width by mutableStateOf(WidthClass.Compact)
 
     private lateinit var open: MusicBrowserState
+    private lateinit var panelState: InspectorState
+    private var techKnown by mutableStateOf(true)
 
     private val played = mutableListOf<Pair<List<String>, Int>>()
     private val queued = mutableListOf<List<String>>()
@@ -103,13 +106,13 @@ class OpenGroupTest {
                     if (width == WidthClass.Compact) {
                         PhoneMusicPage(
                             library, ScanState.Idle, state, actions, EbruInks.Default, probing = 0, stats = ArtistSamples.stats,
-                            recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {},
+                            recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {}, techKnown = techKnown,
                         )
                     } else {
                         WideMusicPage(
                             library, ScanState.Idle, state, actions, EbruInks.Default, probing = 0, stats = ArtistSamples.stats,
                             recent = emptyList(), converting = null, onConverted = {}, onAddFolder = {}, onSearch = {}, inspector = panel.takeIf { inspector },
-                            inspectorState = rememberInspectorState(),
+                            inspectorState = rememberInspectorState().also { panelState = it }, techKnown = techKnown,
                         )
                     }
                 }
@@ -408,7 +411,93 @@ class OpenGroupTest {
         compose.onNodeWithText("Etiketleri düzenle…").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("düzenle: Yağmur").assertExists()
-        // its file gone meanwhile: not edited any more
-        changed(without { it.title == "Yağmur" }) { compose.onNodeWithText("düzenle: Yağmur").assertDoesNotExist() }
+        // its file gone meanwhile: the editor says so itself, it does not go to another
+        changed(without { it.title == "Yağmur" }) { compose.onNodeWithText("düzenle: Yağmur").assertExists() }
+    }
+
+    // ------------------------------------------------------------ the editor after a save, a page after a cold start
+
+    private fun editing(titles: String) = compose.onNodeWithText("düzenle: $titles").assertExists()
+
+    /** Saved into another album, the track leaves the page as the library reads it: the editor stays on it, not on what plays. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi-keysexposed-qwerty")
+    fun theEditorStaysOnATrackSavedOutOfThePage() {
+        show(albums("Gece Mavisi"), WidthClass.Large, InputMode.Pointer, inspector = true)
+        val kuyu = library.tracks.first { it.title == "Kuyu" }
+        compose.runOnIdle { TagEditRequest.toInspector(listOf(kuyu)) }
+        compose.waitForIdle()
+        editing("Kuyu")
+        changed(retagged("Kuyu", "Başka")) {
+            assertFalse(onScreen("Kuyu"))
+            editing("Kuyu")
+        }
+        // and once more, and back on the album
+        changed(without { it.title == "Sis" }) { editing("Kuyu") }
+        changed(retagged("Kuyu", "Gece Mavisi")) { editing("Kuyu") }
+        // another asked for: that one
+        compose.runOnIdle { TagEditRequest.toInspector(library.tracks.filter { it.title == "Buğu" || it.title == "Ayaz" }) }
+        compose.waitForIdle()
+        editing("Buğu, Ayaz")
+        // one of the two saved away: both still, as they were saved; one of them let go of by the user: the other
+        changed(retagged("Buğu", "Başka")) { editing("Buğu, Ayaz") }
+        // the view left: nothing held
+        compose.runOnIdle { panelState.selectedTab = 0 }
+        compose.waitForIdle()
+        compose.onNodeWithText("etiketler Ayaz").assertExists()
+    }
+
+    /** A row selected and "Düzenle" opened from the panel: the same; the user's own change of the selection is followed. */
+    @Test @Config(qualifiers = "tr-w1480dp-h924dp-mdpi-keysexposed-qwerty")
+    fun theEditorFollowsTheUsersSelectionAndNotThePages() {
+        show(albums("Gece Mavisi"), WidthClass.Large, InputMode.Pointer, inspector = true)
+        fun row(title: String) = compose.onNode(hasText(title) and hasClickAction() and !hasAnyAncestor(hasTestTag("inspector")))
+        row("Kuyu").performClick()
+        compose.runOnIdle { panelState.selectedTab = MUSIC_EDIT_TAB }
+        compose.waitForIdle()
+        editing("Kuyu")
+        row("Ayaz").performClick()
+        compose.waitForIdle()
+        editing("Ayaz")
+        changed(retagged("Ayaz", "Başka")) { editing("Ayaz") }
+        row("Buğu").performClick()
+        compose.waitForIdle()
+        editing("Buğu")
+        compose.runOnIdle { TagEditRequest.toInspector(library.tracks.filter { it.title in setOf("Kuyu", "Buğu") }) }
+        compose.waitForIdle()
+        editing("Kuyu, Buğu")
+        // of the two selected the user keeps one: not both edited
+        row("Kuyu").performClick()
+        compose.waitForIdle()
+        editing("Kuyu")
+    }
+
+    /** Restored before what the engine read is loaded: a filtered album and a composer's page wait, and are there once it is. */
+    @Test
+    fun aRestoredPageWaitsForWhatIsNotKnownYet() {
+        val known = library
+        library = MusicLibrary(known.tracks.map { it.copy(tech = null) }, tr)
+        techKnown = false
+        val state = show(MusicBrowserState(view = MusicView.Albums, group = ArtistSamples.album("Gece Mavisi"), filter = TechFilter(depths = setOf(Depth.Bits24))))
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.group)
+        compose.runOnIdle {
+            library = known
+            techKnown = true
+        }
+        compose.waitForIdle()
+        assertEquals(ArtistSamples.album("Gece Mavisi"), state.group)
+        assertTrue(onScreen("Kuyu"))
+        // a composer's
+        compose.runOnIdle {
+            techKnown = false
+            state.clearFilters()
+            state.open(MusicView.Composers)
+            state.group = "itrî"
+        }
+        compose.waitForIdle()
+        assertEquals("itrî", state.group)
+        // known, and there is none: it closes
+        compose.runOnIdle { techKnown = true }
+        compose.waitForIdle()
+        assertNull(state.group)
     }
 }

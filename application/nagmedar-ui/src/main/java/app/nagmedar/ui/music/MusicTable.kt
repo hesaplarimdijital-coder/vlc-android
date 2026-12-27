@@ -62,7 +62,7 @@ enum class MusicColumn(val key: String, @StringRes val label: Int, val width: Co
     Album("album", R.string.nag_column_album, ColumnWidth.Weight(1.4f)),
     AlbumArtist("album_artist", R.string.nag_column_album_artist, ColumnWidth.Weight(1f)),
     Genre("genre", R.string.nag_column_genre, ColumnWidth.Weight(0.7f)),
-    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.25f)),
+    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.2f)),
     Year("year", R.string.nag_column_year, ColumnWidth.Fixed(64.dp), alignEnd = true, mono = true),
     Number("number", R.string.nag_column_track_number, ColumnWidth.Fixed(48.dp), alignEnd = true, mono = true),
     Duration("duration", R.string.nag_column_duration, ColumnWidth.Fixed(68.dp), alignEnd = true, mono = true),
@@ -159,10 +159,24 @@ object MusicColumns {
         val shown = columns.toMutableList()
         val going = HIDDEN_FIRST.filter { it in columns && it != keep } + listOfNotNull(keep.takeIf { it in HIDDEN_FIRST && it in columns })
         for (column in going) {
-            if (shown.sumOf { it.least(scale, name).value.toDouble() } <= width.value) break
+            if (shown.sumOf { it.least(scale, name).value.toDouble() } <= width.value && nameIn(shown, width, scale) >= name * scale.coerceAtLeast(1f)) break
             shown -= column
         }
         return shown
+    }
+
+    /** What the name's column gets of [width] beside the others of [shown]: its share of what the fixed ones leave. */
+    internal fun nameIn(shown: List<MusicColumn>, width: Dp, scale: Float = 1f): Dp {
+        var fixed = 0f
+        var shares = 0f
+        shown.forEach { column ->
+            when (val w = column.scaled(scale)) {
+                is ColumnWidth.Fixed -> fixed += w.width.value
+                is ColumnWidth.Weight -> shares += w.weight
+            }
+        }
+        val own = (MusicColumn.Title.width as ColumnWidth.Weight).weight
+        return ((width.value - fixed) * own / shares).dp
     }
 
     /** The least a column has its values in. */

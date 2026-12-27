@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
+import app.nagmedar.ui.playback.PlaybackRules
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -118,6 +119,57 @@ class EpisodeMarkTest {
         play(576_000, 590_000)
         leave()
         assertFalse("the listener's word", row().played)
+        // but heard on to its end, it is at its end
+        assertEquals(emptyList<Long>(), unplayed())
+        assertEquals(0, newCount())
+    }
+
+    /** Paused in its last minutes and marked unplayed, then something else is played: it is unplayed, and stays so. */
+    @Test
+    fun oneMarkedUnplayedWhilePausedAtItsEndIsUnplayed() {
+        play(500_000, 580_000)
+        pause(580_000)
+        assertEquals(0, newCount())
+        dao.setPlayed(id, false)
+        pause(580_000)
+        leave()
+        assertFalse(row().played)
+        assertEquals(listOf(id), unplayed())
+        assertEquals(1, newCount())
+        assertEquals(0L, row().positionMs)
+    }
+
+    /** The timeline dragged to the end and back, or the last chapter looked at: the episode is where it was, half heard. */
+    @Test
+    fun aLookAtTheEndDoesNotMakeItPlayed() {
+        for (end in listOf(575_000L, 597_000L)) {
+            play(390_000, 400_000)
+            play(end, end)
+            play(400_000, 410_000)
+            pause(410_000)
+            assertHalfHeard(410_000)
+        }
+        leave()
+        assertHalfHeard(410_000)
+    }
+
+    @Test
+    fun norDoesOneWhileItIsPaused() {
+        play(390_000, 400_000)
+        pause(400_000)
+        pause(580_000)
+        pause(400_000)
+        leave()
+        assertHalfHeard(400_000)
+    }
+
+    /** Not played, on "Devam et", and the next press goes on from there. */
+    private fun assertHalfHeard(at: Long) {
+        val row = row()
+        assertFalse(row.played)
+        assertEquals(at, row.positionMs)
+        assertEquals(listOf(id), PodcastShelves.continuing(dao.inProgress(), emptyList()).map { it.id })
+        assertEquals(at - PlaybackRules.REWIND_MS, PlaybackRules.startMs(row.positionMs, row.played, row.durationMs, 0, 0))
     }
 
     @Test
@@ -171,6 +223,12 @@ class EpisodeMarkTest {
         play(300_000, 330_000)
         leave()
         assertFinished("its middle heard again")
+        // to its end and back in it, too: it was played before
+        play(300_000, 310_000)
+        play(580_000, 580_000)
+        play(300_000, 320_000)
+        leave()
+        assertFinished("its end looked at")
     }
 
     private fun newCount() = runBlocking { dao.summaries().first() }.single().newCount
@@ -185,9 +243,19 @@ class EpisodeMarkTest {
         dao.savePosition(id, LENGTH * 95 / 100 - 1, false)
         assertEquals("short of its end", 1, newCount())
         assertEquals(listOf(id), unplayed())
+        assertEquals(listOf(id), dao.newEpisodeList(10).map { it.id })
         dao.savePosition(id, LENGTH * 95 / 100, false)
         assertEquals(0, newCount())
+        // Android Auto's "Yeni bölümler", and the page's
+        assertEquals(emptyList<Long>(), dao.newEpisodeList(10).map { it.id })
+        assertEquals(emptyList<Long>(), runBlocking { dao.observeNewEpisodes(10).first() }.map { it.id })
         assertEquals(emptyList<Long>(), unplayed())
+        // a place far beyond the feed's length proves that length wrong
+        dao.savePosition(id, LENGTH * 2, false)
+        assertEquals(0, newCount())
+        dao.savePosition(id, LENGTH * 2 + 1, false)
+        assertEquals(1, newCount())
+        assertEquals(listOf(id), unplayed())
         // the mark downloads are deleted by is as it was
         assertFalse(row().played)
         assertEquals(0L, row().playedAt)

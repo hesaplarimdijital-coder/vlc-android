@@ -1002,7 +1002,7 @@
     <string name="talkback_action_forward">%s saniye ileri atla</string>
     <string name="talkback_already_played">Zaten oynatılmış</string>
     <string name="show_only_favs">Yalnızca sık kullanılanlar görüntülensin</string>
-    <string name="ignore_headset_media_button_presses">Kulaklık düğmesine basma yok sayılsın</string>
+    <string name="ignore_headset_media_button_presses">Kulaklık düğmesini yok say</string>
     <string name="ignore_headset_media_button_presses_summary">Düğmeleri bozuk bir kulaklık kullanıyorsanız işe yarayabilir</string>
     <string name="replace_playlist">Oynatma listesini değiştir</string>
 

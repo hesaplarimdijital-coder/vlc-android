@@ -324,11 +324,13 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         fun filedHere(album: MusicGroup) = (album.artist?.let(::artistKey) ?: "") == artist
         val (own, others) = albums.filter { it.key in guest || filedHere(it) }.partition(::filedHere)
         // an album is the artist's own or one they appear on, never both: without an album artist's tag a track by "Ada feat.
-        // Deniz" on Ada's album is filed as an album of its own, by the same name; on her page it is in hers
+        // Deniz" on Ada's album is filed as an album of its own, by the same name; on her page it is in hers. Only from the same
+        // folder: another album that shares the title ("Live") is not hers, and "Sil…" of hers must not take it
         val led = HashMap<String, List<Track>>()
         val appearsOn = others.mapNotNull { album ->
             val home = own.firstOrNull { fold(it.title.orEmpty()) == fold(album.title.orEmpty()) } ?: return@mapNotNull album
-            val (hers, rest) = album.tracks.partition { artist in leadKeys(it) }
+            val folders = home.tracks.folders()
+            val (hers, rest) = album.tracks.partition { artist in leadKeys(it) && it.folder in folders }
             if (hers.isNotEmpty()) led[home.key] = led[home.key].orEmpty() + hers
             if (rest.isEmpty()) null else if (hers.isEmpty()) album else album.copy(tracks = rest)
         }
@@ -375,9 +377,9 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         val filed = here.filter { keyOf(view, it) == group.key }
         if (group.by == GroupedBy.Tags || filed.isEmpty() || filed.size == here.size) return filed
         // on the artist's page: the tracks with a guest stay while the album they are on is the artist's
-        val albums = filed.mapNotNullTo(HashSet()) { t -> t.album?.takeIf { it.isNotBlank() }?.let { fold(it) } }
+        val folders = filed.filterNot { it.album.isNullOrBlank() }.groupBy { fold(it.album.orEmpty()) }.mapValues { it.value.folders() }
         return here.filter { track ->
-            keyOf(view, track) == group.key || (fold(track.album.orEmpty()) in albums &&
+            keyOf(view, track) == group.key || (track.folder in folders[fold(track.album.orEmpty())].orEmpty() &&
                 leadKeys(track).any { lead -> group.key == if (view == MusicView.Albums) albumKey(lead, track.album) else lead })
         }
     }
@@ -411,6 +413,9 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
         return link.names.firstOrNull(::listed) ?: link.keys.firstOrNull { listed(it) || (link.view == MusicView.Artists && artist(it) != null) }
     }
 
+    /** Where these tracks' files are; one whose folder is not known tells nothing. */
+    private fun List<Track>.folders(): Set<String> = mapNotNullTo(HashSet()) { t -> t.folder.takeIf { it.isNotEmpty() } }
+
     /** The artists whose album [track] is filed on by its own names ([leads]); of an album artist that is written, what stands before its "feat.". */
     private fun leadKeys(track: Track): List<String> =
         track.filedArtist?.let { name -> leads(name, joined = track.albumArtist.isNullOrBlank()).map(::fold) }.orEmpty()
@@ -424,7 +429,7 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
     private fun performerKeys(track: Track): Set<String> = listOfNotNull(track.artist, track.filedArtist).flatMapTo(HashSet()) { n -> namesOf(n).map(::fold) }
 
     /** By an artist's key, the albums filed under another name with a track the artist is named on. */
-    private val guestAlbums: Map<String, Set<String>> by lazy {
+    private val guests = lazy {
         val out = HashMap<String, HashSet<String>>()
         tracks.forEach { track ->
             if (track.album.isNullOrBlank()) return@forEach
@@ -436,7 +441,34 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
             val album = albumKey(filed, track.album)
             performerKeys(track).forEach { if (it != home) out.getOrPut(it) { HashSet() } += album }
         }
-        out
+        out as Map<String, Set<String>>
+    }
+    private val guestAlbums: Map<String, Set<String>> by guests
+
+    /**
+     * 1.6.0: what every artist's page is made from, made ahead of the first one opened: a few tenths of a second for a large
+     * library, off the main thread.
+     */
+    fun prepareArtists(filter: TechFilter = TechFilter()) {
+        groups(MusicView.Artists, filter)
+        groups(MusicView.Albums, filter)
+        guestAlbums
+    }
+
+    /** Whether an artist's page is made at once: all of it is there ([prepareArtists]), or the library is small. */
+    fun artistsReady(filter: TechFilter = TechFilter()): Boolean =
+        tracks.size <= MADE_AT_ONCE || (guests.isInitialized() && madeGroups(MusicView.Artists, filter) != null && madeGroups(MusicView.Albums, filter) != null)
+
+    /**
+     * The page of [artist] from the artist's own tracks alone, without what others' albums add, for the moment the whole one
+     * takes; null while the artists are not grouped, or for one no album is filed under.
+     */
+    fun ownPage(artist: String, filter: TechFilter = TechFilter()): ArtistPage? {
+        val group = madeGroups(MusicView.Artists, filter)?.firstOrNull { it.key == artist } ?: return null
+        val albums = group.tracks.filterNot { it.album.isNullOrBlank() }.groupBy { keyOf(MusicView.Albums, it) }.map { (key, list) ->
+            MusicGroup(key, list.first().album, list.first().filedArtist, list.mapNotNull { it.year }.maxOrNull(), list, GroupedBy.Lead)
+        }
+        return ArtistPage(group.copy(by = GroupedBy.Lead), albums.sortedWith(byTitle(collator())).sortedByDescending { it.year ?: Int.MIN_VALUE }, emptyList())
     }
 
     /** The tracks by uri, made once (by whichever thread asks first). */
@@ -480,6 +512,9 @@ class MusicLibrary(val tracks: List<Track>, val locale: Locale = Locale.getDefau
 
         /** The key of [tracksByTitle]'s order among the tables' orders. */
         private const val TITLE_ORDER = "title-order"
+
+        /** Up to so many tracks an artist's page is made in the frame that asks for it: some milliseconds. */
+        private const val MADE_AT_ONCE = 2_000
 
         /** The orders kept per library: the groups a session opens. */
         private const val MAX_ORDERS = 24

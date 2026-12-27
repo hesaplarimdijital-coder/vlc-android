@@ -246,6 +246,7 @@
     <string name="nag_radio_rec_yesterday">Yesterday</string>
     <string name="nag_radio_rec_empty_title">No recordings yet</string>
     <string name="nag_radio_rec_empty_desc">Choose Record in the menu of the station that plays.</string>
+    <string name="nag_radio_rec_cuts_hint">Recordings are cut where the station announces a new title. The announcement does not come at the exact moment, so a cut can be a second or two off.</string>
     <string name="nag_radio_rec_folder">Recording folder</string>
     <string name="nag_radio_rec_min_length">Shortest track</string>
     <string name="nag_radio_rec_no_minimum">No minimum</string>
@@ -535,7 +536,7 @@
     <string name="nag_sc_preset_vlc">VLC</string>
     <string name="nag_sc_preset_mpv">mpv</string>
     <string name="nag_sc_preset_hint">Choosing one changes every key; it can be undone</string>
-    <string name="nag_sc_custom">Your own layout; choosing a preset changes every key</string>
+    <string name="nag_sc_custom">Your own layout; a preset changes every key</string>
     <string name="nag_sc_preset_done">%s preset applied</string>
     <string name="nag_sc_export">Export…</string>
     <string name="nag_sc_import">Import…</string>
@@ -729,7 +730,7 @@
     <string name="nag_palette_settings">Settings</string>
     <string name="nag_palette_media">Media</string>
     <string name="nag_palette_all">All</string>
-    <string name="nag_palette_placeholder">Search commands, screens, settings or media</string>
+    <string name="nag_palette_placeholder">Command or setting</string>
     <string name="nag_palette_nothing">Nothing matches</string>
     <string name="nag_palette_recent">Recently used</string>
     <string name="nag_palette_shortcut">Shortcut</string>
@@ -884,6 +885,7 @@
     <string name="nag_settings_replaygain_clip">Prevent clipping</string>
     <string name="nag_settings_replaygain_clip_hint">The gain is held back where a track\'s peak would pass full scale.</string>
     <string name="nag_rg_scan">Loudness scan</string>
+    <string name="nag_rg_scan_writes">Writes ReplayGain tags to the files</string>
     <string name="nag_rg_scan_hint">Measures every album (EBU R128) and writes its ReplayGain tags into the files, in the background. Tracks tagged already are left alone.</string>
     <string name="nag_rg_scan_start">Scan the library</string>
     <string name="nag_rg_scan_stop">Stop</string>
@@ -2234,7 +2236,7 @@
     <string name="nag_vis_title">Visualiser</string>
     <string name="nag_vis_spectrum">Spectrum</string>
     <string name="nag_vis_vu">VU meter</string>
-    <string name="nag_vis_scope">Oscilloscope</string>
+    <string name="nag_vis_scope">Scope</string>
     <string name="nag_vis_description">Visualiser: %1$s</string>
     <string name="nag_vis_left">L</string>
     <string name="nag_vis_right">R</string>
@@ -2645,7 +2647,15 @@
     <string name="nag_tag_lookup_note">Nothing is written yet: the fields chosen become changes, which Save writes.</string>
     <string name="nag_tag_track_total">Track total</string>
     <string name="nag_tag_disc_total">Disc total</string>
-    <string name="nag_tag_mb_record">MusicBrainz record</string>
+    <!-- 1.6.0: how many identifiers are written -->
+    <plurals name="nag_tag_mb_record">
+        <item quantity="one">MusicBrainz record: %d identifier</item>
+        <item quantity="other">MusicBrainz record: %d identifiers</item>
+    </plurals>
+    <plurals name="nag_tag_mb_kept">
+        <item quantity="one">%d different identifier in the file stays as it is</item>
+        <item quantity="other">%d different identifiers in the file stay as they are</item>
+    </plurals>
     <string name="nag_tag_lookup_applied">The fields are filled; Save writes them to the file</string>
     <string name="nag_tag_match_high">strong match</string>
     <string name="nag_tag_match_medium">good match</string>
@@ -2710,6 +2720,7 @@
         <item quantity="one">%d track of a CUE sheet stays: its whole album is one file.</item>
         <item quantity="other">%d tracks of a CUE sheet stay: their whole album is one file.</item>
     </plurals>
+    <string name="nag_delete_nothing">Nothing here to delete</string>
     <string name="nag_delete_cancel">Cancel</string>
     <string name="nag_delete_confirm">Delete</string>
     <plurals name="nag_deleted">

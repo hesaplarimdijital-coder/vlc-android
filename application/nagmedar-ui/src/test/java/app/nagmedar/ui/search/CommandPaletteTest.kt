@@ -96,7 +96,7 @@ class CommandPaletteTest {
         .sortedBy { it.boundsInRoot.top }
         .map { node -> node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text.orEmpty() }
 
-    private val field get() = compose.onNodeWithContentDescription("Komut, ekran, ayar ya da medya ara")
+    private val field get() = compose.onNodeWithContentDescription("Komut ya da ayar ara")
 
     private fun label(node: SemanticsNode): String = node.config.getOrNull(SemanticsProperties.Text)?.firstOrNull()?.text.orEmpty()
 
@@ -175,7 +175,7 @@ class CommandPaletteTest {
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun inEnglishTheTitlesAreEnglishCapitals() {
         palette()
-        compose.onNodeWithContentDescription("Search commands, screens, settings or media").performTextInput("kuzey")
+        compose.onNodeWithContentDescription("Command or setting").performTextInput("kuzey")
         compose.waitForIdle()
         compose.onNodeWithText("MEDIA").assertExists()
         compose.onNodeWithText("MEDİA").assertDoesNotExist()

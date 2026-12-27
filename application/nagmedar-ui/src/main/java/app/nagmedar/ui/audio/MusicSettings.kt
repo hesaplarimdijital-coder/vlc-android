@@ -311,7 +311,8 @@ private fun LoudnessScanRow(scanOverride: ReplayGainScan.Progress?) {
     val scan = scanOverride ?: live
     var redo by remember { mutableStateOf(false) }
     val colors = NagTheme.colors
-    SettingRow(stringResource(R.string.nag_rg_scan), info = stringResource(R.string.nag_rg_scan_hint)) {
+    // 1.6.0: that it writes into the music files is said on the line, not only behind its ⓘ
+    SettingRow(stringResource(R.string.nag_rg_scan), subtitle = stringResource(R.string.nag_rg_scan_writes), info = stringResource(R.string.nag_rg_scan_hint)) {
         if (scan.running) {
             NagButton(stringResource(R.string.nag_rg_scan_stop), { ReplayGainScan.cancel() })
         } else {

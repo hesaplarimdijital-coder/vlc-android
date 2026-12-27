@@ -28,6 +28,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.videolan.medialibrary.MLServiceLocator
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
+import org.videolan.tools.Notices
 
 /** 1.3.0: "Sil…" asks first, says how many files go and that a CUE sheet's tracks stay; Delete hands over the files. */
 @RunWith(AndroidJUnit4::class)
@@ -77,6 +78,8 @@ class TrackDeletionTest {
     @After
     fun nothingAsked() {
         TagCenter.forgetWritten()
+        Notices.shown.value.forEach { Notices.dismiss(it.id) }
+        Notices.hostStopped(this)
         TrackDeleteRequest.answered()
     }
 
@@ -132,13 +135,26 @@ class TrackDeletionTest {
         assertEquals(3, TrackDeleteRequest.pending!!.deletable.size)
     }
 
-    /** All of it moved away: nothing left to delete, and the button says so. */
+    /** All of it moved away: the question goes, and says why; asked after, there is none. */
     @Test
-    fun anAlbumEmptiedUnderTheQuestionDeletesNothing() {
+    fun nothingLeftIsNotAskedAbout() {
+        // a window that shows the notices
+        Notices.hostStarted(this)
+        fun said() = Notices.shown.value.count { it.text == "Burada silinecek parça yok" }.also { Notices.shown.value.forEach { n -> Notices.dismiss(n.id) } }
         askForGece()
-        library = MusicLibrary(gece.map { it.copy(artist = "Deniz") })
         compose.setContent { NagmedarTheme { TrackDeleteHost(delete = { files -> deleted += files.map { it.uri.toString() } }) } }
-        compose.onNodeWithTag("delete-confirm").assertIsNotEnabled()
-        assertEquals(emptyList<MediaWrapper>(), TrackDeleteRequest.pending!!.files)
+        compose.onNodeWithTag("delete-confirm").assertExists()
+        compose.runOnIdle { library = MusicLibrary(gece.map { it.copy(artist = "Deniz") }) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("delete-confirm").assertDoesNotExist()
+        assertNull(TrackDeleteRequest.pending)
+        assertEquals(1, said())
+        library = MusicLibrary(gece)
+        // each just written, as the library may name an untagged compilation's artist itself
+        gece.forEach { TagCenter.wrote(ContentRef(it.uri), TagMap.of("ARTIST" to listOf("Ece"), "ALBUM" to listOf("Gece"))) }
+        askForGece()
+        assertNull(TrackDeleteRequest.pending)
+        assertEquals(1, said())
+        assertEquals(emptyList<List<String>>(), deleted)
     }
 }

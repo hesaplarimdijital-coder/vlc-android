@@ -404,6 +404,21 @@ class PodcastScreenTest {
         compose.onAllNodesWithTag("podcast-episode-new", useUnmergedTree = true).assertCountEquals(2)
     }
 
+    /** Heard to its end by a version before, which took its mark away again: a row as any other played one's. */
+    @Test
+    fun oneHeardToItsEndHasTheTick() {
+        val first = PodcastSamples.episodes[0]
+        val old = listOf(first.copy(positionMs = first.durationMs * 97 / 100)) + PodcastSamples.episodes.drop(1)
+        model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, old))
+        show()
+        compose.onAllNodesWithContentDescription(text(R.string.nag_pod_played), useUnmergedTree = true).assertCountEquals(3)
+        compose.onNodeWithText("11 Eki · 1 sa 2 dk", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("dk kaldı", substring = true, useUnmergedTree = true).assertDoesNotExist()
+        compose.onAllNodesWithTag("podcast-episode")[0].performMouseInput { rightClick() }
+        compose.onNodeWithText(text(R.string.nag_pod_mark_unplayed)).performClick()
+        assertEquals(listOf("played:10:false"), calls)
+    }
+
     @Test
     fun theRowThatPlaysPausesAndTheOneThatOpensWaits() {
         model = PodcastSamples.model(page = PodcastPage(PodcastSamples.page.summary, PodcastSamples.begun, playing = PagePlaying(8, playing = true)))

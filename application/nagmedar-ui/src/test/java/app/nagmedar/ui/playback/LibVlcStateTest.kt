@@ -281,22 +281,14 @@ class LibVlcStateTest {
         assertEquals("the app was not told", PlaybackStateCompat.STATE_PAUSED, PlayerController.playbackState)
     }
 
-    /** An item: nothing of it is asked here but its length, which is not known before it is opened. */
-    private fun item(): IMedia = Proxy.newProxyInstance(IMedia::class.java.classLoader, arrayOf(IMedia::class.java)) { _, method, _ ->
-        when (method.returnType) {
-            Boolean::class.javaPrimitiveType -> false
-            Int::class.javaPrimitiveType -> 0
-            Long::class.javaPrimitiveType -> 0L
-            else -> null
-        }
-    } as IMedia
+    private fun item(): IMedia = anItem()
 
     /**
      * libVLC 4's player without its native side: made without its constructor, which would load it ([create]), so nothing
      * here has a value of its own at the start but zero. The events go the way of the real ones, through
      * VLCObject.dispatchEventFromNative and its queue on the main thread.
      */
-    private class LibVlc private constructor() : MediaPlayer(null as ILibVLC?) {
+    internal class LibVlc private constructor() : MediaPlayer(null as ILibVLC?) {
         /** The state libVLC says (libvlc_state_t), and whether it was stopped since its last play. */
         @Volatile private var state = NOTHING
         private var started = false
@@ -313,6 +305,7 @@ class LibVlcStateTest {
         override fun setMedia(media: IMedia?) {
             synchronized(this) {
                 this.media = true
+                canPause = true
                 if (started) open()
             }
             gate?.await(10, TimeUnit.SECONDS)
@@ -335,6 +328,8 @@ class LibVlcStateTest {
 
         override fun pause() {
             if (state != PLAYING) return
+            // libvlc_media_player_set_pause: what cannot be paused is stopped
+            if (!canPause) return stop()
             state = PAUSED
             say(Event.Paused)
         }
@@ -368,6 +363,14 @@ class LibVlcStateTest {
                 state = PLAYING
                 say(Event.Playing)
             }
+        }
+
+        private var canPause = false
+
+        /** What plays now cannot be paused, and libVLC says so. */
+        fun cannotBePaused() {
+            canPause = false
+            say(Event.PausableChanged, 0L)
         }
 
         fun timeRuns(ms: Long) = say(Event.TimeChanged, ms)
@@ -409,8 +412,21 @@ class LibVlcStateTest {
             fun create(): LibVlc {
                 val unsafe = Class.forName("sun.misc.Unsafe")
                 val instance = unsafe.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
-                return unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, LibVlc::class.java) as LibVlc
+                val vlc = unsafe.getMethod("allocateInstance", Class::class.java).invoke(instance, LibVlc::class.java) as LibVlc
+                return vlc.apply { canPause = true }
             }
         }
+    }
+
+    internal companion object {
+        /** An item: nothing of it is asked here but its length, which is not known before it is opened. */
+        fun anItem(): IMedia = Proxy.newProxyInstance(IMedia::class.java.classLoader, arrayOf(IMedia::class.java)) { _, method, _ ->
+            when (method.returnType) {
+                Boolean::class.javaPrimitiveType -> false
+                Int::class.javaPrimitiveType -> 0
+                Long::class.javaPrimitiveType -> 0L
+                else -> null
+            }
+        } as IMedia
     }
 }

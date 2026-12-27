@@ -105,8 +105,7 @@ class RecordingsTabTest {
     @Test
     fun aLengthIsNotSplitOverTwoLines() {
         show(listOf(schedule()))
-        // the spaces inside a part do not break, the ones around "·" do
-        compose.onNodeWithText("1\u00A0sa\u00A030\u00A0dk", substring = true, useUnmergedTree = true).assertExists()
-        assertEquals("Hafta\u00A0içi · 07:30\u2060–\u206009:00 · 1\u00A0sa", RecordingText.joined(listOf("Hafta içi", "07:30–09:00", "1 sa")))
+        // the line breaks between two parts, and no line ends in the dot that was between them
+        compose.onNodeWithText("Hafta içi · 07:30–09:00\n1 sa 30 dk", useUnmergedTree = true).assertExists()
     }
 }

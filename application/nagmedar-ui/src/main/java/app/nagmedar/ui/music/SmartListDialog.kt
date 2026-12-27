@@ -49,6 +49,7 @@ import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.RatingStars
 import app.nagmedar.ui.components.SegmentedChoice
 import app.nagmedar.ui.components.SuggestionChip
+import app.nagmedar.ui.components.fadingFoot
 import app.nagmedar.ui.components.tabMovesFocus
 import app.nagmedar.ui.components.DialogCard
 import app.nagmedar.ui.components.DialogFrame
@@ -102,7 +103,12 @@ fun SmartListSurface(
         Modifier.testTag("smart-dialog"),
         cardWidth = 600.dp,
     ) {
-        Column(Modifier.heightIn(max = 520.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val scroll = rememberScrollState()
+        Column(
+            // 1.6.0: no higher than leaves the buttons their room, and fading out where there is more below
+            Modifier.weight(1f, fill = false).heightIn(max = 520.dp).fadingFoot(scroll, 32.dp, colors.surfaceRaised).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             if (initial == null) {
                 Text(stringResource(R.string.nag_smart_start_from), style = NagTheme.type.labelSmall, color = colors.textTertiary)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -123,12 +129,18 @@ fun SmartListSurface(
                 width = null,
                 modifier = Modifier.testTag("smart-name"),
             )
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // 1.6.0: the choice under its words where it does not fit beside them (a phone in Turkish), not on two rows of its own
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.nag_smart_match), style = NagTheme.type.label, color = colors.textSecondary)
                 SegmentedChoice(
                     options = listOf(true to stringResource(R.string.nag_smart_match_all), false to stringResource(R.string.nag_smart_match_any)),
                     selected = draft.matchAll,
                     onSelect = { draft = draft.copy(matchAll = it) },
+                    squeeze = true,
                 )
             }
             draft.rules.forEachIndexed { index, rule ->
@@ -146,26 +158,34 @@ fun SmartListSurface(
             )
             OrderRow(draft) { draft = it }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // 1.6.0: beside the button that keeps the rules, always in sight (at the end of what scrolls before)
+        FlowRow(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            // 1.6.0: beside the button that keeps the rules, always in sight (at the end of what scrolls before); over the
+            // buttons where they do not share a line (a phone)
             Text(
                 matching?.let { pluralStringResource(R.plurals.nag_smart_matching, it, it) }.orEmpty(),
                 style = NagTheme.type.label,
                 color = colors.textSecondary,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f).testTag("smart-count"),
+                modifier = Modifier.testTag("smart-count"),
             )
-            NagButton(stringResource(R.string.nag_sc_cancel), onDismiss)
-            NagButton(
-                stringResource(if (initial == null) R.string.nag_pl_create else R.string.nag_bm_save),
-                {
-                    onSave(draft.copy(name = draft.name.trim(), rules = draft.rules.filter { it.complete }))
-                    onDismiss()
-                },
-                primary = true,
-                enabled = draft.name.isNotBlank(),
-                modifier = Modifier.testTag("smart-save"),
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NagButton(stringResource(R.string.nag_sc_cancel), onDismiss)
+                NagButton(
+                    stringResource(if (initial == null) R.string.nag_pl_create else R.string.nag_bm_save),
+                    {
+                        onSave(draft.copy(name = draft.name.trim(), rules = draft.rules.filter { it.complete }))
+                        onDismiss()
+                    },
+                    primary = true,
+                    enabled = draft.name.isNotBlank(),
+                    modifier = Modifier.testTag("smart-save"),
+                )
+            }
         }
     }
 }

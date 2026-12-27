@@ -289,7 +289,12 @@ internal fun PageLine(group: MusicGroup, view: MusicView, onArtist: (() -> Unit)
     val measurer = rememberTextMeasurer()
     BoxWithConstraints {
         val room = constraints.maxWidth
-        val together = remember(artist, rest, style, room) { measurer.measure("$artist · $rest", style, maxLines = 1, softWrap = false).size.width <= room }
+        // (a short name's link is a target's width all the same)
+        val least = if (onArtist == null) 0 else with(LocalDensity.current) { NagTheme.dimens.minTarget.roundToPx() }
+        val together = remember(artist, rest, style, room, least) {
+            fun wide(text: String) = measurer.measure(text, style, maxLines = 1, softWrap = false).size.width
+            maxOf(wide(artist), least) + wide(" · $rest") <= room
+        }
         if (together) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 link(1)
@@ -299,7 +304,8 @@ internal fun PageLine(group: MusicGroup, view: MusicView, onArtist: (() -> Unit)
             // the link is a finger's height: the line under it comes up to the name, not to the target's foot
             val air = if (onArtist == null) 0.dp else ((NagTheme.dimens.minTarget - line.dp) / 2 - 2.dp).coerceAtLeast(0.dp)
             Column(verticalArrangement = Arrangement.spacedBy(-air)) {
-                link(2)
+                // as many lines as it takes: beside a wide header's buttons there may be 120 dp
+                link(Int.MAX_VALUE)
                 Text(rest, style = style, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }

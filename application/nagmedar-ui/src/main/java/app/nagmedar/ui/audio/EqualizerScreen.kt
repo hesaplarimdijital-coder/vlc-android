@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -671,16 +672,18 @@ private fun BandEditor(index: Int, band: EqBand, enabled: Boolean, onChange: (Eq
         Row(verticalAlignment = Alignment.CenterVertically) {
             NagCheckbox(checked = band.enabled, onCheckedChange = { onChange(band.copy(enabled = it)) }, label = stringResource(R.string.nag_eq_band_number, index + 1))
             Spacer(Modifier.width(dimens.gapS))
-            Box(Modifier.width(160.dp)) {
-                DropButton(stringResource(typeName(band.type)), enabled = enabled, label = typeLabel) { open = true }
-                MenuPopup(
-                    visible = open,
-                    onDismiss = { open = false },
-                    entries = EqType.entries.map { type -> MenuEntry.Item(stringResource(typeName(type)), { onChange(band.copy(type = type)) }, checked = type == band.type) },
-                    minWidth = 180.dp,
-                )
+            // 1.6.0: in a narrow card the filter's button gives way, not the one that removes the band
+            Box(Modifier.weight(1f)) {
+                Box(Modifier.widthIn(max = 160.dp)) {
+                    DropButton(stringResource(typeName(band.type)), enabled = enabled, label = typeLabel) { open = true }
+                    MenuPopup(
+                        visible = open,
+                        onDismiss = { open = false },
+                        entries = EqType.entries.map { type -> MenuEntry.Item(stringResource(typeName(type)), { onChange(band.copy(type = type)) }, checked = type == band.type) },
+                        minWidth = 180.dp,
+                    )
+                }
             }
-            Spacer(Modifier.weight(1f))
             NagIconButton(NagIcons.Delete, stringResource(R.string.nag_eq_remove_band), onRemove)
         }
         SliderGroup(listOf(220.dp, 180.dp, 160.dp)) { (frequency, gain, q) ->

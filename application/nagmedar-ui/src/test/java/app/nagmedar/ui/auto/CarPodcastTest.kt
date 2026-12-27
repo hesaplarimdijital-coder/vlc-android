@@ -242,6 +242,9 @@ class CarPodcastTest {
         val episodes = listOf(episode(10, 1, "Bitti", positionMs = 3_450_000), episode(11, 1, "Yarım", positionMs = 3_400_000))
         val data = FakeCarData(feeds = listOf(feed(1, "Fularsız Entellik")), episodes = episodes, heard = listOf(10, 11))
         assertEquals(listOf(CarIds.episode(11)), ids(children(data, CarIds.CONTINUE)))
+        // asked for by its name with nothing left in the middle, the show plays the newest one not heard
+        val unheard = episode(9, 1, "Dinlenmedi")
+        assertEquals(9L, CarPodcasts.pick(listOf(episodes[0], unheard), emptyList())!!.id)
     }
 
     @Test

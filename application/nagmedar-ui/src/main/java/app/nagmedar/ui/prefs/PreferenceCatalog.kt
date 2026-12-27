@@ -58,6 +58,9 @@ object PreferenceCatalog {
     const val PARENTAL = "parental_control"
     const val ANDROID_AUTO = "android_auto_category"
 
+    /** The default sleep timer: its summary is what it is set to. */
+    private const val SLEEP_TIMER = "default_sleep_timer"
+
     /** The pages, by the key of the line that opens each. */
     private val pages = linkedMapOf(
         ROOT to R.xml.preferences,
@@ -184,7 +187,7 @@ object PreferenceCatalog {
             KEY_AUDIO_DIGITAL_OUTPUT -> res.getString(
                 if (values.bool(KEY_AUDIO_DIGITAL_OUTPUT, false)) R.string.audio_digital_output_enabled else R.string.audio_digital_output_disabled,
             )
-            "default_sleep_timer" -> sleepSummary(values, context)
+            SLEEP_TIMER -> sleepSummary(values, context)
             else -> when (item.kind) {
                 PrefKind.Number -> res.getString(R.string.jump_delay_summary, values.number(item).toString())
                 PrefKind.Choice -> item.summary?.let { text ->
@@ -197,6 +200,9 @@ object PreferenceCatalog {
         } ?: return null
         return summary.takeIf { it.isNotBlank() }
     }
+
+    /** 1.6.0: whether [summary] says what [item] is set to, made here in code, rather than what it is for. */
+    fun summaryIsValue(item: PrefItem): Boolean = item.key == SLEEP_TIMER || item.key == KEY_AUDIO_PREFERRED_LANGUAGE
 
     /** The entry of [item]'s current value, as a ListPreference shows it. */
     fun choiceLabel(item: PrefItem, values: PreferenceValues, context: Context): String? {

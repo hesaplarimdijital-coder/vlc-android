@@ -74,6 +74,7 @@ import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.components.tabMovesFocus
 import app.nagmedar.ui.components.toActionGroups
 import app.nagmedar.ui.library.MediaRepository
+import app.nagmedar.ui.library.ScreenMemory
 import app.nagmedar.ui.library.currentLocale
 import app.nagmedar.ui.library.mediaMenu
 import app.nagmedar.ui.library.formatDuration
@@ -96,6 +97,7 @@ import app.nagmedar.ui.shell.WidthClass
 import app.nagmedar.ui.shell.currentWidthClass
 import app.nagmedar.ui.shell.plus
 import app.nagmedar.ui.theme.NagTheme
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.videolan.medialibrary.interfaces.media.MediaWrapper
@@ -130,7 +132,7 @@ class SearchData(val tracks: List<TrackItem>, val groups: List<GroupItem> = empt
     internal val trackIndex: List<Searchable<TrackItem>> = tracks.map { Searchable(it, SearchKind.Music, it.title, it.words) }
     internal val groupIndex: List<Searchable<GroupItem>> = groups.map { Searchable(it, SearchKind.Music, it.title, it.artist) }
 
-    override fun equals(other: Any?): Boolean = other is SearchData && other.tracks == tracks && other.groups == groups
+    override fun equals(other: Any?): Boolean = other === this || other is SearchData && other.tracks == tracks && other.groups == groups
 
     override fun hashCode(): Int = 31 * tracks.size + groups.size
 }
@@ -234,7 +236,7 @@ fun SearchScreen(
 ) {
     val context = LocalContext.current
     val data by rememberSearchData(repository)
-    val saved by rememberSavedMedia()
+    val saved by rememberSavedMedia(repository.lastRead)
     SearchContent(
         data = data ?: SearchData(emptyList()),
         query = query,
@@ -245,10 +247,11 @@ fun SearchScreen(
         },
         // as the players' artist and album links: the Music view opens the group
         onOpenGroup = { group -> MusicLinks.open(MusicLink(group.view, listOf(group.group))) },
-        saved = saved,
+        saved = saved ?: SavedMedia.None,
         onOpenShow = { onOpenShow(it.id) },
         onPlayStation = { RadioCenter.controller(context).play(it.station) },
         commands = commands,
+        memory = repository.lastRead,
     )
 }
 
@@ -262,9 +265,29 @@ internal fun MediaWrapper.toTrackItem() = TrackItem(
     albumArtist = albumArtistName.orEmpty(),
 )
 
-/** The page for [data], fed by the screen or by tests. */
+/** 1.6.0: what a search found and what was asked: the page has it until the next one is done. */
+@Immutable
+internal class FoundMedia(
+    private val data: SearchData,
+    private val saved: SavedMedia,
+    val query: String,
+    private val network: Boolean,
+    val results: SearchResults,
+) {
+    fun answers(data: SearchData, saved: SavedMedia, query: String, network: Boolean): Boolean =
+        query == this.query && network == this.network && data == this.data && saved == this.saved
+}
+
+/** Searches the library for [query] ([searchLibrary]); the tests count the calls. */
+internal typealias LibrarySearcher = (data: SearchData, query: String, includeNetwork: Boolean, saved: SavedMedia) -> SearchResults
+
+/**
+ * The page for [data], fed by the screen or by tests. 1.6.0: the search runs on [work], away from the main thread, when
+ * the query, the filter or the libraries change; [memory] keeps the last one, which the page has at once when it is
+ * opened again (back from an artist).
+ */
 @Composable
-fun SearchContent(
+internal fun SearchContent(
     data: SearchData,
     query: String,
     onQueryChange: (String) -> Unit,
@@ -274,14 +297,20 @@ fun SearchContent(
     onOpenShow: (ShowItem) -> Unit = {},
     onPlayStation: (StationItem) -> Unit = {},
     commands: SearchCommands? = null,
+    memory: ScreenMemory? = null,
+    work: CoroutineDispatcher = Dispatchers.Default,
+    search: LibrarySearcher = ::searchLibrary,
 ) {
     val dimens = NagTheme.dimens
     var includeNetwork by rememberSaveable { mutableStateOf(false) }
     var commandsShown by rememberSaveable { mutableStateOf(false) }
     var syntaxShown by rememberSaveable { mutableStateOf(false) }
     // 1.6.0: the kinds whose every hit was asked for; another query shows the best of each again
-    var whole by remember(query) { mutableStateOf(emptySet<Int>()) }
-    val results = remember(data, saved, query, includeNetwork) { searchLibrary(data, query, includeNetwork, saved) }
+    var whole by rememberSaveable(query) { mutableStateOf(emptySet<Int>()) }
+    val last by rememberRead<FoundMedia>(memory, "search-found", data, saved, query, includeNetwork) {
+        if (value?.answers(data, saved, query, includeNetwork) == true) return@rememberRead
+        value = withContext(work) { FoundMedia(data, saved, query, includeNetwork, search(data, query, includeNetwork, saved)) }
+    }
     // 1.6.0: found as the command palette finds them, every one listed
     val found = if (commandsShown && commands != null) {
         val items = commands.items()
@@ -332,12 +361,15 @@ fun SearchContent(
             }
             return@LazyColumn
         }
-        if (results.query.isEmpty) return@LazyColumn
-        item(key = "summary") { Summary(query, results.count) }
+        // while a query is searched the page keeps what the last one found, named by its own words
+        val results = last?.results
+        val asked = last?.query.orEmpty()
+        if (query.isBlank() || results == null || results.query.isEmpty) return@LazyColumn
+        item(key = "summary") { Summary(asked, results.count) }
         if (results.count == 0) {
             item(key = "none") {
                 NoResultsState(
-                    title = stringResource(R.string.nag_search_nothing, query.trim()),
+                    title = stringResource(R.string.nag_search_nothing, asked.trim()),
                     suggestions = listOfNotNull(
                         StateAction(stringResource(R.string.nag_search_show_network)) { includeNetwork = true }.takeIf { results.hiddenOnNetwork > 0 },
                     ),
