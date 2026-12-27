@@ -7,6 +7,10 @@ import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnySibling
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -71,7 +75,7 @@ class PlayingTransportTest {
         chapters = listOf(Chapter(0, "Açılış"), Chapter(900_000, "İskelede bekleyenler")),
         transport = PlayingTransport(PlayingKind.Episode, backSeconds = 10, forwardSeconds = 45, speed = 1.25f),
     )
-    private val station = samplePlayerInfo.copy(title = "Gece Cazı", subtitle = "Canlı yayın", lengthMs = 0, live = true)
+    private val station = samplePlayerInfo.copy(title = "Gece Cazı", subtitle = "Canlı yayın", lengthMs = 0, transport = PlayingTransport(PlayingKind.Station))
     private val lastTrack = samplePlayerInfo.copy(transport = PlayingTransport(canNext = false))
 
     private fun bar(kind: NavKind, info: PlayerBarInfo, input: InputMode = InputMode.Touch) {
@@ -97,8 +101,9 @@ class PlayingTransportTest {
         assertTrue(PlayingTransport(canNext = false).run { previous && !next })
         assertFalse(PlayingTransport(PlayingKind.Episode).run { previous || next })
         assertFalse(PlayingTransport(PlayingKind.Station).run { previous || next })
-        // a bar told only that it is live has a station's
-        assertEquals(PlayingKind.Station, station.transport.kind)
+        // the bars' "Canlı yayın" is the same decision
+        assertTrue(station.live)
+        assertFalse(episode.live || lastTrack.live)
     }
 
     @Test @Config(qualifiers = "tr-w384dp-h832dp-mdpi")
@@ -135,6 +140,11 @@ class PlayingTransportTest {
         for (tag in listOf("player-speed", "skip-back", "skip-forward", "player-sleep")) {
             val bounds = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
             assertTrue(tag, bounds.width >= 47.5.dp && bounds.height >= 47.5.dp)
+        }
+        // by touch the chapters, the volume and the format pushed these two out of the bar
+        for (last in listOf("Sıradaki", "Oynatıcıyı aç")) {
+            val bounds = compose.onNode(hasContentDescription(last) and hasClickAction() and hasAnySibling(hasTestTag("chapter-buttons"))).getUnclippedBoundsInRoot()
+            assertTrue("$last: $bounds", bounds.width >= 47.5.dp && bounds.right <= 1280.dp)
         }
         // the show's name leads to its page
         compose.onNodeWithText("Gece Kuşları", useUnmergedTree = true).assertExists()

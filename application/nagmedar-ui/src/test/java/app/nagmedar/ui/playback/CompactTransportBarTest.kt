@@ -229,7 +229,7 @@ class CompactTransportBarTest {
     @Test
     @Config(qualifiers = "tr-w384dp-h832dp-xxhdpi")
     fun aStationOnTheAirIsLiveWithoutASeekBar() {
-        bar(info = samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = null, live = true))
+        bar(info = samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = null, transport = PlayingTransport(PlayingKind.Station)))
         compose.onNodeWithTag("bar-live", useUnmergedTree = true).assertIsDisplayed()
         // 1.6.0: said once, under the station's name
         compose.onNodeWithText("Canlı yayın", useUnmergedTree = true).assertIsDisplayed()

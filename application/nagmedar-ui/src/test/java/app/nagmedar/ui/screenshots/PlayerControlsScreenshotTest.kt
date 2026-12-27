@@ -179,7 +179,7 @@ class PlayerControlsScreenshotTest {
     fun stationDex() = capture("player-bar-station-dex-light", ThemeMode.Light, InputMode.Pointer) {
         TestShell(
             WidthClass.Large, startDestination = Destination.Radio, floatingPlayer = true,
-            playerInfo = samplePlayerInfo.copy(title = "Waltz for Debby", subtitle = "Bill Evans Trio · Gece Cazı", lengthMs = 0L, format = "AAC 128", live = true),
+            playerInfo = samplePlayerInfo.copy(title = "Waltz for Debby", subtitle = "Bill Evans Trio · Gece Cazı", lengthMs = 0L, format = "AAC 128", transport = PlayingTransport(PlayingKind.Station)),
         )
     }
 

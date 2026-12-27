@@ -474,8 +474,7 @@ private fun NagmedarMain(
             if (!showAsked) return@LaunchedEffect
             PlayerLinks.showTaken()
             closePlayer()
-            // a show not subscribed to has no page to open by itself: the Podcasts, where it was opened from
-            PodcastCenter.playing.value?.let { PodcastCenter.requestOpen(it.feedId) }
+            PlayerLinks.openShowPage(PlaybackService.instance?.currentMediaLocation)
             if (navigator.currentRoute != Destination.Podcasts.route) navigator.navigate(Destination.Podcasts)
         }
         val playlistAsked = PlayerLinks.playlist

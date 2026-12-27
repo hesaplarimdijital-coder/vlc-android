@@ -33,6 +33,8 @@ import app.nagmedar.ui.playback.Artwork
 import app.nagmedar.ui.playback.FakeQueue
 import app.nagmedar.ui.playback.PlayFrom
 import app.nagmedar.ui.playback.PlaySource
+import app.nagmedar.ui.playback.PlayingKind
+import app.nagmedar.ui.playback.PlayingTransport
 import app.nagmedar.ui.playback.QueueEntry
 import app.nagmedar.ui.playback.QueuePanel
 import app.nagmedar.ui.samplePlayerInfo
@@ -133,7 +135,7 @@ class LongNamesScreenshotTest {
         TestShell(
             WidthClass.Compact,
             startDestination = Destination.Podcasts,
-            playerInfo = samplePlayerInfo.copy(title = "Waltz for Debby (Take 2)", subtitle = "Bill Evans Trio · Gece Cazı", lengthMs = 0L, format = null, live = true),
+            playerInfo = samplePlayerInfo.copy(title = "Waltz for Debby (Take 2)", subtitle = "Bill Evans Trio · Gece Cazı", lengthMs = 0L, format = null, transport = PlayingTransport(PlayingKind.Station)),
         )
     }
 

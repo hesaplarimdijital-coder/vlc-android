@@ -20,8 +20,6 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.nagmedar.ui.NagmedarActivity
-import app.nagmedar.ui.podcast.EpisodeAddresses
-import app.nagmedar.ui.podcast.PodcastCenter
 import app.nagmedar.ui.radio.RadioSession
 import app.nagmedar.ui.shell.Destination
 import kotlinx.coroutines.channels.awaitClose
@@ -202,7 +200,7 @@ object PlaybackActions {
         val service = PlaybackService.instance ?: return null
         val media = service.currentMediaWrapper ?: return null
         // 1.6.0: an episode first: it plays as audio, and so led to the music
-        if (EpisodeAddresses.lengthOf(service.currentMediaLocation) != null || PodcastCenter.playing.value != null) return Destination.Podcasts
+        if (isEpisode(service.currentMediaLocation)) return Destination.Podcasts
         if (media.type == MediaWrapper.TYPE_AUDIO) return Destination.Music
         val station = RadioSession.playing.value
         if (station != null && (service.currentMediaLocation == station.url || media.title == station.station.name)) return Destination.Radio

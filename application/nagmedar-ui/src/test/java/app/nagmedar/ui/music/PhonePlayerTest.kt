@@ -1,5 +1,8 @@
 package app.nagmedar.ui.music
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertHasClickAction
@@ -74,6 +77,7 @@ class PhonePlayerTest {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {
                 PhonePlayer(
                     info, { 0.4f }, null, actions, {},
+                    artwork = { size -> Box(Modifier.size(size)) },
                     lyrics = {}, lyricsShown = false, onLyricsShown = { calls += "lyrics $it" },
                     from = from, onOpenFrom = { calls += "from" },
                     onOpenArtist = { calls += "artist" },

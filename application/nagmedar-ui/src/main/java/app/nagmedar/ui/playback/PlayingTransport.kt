@@ -74,20 +74,24 @@ fun rememberPlayingTransport(media: MediaWrapper?): PlayingTransport {
 }
 
 /**
- * Whether [media] is a podcast's episode. One started in this process is known at once ([EpisodeAddresses], a show's not
- * subscribed to as well); what the player was left with from an earlier run, a downloaded file too, is asked of Room.
+ * Whether what plays at [location] is a podcast's episode: the one place that says so, for every player and for where a
+ * player leads ([PlaybackActions.nowPlayingDestination]). By its address ([EpisodeAddresses]), which knows every episode
+ * the app starts, of a show subscribed to or not; [app.nagmedar.ui.podcast.PodcastCenter.playing] would not do: it is a
+ * few seconds late, and null for a show that is not subscribed to.
  */
+internal fun isEpisode(location: String?): Boolean = EpisodeAddresses.lengthOf(location) != null
+
+/** [isEpisode], and what the player was left with by an earlier run (a downloaded file too) asked of Room, which then tells [EpisodeAddresses]. */
 @Composable
 private fun rememberIsEpisode(media: MediaWrapper?): Boolean {
-    val streamed = rememberEpisodeLength(media) != null
     val location = media?.location
     val found = remember(location) { mutableStateOf(false) }
     val app = LocalContext.current.applicationContext
-    val inDoubt = !streamed && location != null && !isStream(media.uri?.scheme)
-    LaunchedEffect(location, inDoubt) {
-        if (location != null && inDoubt) found.value = EpisodeAddresses.ask(app, location) != null
+    val known = isEpisode(location)
+    LaunchedEffect(location, known) {
+        if (location != null && !known) found.value = EpisodeAddresses.ask(app, location) != null
     }
-    return streamed || found.value
+    return known || found.value
 }
 
 /** The seconds back and forward of Settings › Podcasts, as they are changed there. */

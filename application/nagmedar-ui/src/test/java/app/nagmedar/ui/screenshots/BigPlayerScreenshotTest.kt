@@ -125,7 +125,7 @@ class BigPlayerScreenshotTest {
     fun phoneBarRadio() = phone(
         "player-bar-phone-radio-light",
         ThemeMode.Light,
-        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = "AAC 128", live = true),
+        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = "AAC 128", transport = PlayingTransport(PlayingKind.Station)),
         null,
     )
 

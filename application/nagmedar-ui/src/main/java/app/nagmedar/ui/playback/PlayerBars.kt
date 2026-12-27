@@ -116,6 +116,7 @@ import app.nagmedar.ui.shell.LocalFloatingPlayer
 import app.nagmedar.ui.shell.NavKind
 import app.nagmedar.ui.shell.floatingPlayerCard
 import app.nagmedar.ui.shell.floatingPlayerCorner
+import app.nagmedar.ui.sleep.Sleep
 import app.nagmedar.ui.sleep.SleepMoonButton
 import app.nagmedar.ui.sleep.SleepTimerButton
 import app.nagmedar.ui.theme.ArtworkAccent
@@ -265,14 +266,15 @@ data class PlayerBarInfo(
     val repeatOne: Boolean = false,
     /** The playing speed: the timelines move at it between the service's readings. */
     val rate: Float = 1f,
+    /** 1.6.0: what plays and the buttons the bars have for it: music's, a podcast's, a station's. */
+    val transport: PlayingTransport = PlayingTransport(),
+) {
     /**
      * 1.0.2: a stream without a length (a station on the air): the bars show it live instead of a seek bar. 1.0.4: never
      * a podcast episode, streamed or not ([PlayingLength.live]).
      */
-    val live: Boolean = false,
-    /** 1.6.0: the buttons the bars have for it: music's, a podcast's, a station's. */
-    val transport: PlayingTransport = PlayingTransport(PlayingKind.of(episode = false, live = live)),
-)
+    val live: Boolean get() = transport.kind == PlayingKind.Station
+}
 
 /** What the bars ask of playback: the playback service in the app, a recorder in tests. */
 interface PlayerBarActions {
@@ -489,7 +491,6 @@ private fun rememberPlayerBarInfo(media: MediaWrapper, playing: Boolean): Player
         linked = links.first != null && !artist.isNullOrBlank() && !podcast,
         repeatOne = repeating == PlaybackStateCompat.REPEAT_MODE_ONE,
         rate = playbackRate(),
-        live = live,
         transport = transport,
     )
 }
@@ -764,7 +765,6 @@ fun TransportBar(
 ) {
     val colors = NagTheme.colors
     val dimens = NagTheme.dimens
-    val openLabel = stringResource(R.string.nag_open_player)
     Column(modifier.fillMaxWidth().then(if (transparent) Modifier else Modifier.background(colors.chrome)).testTag("transport-bar")) {
         if (!transparent) HorizontalRule()
         // by touch the artist's and album's links take a finger's height (S-1407): the bar grows a little for them
@@ -781,22 +781,51 @@ fun TransportBar(
                 BarTimeline(info, progress, actions, Modifier.fillMaxWidth(), height = transportSeekHeight())
             }
             Spacer(Modifier.width(dimens.gapL))
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                // S-1104: the chapters of a podcast episode
-                if (info.chapters.isNotEmpty()) ChapterButtons(actions::stepChapter)
-                info.format?.let { FormatChip(it) }
-                Spacer(Modifier.width(dimens.gapS))
-                // S-1302: a renderer's volume is the device's own
-                if (info.casting == null) VolumeControl(info.volume, actions::setVolume)
-                // S-1007: while the sleep timer runs, what is left (1.6.0: a podcast has the timer among its buttons)
-                if (info.transport.kind != PlayingKind.Episode) SleepTimerButton(onlyWhileRunning = true)
-                if (info.canCast || info.casting != null) CastButton(info.casting, actions::cast)
-                NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, selected = queueOpen, shortcut = ShortcutId.PlayQueue)
-                NagIconButton(NagIcons.OpenWindow, openLabel, actions::openPlayer, modifier = Modifier.testTag("transport-open-player"))
-            }
+            BarEnd(info, actions, queueOpen, Modifier.weight(1f))
         }
     }
 }
+
+/**
+ * The transport bar's end: a podcast's chapters, the format, the volume, the sleep timer's rest, casting, the queue and
+ * the player. 1.6.0: where it has no room for them all (a podcast with chapters by touch pushed the last two out of the
+ * bar) the format goes first, then the volume, which the keys and a tablet's own buttons have too.
+ */
+@Composable
+private fun BarEnd(info: PlayerBarInfo, actions: PlayerBarActions, queueOpen: Boolean, modifier: Modifier) {
+    val dimens = NagTheme.dimens
+    val button = dimens.minTarget.coerceAtLeast(dimens.controlHeight)
+    val podcast = info.transport.kind == PlayingKind.Episode
+    val sleeping by Sleep.timer.state.collectAsState()
+    val letter = with(LocalDensity.current) { NagTheme.type.mono.fontSize.toDp() * MONO_LETTER }
+    BoxWithConstraints(modifier, contentAlignment = Alignment.CenterEnd) {
+        val cast = info.canCast || info.casting != null
+        val sleep = !podcast && sleeping != null
+        val buttons = 2 + (if (cast) 1 else 0) + (if (sleep) 1 else 0) + (if (info.chapters.isNotEmpty()) 2 else 0)
+        val room = maxWidth - button * buttons - dimens.gapS - (if (sleep) letter * SLEEP_LETTERS else 0.dp)
+        // S-1302: a renderer's volume is the device's own
+        val volume = info.casting == null && room >= button + VOLUME_WIDTH
+        val left = if (volume) room - button - VOLUME_WIDTH else room
+        val format = info.format?.takeIf { left >= letter * it.length + 18.dp }
+        Row(horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            // S-1104: the chapters of a podcast episode
+            if (info.chapters.isNotEmpty()) ChapterButtons(actions::stepChapter)
+            format?.let { FormatChip(it) }
+            Spacer(Modifier.width(dimens.gapS))
+            if (volume) VolumeControl(info.volume, actions::setVolume)
+            // S-1007: while the sleep timer runs, what is left (1.6.0: a podcast has the timer among its buttons)
+            if (!podcast) SleepTimerButton(onlyWhileRunning = true)
+            if (cast) CastButton(info.casting, actions::cast)
+            NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, selected = queueOpen, shortcut = ShortcutId.PlayQueue)
+            NagIconButton(NagIcons.OpenWindow, stringResource(R.string.nag_open_player), actions::openPlayer, modifier = Modifier.testTag("transport-open-player"))
+        }
+    }
+}
+
+/** The volume's slider in the bar; the mono face's letters are this much of their size wide; "1:29:41" and its space. */
+private val VOLUME_WIDTH = 96.dp
+private const val MONO_LETTER = 0.6f
+private const val SLEEP_LETTERS = 8
 
 /**
  * 1.0.2: the phone's bar, the full player growing out of it. 1.1.1 (the design's mini player, Main.dc.html and the
@@ -1077,7 +1106,7 @@ private fun FormatChip(text: String) {
 
 /** The speaker mutes and brings the sound back; the slider ([slider]: its size) sets the volume. 1.6.0: the side panel's too. */
 @Composable
-internal fun VolumeControl(volume: Int, onVolume: (Int) -> Unit, slider: Modifier = Modifier.width(96.dp)) {
+internal fun VolumeControl(volume: Int, onVolume: (Int) -> Unit, slider: Modifier = Modifier.width(VOLUME_WIDTH)) {
     var level by remember(volume) { mutableIntStateOf(volume) }
     var beforeMute by remember { mutableIntStateOf(volume.takeIf { it > 0 } ?: 100) }
     val label = stringResource(R.string.nag_volume)
