@@ -1,0 +1,447 @@
+699 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+699 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+1342 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+3191 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+3191 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+3191 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+3191 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+3191 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+3191 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+3191 W/HWUI: Unknown dataspace 0
+3191 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3191 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+1342 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+1342 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1079 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1370 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1342 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1370 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1370 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1079 W/ndroid.settings: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1445 W/ogle.android.as: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1370 W/.apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+3191 W/.nagmedar.debug: Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+555 W/UriGrantsManagerService: No permission grants found for app.nagmedar.debug
+555 W/UriGrantsManagerService: No permission grants found for app.nagmedar.debug
+3191 W/.nagmedar.debug: Suspending all threads took: 33.418ms
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+3191 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+555 W/ActivityTaskManager: Force removing ActivityRecord{97a3534 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t8 f}}: app died, no saved state
+555 W/InputManager-JNI: Input channel object 'aaae6ec app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+555 W/WindowManager: Exception thrown during dispatchAppVisibility Window{aaae6ec u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+7921 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+7921 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+7921 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+7921 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+7921 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+7921 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+7921 W/HWUI: Unknown dataspace 0
+7921 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+7921 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+7921 W/.nagmedar.debug: Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+7921 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@25143d2
+7921 W/VLC: [000072a1f5ae37d0/22ef] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aef830/22f0] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ad6e70/22f1] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae9890/22f2] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae37d0/22f3] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aef830/22f4] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ad6e70/22f5] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae9890/22f6] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae37d0/22f7] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aef830/22f8] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ad6e70/22f9] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae9890/22fa] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae37d0/22fb] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aef830/22fc] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ad6e70/22fd] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae9890/22fe] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae37d0/22ff] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aefdd0/2301] libvlc access: cannot insert stream filter record
+555 E/NotificationService: Package enqueue rate is 5.169481. Shedding 0|app.nagmedar.debug|43|null|10209. package=app.nagmedar.debug
+7921 W/AndroidMedialib: type=1400 audit(0.0:54): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/AndroidMedialib: type=1400 audit(0.0:55): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5afc070/2307] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aff430/2309] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:56): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5af4270/230a] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:57): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5ae1610/230c] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:58): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5af4270/230e] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:59): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5ae1610/2311] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aff430/2312] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:60): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5aff550/2314] libvlc access: cannot insert stream filter record
+7921 W/AndroidMedialib: type=1400 audit(0.0:61): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106626 scontext=u:r:untrusted_app:s0:c209,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+7921 W/VLC: [000072a1f5aff550/2316] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afefb0/2318] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afefb0/231a] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afc070/231c] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afefb0/231e] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afc070/2320] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afefb0/2322] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae1610/2323] libvlc access: cannot insert stream filter record
+7921 E/VLC: [000072a1f5aff430/2326] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+7921 E/VLC: [000072a235c207a0/2326] libvlc input: Your media can't be opened
+7921 E/VLC: [000072a235c207a0/2326] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+7921 W/VLC/medialibrary: [T#126030967412928] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+7921 W/VLC: [000072a1f5aff430/2328] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afed70/232a] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5afd270/232c] libvlc access: cannot insert stream filter record
+7921 E/VLC: [000072a1f5afed70/232e] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+7921 E/VLC: [000072a235c207a0/232e] libvlc input: Your media can't be opened
+7921 E/VLC: [000072a235c207a0/232e] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+7921 W/VLC/medialibrary: [T#126030967412928] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+7921 W/VLC: [000072a1f5aff430/232f] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5ae1610/2331] libvlc access: cannot insert stream filter record
+7921 W/VLC: [000072a1f5aff790/2332] libvlc access: cannot insert stream filter record
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+7921 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+555 W/ActivityTaskManager: Force removing ActivityRecord{60efe84 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t9 f}}: app died, no saved state
+555 W/InputManager-JNI: Input channel object '6903c08 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+555 W/WindowManager: Exception thrown during dispatchAppVisibility Window{6903c08 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+9327 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+9327 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/ActivityTaskManager: Force removing ActivityRecord{bfd787e u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t10 f}}: app died, no saved state
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+555 W/InputManager-JNI: Input channel object '211fb30 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+555 W/WindowManager: Exception thrown during dispatchAppVisibility Window{211fb30 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+9405 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+9405 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+9405 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+9405 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+9405 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+9405 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+9405 W/HWUI: Unknown dataspace 0
+9405 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inShadowParams
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@a449fde
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/.nagmedar.debug: Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+9405 W/.nagmedar.debug: Cleared Reference was only reachable from finalizer (only reported once)
+9405 E/ActivityThread: Failed to find provider info for androidx.car.app.connection
+9405 W/CarApp.Conn: Null response from content provider when checking connection to the car, treating as disconnected
+1054 W/AudioMediaPlayerWrapper: onPlaybackStateChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+903 E/MediaResumeListener: Cannot resume with ComponentInfo{app.nagmedar.debug/org.videolan.vlc.PlaybackService}
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@7756e76
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+9405 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@130eb3
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@1fcc7a0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@ab2d162
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@6398f41
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@7756e76
+9405 W/VLC/VLCApplication: onTrimMemory, level: 20
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+555 W/system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+555 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@7756e76
+9405 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=android.app.Activity$$ExternalSyntheticLambda0@fcd3b32
+555 W/InputManager-JNI: Input channel object '517cb9d app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+1200 W/s.nexuslauncher: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+555 W/ActivityTaskManager: Force removing ActivityRecord{ac962f1 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t11 f}}: app died, no saved state
+555 W/InputManager-JNI: Input channel object 'ad2b382 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity (client)' was disposed without first being removed with the input manager!
+1054 W/AudioMediaPlayerWrapper: The session was destroyed app.nagmedar.debug
+555 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+1054 W/MediaPlayerList: app.nagmedar.debug is already the active player
+1054 W/AudioMediaPlayerWrapper: The session was destroyed app.nagmedar.debug
+555 W/WindowManager: Exception thrown during dispatchAppVisibility Window{ad2b382 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+12130 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+12130 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12130 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+12130 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+12130 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+12130 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+12130 W/HWUI: Unknown dataspace 0
+12130 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inTextureCoords
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name radii_selector
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name corner_and_radius_outsets
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name aa_bloat_and_coverage
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name radii_x
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 4 name radii_y
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 5 name skew
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 6 name translate_and_localrotate
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 7 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12130 W/.nagmedar.debug: Accessing hidden method Landroid/os/SystemProperties;->addChangeCallback(Ljava/lang/Runnable;)V (unsupported, reflection, allowed)
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+1342 W/gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+12130 W/.nagmedar.debug: Accessing hidden method Landroid/view/ViewTreeObserver;->dispatchOnScrollChanged()V (unsupported, reflection, allowed)
+12130 E/ActivityThread: Failed to find provider info for androidx.car.app.connection
+12130 W/CarApp.Conn: Null response from content provider when checking connection to the car, treating as disconnected
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inShadowParams
+1054 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onQueueChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onPlaybackStateChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/droid.bluetooth: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+903 E/MediaResumeListener: Cannot resume with ComponentInfo{app.nagmedar.debug/org.videolan.vlc.PlaybackService}
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+1054 W/AudioMediaPlayerWrapper: onMetadataChanged(): app.nagmedar.debug tried to update with no new data
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@be73aa1
+12130 W/.nagmedar.debug: Cleared Reference was only reachable from finalizer (only reported once)
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@ee34bed
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@823fe7
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.compose.ui.window.Api33Impl$$ExternalSyntheticLambda0@264e6db
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@7110bd0
+12130 W/VLC/VLCApplication: onTrimMemory, level: 20
+555 W/ziparchive: Unable to open '/data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.dm': No such file or directory
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name coverage
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 3 name localCoord
+12130 W/WindowOnBackDispatcher: sendCancelIfRunning: isInProgress=false callback=androidx.navigationevent.OnBackInvokedInput$createOnBackAnimationCallback$1@7110bd0
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name inPosition
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name inColor
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name inCircleEdge
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name localCoord
+555 W/system_server: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_eSXfBDo8mOSnjlqxx-TYA==/app.nagmedar.debug-2-cAYef01d25bS48119Zew==/base.apk' with 1 weak references
+555 W/UriGrantsManagerService: No permission grants found for app.nagmedar.debug
+555 W/UriGrantsManagerService: No permission grants found for app.nagmedar.debug
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 0 name position
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 1 name color
+12130 E/VLC-std: s_glBindAttribLocation: bind attrib 2 name localCoord
