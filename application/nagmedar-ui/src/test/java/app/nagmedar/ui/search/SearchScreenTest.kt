@@ -21,8 +21,9 @@ import app.nagmedar.ui.radio.RadioSamples
 import app.nagmedar.ui.theme.InputMode
 import app.nagmedar.ui.theme.NagmedarTheme
 import app.nagmedar.ui.theme.ThemeMode
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.Runnable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -33,8 +34,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.util.Locale
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.Executors
+import kotlin.coroutines.CoroutineContext
 
 /**
  * S-311: tracks found the Turkish way; network shares only when asked; nothing found said so.
@@ -175,43 +175,58 @@ class SearchScreenTest {
      * in changes: the libraries read again as they were (each five seconds while a podcast plays) start none.
      */
     @Test
-    fun theSearchIsMadeOffTheMainThreadAndOnlyWhenSomethingChanged() {
-        val worker = Executors.newSingleThreadExecutor { Thread(it, "search-worker") }.asCoroutineDispatcher()
-        val threads = CopyOnWriteArrayList<String>()
+    fun theSearchIsHandedToItsDispatcherAndMadeOnlyWhenSomethingChanged() {
+        // what is handed over waits until the test runs it: on a thread of its own the test rule would take the result there
+        val waiting = ArrayDeque<Runnable>()
+        val held = object : CoroutineDispatcher() {
+            override fun dispatch(context: CoroutineContext, block: Runnable) {
+                waiting += block
+            }
+        }
+        var searches = 0
+        fun work() {
+            compose.runOnIdle { while (waiting.isNotEmpty()) waiting.removeFirst().run() }
+            compose.waitForIdle()
+        }
         var data by mutableStateOf(SearchSamples.data)
         var saved by mutableStateOf(SearchSamples.saved)
         query = "gece"
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
                 SearchContent(
-                    data = data, query = query, onQueryChange = {}, onPlayTrack = { _, _ -> }, saved = saved, work = worker,
+                    data = data, query = query, onQueryChange = {}, onPlayTrack = { _, _ -> }, saved = saved, work = held,
                     search = { d, q, network, s ->
-                        threads += Thread.currentThread().name
+                        searches++
                         searchLibrary(d, q, network, s)
                     },
                 )
             }
         }
-        fun found(text: String) = compose.waitUntil(10_000) { shown(text) >= 1 }
-        try {
-            found("“gece” için 5 sonuç")
-            assertEquals(1, threads.size)
-            // read again, the same
-            data = SearchData(data.tracks.map { it.copy() }, data.groups.map { it.copy() })
-            saved = SavedMedia(saved.showIndex.map { it.value.copy() }, saved.stationIndex.map { it.value.copy() })
-            compose.waitForIdle()
-            assertEquals(1, threads.size)
-            // one podcast less
-            saved = SavedMedia(emptyList(), saved.stationIndex.map { it.value })
-            found("“gece” için 4 sonuç")
-            assertEquals(2, threads.size)
-            query = "ada"
-            found("“ada” için")
-            assertEquals(3, threads.size)
-            assertTrue("$threads", threads.all { it.startsWith("search-worker") })
-        } finally {
-            worker.close()
-        }
+        compose.waitForIdle()
+        assertEquals("searched while the page was composed", 0, searches)
+        work()
+        compose.onNodeWithText("“gece” için 5 sonuç").assertExists()
+        assertEquals(1, searches)
+        // read again, the same
+        data = SearchData(data.tracks.map { it.copy() }, data.groups.map { it.copy() })
+        saved = SavedMedia(saved.showIndex.map { it.value.copy() }, saved.stationIndex.map { it.value.copy() })
+        compose.waitForIdle()
+        work()
+        assertEquals(1, searches)
+        // one podcast less
+        saved = SavedMedia(emptyList(), saved.stationIndex.map { it.value })
+        compose.waitForIdle()
+        work()
+        compose.onNodeWithText("“gece” için 4 sonuç").assertExists()
+        assertEquals(2, searches)
+        // until another query is searched the page keeps what it has, under that one's words
+        query = "ada"
+        compose.waitForIdle()
+        compose.onNodeWithText("“gece” için 4 sonuç").assertExists()
+        assertEquals(2, searches)
+        work()
+        compose.onNodeWithText("“ada” için", substring = true).assertExists()
+        assertEquals(3, searches)
     }
 
     /** 1.6.0: back on the page (from an artist, say): what was found is there at once, "hepsini göster" still answered, and nothing searched again. */
