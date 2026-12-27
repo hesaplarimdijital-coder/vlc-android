@@ -3171,20 +3171,24 @@ class Smoke:
             if kind == "episode":
                 tap(place[s["nag_nav_music"]])
                 time.sleep(1.2)
+            self.adb("logcat", "-c", timeout=30)
             tap(rows[1 + n % 2])
             time.sleep(4.0)
+            # the debug build's service writes the player's Playing and Paused down as it hears them
+            _, log = self.adb("logcat", "-d", "-v", "time", "-s", "VLC/PlaybackService:I", timeout=30)
+            events = " ".join("%s@%s" % (m.group(2), m.group(1)) for m in re.finditer(r"(\d\d\.\d{3}) .*MediaPlayer\.Event\.(\w+)", log)) or "none"
             sounds, says = self.sounding(), self.session_playing()
             self.key(127, record=False)
             time.sleep(1.5)
             stopped = not self.sounding()
-            lines.append((kind, n + 1, sounds, says, stopped))
-            self.log("play-state: %s %d: sounds %s, says it plays %s, paused by the key %s" % lines[-1])
+            lines.append((kind, n + 1, sounds, says, stopped, events))
+            self.log("play-state: %s %d: sounds %s, says it plays %s, paused by the key %s, events: %s" % lines[-1])
             if sounds and (not says or not stopped):
                 self.step("Stuck: %s, round %d" % (kind, n + 1))
                 self.key(86, record=False)  # the media key Stop: the next round starts clean
                 time.sleep(1.5)
 
-        for n in range(20):
+        for n in range(50):
             if self.over_time():
                 break
             round_of("track", n, lambda: tap(rows[0]))
@@ -3196,19 +3200,22 @@ class Smoke:
                 tap(place[shows])
                 time.sleep(1.2)
                 tap(play[0])
-            for n in range(20):
+            # from the Music's tab: the Podcasts' tab tapped on its own page would go back to its list
+            tap(place[s["nag_nav_music"]])
+            time.sleep(1.5)
+            for n in range(25):
                 if self.over_time():
                     break
                 round_of("episode", n, episode)
             self.step("After the rounds from an episode to a track")
         with open(os.path.join(self.out, "play-state.md"), "w", encoding="utf-8") as f:
-            f.write("| from | round | sounds | the session says it plays | the pause key stops it |\n|---|---|---|---|---|\n")
-            f.write("".join("| %s | %d | %s | %s | %s |\n" % l for l in lines))
+            f.write("| from | round | sounds | the session says it plays | the pause key stops it | the player's events after the tap (debug build) |\n|---|---|---|---|---|---|\n")
+            f.write("".join("| %s | %d | %s | %s | %s | %s |\n" % l for l in lines))
         for kind in ("track", "episode"):
             mine = [l for l in lines if l[0] == kind]
             heard = [l for l in mine if l[2]]
             stuck = [l for l in heard if not l[3] or not l[4]]
-            self.check("from a paused %s to a track: what sounds is said to play, and a pause stops it" % kind, bool(heard) and not stuck,
+            self.check("from a paused %s to a track: what sounds is said to play, and a pause stops it" % kind, len(heard) >= len(mine) * 0.8 and bool(heard) and not stuck,
                        "%d of %d rounds stuck (%d rounds sounded)" % (len(stuck), len(mine), len(heard)))
 
     def pass_back_button(self):
