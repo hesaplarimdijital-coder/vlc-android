@@ -293,13 +293,13 @@ class RadioTabsPageTest {
         assertEquals(more.right.value, options.right.value, 1f)
         val title = compose.onNodeWithText("Radyo").getUnclippedBoundsInRoot()
         assertEquals(((title.top + title.bottom) / 2).value, ((options.top + options.bottom) / 2).value, 1f)
-        // the box's words stand 12 dp inside it
-        assertEquals(bounds("radio-search-field").right.value + 12, bounds("radio-now").right.value, 1f)
-        val strip = bounds("radio-now").right
+        // the box's words stand 12 dp inside it, the strip's content 8 dp inside the strip
+        val end = bounds("radio-search-field").right.value + 12
+        assertEquals(end, bounds("radio-now").right.value + 8, 1f)
         controller.import(javaClass.getResourceAsStream("/radio/stations.m3u8")!!.use { it.readBytes() }, "stations.m3u8")
         controller.select(RadioTab.Imported)
         compose.waitForIdle()
-        assertEquals(strip.value, bounds("radio-import").right.value, 1f)
+        assertEquals(end, bounds("radio-import").right.value, 1f)
     }
 
     /** A window narrower than the column: the header ends where the rows do there too. */

@@ -586,7 +586,7 @@ private fun SidebarColumn(
                 modifier = Modifier
                     .weight(1f)
                     .testTag("sidebar-entries")
-                    .fadingFoot(entries, dimens.navItemHeight, colors.chrome)
+                    .fadingFoot(entries, dimens.navItemHeight, colors.chrome, rule = colors.border.takeIf { designed })
                     .verticalScroll(entries)
                     .padding(horizontal = inset)
                     .padding(bottom = dimens.gapS, top = if (designed) 0.dp else dimens.gapS)

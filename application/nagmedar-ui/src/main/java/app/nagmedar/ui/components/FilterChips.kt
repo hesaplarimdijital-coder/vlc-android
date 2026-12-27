@@ -188,8 +188,11 @@ internal fun Modifier.fadingEdges(scroll: ScrollState, length: Dp, color: Color)
     }
 }
 
-/** 1.6.0: the same at the foot of a column that scrolls and has more below: its last lines fade into [color]. */
-internal fun Modifier.fadingFoot(scroll: ScrollState, length: Dp, color: Color): Modifier = drawWithContent {
+/**
+ * 1.6.0: the same at the foot of a column that scrolls and has more below: its last lines fade into [color], over a line
+ * in [rule]'s colour where nothing else ends the column (lines cut between two of them would not show it).
+ */
+internal fun Modifier.fadingFoot(scroll: ScrollState, length: Dp, color: Color, rule: Color? = null): Modifier = drawWithContent {
     drawContent()
     val fade = length.toPx().coerceAtMost(size.height / 3f)
     if (scroll.value < scroll.maxValue) {
@@ -198,6 +201,7 @@ internal fun Modifier.fadingFoot(scroll: ScrollState, length: Dp, color: Color):
             topLeft = Offset(0f, size.height - fade),
             size = Size(size.width, fade),
         )
+        if (rule != null) drawRect(rule, topLeft = Offset(0f, size.height - 1.dp.toPx()), size = Size(size.width, 1.dp.toPx()))
     }
 }
 

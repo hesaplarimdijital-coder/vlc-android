@@ -20,11 +20,13 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -125,11 +127,12 @@ class NavLabelsTest {
         bottomBar(2f)
         compose.onNodeWithText("Daha fazla").performClick()
         compose.waitForIdle()
+        save("compact-more-page-large-text-dark")
         // the tiles too, one under the other where two have no room
-        listOf("Çalma listeleri", "Ekolayzer", "Uyku zamanlayıcısı", "İndirmeler", "Bu cihaz").forEach { name ->
+        listOf("Çalma listeleri", "Ekolayzer", "Uyku zamanlayıcısı", "Bu cihaz", "İndirmeler", "Walkman'e aktar").forEach { name ->
+            compose.onNodeWithTag("more-page").performScrollToNode(hasText(name))
             assertWhole(name, layoutOf(compose.onNodeWithText(name).fetchSemanticsNode()))
         }
-        save("compact-more-page-large-text-dark")
     }
 
     /** A narrow split-screen window. */

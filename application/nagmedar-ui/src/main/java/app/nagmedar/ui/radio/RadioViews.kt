@@ -294,7 +294,7 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
     Row(
         Modifier
             .fillMaxWidth()
-            .fadingEdges(scroll, 16.dp, NagTheme.colors.background)
+            .fadingEdges(scroll, TABS_FADE, NagTheme.colors.background)
             .horizontalScroll(scroll)
             .padding(horizontal = NagTheme.dimens.pagePadding - 8.dp, vertical = 2.dp)
             .testTag("radio-tabs"),
@@ -306,9 +306,9 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
                 val sight = remember { BringIntoViewRequester() }
                 var size by remember { mutableStateOf(IntSize.Zero) }
                 if (tab == selected) {
-                    val margin = with(LocalDensity.current) { NagTheme.dimens.pagePadding.toPx() }
+                    val margin = with(LocalDensity.current) { TABS_FADE.toPx() }
                     LaunchedEffect(Unit) {
-                        // once the strip is laid out and wider than the window; with room beside it, not at the very edge
+                        // once the strip is laid out and wider than the window; clear of the fade beside it
                         snapshotFlow { scroll.maxValue }.first { it > 0 }
                         sight.bringIntoView(Rect(-margin, 0f, size.width + margin, size.height.toFloat()))
                     }
@@ -320,6 +320,9 @@ private fun RadioTabs(selected: RadioTab?, counts: Map<RadioTab, Int?>, onSelect
         }
     }
 }
+
+/** How far the tabs fade where the strip goes on: far enough to show it (1.6.0), as Music's on a phone. */
+private val TABS_FADE = 40.dp
 
 /** The station on the air: its logo, the title its stream sends (the station's name when it sends none), who sings it, and play or pause. */
 @Composable

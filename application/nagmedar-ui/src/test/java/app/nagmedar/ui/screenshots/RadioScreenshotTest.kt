@@ -17,9 +17,10 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.playback.RadioMetadata
@@ -145,9 +146,8 @@ class RadioScreenshotTest {
                 TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio(directory) }
             }
         }
-        compose.onNodeWithText("Yeniden dene").performScrollTo()
-        // the page's top folds away as it scrolls; then to the state's own end
-        repeat(3) { compose.onNodeWithTag("radio-offline").performTouchInput { swipeUp() } }
+        // dragged up over the mini player: the page's top folds away, then the state goes to its own end
+        repeat(3) { compose.onRoot().performTouchInput { swipe(Offset(centerX, height * 0.7f), Offset(centerX, height * 0.2f)) } }
         compose.waitForIdle()
         assertRetryIsClear()
     }
