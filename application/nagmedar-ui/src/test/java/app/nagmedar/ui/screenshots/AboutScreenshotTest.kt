@@ -70,10 +70,10 @@ class AboutScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun tablet() = capture("about-tablet-light", WidthClass.Expanded, ThemeMode.Light, InputMode.Touch)
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phone() = capture("about-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch)
 
     /** S-1501: in English. */
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun phoneEnglish() = capture("about-phone-dark-en", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch)
 }

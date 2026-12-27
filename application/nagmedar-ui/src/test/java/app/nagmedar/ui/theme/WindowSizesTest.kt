@@ -32,7 +32,7 @@ class WindowSizesTest {
         return read!!
     }
 
-    @Test @Config(qualifiers = "w411dp-h891dp")
+    @Test @Config(qualifiers = "w360dp-h780dp")
     fun aPhoneKeepsItsTextAndTightensItsSizes() {
         val (type, dimens, large) = read(InputMode.Touch)
         assertFalse(large)

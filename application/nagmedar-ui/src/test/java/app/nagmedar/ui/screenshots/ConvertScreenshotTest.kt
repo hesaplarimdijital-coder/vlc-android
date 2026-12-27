@@ -95,7 +95,7 @@ class ConvertScreenshotTest {
         Window(album.take(1), ConvertOptions(ConvertPreset.Aac256, ConvertRate.Hz48000, ConvertNaming.Flat, skipExisting = false, folder = folder))
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun dialogPhoneEnglish() = capture("convert-dialog-phone-light-en", ThemeMode.Light, InputMode.Touch) {
         Window(mixed, ConvertOptions(ConvertPreset.Mp3V0))
     }
@@ -110,7 +110,7 @@ class ConvertScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun waitingPhone() = capture("convert-progress-phone-light", ThemeMode.Light, InputMode.Touch) {
         Box(Modifier.padding(16.dp)) {
             ConvertStatusBar(
@@ -127,7 +127,7 @@ class ConvertScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun summaryPhone() = capture("convert-summary-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         val outcomes = List(12) { index ->
             when (index) {

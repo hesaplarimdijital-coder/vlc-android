@@ -92,12 +92,12 @@ class CastScreenshotTest {
         Picker(WidthClass.Large, CastPickerView.Devices(listOf(salon, kitchen, study), searching = true), active = salon, notices = listOf(CastNotice.DsdAsPcm, CastNotice.EngineSettings))
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun devicesPhoneEnglish() = capture("cast-picker-devices-phone-dark-en", ThemeMode.Dark, InputMode.Touch) {
         Picker(WidthClass.Compact, CastPickerView.Devices(listOf(salon, kitchen), searching = false), notices = listOf(CastNotice.TrackerHere))
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun emptyPhone() = capture("cast-picker-empty-phone-light", ThemeMode.Light, InputMode.Touch) {
         Picker(WidthClass.Compact, CastPickerView.Empty)
     }
@@ -149,7 +149,7 @@ class CastScreenshotTest {
         TestShell(WidthClass.Expanded, startDestination = Destination.Music, playerInfo = samplePlayerInfo.copy(canCast = true, casting = kitchen))
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phonePlayerEnglish() = capture("casting-music-phone-dark-en", ThemeMode.Dark, InputMode.Touch) {
         PhonePlayer(
             info = track,

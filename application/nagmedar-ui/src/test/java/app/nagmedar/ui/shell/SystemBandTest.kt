@@ -128,7 +128,7 @@ class SystemBandTest {
         assertTrue("$label: expected $expected, was $actual", abs(expected.value - actual.value) < 1.5f)
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phoneBarReachesBehindTheButtons() {
         // glass B, the user's decision of 6 Nov that the walk still compares (the product is the design's opaque chrome)
         app(chromeGlass = ChromeGlass.Bottom)
@@ -147,7 +147,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun theOpaqueChromeReachesBehindTheButtonsToo() {
         // A, the 1.0.1–1.0.2 bars and 1.1.1's product (the design's): the opaque chrome colour, behind the buttons as on the bar
         app(chromeGlass = ChromeGlass.Solid)
@@ -159,7 +159,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun aScreenUnderTheBarsIsPaddedForTheButtonsToo() {
         var padding: PaddingValues? = null
         app(screen = {
@@ -177,7 +177,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun aScreenThatDoesNotAskEndsAboveTheBars() {
         app(screen = { Box(Modifier.fillMaxSize().testTag("screen")) })
         systemBars(status = 24.dp, navigation = 48.dp)
@@ -187,7 +187,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun theKeyboardLeavesNoBand() {
         app()
         systemBars(status = 24.dp, navigation = 48.dp)
@@ -215,7 +215,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun theFirstRunStaysAboveTheButtons() {
         app(shell = false)
         systemBars(status = 24.dp, navigation = 48.dp)
@@ -225,7 +225,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun theShellSitsOnTheButtonsAtFirstLaunch() {
         // the first run, in a window that already has its navigation bar: it ends above the buttons
         shown = false
@@ -247,7 +247,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun buttonsFollowTheLightTheme() {
         app(theme = ThemeMode.Light)
         val window = compose.activity.window
@@ -260,7 +260,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun lightButtonsOnTheDarkTheme() {
         app(theme = ThemeMode.Dark)
         val window = compose.activity.window
@@ -274,7 +274,7 @@ class SystemBandTest {
 
     /** Desktop Kit 2.0's reading order: the top bar, the content, the player, the phone's bottom bar last. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun talkBackReadsTheBottomBarLast() {
         app()
         val order = { node: androidx.compose.ui.semantics.SemanticsNode -> traversalIndexOf(node) }
@@ -309,7 +309,7 @@ class SystemBandTest {
 
     /** The bars on the buttons for the screenshot references: dark, light and large text. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun threeButtonDark() {
         app()
         systemBars(status = 24.dp, navigation = 48.dp)
@@ -317,7 +317,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun threeButtonLight() {
         app(theme = ThemeMode.Light)
         systemBars(status = 24.dp, navigation = 48.dp)
@@ -325,7 +325,7 @@ class SystemBandTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun threeButtonLargeText() {
         app(theme = ThemeMode.Light, fontScale = 2f)
         systemBars(status = 24.dp, navigation = 48.dp)

@@ -113,7 +113,7 @@ class PlaylistsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneEnglish() {
         val store = lists()
         capture("playlists-phone-light-en", ThemeMode.Light, InputMode.Touch) {
@@ -168,7 +168,7 @@ class PlaylistsScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun smartNewPhoneEnglish() {
         capture("playlists-smart-new-phone-light-en", ThemeMode.Light, InputMode.Touch) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

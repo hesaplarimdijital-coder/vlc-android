@@ -123,11 +123,11 @@ class TouchScreenshotTest {
     @Test @Config(qualifiers = "en-w1280dp-h800dp-mdpi-keysexposed-qwerty")
     fun queueEmptyDexEnglish() = capture("queue-empty-dex-dark-en", ThemeMode.Dark, InputMode.Pointer) { QueueShell(WidthClass.Large, emptyList(), -1) }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun queuePhone() = capture("queue-phone-light", ThemeMode.Light, InputMode.Touch) { QueuePhone() }
 
     /** S-1501: Sıradaki in English (Up next). */
-    @Test @Config(qualifiers = "en-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-hdpi")
     fun queuePhoneEnglish() = capture("queue-phone-light-en", ThemeMode.Light, InputMode.Touch) { QueuePhone() }
 
     /** 1.0.1: nothing plays and nothing is queued: the page is the empty state's, over the whole window. */

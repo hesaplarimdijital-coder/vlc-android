@@ -235,7 +235,7 @@ class RecordingsScreenshotTest {
     private companion object {
         const val DEX = "w1440dp-h900dp-mdpi"
         const val TABLET = "w1000dp-h800dp-mdpi"
-        const val PHONE = "w411dp-h891dp-xhdpi"
+        const val PHONE = "w360dp-h780dp-xhdpi"
     }
 
     // --- a recording going on

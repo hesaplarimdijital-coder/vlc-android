@@ -91,7 +91,7 @@ class LyricsScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneEnglish() = capture("lyrics-phone-light-en", ThemeMode.Light, InputMode.Touch) {
         PhonePlayer(
             info = playing,
@@ -116,7 +116,7 @@ class LyricsScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun plainPhone() = capture("lyrics-plain-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         PhonePlayer(
             info = playing,

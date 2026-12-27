@@ -65,7 +65,7 @@ class PhoneWindowPageTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-mdpi")
     fun onAPhoneTheTaskHasTheWholeWindow() {
         shell(WidthClass.Compact)
         compose.onNodeWithText("Radyo").assertExists()
@@ -82,7 +82,7 @@ class PhoneWindowPageTest {
 
     /** The lyrics editor comes without an animation: the whole window from its first frame. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-mdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-mdpi")
     fun theEditorHasItAtOnce() {
         shell(WidthClass.Compact, animated = false)
         open = true

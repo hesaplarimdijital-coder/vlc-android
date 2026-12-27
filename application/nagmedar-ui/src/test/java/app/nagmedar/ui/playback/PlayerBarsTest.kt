@@ -121,7 +121,7 @@ class PlayerBarsTest {
 
     /** 1.0.2: a phone's bar is the tablet's: previous, play and next, and the seek bar with its times, by touch too. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun aTapOpensThePlayerAndTheButtonsControlPlayback() {
         bar(NavKind.BottomBar, InputMode.Touch)
         compose.onNodeWithText("Sabaha Kadar").performClick()
@@ -201,7 +201,7 @@ class PlayerBarsTest {
 
     /** 1.0.1: but Settings and its pages, pages of their own without the bottom bar and the mini player. */
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun theBarIsOnEveryScreenOfAPhone() = everyScreen(WidthClass.Compact, InputMode.Touch, "mini-player", without = NavRules.fullPages)
 
     @Test
@@ -224,7 +224,7 @@ class PlayerBarsTest {
     }
 
     @Test
-    @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun aVideoSaysSo() {
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Touch) {

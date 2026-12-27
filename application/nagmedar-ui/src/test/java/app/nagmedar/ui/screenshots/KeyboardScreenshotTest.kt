@@ -71,7 +71,7 @@ class KeyboardScreenshotTest {
         compose.onNode(hasText("Müzik") and hasClickAction())
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun phone() = capture("keyboard-phone-dark", WidthClass.Compact, ThemeMode.Dark, InputMode.Touch) {
         compose.onNode(hasText("Müzik") and hasClickAction())
     }

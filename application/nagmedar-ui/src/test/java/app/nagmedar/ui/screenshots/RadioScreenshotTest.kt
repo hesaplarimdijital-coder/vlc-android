@@ -95,7 +95,7 @@ class RadioScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneEnglish() {
         capture("radio-phone-light-en", ThemeMode.Light, InputMode.Touch) {
             TestShell(WidthClass.Compact, startDestination = Destination.Radio, ownTop = AppOwnTop) { _, _ -> Radio() }
@@ -112,7 +112,7 @@ class RadioScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneOffline() {
         val directory = FakeDirectory().apply { onSearch = { throw RadioFailure.Offline() } }
         capture("radio-phone-dark-offline", ThemeMode.Dark, InputMode.Touch) {

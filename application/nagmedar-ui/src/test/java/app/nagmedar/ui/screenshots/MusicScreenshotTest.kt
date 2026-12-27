@@ -318,7 +318,7 @@ class MusicScreenshotTest {
     }
 
     /** 1.1.1 (the design's phone page, Main.dc.html): Gece, the albums as covers in the order of their names. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneAlbums() = capture("music-phone-dark-albums", ThemeMode.Dark, InputMode.Touch) {
         TestShell(WidthClass.Compact, startDestination = Destination.Music, ownTop = { it == Destination.Music }) { _, _ ->
             Library(library("tr"), MusicBrowserState(view = MusicView.Albums))
@@ -326,7 +326,7 @@ class MusicScreenshotTest {
     }
 
     /** 1.1.1: the design's list view (Liste.dc.html): the albums as rows, their traces, "⋮". */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneAlbumsList() = capture("music-phone-dark-albums-list", ThemeMode.Dark, InputMode.Touch) {
         TestShell(WidthClass.Compact, startDestination = Destination.Music, ownTop = { it == Destination.Music }) { _, _ ->
             Library(library("tr"), MusicBrowserState(view = MusicView.Albums, layout = MusicLayout.List))
@@ -334,7 +334,7 @@ class MusicScreenshotTest {
     }
 
     /** 1.1.1: an album's own page on a phone: the band under the chips (the way back), its cover and name, Oynat and Karıştır. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneAlbumPage() {
         val library = library("tr")
         capture("music-phone-dark-album", ThemeMode.Dark, InputMode.Touch) {
@@ -345,14 +345,14 @@ class MusicScreenshotTest {
     }
 
     /** 1.1.1: Su, the tracks as rows with their covers under their letters. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phoneTracksLight() = capture("music-phone-light-tracks", ThemeMode.Light, InputMode.Touch) {
         TestShell(WidthClass.Compact, startDestination = Destination.Music, ownTop = { it == Destination.Music }) { _, _ ->
             Library(library("tr"), MusicBrowserState(view = MusicView.Tracks))
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phoneEnglish() {
         val library = library("en")
         capture("music-phone-light-en", ThemeMode.Light, InputMode.Touch) {
@@ -513,17 +513,17 @@ class MusicScreenshotTest {
         )
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phonePlayer() = capture("music-player-phone-dark", ThemeMode.Dark, InputMode.Touch) {
         Player(tint = Color(0xFFC0392B), from = PlaySource(PlayFrom.Album, "Itrî'nin İzinde"), lineAtMs = 23_500L, shuffling = true)
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun phonePlayerLight() = capture("music-player-phone-light", ThemeMode.Light, InputMode.Touch) {
         Player(tint = Color(0xFF2E86C1), from = PlaySource(PlayFrom.Playlist, "Gece yolculuğu"), lineAtMs = 18_000L, repeatOne = true)
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun phonePlayerOledEnglish() = capture("music-player-phone-oled-en", ThemeMode.Oled, InputMode.Touch) {
         Player(tint = Color(0xFF27AE60), from = PlaySource(PlayFrom.Artist, "Kadri Erdem"))
     }

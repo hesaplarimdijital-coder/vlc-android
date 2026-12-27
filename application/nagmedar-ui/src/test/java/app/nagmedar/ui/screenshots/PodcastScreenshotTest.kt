@@ -105,7 +105,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun gridTablet() = capture("podcasts-grid-tablet-light", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Expanded, PodcastSamples.model()))
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun listPhoneEnglish() = capture("podcasts-list-phone-light-en", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Compact, PodcastSamples.model()))
 
     @Test @Config(qualifiers = "tr-w1440dp-h900dp-mdpi-keysexposed-qwerty")
@@ -122,7 +122,7 @@ class PodcastScreenshotTest {
         ),
     )
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun resultsPhone() = capture(
         "podcasts-results-phone-dark", ThemeMode.Dark, InputMode.Touch,
         shell(WidthClass.Compact, PodcastSamples.model(query = "gece", search = found(), subscribing = states)),
@@ -140,7 +140,7 @@ class PodcastScreenshotTest {
         shell(WidthClass.Large, PodcastSamples.model(page = PodcastSamples.page)),
     )
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun pagePhone() = capture(
         "podcasts-page-phone-light", ThemeMode.Light, InputMode.Touch,
         shell(WidthClass.Compact, PodcastSamples.model(page = PodcastSamples.page)),
@@ -159,7 +159,7 @@ class PodcastScreenshotTest {
         ),
     )
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun episodePhoneDarkEnglish() = capture(
         "podcasts-episode-phone-dark-en", ThemeMode.Dark, InputMode.Touch,
         shell(
@@ -181,14 +181,14 @@ class PodcastScreenshotTest {
     private fun episodeModel(ui: EpisodeDetailUi) = PodcastSamples.model(page = PodcastSamples.page).copy(episodeId = 10, episode = ui)
 
     /** A show that gives no transcript, on a phone: the tab says so, and offers nothing. */
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun transcriptNonePhone() = capture(
         "podcasts-transcript-none-phone-light", ThemeMode.Light, InputMode.Touch, transcriptTab("Döküm", "episode-transcript-none"),
         shell(WidthClass.Compact, episodeModel(PodcastSamples.episodePage())),
     )
 
     /** The feed's transcript, followed while the episode plays (English, phone). */
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun transcriptPhoneEnglish() = capture(
         "podcasts-transcript-phone-dark-en", ThemeMode.Dark, InputMode.Touch, transcriptTab("Transcript", "episode-transcript-search"),
         shell(
@@ -213,7 +213,7 @@ class PodcastScreenshotTest {
     @Test @Config(qualifiers = "tr-w1000dp-h800dp-mdpi")
     fun emptyTablet() = capture("podcasts-empty-tablet-light", ThemeMode.Light, InputMode.Touch, shell(WidthClass.Expanded, PodcastSamples.model(subscriptions = emptyList())))
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun offlinePhone() = capture(
         "podcasts-offline-phone-dark", ThemeMode.Dark, InputMode.Touch,
         shell(WidthClass.Compact, PodcastSamples.model(query = "gece", search = SearchUi.Failed("gece", SearchFailure.Offline))),
@@ -232,7 +232,7 @@ class PodcastScreenshotTest {
         }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun addReadingPhoneEnglish() = capture("podcasts-add-phone-light-en", ThemeMode.Light, InputMode.Touch) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             AddAddressSurface(AddUi("feed://gece.example.org/rss", working = true), onSubmit = {}, onDismiss = {})
@@ -253,12 +253,12 @@ class PodcastScreenshotTest {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ImportSurface(ImportUi.Done(summary), onDismiss = {}) }
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
     fun importRunningPhone() = capture("podcasts-import-running-phone-light", ThemeMode.Light, InputMode.Touch) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { ImportSurface(ImportUi.Running(37, 120), onDismiss = {}) }
     }
 
-    @Test @Config(qualifiers = "en-w411dp-h891dp-xhdpi")
+    @Test @Config(qualifiers = "en-w360dp-h780dp-xhdpi")
     fun importUnusablePhoneEnglish() = capture("podcasts-import-unusable-phone-dark-en", ThemeMode.Dark, InputMode.Touch) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             ImportSurface(ImportUi.Unusable(app.nagmedar.ui.podcast.OpmlProblem.NotOpml), onDismiss = {})

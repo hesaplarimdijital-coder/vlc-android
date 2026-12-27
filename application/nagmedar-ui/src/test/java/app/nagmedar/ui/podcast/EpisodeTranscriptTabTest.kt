@@ -28,7 +28,7 @@ import org.robolectric.annotation.GraphicsMode
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "tr-w411dp-h891dp-xhdpi")
+@Config(qualifiers = "tr-w360dp-h780dp-xhdpi")
 class EpisodeTranscriptTabTest {
 
     @get:Rule

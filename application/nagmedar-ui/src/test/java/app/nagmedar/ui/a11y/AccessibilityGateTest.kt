@@ -88,7 +88,7 @@ class AccessibilityGateTest {
         checkNames()
     }
 
-    @Test @Config(qualifiers = "tr-w411dp-h891dp-hdpi")
+    @Test @Config(qualifiers = "tr-w360dp-h780dp-hdpi")
     fun touchTargetsAndNamesCompact() {
         render(WidthClass.Compact, InputMode.Touch, Destination.Music)
         checkTargets(48.dp)
