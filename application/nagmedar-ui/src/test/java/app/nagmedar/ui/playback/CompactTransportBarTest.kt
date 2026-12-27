@@ -1,8 +1,6 @@
 package app.nagmedar.ui.playback
 
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.assertContentDescriptionEquals
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -17,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -54,8 +53,8 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * 1.0.2: the phone's bar, the full player growing out of it. 1.1.1 (the design's mini player): a card with the words,
- * play in the ink's circle and next; under them the track's waveform, which seeks where a finger lets it go (TalkBack
- * hears the times); a sideways swipe on the card skips while one on the waveform only seeks; it lays out on the user's
+ * play in the ink's circle and next; under them the track's waveform, 1.6.0: which only shows how far it has played
+ * (TalkBack hears the times): a finger on it is the card's, a sideways swipe skips wherever it lies; it lays out on the user's
  * 384 dp, on 412 dp and on 320 dp with the largest text.
  */
 @RunWith(AndroidJUnit4::class)
@@ -103,40 +102,14 @@ class CompactTransportBarTest {
 
     @Test
     @Config(qualifiers = "tr-w384dp-h832dp-xxhdpi")
-    fun theWaveformSeeksWhereLetGo() {
+    fun aSidewaysSwipeOnTheCardSkipsOnItsWaveformToo() {
         phone()
-        val wave = compose.onNodeWithTag("mini-player-seek")
-        // TalkBack hears the time played and the length: 42 % of 4:18
-        wave.assertContentDescriptionEquals("1:48 / 4:18")
-        wave.performTouchInput {
-            down(Offset(width * 0.2f, height / 2f))
-            moveTo(Offset(width * 0.5f, height / 2f))
-            moveTo(Offset(width * 0.75f, height / 2f))
-        }
-        compose.waitForIdle()
-        // nothing seeks while the finger is down
-        assertEquals(0, seeks.size)
-        wave.performTouchInput { up() }
-        compose.waitForIdle()
-        assertEquals(1, seeks.size)
-        assertEquals(0.75f, seeks.single(), 0.01f)
-        // a drag along the waveform is the waveform's: no skip, the player not opened
-        assertEquals(0, skips + backs)
-        assertFalse(player.isExpanded)
-        // TalkBack's slider sets it too
-        wave.performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
-        assertEquals(0.5f, seeks.last(), 0.001f)
-    }
-
-    @Test
-    @Config(qualifiers = "tr-w384dp-h832dp-xxhdpi")
-    fun aSidewaysSwipeOnTheCardSkipsOneOnTheSeekBarDoesNot() {
-        phone()
-        // across the waveform, end to end: it seeks
+        // 1.6.0: across the waveform, end to end: the card's swipe, no seek
+        compose.onNodeWithTag("mini-player-seek").assertContentDescriptionEquals("1:48 / 4:18")
         compose.onNodeWithTag("mini-player-seek").performTouchInput { swipe(centerRight - Offset(4f, 0f), centerLeft + Offset(4f, 0f), durationMillis = 400) }
         compose.waitForIdle()
-        assertEquals(0, skips)
-        assertEquals(1, seeks.size)
+        assertEquals(1, skips)
+        assertEquals(0, seeks.size)
         // across the words of the card's first row, towards the start edge: the next track (the card is one node with
         // the expandable player that holds it: its own bounds from the unmerged tree)
         compose.onNodeWithTag("mini-player", useUnmergedTree = true).performTouchInput {
@@ -144,7 +117,7 @@ class CompactTransportBarTest {
             swipe(Offset(190.dp.toPx(), y), Offset(16.dp.toPx(), y), durationMillis = 400)
         }
         compose.waitForIdle()
-        assertEquals(1, skips)
+        assertEquals(2, skips)
         // and back
         compose.onNodeWithTag("mini-player", useUnmergedTree = true).performTouchInput {
             val y = 28.dp.toPx()
@@ -152,8 +125,19 @@ class CompactTransportBarTest {
         }
         compose.waitForIdle()
         assertEquals(1, backs)
-        assertEquals(1, seeks.size)
+        assertEquals(0, seeks.size)
         assertFalse(player.isExpanded)
+    }
+
+    /** 1.6.0: a tap on the waveform opens the player, where the seeking is, as a tap anywhere on the card. */
+    @Test
+    @Config(qualifiers = "tr-w384dp-h832dp-xxhdpi")
+    fun aTapOnTheWaveformOpensTheFullPlayer() {
+        phone()
+        compose.onNodeWithTag("mini-player-seek").performTouchInput { click(Offset(width * 0.75f, height / 2f)) }
+        compose.waitForIdle()
+        assertTrue(player.isExpanded)
+        assertEquals(0, seeks.size)
     }
 
     @Test
@@ -245,9 +229,10 @@ class CompactTransportBarTest {
     @Test
     @Config(qualifiers = "tr-w384dp-h832dp-xxhdpi")
     fun aStationOnTheAirIsLiveWithoutASeekBar() {
-        bar(info = samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Şimdi çalıyor", lengthMs = 0L, format = null, live = true))
+        bar(info = samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = null, live = true))
         compose.onNodeWithTag("bar-live", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText("Canlı yayın").assertIsDisplayed()
+        // 1.6.0: said once, under the station's name
+        compose.onNodeWithText("Canlı yayın", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("progress-timeline").assertDoesNotExist()
         // the live line in the waveform's place, as high: the card keeps its 84 dp
         assertEquals(84f, bounds("mini-player").let { it.bottom - it.top }.value, 0.5f)

@@ -1,5 +1,6 @@
 package app.nagmedar.ui.playback
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -132,10 +133,9 @@ class PlayerBarsTest {
         // full player's (and the card's sideways swipe's)
         compose.onNodeWithText("Ada Karan · Gece Mavisi").assertExists()
         compose.onNodeWithContentDescription("Önceki parça").assertDoesNotExist()
-        // 42 % of 4:18 played: the waveform says the time played and the length, and seeks
+        // 42 % of 4:18 played: the waveform says the time played and the length; 1.6.0: it only shows them
         compose.onNodeWithTag("mini-player-seek").assertContentDescriptionEquals("1:48 / 4:18")
-        compose.onNodeWithTag("mini-player-seek").performSemanticsAction(SemanticsActions.SetProgress) { it(0.5f) }
-        assertEquals(listOf(0.5f), actions.seeks)
+        compose.onNodeWithTag("mini-player-seek").assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
         compose.onNodeWithContentDescription("Karıştır").assertDoesNotExist()
         compose.onNodeWithContentDescription("Durdur").assertDoesNotExist()
     }
@@ -165,7 +165,8 @@ class PlayerBarsTest {
         compose.onRoot().performMouseInput { moveTo(Offset(-40f, -40f)) }
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Durdur").assertDoesNotExist()
-        compose.onNodeWithText("Ada Karan · Gece Mavisi · FLAC 24/96").assertExists()
+        // 1.6.0: without the format, which took the names' room
+        compose.onNodeWithText("Ada Karan · Gece Mavisi").assertExists()
     }
 
     @Test

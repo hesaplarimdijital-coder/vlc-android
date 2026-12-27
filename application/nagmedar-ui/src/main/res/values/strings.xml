@@ -589,8 +589,6 @@
     <string name="nag_queue_move_down">Move down</string>
     <string name="nag_queue_handle">%s: drag to move</string>
     <string name="nag_queue_empty_title">Nothing else is queued</string>
-    <string name="nag_queue_empty_desc">Choose “Add to queue” in a track\'s or an episode\'s menu.</string>
-    <string name="nag_queue_hint_touch">Swipe left: remove · Drag the handle: reorder · Long press: menu</string>
     <string name="nag_queue_removed">“%s” removed from the queue</string>
     <plurals name="nag_queue_cleared">
         <item quantity="one">%d item removed from the queue</item>
@@ -1118,9 +1116,6 @@
         <item quantity="other">%d minutes</item>
     </plurals>
     <string name="nag_music_forgotten">Not opened for a year</string>
-    <string name="nag_music_queue_shuffled">Shuffled</string>
-    <string name="nag_music_keys_play">play or pause</string>
-    <string name="nag_music_keys_jump">10 seconds</string>
     <string name="nag_list_two">%1$s and %2$s</string>
     <string name="nag_list_three">%1$s, %2$s and %3$s</string>
     <string name="nag_music_trace">Tracks played: %1$d of %2$d</string>
@@ -1230,7 +1225,7 @@
     <string name="nag_column_plays">Plays</string>
     <string name="nag_column_added">Added</string>
     <!-- S-1001: the desktop music view -->
-    <string name="nag_music_nothing_playing">Nothing plays. Choose a track: it shows here with its waveform.</string>
+    <string name="nag_music_nothing_playing">Nothing is playing</string>
     <string name="nag_music_waveform">Waveform</string>
     <string name="nag_music_position">%1$s of %2$s</string>
     <string name="nag_music_open_artist">Show the artist\'s tracks</string>

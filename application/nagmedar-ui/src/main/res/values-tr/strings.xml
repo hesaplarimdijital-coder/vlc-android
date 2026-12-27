@@ -589,8 +589,6 @@
     <string name="nag_queue_move_down">Aşağı taşı</string>
     <string name="nag_queue_handle">%s: sürükleyerek taşı</string>
     <string name="nag_queue_empty_title">Sırada başka bir şey yok</string>
-    <string name="nag_queue_empty_desc">Bir parçanın ya da bölümün menüsünden “Sıraya ekle”yi seçin.</string>
-    <string name="nag_queue_hint_touch">Sola kaydırma: kaldır · Tutamaçla sürükleme: sırala · Uzun basma: menü</string>
     <string name="nag_queue_removed">“%s” sıradan kaldırıldı</string>
     <plurals name="nag_queue_cleared">
         <item quantity="one">%d öğe sıradan kaldırıldı</item>
@@ -1112,9 +1110,6 @@
         <item quantity="other">%d dakika</item>
     </plurals>
     <string name="nag_music_forgotten">Bir yıldır açmadıkların</string>
-    <string name="nag_music_queue_shuffled">Karışık sıra</string>
-    <string name="nag_music_keys_play">çal ya da duraklat</string>
-    <string name="nag_music_keys_jump">10 saniye</string>
     <string name="nag_list_two">%1$s ve %2$s</string>
     <string name="nag_list_three">%1$s, %2$s ve %3$s</string>
     <string name="nag_music_trace">Çalınan parça: %1$d / %2$d</string>
@@ -1224,7 +1219,7 @@
     <string name="nag_column_plays">Çalınma</string>
     <string name="nag_column_added">Eklenme</string>
     <!-- S-1001: masaüstü müzik görünümü -->
-    <string name="nag_music_nothing_playing">Çalan bir şey yok. Bir parça seçin: dalga biçimiyle burada görünür.</string>
+    <string name="nag_music_nothing_playing">Çalan bir şey yok</string>
     <string name="nag_music_waveform">Dalga biçimi</string>
     <string name="nag_music_position">%1$s / %2$s</string>
     <string name="nag_music_open_artist">Sanatçının parçalarını göster</string>

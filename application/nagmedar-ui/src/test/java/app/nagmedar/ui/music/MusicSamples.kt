@@ -1,5 +1,9 @@
 package app.nagmedar.ui.music
 
+import app.nagmedar.audio.AbSide
+import app.nagmedar.audio.EngineState
+import app.nagmedar.audio.ReplayGainMode
+import app.nagmedar.audio.SignalPath
 import app.nagmedar.audio.Waveform
 import app.nagmedar.ui.stats.TrackStats
 import kotlin.math.PI
@@ -75,6 +79,27 @@ object MusicSamples {
             else -> null
         }
     }.toMap()
+
+    /** A 24/96 FLAC to the USB DAC, untouched: bit-perfect. */
+    val usbPath = SignalPath(
+        state = EngineState.Playing,
+        source = SignalPath.Source(1, "file:///music/neva.flac", "flac", "flac", 96_000, 2, 24, false, 498_000, 0, 0, false),
+        output = SignalPath.Output("usb", 96_000, 2, "s24", 24, true),
+        volume = 1.0,
+        crossfadeMs = 0,
+        replayGain = SignalPath.ReplayGainStage(ReplayGainMode.Off, 0.0, 0.0, true, false),
+        tempo = 1.0,
+        pitch = 0.0,
+        balance = 0.0,
+        mono = false,
+        dsp = listOf(SignalPath.DspStage("bypass", null, null, null, null, null)),
+        dspActive = false,
+        dspLevelDb = 0.0,
+        abSide = AbSide.A,
+        abGainDb = 0.0,
+        bitPerfect = true,
+        reason = SignalPath.Reason.None,
+    )
 
     /** A waveform that looks like music: verses, a louder chorus, a fade at the end. */
     val waveform: Waveform = Waveform(

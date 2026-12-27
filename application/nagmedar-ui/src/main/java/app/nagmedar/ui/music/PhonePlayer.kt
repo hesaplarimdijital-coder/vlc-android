@@ -72,7 +72,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -95,10 +94,12 @@ import app.nagmedar.ui.components.MenuEntry
 import app.nagmedar.ui.components.NagIconButton
 import app.nagmedar.ui.components.NagIcons
 import app.nagmedar.ui.components.PlayerShared
+import app.nagmedar.ui.components.PlayingName
 import app.nagmedar.ui.components.collectState
 import app.nagmedar.ui.components.focusRing
 import app.nagmedar.ui.components.nagClickable
 import app.nagmedar.ui.components.playerSharedElement
+import app.nagmedar.ui.components.rememberNameTurns
 import app.nagmedar.ui.components.stateBackground
 import app.nagmedar.ui.covers.CoverTrack
 import app.nagmedar.ui.covers.rememberCoverMenu
@@ -155,8 +156,9 @@ import org.videolan.vlc.media.PlaylistManager
  * (the lyrics, the visualiser, the sleep timer, the equaliser, the rating); the artwork large, settling back a little
  * while paused; the line of the lyrics being sung; the title with the artist and the album, and the button that puts
  * the track in a playlist; a slim timeline over a faint band of the waveform; the controls low, where one thumb reaches
- * them; under them where it plays (casting, the format and the output), sharing and the queue. Nothing in it is a word
- * that could wrap. The artwork swiped left plays the next track and right the previous; a pull down, or Back, closes
+ * them; under them where it plays (casting) and the format, which opens the signal path (1.6.0), sharing and the queue.
+ * 1.6.0: the names are whole: the title takes two lines where one does not hold it, the artist and the album stand under
+ * each other, and what is still too long scrolls ([PlayingName]). The artwork swiped left plays the next track and right the previous; a pull down, or Back, closes
  * the player: in the phone's expanding sheet ([LocalPlayerSheet]) the sheet's own drag and Back do, so that the
  * player goes down with the finger in one piece (1.0); 1.0.3: standing alone, the window it lies in pulls it as a sheet
  * ([WindowPlayer]). Held sideways, the artwork is on the left and the rest beside it. The artist and the album open their
@@ -206,6 +208,8 @@ fun PhonePlayer(
     /** S-804: the round button beside the title, which puts what plays in a playlist. */
     onAddToPlaylist: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    /** 1.6.0: the format opens the signal path. */
+    onSignalPath: (() -> Unit)? = null,
     /** The equaliser's page, from the menu. */
     onEqualizer: (() -> Unit)? = null,
     /** The player has the whole window: its backdrop goes on under the system's bars. */
@@ -321,7 +325,7 @@ fun PhonePlayer(
         val topRow: @Composable () -> Unit = {
             Row(Modifier.fillMaxWidth().padding(vertical = dimens.gapXs), verticalAlignment = Alignment.CenterVertically) {
                 NagIconButton(NagIcons.ChevronDown, stringResource(R.string.nag_player_close), onClose, modifier = Modifier.testTag("phone-player-close"))
-                Overline(from, Modifier.weight(1f).padding(horizontal = dimens.gapXs))
+                Overline(from, info.playing, Modifier.weight(1f).padding(horizontal = dimens.gapXs))
                 IconMenuButton(NagIcons.MoreVertical, stringResource(R.string.nag_more_actions), menu, modifier = Modifier.testTag("phone-player-more"))
             }
             // S-1302
@@ -337,7 +341,7 @@ fun PhonePlayer(
                 elapsed = ::playbackPositionMs,
             )
             // S-1104: the chapters of a podcast episode
-            ChapterStrip(info.chapters, info.lengthMs, progress, actions::stepChapter, actions::seekToMs)
+            ChapterStrip(info.chapters, info.lengthMs, progress, actions::stepChapter, actions::seekToMs, playing = info.playing)
             // the controls, low: the thumb's
             TransportControls(
                 playing = info.playing,
@@ -349,7 +353,7 @@ fun PhonePlayer(
                 repeatOne = repeatOne,
                 horizontalArrangement = Arrangement.SpaceBetween,
             )
-            BottomRow(info.format, actions, canCast || casting != null, casting, onShare)
+            BottomRow(info, actions, canCast || casting != null, casting, onShare, onSignalPath)
         }
         if (wide) {
             // 1.0.2: the top row across the window; under it the artwork as large as the height allows and the words
@@ -434,7 +438,7 @@ private class PlayerParts(
 
 /** "Albümden çalınıyor" over the album's name; "Şimdi çalıyor" alone when the queue does not say where from. */
 @Composable
-private fun Overline(from: PlaySource?, modifier: Modifier = Modifier) {
+private fun Overline(from: PlaySource?, playing: Boolean, modifier: Modifier = Modifier) {
     val colors = NagTheme.colors
     val label = when (from?.from) {
         PlayFrom.Album -> R.string.nag_player_from_album
@@ -449,7 +453,7 @@ private fun Overline(from: PlaySource?, modifier: Modifier = Modifier) {
             Text(stringResource(label), style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         } else {
             Text(stringResource(label), style = NagTheme.type.labelSmall, color = colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-            Text(name, style = NagTheme.type.bodyStrong, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            PlayingName(name, NagTheme.type.bodyStrong, colors.text, playing)
         }
     }
 }
@@ -582,7 +586,10 @@ private fun Stage(parts: PlayerParts, modifier: Modifier) {
     }
 }
 
-/** The title on one line with the artist and the album under it (links to their tracks), and the round "Listeye ekle…". */
+/**
+ * The title with the artist and the album under it (links to their tracks), and the round "Listeye ekle…". 1.6.0: the
+ * title on two lines where one does not hold it; still too long, it scrolls, and the line under it after it.
+ */
 @Composable
 private fun TitleRow(parts: PlayerParts) {
     val colors = NagTheme.colors
@@ -594,22 +601,24 @@ private fun TitleRow(parts: PlayerParts) {
             animationSpec = NagTheme.motion.standard(NagMotion.MEDIUM),
             label = "title",
         ) { (title, artist, album) ->
+            val turns = rememberNameTurns()
             Column {
-                Text(
+                PlayingName(
                     title,
                     style = if (parts.big) NagTheme.type.display.copy(fontSize = NagTheme.type.size(BIG_TITLE_SP), lineHeight = NagTheme.type.size(BIG_TITLE_SP * 1.25f)) else NagTheme.type.headline,
                     color = colors.text,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    playing = parts.info.playing,
                     // 1.0.3: on a phone it flies from the mini player's title as the player opens
                     modifier = Modifier.playerSharedElement(PlayerShared.Title).testTag("phone-title"),
+                    lines = 2,
+                    turns = turns,
                 )
                 val words = if (parts.big) {
                     NagTheme.type.body.copy(fontSize = NagTheme.type.size(BIG_ARTIST_SP), lineHeight = NagTheme.type.size(BIG_ARTIST_SP * 1.35f))
                 } else {
                     NagTheme.type.body
                 }
-                PlayingArtistAlbum(parts.info.copy(artist = artist, album = album), parts.links, words)
+                PlayingArtistAlbum(parts.info.copy(title = title, artist = artist, album = album), parts.links, words, turns)
             }
         }
         parts.onAddToPlaylist?.let { add ->
@@ -646,47 +655,23 @@ private fun RoundIconButton(icon: ImageVector, contentDescription: String, onCli
 }
 
 /**
- * Where it plays and what else: the cast button (S-1302) and the format and the output on the left; the sleep timer's
- * time while it runs (S-1007), sharing and the queue on the right.
+ * Where it plays and what else: the cast button (S-1302) and the format on the left (1.6.0: the file's alone; a tap
+ * opens the signal path, which has the output); the sleep timer's time while it runs (S-1007), sharing and the queue on
+ * the right.
  */
 @Composable
-private fun BottomRow(format: String?, actions: PlayerBarActions, cast: Boolean, casting: CastDevice?, onShare: (() -> Unit)?) {
-    val colors = NagTheme.colors
+private fun BottomRow(info: NowPlayingInfo, actions: PlayerBarActions, cast: Boolean, casting: CastDevice?, onShare: (() -> Unit)?, onSignalPath: (() -> Unit)?) {
     val dimens = NagTheme.dimens
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (cast) CastButton(casting, actions::cast)
-        // 1.0.1: on one line where it fits; on a phone's width the source over the output, each whole, instead of
-        // "FLAC 16/44.1 · AAudi…"
-        BoxWithConstraints(Modifier.weight(1f).padding(horizontal = dimens.gapXs)) {
-            val text = format.orEmpty()
-            val style = NagTheme.type.mono
-            val measurer = rememberTextMeasurer()
-            val width = constraints.maxWidth
-            val fits = remember(text, style, width, measurer) {
-                measurer.measure(text, style, softWrap = false, maxLines = 1).size.width <= width
-            }
-            Text(
-                if (fits) text else formatOnTwoLines(text),
-                style = style,
-                color = colors.textTertiary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("phone-format"),
-            )
+        Box(Modifier.weight(1f).padding(horizontal = dimens.gapXs)) {
+            if (info.format != null) FormatMark(info.format, info.bitPerfect, onSignalPath, Modifier.testTag("phone-format"))
         }
         SleepTimerButton(onlyWhileRunning = true)
         if (onShare != null) NagIconButton(NagIcons.Share, stringResource(R.string.nag_player_share), onShare, modifier = Modifier.testTag("phone-share"))
         NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, shortcut = ShortcutId.PlayQueue)
     }
 }
-
-/**
- * The player's format line on two lines (1.0.1): the source on the first, how it is played on the
- * second ("FLAC 16/44.1" over "AAudio · 48 kHz · Bit-perfect"); a line without parts stays as it is.
- */
-internal fun formatOnTwoLines(format: String): String = format.replaceFirst(FORMAT_SEPARATOR, "\n")
-
-private const val FORMAT_SEPARATOR = " · "
 
 /** How small the artwork settles while paused. */
 private const val PAUSED_SCALE = 0.88f
@@ -778,6 +763,8 @@ fun PhonePlayerHost(
     // S-804, S-808: the playlists' and the rating's windows
     var adding by remember { mutableStateOf(false) }
     var rating by remember { mutableStateOf(false) }
+    // 1.6.0: the signal path's, from the format
+    var signalPath by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val track = remember(media) { media.toTrack(null) }
     val coverMenu = rememberCoverMenu(remember(media) { CoverTrack.of(media) })
@@ -807,6 +794,7 @@ fun PhonePlayerHost(
                 rating = key?.let { stats[it]?.rating ?: 0 },
                 chapters = rememberPlayingChapters(),
                 rate = playbackRate(),
+                bitPerfect = path?.bitPerfect == true,
             ),
             progress = { progress },
             waveform = waveform,
@@ -841,11 +829,13 @@ fun PhonePlayerHost(
             onAddToPlaylist = { adding = true },
             onShare = { share(context, scope, media) },
             onEqualizer = onEqualizer,
+            onSignalPath = { signalPath = true },
             edgeToEdge = fullWindow,
             captionAbove = captionAbove,
         )
     }
     if (adding) AddToPlaylistHost(listOf(track), scope) { adding = false }
+    if (signalPath && path != null) SignalPathDialog(path) { signalPath = false }
     if (rating && key != null) RatingDialog(listOf(track), stats, onRate = { stars -> TrackStatsIndex.rate(context, key, stars) }, onDismiss = { rating = false })
 }
 

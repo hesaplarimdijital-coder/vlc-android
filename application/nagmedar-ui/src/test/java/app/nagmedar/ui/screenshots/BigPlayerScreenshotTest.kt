@@ -122,11 +122,11 @@ class BigPlayerScreenshotTest {
     fun phoneBarRadio() = phone(
         "player-bar-phone-radio-light",
         ThemeMode.Light,
-        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Şimdi çalıyor", lengthMs = 0L, format = "AAC 128", live = true),
+        samplePlayerInfo.copy(title = "Nağme FM", subtitle = "Canlı yayın", lengthMs = 0L, format = "AAC 128", live = true),
         null,
     )
 
-    /** The narrowest phone with the largest text: the words shrink to an ellipsis, nothing else gives. */
+    /** The narrowest phone with the largest text: the names scroll (at rest here, softly cut), nothing else gives. */
     @Test @Config(qualifiers = "tr-w320dp-h640dp-xhdpi")
     fun phoneBarNarrowLargeText() = phone("player-bar-phone-narrow-large-light", ThemeMode.Light, samplePlayerInfo, Color(0xFFF1C40F), fontScale = 2f)
 }

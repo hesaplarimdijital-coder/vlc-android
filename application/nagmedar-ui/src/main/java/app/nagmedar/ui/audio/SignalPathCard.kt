@@ -89,7 +89,7 @@ fun SignalPathCard(
 
 /** The stages, one under the other on a line from the source to the output. */
 @Composable
-private fun PathStages(rows: List<PathRow>) {
+internal fun PathStages(rows: List<PathRow>) {
     val colors = NagTheme.colors
     Column(Modifier.fillMaxWidth()) {
         rows.forEachIndexed { i, row ->
