@@ -3,6 +3,7 @@ package app.nagmedar.ui.auto
 import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.music.MusicGroup
 import app.nagmedar.ui.music.MusicLibrary
 import app.nagmedar.ui.music.MusicView
@@ -22,7 +23,6 @@ import app.nagmedar.ui.podcast.ParsedEpisode
 import app.nagmedar.ui.podcast.ParsedFeed
 import app.nagmedar.ui.podcast.PodcastHit
 import app.nagmedar.ui.podcast.addressKeys
-import app.nagmedar.ui.podcast.leftAtItsEnd
 import app.nagmedar.ui.radio.DirectoryCountry
 import app.nagmedar.ui.radio.DirectoryLanguage
 import app.nagmedar.ui.radio.DirectoryTag

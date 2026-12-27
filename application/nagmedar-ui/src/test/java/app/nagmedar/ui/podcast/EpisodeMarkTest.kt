@@ -7,6 +7,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.nagmedar.data.NagmedarDatabase
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -169,6 +171,39 @@ class EpisodeMarkTest {
         play(300_000, 330_000)
         leave()
         assertFinished("its middle heard again")
+    }
+
+    private fun newCount() = runBlocking { dao.summaries().first() }.single().newCount
+
+    /** The show's "Dinlenmemiş", over the rows as Room gives them. */
+    private fun unplayed() = EpisodeListing.of(dao.episodeList(row().feedId), EpisodeView(EpisodeFilter.Unplayed)).episodes.map { it.id }
+
+    /** As a version before left it: heard to its end, its mark gone. It is not unplayed anywhere, and nothing is written of it. */
+    @Test
+    fun oneFinishedInAVersionBeforeIsNeitherUnplayedNorNew() {
+        assertEquals(1, newCount())
+        dao.savePosition(id, LENGTH * 95 / 100 - 1, false)
+        assertEquals("short of its end", 1, newCount())
+        assertEquals(listOf(id), unplayed())
+        dao.savePosition(id, LENGTH * 95 / 100, false)
+        assertEquals(0, newCount())
+        assertEquals(emptyList<Long>(), unplayed())
+        // the mark downloads are deleted by is as it was
+        assertFalse(row().played)
+        assertEquals(0L, row().playedAt)
+    }
+
+    /** Marked unplayed by hand it is, whatever its place was; one left in the middle keeps its place. */
+    @Test
+    fun oneMarkedUnplayedIsUnplayedAndNewAgain() {
+        dao.savePosition(id, 598_000, true)
+        dao.setPlayed(id, false)
+        assertEquals(1, newCount())
+        assertEquals(listOf(id), unplayed())
+        assertEquals(0L, row().positionMs)
+        dao.savePosition(id, 60_000, true)
+        dao.setPlayed(id, false)
+        assertEquals(60_000L, row().positionMs)
     }
 
     private companion object {

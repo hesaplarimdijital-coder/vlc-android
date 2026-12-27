@@ -5,6 +5,7 @@ import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.playback.PlayButton
 import app.nagmedar.ui.playback.PlaybackRules
 import java.util.Calendar
@@ -109,13 +110,6 @@ data class PreviewUi(val hit: PodcastHit, val subscribing: SubscribeUi? = null, 
 data class PagePlaying(val episodeId: Long, val playing: Boolean, val positionMs: Long = 0, val lengthMs: Long = 0) {
     fun listening() = Listening(positionMs, lengthMs, playing)
 }
-
-/**
- * 1.6.0: whether the place kept of an episode is where one counts as played: one heard to its end by a version before,
- * which took the mark away again, or marked unplayed since. A press starts it from its beginning
- * ([PlaybackRules.startMs]), so it is not one left in the middle, nor a new one.
- */
-internal val PodcastEpisode.leftAtItsEnd: Boolean get() = PlaybackRules.isPlayed(positionMs, durationMs, outroSeconds = 0)
 
 /**
  * 1.6.0: the episode a show's page offers with one button: the one the player has ([loaded]), else the one left in the

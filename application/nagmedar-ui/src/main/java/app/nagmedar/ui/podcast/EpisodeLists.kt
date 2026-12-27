@@ -7,6 +7,7 @@ import app.nagmedar.data.DownloadState
 import app.nagmedar.data.PodcastEpisode
 import app.nagmedar.data.PodcastFeed
 import app.nagmedar.data.PodcastFeedSummary
+import app.nagmedar.data.leftAtItsEnd
 import app.nagmedar.ui.auto.CarPodcasts
 import app.nagmedar.ui.playback.PlaybackRules
 import app.nagmedar.ui.search.foldForSearch
@@ -20,7 +21,7 @@ enum class EpisodeFilter {
 
     fun takes(episode: PodcastEpisode): Boolean = when (this) {
         All -> true
-        Unplayed -> !episode.played
+        Unplayed -> !episode.played && !episode.leftAtItsEnd
         Downloaded -> episode.downloadState == DownloadState.DONE
     }
 }
