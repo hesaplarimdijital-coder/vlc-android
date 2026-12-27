@@ -1,0 +1,284 @@
+3129 W/dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=6 --zip-location=/data/app/~~2EMPCWQiXOavUsrJqW9KGg==/app.nagmedar.debug-Ug1a5pvZ6JVQyujpuvZIIQ==/base.apk --oat-fd=7 --oat-location=/data/app/~~2EMPCWQiXOavUsrJqW9KGg==/app.nagmedar.debug-Ug1a5pvZ6JVQyujpuvZIIQ==/oat/x86_64/base.odex --output-vdex-fd=8 --swap-fd=9 --class-loader-context-fds=10:11 --class-loader-context=PCL[]{PCL[/system_ext/framework/androidx.window.extensions.jar]#PCL[/system_ext/framework/androidx.window.sidecar.jar]} --classpath-dir=/data/app/~~2EMPCWQiXOavUsrJqW9KGg==/app.nagmedar.debug-Ug1a5pvZ6JVQyujpuvZIIQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:37 --runtime-arg -Xhidden-api-policy:enabled --assume-value=Landroid/os/Build$VERSION;->SDK_INT:37 --no-allow-profile-code --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:app.nagmedar.debug,app-version-name:1.6.0,app-version-code:14010608,art-version:370546200
+1200 W/VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain app.nagmedar.debug
+3889 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+3889 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+3889 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+3889 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+3889 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+3889 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+3889 W/HWUI: Unknown dataspace 0
+3889 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+626 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+3889 W/VLC: [00007fa851627a30/13ce] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851637870/13d2] libvlc access: cannot insert stream filter record
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3889 W/VLC: [00007fa85162b270/13d3] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851637870/13d4] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851627a30/13d5] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa8516371b0/13d7] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85162b270/13d9] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851637870/13da] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851627a30/13db] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa8516371b0/13dc] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85162b270/13dd] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa851637870/13de] libvlc access: cannot insert stream filter record
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3889 W/VLC: [00007fa851627a30/13df] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85162b270/13e1] libvlc access: cannot insert stream filter record
+626 E/NotificationService: Package enqueue rate is 5.083131. Shedding 0|app.nagmedar.debug|43|null|10234. package=app.nagmedar.debug
+3889 W/VLC: [00007fa85163ec50/13e7] libvlc access: cannot insert stream filter record
+3889 W/AndroidMedialib: type=1400 audit(0.0:24): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/VLC: [00007fa85163e230/13ea] libvlc access: cannot insert stream filter record
+3889 W/AndroidMedialib: type=1400 audit(0.0:25): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:26): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/VLC: [00007fa8516402d0/13ec] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163e230/13ee] libvlc access: cannot insert stream filter record
+3889 W/AndroidMedialib: type=1400 audit(0.0:27): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/VLC: [00007fa8516402d0/13f0] libvlc access: cannot insert stream filter record
+3889 W/AndroidMedialib: type=1400 audit(0.0:28): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/VLC: [00007fa85163e230/13f4] libvlc access: cannot insert stream filter record
+3889 W/AndroidMedialib: type=1400 audit(0.0:29): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/VLC: [00007fa8516402d0/13f6] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa8516402d0/13f8] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163db70/13fa] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa8516402d0/13fd] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163db70/1406] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163e230/140c] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163cbb0/140f] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163e230/1411] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163cbb0/1414] libvlc access: cannot insert stream filter record
+3889 W/VLC: [00007fa85163e230/1416] libvlc access: cannot insert stream filter record
+3889 E/VLC: [00007fa85163bad0/1418] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+3889 E/VLC: [00007fa68165c590/1418] libvlc input: Your media can't be opened
+3889 E/VLC: [00007fa68165c590/1418] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+3889 W/VLC: [00007fa851642d90/1419] libvlc access: cannot insert stream filter record
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3889 E/VLC: [00007fa85163bad0/141a] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+3889 E/VLC: [00007fa68165c590/141a] libvlc input: Your media can't be opened
+3889 E/VLC: [00007fa68165c590/141a] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+3889 W/VLC: [00007fa851642d90/141b] libvlc access: cannot insert stream filter record
+3889 W/VLC/medialibrary: [T#140350383423680] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+3889 W/AndroidMedialib: type=1400 audit(0.0:54): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:55): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:56): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:57): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:58): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:82): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:83): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:84): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:85): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+3889 W/AndroidMedialib: type=1400 audit(0.0:86): avc:  denied  { link } for  name="cover.jpg" dev="fuse" ino=106613 scontext=u:r:untrusted_app:s0:c234,c256,c512,c768 tcontext=u:object_r:fuse:s0 tclass=file permissive=0 app=app.nagmedar.debug
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+3889 W/.nagmedar.debug: Suspending all threads took: 17.317ms
+626 W/ActivityTaskManager: Force removing ActivityRecord{196047971 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t9 f}}: app died, no saved state
+626 W/InputDispatcher: channel 'fefdd57 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+626 E/InputDispatcher: channel 'fefdd57 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Channel is unrecoverably broken and will be disposed!
+626 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+626 W/WindowManager: Exception thrown during dispatchAppVisibility Window{fefdd57 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+626 E/WindowOrganizerController: Attempting to externally change a non-organized container: Task{44fb1a7 #9 type=standard A=10234:app.nagmedar.debug}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@40fe1c0
+626 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+626 W/ActivityTaskManager: Force removing ActivityRecord{233822457 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity t10 f}}: app died, no saved state
+626 W/InputDispatcher: channel 'd45acf0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Consumer closed input channel or an error occurred.  events=0x9
+626 E/InputDispatcher: channel 'd45acf0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity' ~ Channel is unrecoverably broken and will be disposed!
+626 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+626 W/ActivityTaskManager: Unable to send transaction to client proc app.nagmedar.debug: no app thread
+626 W/WindowManager: Exception thrown during dispatchAppVisibility Window{d45acf0 u0 app.nagmedar.debug/app.nagmedar.ui.NagmedarActivity EXITING}
+626 E/WindowOrganizerController: Attempting to externally change a non-organized container: Task{47e2792 #10 type=standard A=10234:app.nagmedar.debug}={handlePackageUpdate:false,} playercount=2 taskorg=android.window.ITaskOrganizer$Stub$Proxy@40fe1c0
+5709 W/.nagmedar.debug: Unexpected CPU variant for x86: x86_64.
+5709 W/.nagmedar.debug: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, pantherlake, default
+5709 E/VLC/LibVLC/Util: WARNING: Can't find shared library
+5709 W/VLC/LibVLC/Util: WARNING: Unable to read libvlcjni.so; cannot check device ABI!
+5709 W/HWUI: Unknown dataspace 0
+5709 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+5709 W/HWUI: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+5709 W/libc: Access denied finding property "vendor.mesa.virtgpu.kumquat"
+5709 E/SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[NagmedarActivity]#0) as ready
+5709 E/SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[NagmedarActivity]#1) as ready
+626 W/PackageConfigPersister: App-specific configuration not found for packageName: app.nagmedar.debug and userId: 0
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+5709 W/VLC: [00007fa8516385f0/1996] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/1997] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa8516385f0/1999] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/199a] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/199b] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/199d] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/199e] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/199f] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/19a1] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/19a2] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/19a4] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19a5] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa851634270/19ad] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19ae] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/19af] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/19b0] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/19b1] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19b5] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/19b6] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/19b8] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/19b9] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19ba] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/19bb] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/19bc] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/19bd] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19be] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/19bf] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851639eb0/19c0] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851634270/19c1] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163c070/19c2] libvlc access: cannot insert stream filter record
+5709 E/VLC: [00007fa8516385f0/19c3] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+5709 E/VLC: [00007fa6816a4a10/19c3] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a4a10/19c3] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851639eb0/19c4] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 E/VLC: [00007fa8516385f0/19c5] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+5709 E/VLC: [00007fa6816a4a10/19c5] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a4a10/19c5] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851639eb0/19c6] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+5709 W/VLC: [00007fa8516385f0/1a52] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a53] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa851632f50/1a55] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a56] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1a57] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a58] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a59] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a5a] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1a5b] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a5c] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a5d] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a5e] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa8516385f0/1a5f] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a61] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a64] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a65] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1a66] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a68] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a69] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a6a] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1a6b] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a6c] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a6d] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a6e] libvlc access: cannot insert stream filter record
+626 E/NotificationService: Package enqueue rate is 6.169371. Shedding 0|app.nagmedar.debug|43|null|10234. package=app.nagmedar.debug
+5709 W/VLC: [00007fa8516385f0/1a6f] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a70] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1a71] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851641ef0/1a72] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1a73] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1a74] libvlc access: cannot insert stream filter record
+5709 E/VLC: [00007fa851632f50/1a75] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+5709 E/VLC: [00007fa6816a3a00/1a75] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a3a00/1a75] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851641ef0/1a76] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 E/VLC: [00007fa851632f50/1a77] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+5709 E/VLC: [00007fa6816a3a00/1a77] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a3a00/1a77] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851641ef0/1a78] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+5709 W/VLC: [00007fa8516385f0/1b15] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b16] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa85162ef30/1b17] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b18] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b19] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b1a] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1b1b] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b1c] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b1d] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b1e] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1b1f] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b20] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa85162ef30/1b21] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b22] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1b23] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b24] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b25] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b26] libvlc access: cannot insert stream filter record
+626 E/NotificationService: Package enqueue rate is 5.2170577. Shedding 0|app.nagmedar.debug|43|null|10234. package=app.nagmedar.debug
+5709 W/VLC: [00007fa8516385f0/1b27] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b28] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b29] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b2a] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1b2b] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b2c] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b2d] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b2e] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa8516385f0/1b2f] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851633df0/1b30] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1b31] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851632f50/1b32] libvlc access: cannot insert stream filter record
+5709 E/VLC: [00007fa8516385f0/1b33] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+5709 E/VLC: [00007fa6816a7a40/1b33] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a7a40/1b33] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851633df0/1b34] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 E/VLC: [00007fa8516385f0/1b35] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+5709 E/VLC: [00007fa6816a7a40/1b35] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa6816a7a40/1b35] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa851633df0/1b36] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
+5709 W/VLC: [00007fa85163a0f0/1bcd] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1bce] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa85163a0f0/1bcf] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1bd0] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1bd1] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162ef30/1bd2] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1bd3] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1bd4] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1bd5] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1bd6] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851642370/1bd7] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1bd8] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 W/VLC: [00007fa851642370/1bd9] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1bda] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851642370/1bdb] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1bdc] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1bdd] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1bde] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851642370/1bdf] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1be0] libvlc access: cannot insert stream filter record
+626 E/NotificationService: Package enqueue rate is 6.104258. Shedding 0|app.nagmedar.debug|43|null|10234. package=app.nagmedar.debug
+5709 W/VLC: [00007fa851637bd0/1be1] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1be2] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851642370/1be3] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1be4] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1be5] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1be6] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851642370/1be7] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85163a0f0/1be8] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa851637bd0/1be9] libvlc access: cannot insert stream filter record
+5709 W/VLC: [00007fa85162e3f0/1bea] libvlc access: cannot insert stream filter record
+5709 E/VLC: [00007fa851642370/1beb] libvlc access: cannot open file /storage/emulated/0/Android/obb/ (Permission denied)
+5709 E/VLC: [00007fa68166a670/1beb] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa68166a670/1beb] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/obb/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/obb/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa85163a0f0/1bec] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+5709 E/VLC: [00007fa851637bd0/1bed] libvlc access: cannot open file /storage/emulated/0/Android/data/ (Permission denied)
+5709 E/VLC: [00007fa68166a670/1bed] libvlc input: Your media can't be opened
+5709 E/VLC: [00007fa68166a670/1bed] libvlc input: VLC is unable to open the MRL 'file:///storage/emulated/0/Android/data/'. Check the log for details.
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:342 checkFolder Failed to browse file:///storage/emulated/0/Android/data/: Failed to browse network directory: Unknown error: I/O error
+5709 W/VLC: [00007fa85162e3f0/1bee] libvlc access: cannot insert stream filter record
+5709 W/VLC/medialibrary: [T#140350611579072] ../src/discoverer/FsDiscoverer.cpp:395 checkFolder Creation of a folder failed: Request [INSERT INTO Folder(path, name, parent_id, device_id, is_removable, is_public) VALUES(?, ?, ?, ?, ?, ?)] aborted due to constraint violation (UNIQUE constraint failed: Folder.path, Folder.device_id). Assuming it was banned
+626 W/ActivityManager: Skipping manifest association check for null package. SourceUid: 10234, SourcePkg: null, TargetUid: 10234, TargetPkg: app.nagmedar.debug
