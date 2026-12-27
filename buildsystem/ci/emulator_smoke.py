@@ -966,42 +966,65 @@ class Smoke:
     def settings_pass(self, full=True):
         s = self.strings[self.lang]
         if not self.open_label(s["nag_nav_settings"]):
-            self.warnings.append("[%s] Settings not found in the UI" % self.cur_pass)
+            self.check("Settings is found", False, "no '%s' in the UI" % s["nag_nav_settings"])
             return
         self.step("Settings")
         if full:
             self.scroll_page("Settings", 24 if self.cur_pass == "tablet-en" else 10)
-        for key, title in (("nag_eq_open", "Equaliser"), ("nag_settings_about", "About"),
-                           ("nag_settings_classic_settings", "Classic settings")):
-            if not full or key not in s:
+        if not full:
+            return
+        # the equaliser's control needs the engine (arm64 only): told when it is missing, no failure
+        if self.open_by_scrolling(s["nag_eq_open"]):
+            self.step("Open Equaliser")
+            self.key(4)
+            self.step("Back from Equaliser")
+        else:
+            self.warnings.append("[%s] no '%s' control found in Settings" % (self.cur_pass, s["nag_eq_open"]))
+        # 1.5.0's walk: the buttons by their own words (up to then the card's title "About" was tapped, which opens nothing),
+        # and the page looked for: gone from Settings when it opened, back on it after Back
+        on_settings = lambda ns: self.find(ns, s["nag_settings_first_run_again"]) or self.find(ns, s["nag_about_open"])
+        for key, title, tag in (("nag_about_open", "About", "about-libraries"), ("nag_prefs_title", "All settings", "all-settings")):
+            if not self.check("Settings has '%s'" % s[key], self.open_by_scrolling(s[key])):
                 continue
-            if self.open_by_scrolling(s[key]):
-                self.step("Open " + title)
+            nodes = self.step("Open " + title)
+            nodes, opened = self.wait_for(lambda ns: self.by_id(ns, tag), 6)
+            if self.check("'%s' opens its page" % s[key], bool(opened), "" if opened else "still on Settings: %s" % bool(on_settings(nodes))):
                 self.key(4)
-                self.step("Back from " + title)
-            else:
-                self.warnings.append("[%s] no '%s' control found in Settings" % (self.cur_pass, s[key]))
+                nodes = self.step("Back from " + title)
+                nodes, back = self.wait_for(on_settings, 6)
+                self.check("Back from '%s' shows Settings" % s[key], bool(back))
 
     def open_by_scrolling(self, label):
-        """Scrolls the page down from its top until [label] shows and taps it. 1.0.3: False once two swipes in a row left
-        the page as it was (its end): a control this build does not have (the equaliser, without the engine on an
-        x86_64 emulator) cost 30 swipes, three minutes of every Settings pass."""
-        self.scroll_to_top()
+        """Taps [label] on the page: where it stands when it is in sight, else looked for from the page's top down. 1.0.3:
+        False once two swipes in a row left the page as it was (its end): a control this build does not have (the
+        equaliser, without the engine on an x86_64 emulator) cost 30 swipes, three minutes of every Settings pass. Tapped
+        only clear of the window's foot: a page runs on behind the system's buttons, and a label found there is under Back
+        or Home (1.5.0's walk left the app that way on API 37, and nothing said so)."""
         nodes = self.nodes(self.dump())
+        if not self.find(nodes, label):
+            self.scroll_to_top()
+            nodes = self.nodes(self.dump())
         prev, still = None, 0
-        for _ in range(30):
+        for _ in range(40):
+            w, h = self.screen_size(nodes)
             n = self.find(nodes, label)
-            if n:
-                self.tap(n)
-                return True
             sig = self.app_signature(nodes)
             still = still + 1 if sig == prev else 0
-            if still >= 2:
-                return False
             prev = sig
-            self.swipe_up(nodes)
+            if n and (h * 0.10 < n.center[1] < h * 0.85 or (still and h * 0.10 < n.center[1] < h * 0.93)):
+                self.tap(n)
+                return True
+            if still >= 2:
+                break
+            if n:
+                # in sight, at the edge: moved towards the middle by a drag, no fling
+                far = int(h * 0.25) * (1 if n.center[1] > h * 0.5 else -1)
+                self.glass_drag(w // 2, h // 2 + far // 2, h // 2 - far // 2)
+            else:
+                self.swipe_up(nodes)
             time.sleep(0.5)
             nodes = self.nodes(self.dump())
+        self.step("'%s' not found: where the search ended" % label)
         return False
 
     @staticmethod
@@ -2137,13 +2160,14 @@ class Smoke:
         self.open_label(s["nag_nav_settings"])
         # the first run again, with media access granted and test files to scan
         if self.open_by_scrolling(s["nag_settings_first_run_again"]):
-            self.step("Show the first run again")
+            nodes = self.step("Show the first run again")
+            self.check("Settings shows the first-run steps again", any(x.text.strip() == s["nag_fr_skip"] for x in self.app_nodes(nodes)))
             self.first_run_walk("First run again")
             time.sleep(8)
             self.step("After the scan")
             self.music_after_restart()
         else:
-            self.warnings.append("[phone-en] 'first run again' not found in Settings")
+            self.check("Settings has '%s'" % s["nag_settings_first_run_again"], False)
         self.library_ready = True
         self.visit_destinations("Reopen")
         self.phone_player()
@@ -2169,7 +2193,8 @@ class Smoke:
         if any(x.text.strip() == s["nag_fr_skip"] for x in nodes):
             self.first_run_walk("First run with the media")
         elif self.open_label(s["nag_nav_settings"]) and self.open_by_scrolling(s["nag_settings_first_run_again"]):
-            self.step("Show the first run again")
+            nodes = self.step("Show the first run again")
+            self.check("Settings shows the first-run steps again", any(x.text.strip() == s["nag_fr_skip"] for x in self.app_nodes(nodes)))
             self.first_run_walk("First run again")
         else:
             self.warnings.append("[%s] the first run could not be shown again: the scan is left to the app" % self.cur_pass)
