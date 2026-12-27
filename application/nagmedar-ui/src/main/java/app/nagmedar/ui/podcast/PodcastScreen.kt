@@ -53,8 +53,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -400,9 +400,9 @@ private fun PageHead(
 ) {
     val gap = NagTheme.dimens.gapM
     Layout(
-        contents = listOf({ PageTabs(tab, count, actions) }, field, more ?: {}, { HorizontalRule() }),
+        contents = listOf({ HorizontalRule() }, { PageTabs(tab, count, actions) }, field, more ?: {}),
         modifier = Modifier.fillMaxWidth().padding(bottom = NagTheme.dimens.gapS),
-    ) { (tabs, fields, menus, rules), constraints ->
+    ) { (rules, tabs, fields, menus), constraints ->
         val loose = Constraints()
         val side = margin.roundToPx()
         val space = gap.roundToPx()
@@ -422,9 +422,9 @@ private fun PageHead(
         val line = maxOf(strip.height, menu?.height ?: 0, if (inLine) entry.height + space else 0) + rule.height
         val height = if (inLine) line else line + space + entry.height
         layout(constraints.maxWidth, height) {
-            // the chosen tab's mark lies on the rule
-            strip.placeRelative(side - inset, line - strip.height)
+            // the chosen tab's mark lies on the rule, over it
             rule.placeRelative(side, line - rule.height)
+            strip.placeRelative(side - inset, line - strip.height)
             menu?.placeRelative(side + width - menu.width + MenuInset.roundToPx(), (line - rule.height - menu.height) / 2)
             if (inLine) {
                 entry.placeRelative(side + width - menuRoom - fieldWidth, (line - rule.height - entry.height) / 2)
@@ -466,8 +466,10 @@ private fun PageTab(name: String, count: Int?, selected: Boolean, onClick: () ->
             .padding(horizontal = TabInset)
             .drawBehind {
                 if (!selected) return@drawBehind
+                // its top corners round, as the Music page's
                 val line = 3.dp.toPx()
-                drawRoundRect(colors.accent, Offset(0f, size.height - line), Size(size.width, line * 2), CornerRadius(line))
+                val corner = CornerRadius(line)
+                drawPath(Path().apply { addRoundRect(RoundRect(0f, size.height - line, size.width, size.height, topLeftCornerRadius = corner, topRightCornerRadius = corner)) }, colors.accent)
             },
         contentAlignment = Alignment.Center,
     ) {
