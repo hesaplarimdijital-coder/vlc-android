@@ -1,0 +1,2 @@
+::warning title=Emulator: the system's ANR (play-state-episode, step 1)::com.google.android.gms.persistent Reason: executing service com.google.android.gms/com.google.android.location.network.NetworkLocationService, waited 22018ms
+::notice title=Emulator Ekran görüntüleri ve rapor::passed: 17 steps, 0 crash/ANR, 0 StrictMode, 0/11 checks failed, 1 system ANR/crash, 0 warnings, 31 min. Evidence: branch ci/emulator-api37.0-play-state-episode, report.md

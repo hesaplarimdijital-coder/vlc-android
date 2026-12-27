@@ -1,0 +1,294 @@
+{
+ "verdict": "passed",
+ "steps": [
+  {
+   "n": 1,
+   "pass": "play-state-episode",
+   "title": "Launch (the walk's media pushed)",
+   "status": "ok",
+   "shot": "shots/001-play-state-episode-launch-the-walk-s-media-pushed.png",
+   "dump": "dumps/001-play-state-episode-launch-the-walk-s-media-pushed.xml",
+   "changed": true,
+   "seconds": 10.2,
+   "note": ""
+  },
+  {
+   "n": 2,
+   "pass": "play-state-episode",
+   "title": "First run with the media step 1 (Continue)",
+   "status": "ok",
+   "shot": "shots/002-play-state-episode-first-run-with-the-media-step-1-continue.png",
+   "dump": "dumps/002-play-state-episode-first-run-with-the-media-step-1-continue.xml",
+   "changed": true,
+   "seconds": 7.8,
+   "note": ""
+  },
+  {
+   "n": 3,
+   "pass": "play-state-episode",
+   "title": "First run with the media step 2 (Continue \u00b7 2 sources)",
+   "status": "ok",
+   "shot": "shots/003-play-state-episode-first-run-with-the-media-step-2-continue-2-sourc.png",
+   "dump": "dumps/003-play-state-episode-first-run-with-the-media-step-2-continue-2-sourc.xml",
+   "changed": true,
+   "seconds": 8.4,
+   "note": ""
+  },
+  {
+   "n": 4,
+   "pass": "play-state-episode",
+   "title": "First run with the media step 3 (Continue)",
+   "status": "ok",
+   "shot": "shots/004-play-state-episode-first-run-with-the-media-step-3-continue.png",
+   "dump": "dumps/004-play-state-episode-first-run-with-the-media-step-3-continue.xml",
+   "changed": true,
+   "seconds": 7.7,
+   "note": ""
+  },
+  {
+   "n": 5,
+   "pass": "play-state-episode",
+   "title": "First run with the media step 4 (Start)",
+   "status": "ok",
+   "shot": "shots/005-play-state-episode-first-run-with-the-media-step-4-start.png",
+   "dump": "dumps/005-play-state-episode-first-run-with-the-media-step-4-start.xml",
+   "changed": true,
+   "seconds": 12.3,
+   "note": ""
+  },
+  {
+   "n": 6,
+   "pass": "play-state-episode",
+   "title": "After the scan",
+   "status": "ok",
+   "shot": "shots/006-play-state-episode-after-the-scan.png",
+   "dump": "dumps/006-play-state-episode-after-the-scan.xml",
+   "changed": false,
+   "seconds": 7.2,
+   "note": ""
+  },
+  {
+   "n": 7,
+   "pass": "play-state-episode",
+   "title": "Music",
+   "status": "ok",
+   "shot": "shots/007-play-state-episode-music.png",
+   "dump": "dumps/007-play-state-episode-music.xml",
+   "changed": false,
+   "seconds": 7.4,
+   "note": ""
+  },
+  {
+   "n": 8,
+   "pass": "play-state-episode",
+   "title": "Music: Tracks",
+   "status": "ok",
+   "shot": "shots/008-play-state-episode-music-tracks.png",
+   "dump": "dumps/008-play-state-episode-music-tracks.xml",
+   "changed": true,
+   "seconds": 7.7,
+   "note": ""
+  },
+  {
+   "n": 9,
+   "pass": "play-state-episode",
+   "title": "Podcasts",
+   "status": "ok",
+   "shot": "shots/009-play-state-episode-podcasts.png",
+   "dump": "dumps/009-play-state-episode-podcasts.xml",
+   "changed": true,
+   "seconds": 9.6,
+   "note": ""
+  },
+  {
+   "n": 10,
+   "pass": "play-state-episode",
+   "title": "Podcasts: Subscriptions",
+   "status": "ok",
+   "shot": "shots/010-play-state-episode-podcasts-subscriptions.png",
+   "dump": "dumps/010-play-state-episode-podcasts-subscriptions.xml",
+   "changed": true,
+   "seconds": 7.1,
+   "note": ""
+  },
+  {
+   "n": 11,
+   "pass": "play-state-episode",
+   "title": "The Podcasts' \u22ee",
+   "status": "ok",
+   "shot": "shots/011-play-state-episode-the-podcasts.png",
+   "dump": "dumps/011-play-state-episode-the-podcasts.xml",
+   "changed": true,
+   "seconds": 7.1,
+   "note": ""
+  },
+  {
+   "n": 12,
+   "pass": "play-state-episode",
+   "title": "Add a podcast by its address",
+   "status": "ok",
+   "shot": "shots/012-play-state-episode-add-a-podcast-by-its-address.png",
+   "dump": "dumps/012-play-state-episode-add-a-podcast-by-its-address.xml",
+   "changed": true,
+   "seconds": 8.2,
+   "note": ""
+  },
+  {
+   "n": 13,
+   "pass": "play-state-episode",
+   "title": "The feed's address typed",
+   "status": "ok",
+   "shot": "shots/013-play-state-episode-the-feed-s-address-typed.png",
+   "dump": "dumps/013-play-state-episode-the-feed-s-address-typed.xml",
+   "changed": true,
+   "seconds": 6.9,
+   "note": ""
+  },
+  {
+   "n": 14,
+   "pass": "play-state-episode",
+   "title": "Subscribe",
+   "status": "ok",
+   "shot": "shots/014-play-state-episode-subscribe.png",
+   "dump": "dumps/014-play-state-episode-subscribe.xml",
+   "changed": true,
+   "seconds": 8.2,
+   "note": ""
+  },
+  {
+   "n": 15,
+   "pass": "play-state-episode",
+   "title": "Followed",
+   "status": "ok",
+   "shot": "shots/015-play-state-episode-followed.png",
+   "dump": "dumps/015-play-state-episode-followed.xml",
+   "changed": true,
+   "seconds": 6.9,
+   "note": ""
+  },
+  {
+   "n": 16,
+   "pass": "play-state-episode",
+   "title": "After the rounds: episode to track",
+   "status": "ok",
+   "shot": "shots/016-play-state-episode-after-the-rounds-episode-to-track.png",
+   "dump": "dumps/016-play-state-episode-after-the-rounds-episode-to-track.xml",
+   "changed": true,
+   "seconds": 6.8,
+   "note": ""
+  },
+  {
+   "n": 17,
+   "pass": "play-state-episode",
+   "title": "After the rounds: episode to episode",
+   "status": "ok",
+   "shot": "shots/017-play-state-episode-after-the-rounds-episode-to-episode.png",
+   "dump": "dumps/017-play-state-episode-after-the-rounds-episode-to-episode.xml",
+   "changed": true,
+   "seconds": 6.6,
+   "note": ""
+  }
+ ],
+ "crashes": [],
+ "errors": [],
+ "warnings": [],
+ "strictmode": 0,
+ "checks": [
+  {
+   "pass": "play-state-episode",
+   "name": "three tracks to tap",
+   "ok": true,
+   "detail": "",
+   "step": 8
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the Podcasts open",
+   "ok": true,
+   "detail": "",
+   "step": 9
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the Podcasts' \u22ee",
+   "ok": true,
+   "detail": "",
+   "step": 10
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the Podcasts' \u22ee has 'Add by RSS address\u2026'",
+   "ok": true,
+   "detail": "",
+   "step": 11
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the podcast address field",
+   "ok": true,
+   "detail": "",
+   "step": 12
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the feed is followed",
+   "ok": true,
+   "detail": "",
+   "step": 14
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "the show's page with its episodes",
+   "ok": true,
+   "detail": "",
+   "step": 15
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "episode to track over a paused one: what sounds is said to play, and a pause stops it",
+   "ok": true,
+   "detail": "40 rounds run (80 starts, 80 sounded), 0 starts stuck, 4 put right",
+   "step": 17
+  },
+  {
+   "pass": "play-state-episode",
+   "name": "episode to episode over a paused one: what sounds is said to play, and a pause stops it",
+   "ok": true,
+   "detail": "40 rounds run (80 starts, 80 sounded), 0 starts stuck, 1 put right",
+   "step": 17
+  },
+  {
+   "pass": "all",
+   "name": "no film, series, video, Home, TV Lab or Whisper words on the app's screens",
+   "ok": true,
+   "detail": "",
+   "step": 17
+  },
+  {
+   "pass": "all",
+   "name": "no StrictMode violation of the app (debug build)",
+   "ok": true,
+   "detail": "0 in the log, 0 in the dropbox",
+   "step": 17
+  }
+ ],
+ "frames": [],
+ "seconds": 1904,
+ "passes": "play-state-episode",
+ "source": "3eef7ba6fcee4819ba2511feda065cd9719c997e (3eef7ba6fcee4819ba2511feda065cd9719c997e, debug build, API 37.0, play-state-episode), run 52081821868",
+ "system": [
+  {
+   "pass": "play-state-episode",
+   "step": 1,
+   "kind": "ANR",
+   "who": "com.google.android.gms.persistent",
+   "seen": "Reason: executing service com.google.android.gms/com.google.android.location.network.NetworkLocationService, waited 22018ms",
+   "how": "log"
+  }
+ ],
+ "sheet_trials": [],
+ "back_presses": [],
+ "page_openings": [],
+ "notice_swipes": [],
+ "searches": []
+}
