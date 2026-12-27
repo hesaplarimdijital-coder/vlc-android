@@ -62,7 +62,7 @@ enum class MusicColumn(val key: String, @StringRes val label: Int, val width: Co
     Album("album", R.string.nag_column_album, ColumnWidth.Weight(1.4f)),
     AlbumArtist("album_artist", R.string.nag_column_album_artist, ColumnWidth.Weight(1f)),
     Genre("genre", R.string.nag_column_genre, ColumnWidth.Weight(0.7f)),
-    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.6f)),
+    Composer("composer", R.string.nag_column_composer, ColumnWidth.Weight(1.25f)),
     Year("year", R.string.nag_column_year, ColumnWidth.Fixed(64.dp), alignEnd = true, mono = true),
     Number("number", R.string.nag_column_track_number, ColumnWidth.Fixed(48.dp), alignEnd = true, mono = true),
     Duration("duration", R.string.nag_column_duration, ColumnWidth.Fixed(68.dp), alignEnd = true, mono = true),

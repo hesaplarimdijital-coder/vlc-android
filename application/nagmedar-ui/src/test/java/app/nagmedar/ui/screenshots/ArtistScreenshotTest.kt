@@ -24,7 +24,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -217,9 +216,15 @@ class ArtistScreenshotTest {
     /** 1.6.0 (the second sweep): the owner's phone: the others' albums in sight; from the artists' list at its top, scrolled. */
     @Test @Config(qualifiers = "tr-w360dp-h780dp-xxhdpi")
     fun ownersPhoneOthers() = capture("music-artist-phone-s24-dark-others", ThemeMode.Dark, InputMode.Touch, act = {
-        scrollTo("Yer aldığı albümler")
-        // out from under the chips
-        list().performTouchInput { swipe(center, center + Offset(0f, 160.dp.toPx()), durationMillis = 1_000) }
+        // the tracks' heading at the top, then back down by the two albums and their heading; held at the end: no fling
+        scrollTo("Parçalar")
+        list().performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, 17.dp.toPx())) }
+            advanceEventTime(500)
+            moveBy(Offset.Zero)
+            up()
+        }
         compose.waitForIdle()
     }) { Phone(ada()) }
 

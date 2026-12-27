@@ -153,8 +153,8 @@ internal val PHONE_PAGE_BAND = 76.dp
 private val CHIPS_TOP = 8.dp
 private val CHIP = 48.dp
 
-/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than the band has under them, at rest. */
-private val CHIPS_FADE = 32.dp
+/** How far the list passes under the chips before their scrim is whole; 1.6.0: no more than a group's page's band has under them, at rest ([PHONE_PAGE_BAND]). */
+private val CHIPS_FADE = 20.dp
 
 /** What the chips keep clear above the list's first rows under them: the status bar, then this. */
 internal val PHONE_CHIPS_ROOM = CHIPS_TOP + CHIP + 8.dp

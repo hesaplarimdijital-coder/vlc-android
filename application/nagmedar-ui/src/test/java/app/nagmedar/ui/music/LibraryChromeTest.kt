@@ -431,6 +431,8 @@ class LibraryChromeTest {
         val unit = (480f - 68f) / (share(MusicColumn.Title) + share(MusicColumn.Artist) + share(MusicColumn.Album))
         assertTrue("${unit * share(MusicColumn.Album)}", unit * share(MusicColumn.Album) >= 142f)
         assertTrue(share(MusicColumn.Title) >= share(MusicColumn.Album))
+        // DeX's album table: a composer's name does not take the title's room (at 1.6 it cut "Nihâvend Saz Semâîsi")
+        assertTrue(349f * share(MusicColumn.Title) / (share(MusicColumn.Title) + share(MusicColumn.Composer)) >= 190f)
     }
 
     /** The owner's phone: a long title on two lines, whole, in the library's list as on an album's page. */
