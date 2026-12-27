@@ -229,6 +229,17 @@ jobs:
           key: gradle-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle.properties', 'buildsystem/compile.sh') }}
           restore-keys: gradle-
 
+      # Robolectric fetches its Android runtime (android-all, about 150 MB) from Maven Central when
+      # the first test starts, into ~/.m2; Central refuses the hosted runners at times (429), and
+      # then every Robolectric test of the run fails before it starts
+      - name: Robolectric çalışma zamanı önbelleği
+        if: matrix.variant == 'debug'
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-runtime-${{ hashFiles('build.gradle') }}
+          restore-keys: robolectric-runtime-
+
       - name: Hazırlık (libvlcjni, VLC kaynağı, Gradle)
         run: ./buildsystem/compile.sh --init 2>&1 | tee init.log
 
