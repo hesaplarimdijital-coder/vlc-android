@@ -556,7 +556,6 @@ internal fun PodcastField(
         Icon(NagIcons.Search, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(dimens.icon))
         Spacer(Modifier.width(10.dp))
         Box(Modifier.weight(1f)) {
-            if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicTextField(
                 value = query,
                 onValueChange = onChange,
@@ -582,6 +581,13 @@ internal fun PodcastField(
                     }
                     .semantics { contentDescription = placeholder }
                     .testTag(tag),
+                // the whole height of the frame takes the finger, not the line of text alone
+                decorationBox = { field ->
+                    Box(Modifier.heightIn(min = dimens.minTarget.coerceAtLeast(44.dp)), contentAlignment = Alignment.CenterStart) {
+                        if (query.isEmpty()) Text(placeholder, style = NagTheme.type.body.copy(fontSize = NagTheme.type.label.fontSize), color = colors.textTertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        field()
+                    }
+                },
             )
         }
         if (onClose != null) NagIconButton(NagIcons.Close, closeLabel, onClose)
