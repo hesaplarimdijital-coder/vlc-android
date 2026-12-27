@@ -191,7 +191,7 @@ Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
 - Bir podcast'in bölüm sırası uygulamanın ayarlarında tutulur. Veritabanının yapısı değişmedi, yalnızca sorguları değişti.
 
 ### Test
-- ⟦Birleşik dalın son koşusu: kaç test, hepsi geçti mi, koşu numarası⟧
+- Birleşik dalın son koşusu (52084160705): 3235 test, hepsi geçti; release derlemesi ve iki laboratuvar işi de. Ondan önceki koşuda (52080802564) tek bir test kırmızıydı: bu sürümde yazılan bir testin kendi hesabı tutmuyordu (üç satırlık yazının yüksekliği), sayfa değil; test düzeltildi.
 - Müzik: `ArtistPageTest` ve `ArtistPaneTest` (albümlerin ve parçaların sırası, yer aldığı albümler, sanatçıdan albüme ve geri, açık albümün kendi Oynat'ı ve menüsü, seçili sekmenin grubu kapatması), `OpenGroupTest` ve `TrackDeletionTest` (kütüphane değişince açık sayfa, “Sil…”in yeniden bakması), `LibraryChromeTest`, `MusicBrowserStateTest` (Geri'nin basamakları, pencere yeniden kurulunca aynı yer), `TrackMenuLinksTest`.
 - Kayan adlar: `PlayingNameTest` (iki saniye bekler, üç tur atar, durur; sığan ad kıpırdamaz; duraklatınca başa döner; fareyle başlar; “Animasyonları kaldır”da kaymaz; ekran okuyucu tamamını okur).
 - Oynatıcı: `LibVlcStateTest` (kaybolan “çalıyor” haberi: uygulamanın kendi oynatıcısı, libVLC'nin yaptığını yapan bir taklidin üstünde; düzeltmesiz on iki testinden sekizi başarısız), `NextRuleTest`, `SkipRuleTest`, `PlayingKindTest`, `PlaybackServiceSkipTest` ve `StationPauseTest` (gerçek oynatma hizmeti, taklit bir motorla), `HeldKeyPaceTest`, `PlayingTransportTest`, `PlayingEpisodeTest`, `PlayingItemTest`, `SidePanelTest`, `PhonePlayerTest`, `StationWordsTest`.
@@ -200,10 +200,16 @@ Belgedeki on soru. Birini başka türlü isterseniz söyleyin.
 - Diski ana iş parçacığında okumama: `LibraryChecksTest`, `WalkmanCardsReadTest`.
 - Telefonunuzun ölçüsü: `OwnersPhoneTest` ve 360 × 780 dp'lik yeni görüntüler (`…-s24-…`).
 - Davranışı değişen yerlerin eski testleri yeni davranışa göre yeniden yazıldı (küçük oynatıcıda sarma, arama sonucuna dokununca abonelik, Radyo'nun sekmeleri ve ilk listesi, kalkan metinler).
-- Ekran görüntüleri: 191 yeni, 220 değişen, 3 kalkan; 79'u aynı kaldı. Hepsi CI'ın çizdiği haliyle onay görüntüsü olarak depoya alındı. Kalkanlar: `first-run-2-sources-folders`, `first-run-2-sources-folders-en`, `podcasts-transcript-none-phone-light`.
+- Ekran görüntüleri: 191 yeni, 220 değişen, 3 kalkan; 79'u aynı kaldı. Hepsi CI'ın çizdiği haliyle onay görüntüsü olarak depoya alındı; son koşuda 490 görüntünün 490'ı onaylananla aynı. Kalkanlar: `first-run-2-sources-folders`, `first-run-2-sources-folders-en`, `podcasts-transcript-none-phone-light`.
 - Emülatör yürüyüşünün adımları 1.1.1 ve 1.1.5'te değişen sayfaların gerisinde kalmıştı; önce 1.5.0'a uyarlandı. 1.5.0 kişisel derlemeyle Android 15 ve 17'de geçti (koşu 52034766175; tablette 91, telefonda 86 denetim, uygulamada çökme ya da donma yok). Panelin kaybolan tekrar düğmesi, diski ana iş parçacığında okuma ve unutulan klasör bu yürüyüşlerde, duraklatılamayan çalma 1.6.0'ınkinde bulundu.
 - Yürüyüşe iki geçiş eklendi. `features`: Keşfet, abone olmadan dinleme, sanatçıdan albüme ve geri, dokunmatikte arama, bir ayarın ⓘ'si, kayan ad. `play-state`: duraklatılmışın yerine başkasını açmak, yüzlerce kez; sesin gerçekten çıkıp çıkmadığı sisteme sorulur (düzeltme koşuları 52059727399, 52059733891; düzeltmesiz karşılıkları 52057959990, 52057964744).
-- 1.6.0'ın yürüyüşü: ⟦son sürümde API 35 ve 37.0, kişisel derleme: sonuç, denetim sayıları, koşu numarası; debug derlemede disk okuması uyarısı; `play-state`in son sürümdeki sonucu; istenince yürüyen page-opens, search, notice-swipe, auto-shots⟧.
+- 1.6.0'ın yürüyüşü, son uygulama kaydında (3eef7ba6f; ondan sonra yalnızca onay görüntüleri, bu dosya ve yürüyüşün betiği değişti):
+  - Kişisel derleme, Android 15 ve 17: ikisinde de tablette 91, telefonda 88 denetimin hepsi geçti (koşu 52081806439); `features` ikisinde de 73'te 73 (52085372017; telefon kısmı S24'ün ölçüsünde). Debug derleme, Android 15: tablette 92, telefonda 88, diski ana iş parçacığında okuma uyarısı yok (52081875085).
+  - İstenince yürüyenler, kişisel derleme, Android 17: `page-opens` 39 (52081829541), `notice-swipe` 11 (52081837013), `search` 33 (52081844673); `auto-shots`, Android Automotive'in görüntüsünde (52081867861).
+  - `play-state`, son sürümde: debug derleme, Android 17: 240 başlatmada takılan yok, kaybolan 11 haber onarıldı (52081814039); bölümlerle 160 başlatmada takılan yok, 5 onarım (52081821868). Kişisel derleme: 240 ve 160 başlatmada takılan yok (52081852204, 52081859982). Aynı iki debug işinde düzeltmesiz uygulama 240'ta 7 ve 160'ta 2 kez takılmıştı.
+  - İncelemenin kâğıt üstünde bulduğu iki sıra emülatörde de denendi: çalma listeleri açıkken telefonu yan çevirmek (Müzik ve Daha fazla açılıyor, dik çevrilince de), ve tablette aramadan bir podcast açtıktan sonra oynatıcı çubuğuna dokunmak (arama değil, oynatıcı paneli açılıyor). Bölüm çalarken ya da duraklatılmışken dokunulan parça da çalan parça oluyor.
+  - Hiçbir işte uygulama çökmedi, donmadı. GitHub 52081806439 ve 52081875085'i kırmızı gösterir: yalnızca `features` işlerinde yürüyüşün kendi betiğinin üç yanlışı yüzünden; betik düzeltildi, 52085372017 onların yerine geçer.
+  - Emülatörün gösteremediği: Nağmedar'ın kendi müzik motoru (düzeltmenin o motora bakan kısmı dahil), ekolayzer, DeX ve One UI. Etiket düzenleme, silme ve Walkman'e aktarma hiçbir geçişte gezilmez.
 
 ### Yalnızca cihazlarınızda görülebilecekler
 Emülatörde Samsung'un arayüzü, DeX ve Nağmedar'ın müzik motoru yok; bu sürüm Galaxy S24'te ve Tab S11 Ultra'da denenmedi. Kurduktan sonra, önce dosyalarınıza ve çalmaya dokunanlar:
@@ -261,7 +267,7 @@ Emülatörde Samsung'un arayüzü, DeX ve Nağmedar'ın müzik motoru yok; bu s�
 
 ### Sürüm
 - `versionCode` 4010600; kişisel arm64 APK'sı 14010606 (1.5.0'ın 14010506'sının üzerine güncelleme olarak kurulur; 1.1.0'ın 14010106'sından bu yana her sürümün üzerine de). Veritabanı değişmedi.
-- ⟦CI koşu numaraları: birleşik dal, ana dal, kişisel sürüm⟧
+- CI: birleşik dalın son koşusu 52084160705. Ana daldaki koşu ve kişisel sürümün derlemesi bu kayıttan sonra yapıldığı için numaraları burada yok; derlenen sürümün numarası, kaydı ve SHA-256'sı `ci/personal-release` dalındaki README'de yazar.
 
 ## 1.5.0 (16 Kasım 2026)
 
