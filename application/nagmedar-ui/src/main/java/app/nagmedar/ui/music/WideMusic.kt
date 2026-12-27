@@ -209,7 +209,7 @@ internal fun WideBand(inks: EbruInks, height: Dp, onSearch: (() -> Unit)?, modif
     }
 }
 
-/** "Albüm, sanatçı ya da parça" in a field of the chips' colour over the band; a tap opens the search page. */
+/** The search page's own sentence (1.6.0) in a field of the chips' colour over the band; a tap opens that page. */
 @Composable
 private fun BandSearchField(onSearch: () -> Unit, modifier: Modifier) {
     val colors = NagTheme.colors
@@ -218,7 +218,7 @@ private fun BandSearchField(onSearch: () -> Unit, modifier: Modifier) {
     val shape = RoundedCornerShape(24.dp)
     // the design's 86 % of the page's colour: the band's inks show through at its edges, its words read on it
     val field = if (colors.isDark) colors.background.copy(alpha = 0.86f) else colors.surface.copy(alpha = 0.90f)
-    val label = stringResource(R.string.nag_music_search)
+    val label = stringResource(R.string.nag_search_placeholder)
     Row(
         modifier
             .height(48.dp)
@@ -235,7 +235,7 @@ private fun BandSearchField(onSearch: () -> Unit, modifier: Modifier) {
     ) {
         Icon(NagIcons.Search, contentDescription = null, tint = colors.textSecondary, modifier = Modifier.size(20.dp))
         Text(
-            stringResource(R.string.nag_music_search_hint),
+            label,
             style = designText(15f, 20f),
             color = colors.textTertiary,
             maxLines = 1,

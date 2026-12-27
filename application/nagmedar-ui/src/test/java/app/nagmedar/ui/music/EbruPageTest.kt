@@ -150,6 +150,8 @@ class EbruPageTest {
         val start = compose.onNodeWithTag("tabs").getUnclippedBoundsInRoot().top.value
         // the tall band and the masthead over the tabs
         assertTrue(start > TABLET_BAND.value)
+        // 1.6.0: no search field over the band, the page has its own
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
         compose.onNodeWithTag("list").performTouchInput { swipeUp(startY = bottom - 20f, endY = top + 20f, durationMillis = 800) }
         compose.waitForIdle()
         assertEquals(0f, compose.onNodeWithTag("tabs").getUnclippedBoundsInRoot().top.value, 1f)

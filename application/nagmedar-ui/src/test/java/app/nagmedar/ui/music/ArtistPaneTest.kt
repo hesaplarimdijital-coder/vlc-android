@@ -371,6 +371,8 @@ class ArtistPaneTest {
         // the tabs stay, under the band's strip with the search field
         compose.onNodeWithTag("music-views").assertIsDisplayed()
         compose.onNodeWithTag("music-search").assertIsDisplayed()
+        // it says what the page it opens says
+        compose.onNodeWithText("Müzik, podcast ya da radyo ara", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithTag("music-header").assertHeightIsEqualTo(68.dp)
         assertTrue(onScreen("Albümler") && onScreen("Yer aldığı albümler") && onScreen("Fener"))
         back()

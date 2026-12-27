@@ -112,4 +112,21 @@ class PlayingEpisodeTest {
         PlayerLinks.showAddressTaken(previewed.feedUrl)
         assertNull(PlayerLinks.showAddress)
     }
+
+    /** "Bölüm notları": the same way, with where the episode plays from; the show's name asks for no episode. */
+    @Test
+    fun theNotesAskForTheEpisodeToo() {
+        val media = EpisodeMedia.of(PodcastSamples.gece, episode)
+        PlayerLinks.openEpisode()
+        assertTrue(PlayerLinks.show)
+        PlayerLinks.showTaken()
+        PlayerLinks.openShowPage(media.location)
+        assertEquals(PodcastSamples.gece.id, PodcastCenter.openRequest.value)
+        assertEquals(media.location, PlayerLinks.takeEpisode())
+        assertNull("taken once", PlayerLinks.takeEpisode())
+        PlayerLinks.openShow()
+        PlayerLinks.showTaken()
+        PlayerLinks.openShowPage(media.location)
+        assertNull(PlayerLinks.takeEpisode())
+    }
 }

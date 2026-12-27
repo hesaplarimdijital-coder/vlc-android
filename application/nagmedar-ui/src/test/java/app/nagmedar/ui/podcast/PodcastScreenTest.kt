@@ -112,10 +112,18 @@ class PodcastScreenTest {
         model = model.copy(page = page.copy(view = view, listing = EpisodeListing.of(page.episodes!!, view)))
     }
 
-    private fun show() {
+    private fun show(input: InputMode = InputMode.Pointer, onSearch: (() -> Unit)? = null) {
         compose.setContent {
-            NagmedarTheme(themeMode = ThemeMode.Light, inputMode = InputMode.Pointer) { PodcastsContent(model, actions) }
+            NagmedarTheme(themeMode = ThemeMode.Light, inputMode = input) { PodcastsContent(model, actions, onSearch = onSearch) }
         }
+    }
+
+    /** 1.6.0: one search field on a tablet's page, its own: none of the app's over the band. */
+    @Test @Config(qualifiers = "tr-w1280dp-h900dp-mdpi")
+    fun aTabletsPageHasOneSearchField() {
+        show(InputMode.Touch, onSearch = { calls += "elsewhere" })
+        compose.onNodeWithTag("podcast-search").assertExists()
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
     }
 
     private val results = PodcastSamples.hits

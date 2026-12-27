@@ -20,7 +20,19 @@ object PlayerLinks {
     var playlist: String? by mutableStateOf(null)
         private set
 
+    /** Whether it is the playing episode's own page that was asked for ("Bölüm notları"), over its show's. */
+    private var notes = false
+
+    /** Where the episode asked for plays from, until the Podcasts take it ([takeEpisode]). */
+    private var episode: String? = null
+
     fun openShow() {
+        notes = false
+        show = true
+    }
+
+    fun openEpisode() {
+        notes = true
         show = true
     }
 
@@ -37,17 +49,21 @@ object PlayerLinks {
      */
     internal fun openShowPage(location: String?) {
         val show = PlayingShows.of(location)
+        episode = location.takeIf { notes }
         when {
             show != null && show.feedId <= 0 -> showAddress = show.address
             show != null -> PodcastCenter.requestOpen(show.feedId)
             // left by an earlier run: the observer has looked its show up
-            else -> PodcastCenter.playing.value?.let { PodcastCenter.requestOpen(it.feedId) }
+            else -> PodcastCenter.playing.value?.let { PodcastCenter.requestOpen(it.feedId) } ?: takeEpisode()
         }
     }
 
     internal fun showAddressTaken(address: String) {
         if (showAddress == address) showAddress = null
     }
+
+    /** The address of the episode whose page is to open over the show's; null: the show's alone was asked for. */
+    internal fun takeEpisode(): String? = episode.also { episode = null }
 
     fun openPlaylist(name: String) {
         playlist = name

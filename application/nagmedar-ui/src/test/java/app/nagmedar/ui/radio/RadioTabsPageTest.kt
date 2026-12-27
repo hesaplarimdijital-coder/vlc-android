@@ -129,6 +129,16 @@ class RadioTabsPageTest {
         compose.onNodeWithTag("music-search").assertDoesNotExist()
     }
 
+    /** 1.6.0: one search field on a tablet's page: Keşfet's own, none of the app's over the band. */
+    @Test @Config(qualifiers = "tr-w1280dp-h900dp-mdpi")
+    fun aTabletsPageHasOneSearchField() {
+        show(input = InputMode.Touch, onSearch = {})
+        compose.onNodeWithTag("radio-search-field").assertExists()
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
+        tab("favourites")
+        compose.onNodeWithTag("music-search").assertDoesNotExist()
+    }
+
     @Test
     fun emptyListsSayWhatTheyAreFor() {
         val controller = show()

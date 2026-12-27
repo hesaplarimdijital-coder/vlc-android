@@ -81,6 +81,7 @@ class PhonePlayerTest {
                     lyrics = {}, lyricsShown = false, onLyricsShown = { calls += "lyrics $it" },
                     from = from, onOpenFrom = { calls += "from" },
                     onOpenArtist = { calls += "artist" },
+                    onNotes = { calls += "notes" },
                     onShare = { calls += "share" },
                     onSignalPath = {},
                 )
@@ -152,7 +153,9 @@ class PhonePlayerTest {
         compose.onNodeWithContentDescription("30 saniye ileri").performClick()
         // the show's name under the title
         compose.onNodeWithTag("link").performClick()
-        assertEquals(listOf("from", "skip -15", "skip 30", "artist"), calls)
+        // the notes where music has its lyrics
+        compose.onNodeWithContentDescription("Bölüm notları").performClick()
+        assertEquals(listOf("from", "skip -15", "skip 30", "artist", "notes"), calls)
         // the timer is among the buttons, not in the menu again
         compose.onNodeWithTag("phone-player-more").performClick()
         compose.waitForIdle()

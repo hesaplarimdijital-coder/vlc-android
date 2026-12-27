@@ -382,6 +382,7 @@
     <!-- 1.6.0: podcast bölümü çalarken; altında programın adı -->
     <string name="nag_player_from_podcast">Podcastten çalınıyor</string>
     <string name="nag_player_open_show">Programın sayfasını aç</string>
+    <string name="nag_player_notes">Bölüm notları</string>
     <string name="nag_player_open_list">Çalma listesini aç</string>
     <string name="nag_player_skip_back">%d saniye geri</string>
     <string name="nag_player_skip_forward">%d saniye ileri</string>
@@ -1095,8 +1096,6 @@
     <!-- what filters the list now: "Filtre: Yarım kalanlar, 24 bit" -->
     <string name="nag_music_filtered">Filtre: %1$s</string>
     <!-- 1.1.2 (tasarımın tablet sayfası) -->
-    <string name="nag_music_search">Müzikte ara</string>
-    <string name="nag_music_search_hint">Albüm, sanatçı ya da parça</string>
     <plurals name="nag_music_length_days">
         <item quantity="one">%d gün</item>
         <item quantity="other">%d gün</item>

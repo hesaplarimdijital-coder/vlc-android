@@ -117,6 +117,7 @@ import app.nagmedar.ui.music.EbruPage
 import app.nagmedar.ui.music.WIDE_MARGIN
 import app.nagmedar.ui.music.designText
 import app.nagmedar.ui.openLink
+import app.nagmedar.ui.playback.PlayerLinks
 import app.nagmedar.ui.shell.DetailTransition
 import app.nagmedar.ui.shell.ListDetailPanes
 import app.nagmedar.ui.shell.LocalDetailBeside
@@ -184,15 +185,7 @@ fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
     }
     LaunchedEffect(controller) { snapshotFlow { controller.shownTab }.collect { lastTab = it } }
     LaunchedEffect(controller) { controller.follow() }
-    // a notification of new episodes was tapped: the show's page
-    val requested by PodcastCenter.openRequest.collectAsState()
-    LaunchedEffect(requested) {
-        requested?.let { feedId ->
-            controller.open(feedId)
-            PodcastNotifier(app).clearNews(feedId)
-            PodcastCenter.opened()
-        }
-    }
+    PagesAskedFor(controller)
     val importer = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) controller.importFile(uri) }
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(OPML_MIME)) { uri -> if (uri != null) controller.export(uri) }
     val actions = remember(controller, importer, exporter) {
@@ -214,6 +207,31 @@ fun PodcastsScreen(undo: UndoBarState?, onSearch: (() -> Unit)? = null) {
     PodcastsContent(controller.model, actions, focus, controller::listening, onSearch)
 }
 
+/** The pages asked for from outside the Podcasts are opened, and the requests taken. */
+@Composable
+internal fun PagesAskedFor(controller: PodcastController) {
+    val app = LocalContext.current.applicationContext
+    // a notification of new episodes was tapped, or (1.6.0) the show's name in a player: the show's page
+    val requested by PodcastCenter.openRequest.collectAsState()
+    LaunchedEffect(requested) {
+        requested?.let { feedId ->
+            controller.open(feedId)
+            controller.openOver(PlayerLinks.takeEpisode())
+            PodcastNotifier(app).clearNews(feedId)
+            PodcastCenter.opened()
+        }
+    }
+    // 1.6.0: a player's show that is not subscribed to: its feed's address is all there is of it
+    val address = PlayerLinks.showAddress
+    LaunchedEffect(address) {
+        if (address != null) {
+            controller.openAddress(address)
+            controller.openOver(PlayerLinks.takeEpisode())
+            PlayerLinks.showAddressTaken(address)
+        }
+    }
+}
+
 /**
  * The screen below the shell: [model] drawn, [actions] called. In tests it is given a model and no repository.
  * S-205: a podcast's page is the details of the subscriptions; an episode's page is the details of that page. With room for
@@ -227,7 +245,7 @@ fun PodcastsContent(
     actions: PodcastActions,
     focus: FocusRequester = remember { FocusRequester() },
     listening: () -> Listening? = { model.episode?.listening },
-    /** 1.1.3: the app's search, from a phone's chip over the band (the shell's top bar had it) and a tablet's field. */
+    /** 1.1.3: the app's search, from a phone's chip over the band (the shell's top bar had it). */
     onSearch: (() -> Unit)? = null,
 ) {
     val page = model.page

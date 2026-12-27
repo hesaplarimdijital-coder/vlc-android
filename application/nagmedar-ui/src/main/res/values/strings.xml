@@ -382,6 +382,7 @@
     <!-- 1.6.0: while a podcast episode plays; the show\'s name under it -->
     <string name="nag_player_from_podcast">Playing from podcast</string>
     <string name="nag_player_open_show">Open the show\'s page</string>
+    <string name="nag_player_notes">Episode notes</string>
     <string name="nag_player_open_list">Open the playlist</string>
     <string name="nag_player_skip_back">%d seconds back</string>
     <string name="nag_player_skip_forward">%d seconds forward</string>
@@ -1101,8 +1102,6 @@
     <!-- what filters the list now: "Filter: Partly played, 24 bit" -->
     <string name="nag_music_filtered">Filter: %1$s</string>
     <!-- 1.1.2 (the design's tablet page) -->
-    <string name="nag_music_search">Search music</string>
-    <string name="nag_music_search_hint">Album, artist or track</string>
     <plurals name="nag_music_length_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>

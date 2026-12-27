@@ -125,6 +125,7 @@ class PlayerControlsScreenshotTest {
             lyrics = if (music) ({}) else null,
             onLyricsShown = {},
             onOpenArtist = {},
+            onNotes = {},
             onOpenAlbum = {},
             onAddToPlaylist = if (music) ({}) else null,
             onShare = {},

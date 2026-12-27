@@ -204,6 +204,8 @@ fun PhonePlayer(
     onVisualizerShown: ((Boolean) -> Unit)? = null,
     repeatOne: Boolean = false,
     onOpenArtist: (() -> Unit)? = null,
+    /** 1.6.0: the playing episode's page ("Bölüm notları"). */
+    onNotes: (() -> Unit)? = null,
     onOpenAlbum: (() -> Unit)? = null,
     /** The artwork's colour ([rememberArtworkColor]); null: the plain background. */
     tint: Color? = null,
@@ -364,6 +366,7 @@ fun PhonePlayer(
                 info, actions, canCast || casting != null, casting, onSignalPath,
                 lyricsShown = lyricsShown,
                 onLyrics = onLyricsShown?.takeIf { lyrics != null }?.let { show -> { show(!lyricsShown) } },
+                onNotes = onNotes,
             )
         }
         if (wide) {
@@ -704,7 +707,8 @@ private fun RoundIconButton(icon: ImageVector, contentDescription: String, onCli
 /**
  * The format on the left (1.6.0: the file's alone; a tap opens the signal path, which has the output); on the right the
  * sleep timer's time while it runs (S-1007), the cast button (S-1302), the lyrics (S-1004; 1.6.0: from the menu, in
- * sharing's place) and the queue. A podcast's episode has neither the format nor the lyrics, and its timer above.
+ * sharing's place) and the queue. A podcast's episode has neither the format nor the lyrics, but its notes in their
+ * place ([onNotes]), and its timer above.
  */
 @Composable
 private fun BottomRow(
@@ -715,6 +719,7 @@ private fun BottomRow(
     onSignalPath: (() -> Unit)?,
     lyricsShown: Boolean,
     onLyrics: (() -> Unit)?,
+    onNotes: (() -> Unit)?,
 ) {
     val dimens = NagTheme.dimens
     val podcast = info.transport.kind == PlayingKind.Episode
@@ -730,6 +735,9 @@ private fun BottomRow(
                 modifier = Modifier.semantics { selected = lyricsShown }.testTag("phone-lyrics"),
                 selected = lyricsShown,
             )
+        }
+        if (onNotes != null && podcast) {
+            NagIconButton(NagIcons.Lyrics, stringResource(R.string.nag_player_notes), onNotes, modifier = Modifier.testTag("phone-notes"))
         }
         NagIconButton(NagIcons.Queue, stringResource(R.string.nag_queue_title), actions::openQueue, shortcut = ShortcutId.PlayQueue)
     }
@@ -902,6 +910,7 @@ fun PhonePlayerHost(
             onVisualizerShown = { prefs.updateVisualizer(prefs.visualizer.copy(music = it)) },
             // the music view opens the artist's or the album's tracks; the player closes for it
             onOpenArtist = if (podcast) PlayerLinks::openShow else artistLink?.let { link -> { MusicLinks.open(link) } },
+            onNotes = PlayerLinks::openEpisode,
             onOpenAlbum = albumLink?.takeIf { !podcast }?.let { link -> { MusicLinks.open(link) } },
             tint = tint,
             from = from,

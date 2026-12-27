@@ -49,8 +49,9 @@ import app.nagmedar.ui.theme.NagTheme
  * On a phone the band lies under the status bar with the chips over it: the brand's mark, which names [section] (the tab
  * the page is on) once the band has gone from under it, [onSearch]'s chip and [options]' chip; [covered]: a page of this
  * one over all of it (a show's), whose colour then lies under the status bar. On a tablet's or a DeX window the band
- * across the top (the design's tall one on a tall window), [onSearch]'s field over it by touch, and the masthead with
- * [actions] beside it.
+ * across the top (the design's tall one on a tall window) and the masthead with [actions] beside it. 1.6.0: no search
+ * field over that band: these pages have their own under it; [onSearch] is a button, by touch in a window too short for
+ * the band.
  */
 @Composable
 internal fun EbruPage(
@@ -109,10 +110,10 @@ internal fun EbruPage(
                                 Spacer(Modifier.height(8.dp))
                             }
                         } else {
-                            if (band > 0.dp) WideBand(inks, band, bandSearch)
+                            if (band > 0.dp) WideBand(inks, band, onSearch = null)
                             WideMasthead(subtitle, null, null, large = band >= TABLET_BAND, title = title, pills = false) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    // a window too short for the band (a phone on its side): the band's search field's place
+                                    // a window too short for the band (a phone on its side): the phone's chip's place
                                     if (band == 0.dp && bandSearch != null) {
                                         NagIconButton(NagIcons.Search, stringResource(R.string.nag_search), bandSearch, modifier = Modifier.testTag("music-search"))
                                     }

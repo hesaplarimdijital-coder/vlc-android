@@ -112,7 +112,7 @@ private val ContentWidth = RadioContentWidth
  *
  * 1.6.0: it opens on the favourites when there is one, else on Keşfet; the imported stations and the import are in the
  * page's menu; the station on the air is marked in the lists, and a tap on it pauses it ([onTogglePlay]). On a phone the
- * chip at the top searches the radios (Keşfet's box); [onSearch], the app's search, is the band's on wider windows.
+ * chip at the top searches the radios (Keşfet's box); [onSearch], the app's search, is a button in a short, wider window.
  */
 @Composable
 fun RadioPage(

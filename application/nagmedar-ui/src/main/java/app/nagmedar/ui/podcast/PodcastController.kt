@@ -142,6 +142,9 @@ class PodcastController(
     /** 1.6.0: the subscription made from a page opened before it, and that page: "Geri al" goes back to it. */
     private var subscribedFrom: Pair<Long, FeedPreview>? = null
 
+    /** 1.6.0: where the episode plays from whose page a player asked for ([openOver]), until its show's episodes are there. */
+    private var askedEpisode: String? = null
+
     /** 1.6.0: the page's own play button: its episode, and the page's episode the player has. */
     private var head by mutableStateOf<PodcastEpisode?>(null)
     private var playing by mutableStateOf<PagePlaying?>(null)
@@ -277,7 +280,7 @@ class PodcastController(
         val term = text.trim()
         when {
             term.isEmpty() -> clearSearch()
-            looksLikeAddress(term) -> if (term.length - before.length >= PASTED_LETTERS) openAddress(term)
+            looksLikeAddress(term) -> if (term.length - before.length >= PASTED_LETTERS) openTyped(term)
             term.length < SEARCH_LETTERS || term == (found as? SearchUi.Found)?.takeIf { !it.searching }?.term -> Unit
             else -> typingJob = scope.launch {
                 delay(typingMs)
@@ -299,7 +302,7 @@ class PodcastController(
         typingJob?.cancel()
         val term = query.trim()
         if (term.isEmpty()) return
-        if (looksLikeAddress(term)) openAddress(term) else search(term)
+        if (looksLikeAddress(term)) openTyped(term) else search(term)
     }
 
     private fun search(term: String) {
@@ -543,10 +546,29 @@ class PodcastController(
     fun openShow(hit: PodcastHit) = openPreview(FeedPreview.of(hit))
 
     /** 1.6.0: the page of the show at an address typed or pasted in the search field, which it leaves once the feed is read. */
-    private fun openAddress(address: String) {
+    private fun openTyped(address: String) {
         found = SearchUi.Idle
         searchJob?.cancel()
+        openAddress(address)
+    }
+
+    /** The page of the show at [address], or its subscription's: a player's link too, which leaves a search as it is. */
+    internal fun openAddress(address: String) {
         FeedPreview.at(address)?.let(::openPreview)
+    }
+
+    /**
+     * 1.6.0: what a player asked for, its show's page just opened: the page of the episode it plays from [location] over
+     * it, as soon as the show's episodes are there; null: the show's page alone.
+     */
+    internal fun openOver(location: String?) {
+        askedEpisode = location
+        if (location == null) closeEpisode() else openAsked()
+    }
+
+    private fun openAsked() {
+        val location = askedEpisode ?: return
+        pageEpisodes()?.firstOrNull { it.playsFrom(location) }?.let { openEpisode(it.id) }
     }
 
     private fun openPreview(show: FeedPreview) {
@@ -583,7 +605,9 @@ class PodcastController(
                 // subscribed to already, under the address it has moved to
                 val owner = subscriptions?.firstOrNull { summary -> summary.feed.addressKeys().any { it in read.keys } }
                 if (owner != null) {
+                    val wanted = askedEpisode
                     open(owner.feed.id)
+                    if (wanted != null) openOver(wanted)
                     return@launch
                 }
                 val heardNow = withContext(Dispatchers.IO) { services.heard() }
@@ -594,6 +618,7 @@ class PodcastController(
                 heard = heardNow
                 chooseHead()
                 relist()
+                openAsked()
             } catch (e: FeedFailure) {
                 if (asked.episodes == null) preview = asked.copy(failure = e) else Notices.show(context, R.string.nag_pod_refresh_show_failed, error = true)
             } finally {
@@ -645,6 +670,7 @@ class PodcastController(
                 subscriptions?.firstOrNull { it.feed.id == feedId }?.let { keepOrder(it.feed, view.oldestFirst) }
                 lookAtPlayer()
                 chooseHead()
+                openAsked()
             }
         }
     }
@@ -655,6 +681,7 @@ class PodcastController(
         episodes = rows
         chooseHead()
         relist()
+        openAsked()
     }
 
     private fun pageEpisodes(): List<PodcastEpisode>? = preview.let { if (it != null) it.episodes else episodes }
@@ -706,6 +733,7 @@ class PodcastController(
         listing = null
         view = EpisodeView()
         preview = null
+        askedEpisode = null
         subscribedFrom = null
         playing = null
         head = null
@@ -717,6 +745,7 @@ class PodcastController(
 
     /** The page of [episodeId]: its row followed in Room, its show notes read, its chapters and transcript asked for. */
     fun openEpisode(episodeId: Long) {
+        askedEpisode = null
         if (openEpisodeId == episodeId) return
         val open = preview
         // 1.6.0: of a show not subscribed to: the page's own row, there is none in Room
