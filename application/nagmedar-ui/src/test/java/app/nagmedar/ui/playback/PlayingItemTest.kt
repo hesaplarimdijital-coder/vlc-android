@@ -2,6 +2,7 @@ package app.nagmedar.ui.playback
 
 import android.content.Context
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -221,10 +222,13 @@ class PlayingItemTest {
         val sent = mutableListOf<Int>()
         compose.setContent {
             NagmedarTheme(themeMode = ThemeMode.Dark, inputMode = InputMode.Pointer) {
-                VolumeControl(volume, {
-                    sent += it
-                    volume = it
-                })
+                // side by side, as in the bar: over each other the slider would take the click
+                Row {
+                    VolumeControl(volume, {
+                        sent += it
+                        volume = it
+                    })
+                }
             }
         }
         volume = 40
