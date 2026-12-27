@@ -1,0 +1,9 @@
+1019 s, 70 steps, pass features, 0 crashes
+63 features Back from the artist (tablet) ok
+64 features The long title opened on the tablet ok
+65 features Music ok
+66 features The tablet's panel with the long title ok
+67 features Music ok
+68 features Music: Tracks ok
+69 features A track played on the tablet ok
+70 features The sidebar's Search ok
