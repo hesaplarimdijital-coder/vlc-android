@@ -268,6 +268,7 @@ Emülatörde Samsung'un arayüzü, DeX ve Nağmedar'ın müzik motoru yok; bu s�
 ### Sürüm
 - `versionCode` 4010600; kişisel arm64 APK'sı 14010606 (1.5.0'ın 14010506'sının üzerine güncelleme olarak kurulur; 1.1.0'ın 14010106'sından bu yana her sürümün üzerine de). Veritabanı değişmedi.
 - CI: birleşik dalın son koşusu 52084160705. Ana daldaki koşu ve kişisel sürümün derlemesi bu kayıttan sonra yapıldığı için numaraları burada yok; derlenen sürümün numarası, kaydı ve SHA-256'sı `ci/personal-release` dalındaki README'de yazar.
+- 27 Aralık'taki isteğiniz üzerine (“oraya bir release açar mısın?”): kişisel sürüm, istenince **taslak bir GitHub sürümüne** de konur (CI'da “Kişisel sürümü taslak GitHub sürümüne de koy” kutusu; `personal-1.6.0`). Aynı APK'dır, şifresizdir; taslağı yalnızca depoya yazabilenler görür, böylece bilgisayar ve teslim anahtarı olmadan cihazın kendisinde indirip kurabilirsiniz. Kutu işaretlenmezse eskisi gibi yalnızca şifreli teslim yapılır. Uygulamanın kodu değişmedi, sürüm numarası aynıdır; bu yüzden 1.6.0 bu kayıttan yeniden derlendi ve `ci/personal-release` dalındaki şifreli teslim de bu derlemeyle yenilendi. Adımlar `buildsystem/release/README.md` dosyasında.
 
 ## 1.5.0 (16 Kasım 2026)
 

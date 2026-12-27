@@ -30,6 +30,10 @@
 #            over the debug build), checked and encrypted with the owner's delivery key
 #            (buildsystem/release/delivery.pub); only the ciphertext is pushed, to the orphan branch
 #            ci/personal-release, replaced each run. buildsystem/release/README.md has the steps.
+#            Since 1.6.0, only when the owner asks for it (personal_draft): the same APK, not
+#            encrypted, also goes into the DRAFT GitHub release personal-<version>, to be
+#            downloaded on the phone itself; only those who can push see a draft, CI never
+#            publishes it and it is never an artifact.
 # native   : manual only. Rebuilds libVLC from source for one ABI inside the
 #            VideoLAN Docker image (slow; uses prebuilt contribs when available), then the
 #            app's dev APK with it: Nağmedar's own libVLC (libvlcjni/nagmedar, S-503 …
@@ -50,6 +54,10 @@ on:
         default: false
       personal_release:
         description: 'Kişisel sürüm: arm64 personal APK, şifreli, ci/personal-release dalına'
+        type: boolean
+        default: false
+      personal_draft:
+        description: 'Kişisel sürümü taslak GitHub sürümüne de koy: şifresiz APK, taslağı yalnızca depoya yazabilenler görür'
         type: boolean
         default: false
       native_abi:
@@ -463,11 +471,14 @@ jobs:
           echo "::notice title=Taslak sürüm::Nağmedar $VERSION ($tag): Releases'ta taslak olarak duruyor; yalnızca depoya yazabilenler görür."
 
   # Nağmedar 1.0: the owner's own release for his two arm64 devices; never published, never an
-  # artifact: the APK leaves the runner encrypted, and only its owner's delivery key opens it
+  # artifact: the APK leaves the runner encrypted, and only its owner's delivery key opens it.
+  # 1.6.0: unless the owner asks for the draft release as well (personal_draft, which runs this
+  # job too): then the same APK also goes into a draft GitHub release, which only those who can
+  # write to the repository see
   personal-release:
     name: Kişisel sürüm (şifreli)
     needs: lab-native
-    if: ${{ !cancelled() && needs.lab-native.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.personal_release }}
+    if: ${{ !cancelled() && needs.lab-native.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.personal_release || inputs.personal_draft) }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -519,11 +530,18 @@ jobs:
         if: failure()
         run: python3 buildsystem/ci/annotate_gradle_errors.py init.log build.log
 
-      # checked (identity, signature, profile, engine), then encrypted; the APK is deleted after
+      # checked (identity, signature, profile, engine), then encrypted; the APK is deleted after,
+      # or, when the draft release was asked for, kept outside the checkout for that step alone
       - name: Denetle ve şifrele
+        env:
+          DRAFT: ${{ inputs.personal_draft }}
         run: |
           sh buildsystem/release/deliver_personal.sh application/app/build/outputs/apk/personal "$RUNNER_TEMP/delivery" \
             "${GITHUB_REF_NAME} @ ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          if [ "$DRAFT" = true ]; then
+            mkdir -p "$RUNNER_TEMP/draft"
+            find application/app/build/outputs/apk/personal -name 'Nagmedar-*-personal-arm64-v8a.apk' -exec mv {} "$RUNNER_TEMP/draft/" \;
+          fi
           rm -rf application/app/build/outputs/apk
 
       - name: ci/personal-release dalına koy
@@ -535,6 +553,20 @@ jobs:
           git add -A && git commit -q -m "Nağmedar personal release of ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID}), encrypted"
           git push -q --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/ci/personal-release
           echo "::notice title=Kişisel sürüm::$(sed -n 's/^| versionCode | \(.*\) |$/versionCode \1/p' README.md); ci/personal-release dalında (şifreli)"
+
+      # 1.6.0, the owner's request of 27 Dec 2026 ("oraya bir release açar mısın?"): the same
+      # APK, not encrypted, into the draft release personal-<version>, after the encrypted
+      # delivery; a draft is seen only by those who can write to the repository, CI never
+      # publishes one and never touches a release that the owner has published
+      - name: Taslak sürüme koy
+        if: ${{ inputs.personal_draft }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sh buildsystem/release/draft_personal.sh "$(find "$RUNNER_TEMP/draft" -name 'Nagmedar-*-personal-arm64-v8a.apk' | head -n 1)" \
+            "$RUNNER_TEMP/delivery" "$GITHUB_SHA"
+          rm -rf "$RUNNER_TEMP/draft"
 
   native:
     name: Native libVLC (${{ inputs.native_abi }})

@@ -60,6 +60,22 @@ CI APK'yı sizin teslim anahtarınızın açık yarısıyla ([`delivery.pub`](de
    Betik APK'nın SHA-256'sını zarftakiyle karşılaştırır; tutmazsa dosyayı siler.
 4. Kurun: USB hata ayıklamasıyla `adb install -r Nagmedar-1.1.0.apk`, ya da dosyayı cihaza kopyalayıp Dosyalarım'dan açın. Android “Güncelle” der; “Uygulama yüklenmedi” derse yüklü olan başka bir anahtarla imzalanmıştır (bu durumda kaldırmadan önce Ayarlar › Yedekleme'den yedek alın).
 
+### İsteğe bağlı: taslak sürümden, cihazın kendisinde (1.6.0'dan beri)
+
+Bilgisayar ve teslim anahtarı olmadan kurmak için işi **Kişisel sürümü taslak GitHub sürümüne de koy** kutusu işaretli çalıştırın (27 Aralık 2026'daki isteğiniz). Komut satırından:
+
+```sh
+gh api repos/hesaplarimdijital-coder/vlc-android/actions/workflows/ci.yml/dispatches \
+  -f ref=master -F 'inputs[personal_release]=true' -F 'inputs[personal_draft]=true'
+```
+
+İş şifreli teslimi yine yapar. Ardından [`draft_personal.sh`](draft_personal.sh) aynı APK'yı (aynı denetimlerden geçmiş olanı; SHA-256'sı daldaki README'de yazanla aynıdır) şifresiz olarak **taslak** bir GitHub sürümüne koyar: adı “Nağmedar <sürüm> (kişisel sürüm)”, etiketi `personal-<sürüm>`, içinde APK ve `SHA256SUMS`; notları daldaki README'nin tablosu ve `CHANGELOG.md`'nin o sürüme ait bölümüdür. Telefonda ya da tablette, GitHub'a giriş yapmış tarayıcıda deponun Releases sayfasını açın, APK'yı indirip açın; Android “Güncelle” der.
+
+- Taslağı yalnızca depoya yazabilenler (şimdilik yalnızca siz) görür. CI hiçbir sürümü yayımlamaz. Taslağı siz yayımlarsanız APK herkese açılır ve CI o sürüme bir daha dokunmaz.
+- Aynı sürüm yeniden derlenirse taslağın notları ve dosyaları yenilenir.
+- APK'nın GitHub'da şifresiz durduğu tek yer bu taslaktır; artefakt olarak yine yüklenmez. Kutu işaretlenmezse hiçbir şey değişmez: APK yalnızca şifreli olarak çıkar. Kurduktan sonra taslağı silebilirsiniz.
+- Etiket `v` ile başlamadığından, taslak yayımlansa bile imzalı sürümün işini tetiklemez.
+
 Kurulum güncelleme olduğundan ilk açılışta kütüphane yeni sürüme göre bir kez gözden geçirilir: veritabanı 22'ye geçer, 0.5'ten kalan video ve TV Lab işleri, dosyaları (çeviri modelleriyle yaklaşık 1 GB) ve artık kullanılmayan klasör izinleri bir kez temizlenir. Müziğinize, podcast indirmelerinize, dökümlere ve radyo kayıtlarınıza dokunulmaz. 1.0.0'dan 1.0.1'e güncellemede veritabanı değişmez, her şey olduğu gibi kalır. 1.0.2'ye güncellemede veritabanı 23'e geçer (yalnız Whisper'ın sütunları çıkar; programlar, bölümler, dinleme yerleri ve indirmeler kalır) ve Whisper'ın bekleyen işleri, indirilmiş modelleri ve ürettiği dökümler bir kez silinir; yayınların kendi dökümlerine dokunulmaz. 1.0.3'e güncellemede veritabanı 24'e geçer (ses bilgisi tablosuna ReplayGain'in dört sütunu eklenir, satırlar kalır) ve her müzik dosyasının başlığı ReplayGain değerleri için arka planda bir kez yeniden okunur; film bilgisinin 0.5'ten kalan veritabanı silinir. Müzik listesi ilk açılışta bir kez eskisi gibi okunur ve cihazda saklanır; sonraki açılışlarda hemen gelir, kütüphane her açılışta yeniden taranmaz (Ayarlar › Kütüphane › “Kütüphaneyi yeniden tara” elle tarar). Sürümlerin notları [`CHANGELOG.md`](../../CHANGELOG.md) dosyasındadır.
 
 ### R8 ve kurallar
@@ -175,7 +191,7 @@ Aynı sürüm yeniden derlenirse taslağın notları ve APK'ları yenilenir. Yay
 
 | Derleme | Uygulama kimliği | İmza | Nereden |
 | --- | --- | --- | --- |
-| Kişisel sürüm | `app.nagmedar.debug` | depodaki ortak debug anahtarı | CI'ın kişisel sürüm işi, şifreli (`ci/personal-release`) |
+| Kişisel sürüm | `app.nagmedar.debug` | depodaki ortak debug anahtarı | CI'ın kişisel sürüm işi, şifreli (`ci/personal-release`); istenirse taslak GitHub sürümü (`personal-<sürüm>`) |
 | Debug | `app.nagmedar.debug` | depodaki ortak debug anahtarı | yalnız yerel derleme (CI 1.0'dan beri APK yayımlamaz) |
 | Benchmark | `app.nagmedar.benchmark` | ortak debug anahtarı | yalnız yerel derleme ([ölçümler](../benchmark/README.md)) |
 | İmzalı sürüm | `app.nagmedar` | sizin anahtarınız | taslak GitHub sürümü |
